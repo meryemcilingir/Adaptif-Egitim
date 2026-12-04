@@ -33,6 +33,8 @@ const ENTRIES = [
   'core/api/mock/db/query-engine.ts',
   'core/api/mock/handlers/crud/field-validator.ts',
   'core/api/mock/mock-errors.ts',
+  // 3. adım — soru gövdesi temizleyicisi (sunucuda DOMParser'ı common/html/dom.ts sağlar).
+  'shared/utils/rich-text.util.ts',
 ];
 
 /**

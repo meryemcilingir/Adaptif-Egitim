@@ -177,12 +177,16 @@ export class OutcomesService {
             );
           }
 
-          /*
-           * Mock'taki "bağlı soru varsa silinemez" kuralı soru bankası (3. adım)
-           * veritabanına taşınınca buraya eklenecek. Şimdilik yalnızca taslak
-           * kazanım silinebildiği ve sorular yayındaki kazanıma bağlandığı için
-           * risk düşüktür. İçerik bağı ise veritabanı tarafından korunur:
-           */
+          // Mock ile aynı: yumuşak silinmiş sorular da sayılır (geçmiş sınavlar onlara bağlı olabilir).
+          const questionCount = await prisma.question.count({ where: { outcomeIds: { has: outcome.id } } });
+          if (questionCount > 0) {
+            throw businessRule(
+              `Bu kazanıma bağlı ${questionCount} soru var. Kazanımı silmeden önce soruları başka bir kazanıma taşıyın.`,
+              { questionCount },
+            );
+          }
+
+          // Mock'ta olmayan ek koruma: içerik bağı (aksi hâlde yabancı anahtar 500 verirdi).
           const contentCount = await prisma.contentItem.count({ where: { outcomeId: outcome.id } });
           if (contentCount > 0) {
             throw businessRule(

@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { QuestionsModule } from './questions/questions.module.js';
 import { SystemModule } from './system/system.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { SystemModule } from './system/system.module.js';
     AuditModule,
     AuthModule,
     CatalogModule,
+    QuestionsModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })

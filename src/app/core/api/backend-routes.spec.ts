@@ -24,8 +24,15 @@ describe('isRealBackendRoute', () => {
     expect(isRealBackendRoute('PATCH', '/api/courses/crs_001')).toBe(false);
   });
 
+  it('soru bankası uçlarını yönlendirir', () => {
+    expect(isRealBackendRoute('GET', '/api/questions?page=1')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/questions/bulk')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/questions/qst_001/versions/compare?from=1&to=2')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/questions/qst_001/approve')).toBe(true);
+  });
+
   it('taşınmamış modüller mock\'ta kalır', () => {
-    expect(isRealBackendRoute('GET', '/api/questions')).toBe(false);
     expect(isRealBackendRoute('GET', '/api/exams/exm_001')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/blueprints')).toBe(false);
   });
 });

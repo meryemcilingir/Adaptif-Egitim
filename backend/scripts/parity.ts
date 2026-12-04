@@ -52,6 +52,15 @@ const PATHS: readonly string[] = [
   '/api/cohorts',
   '/api/staff',
   '/api/staff?role=INSTRUCTOR',
+
+  // 3. adım — soru bankası
+  '/api/questions?page=1&size=100',
+  '/api/questions?page=2&size=25&sort=points,desc',
+  '/api/questions?page=1&size=25&search=dogru&filter.type=multiple_choice,single_choice',
+  '/api/questions?page=1&size=50&filter.state=PUBLISHED&filter.difficulty=hard',
+  '/api/questions?page=1&size=50&filter.flaggedOnly=true',
+  '/api/questions?page=1&size=50&filter.favoriteOnly=true',
+  '/api/questions?page=1&size=50&filter.reviewStatus=UNDER_REVIEW,REVISION_REQUESTED',
 ];
 
 /** Seed'deki kimliklerden türetilen detay yolları (ilk birkaç kayıt). */
@@ -65,7 +74,29 @@ function detailPaths(seed: ReturnType<typeof buildSeed>): string[] {
     `/api/cohorts?programId=${seed.programs[0]!.id}`,
     ...seed.contents.slice(0, 3).map((item) => `/api/contents/${item.id}`),
     '/api/programs/yok',
+    // Soru: yayında olan, incelemede olan ve versiyonu çok olan örnekler.
+    ...pickQuestions(seed).flatMap((id) => [
+      `/api/questions/${id}`,
+      `/api/questions/${id}/detail`,
+      `/api/questions/${id}/versions`,
+    ]),
+    ...multiVersionQuestion(seed),
+    '/api/questions/yok/detail',
   ];
+}
+
+function pickQuestions(seed: ReturnType<typeof buildSeed>): string[] {
+  const states = ['PUBLISHED', 'REVIEW', 'DRAFT', 'ARCHIVED'];
+  return states
+    .map((state) => seed.questions.find((question) => question.state === state && question.deletedAt === null)?.id)
+    .filter((id): id is string => id !== undefined);
+}
+
+function multiVersionQuestion(seed: ReturnType<typeof buildSeed>): string[] {
+  const counts = new Map<string, number>();
+  for (const version of seed.questionVersions) counts.set(version.questionId, (counts.get(version.questionId) ?? 0) + 1);
+  const id = [...counts.entries()].find(([, count]) => count >= 2)?.[0];
+  return id ? [`/api/questions/${id}/versions/compare?from=1&to=2`] : [];
 }
 
 interface Result {

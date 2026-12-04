@@ -30,8 +30,8 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 |---|------|--------------|-------|
 | 1 | **Auth ve kullanıcılar**: giriş, oturum, rol değiştirme, çıkış, sunucu saati, JWT, izin/kapsam guard'ları, audit yazıcı, seed | `auth.handlers.ts`, `mock-auth.ts`, `audit-writer.ts` | ✅ Tamamlandı (2026-12-04) |
 | 2 | **Katalog**: program, ders, kazanım (önkoşul grafiği), içerik, dönem/cohort/kadro referansları | `handlers/catalog/**`, `crud/**`, `catalog.handlers.ts` | ✅ Tamamlandı (2026-12-04) |
-| 3 | Soru bankası ve inceleme akışı (versiyon, yorum, onay/red/revizyon) | `assessment/question*.ts` | ⏳ Sıradaki |
-| 4 | Blueprint ve sınav (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ⬜ |
+| 3 | **Soru bankası** ve inceleme akışı (versiyon, yorum, onay/red/revizyon) | `assessment/question*.ts` | ✅ Tamamlandı (2026-12-04) |
+| 4 | Blueprint ve sınav (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ⏳ Sıradaki |
 | 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ⬜ |
 | 6 | Öğrenme yolu ve öneriler | `learning/**` | ⬜ |
 | 7 | Analitik raporları ve paneller | `analytics/**`, `dashboard/**` | ⬜ |
@@ -45,9 +45,13 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   değişiklik (ör. yeni ders) mock'taki ekranlara yansımaz; mock'taki bir doğrulama (ör. soru
   formunda "ders bulunamadı") yeni kaydı tanımayabilir. İlgili modül taşınınca kendiliğinden düzelir.
 - **Sonraki adımlara bırakılan bütünlük kuralları** (ilgili tablo henüz backend'de yok):
-  - 3. adımda: kazanım silinirken "bağlı soru varsa silinemez" kuralı (`OutcomesService.assertDeletable`).
+  - ~~3. adımda: kazanım silinirken "bağlı soru varsa silinemez"~~ — 3. adımda eklendi.
   - 6. adımda: içerik silinirken "öğrenci ilerlemesi varsa silinemez" kuralı (`ContentsService`).
-  Şu an yalnızca taslak kayıt silinebildiği ve taslağa soru/ilerleme bağlanmadığı için risk düşüktür.
+    Yalnızca taslak içerik silinebildiği ve öğrenci taslağı göremediği için şu an fiilen sağlanıyor.
+- **Önden oluşturulan veri tabloları:** `exams` ve `item_analyses` tabloları 3. adımda oluşturuldu
+  ve seed'le dolduruldu, çünkü soru detayı (kullanım listesi, istatistik) ve "sorunlu sorular"
+  filtresi bu veriyi OKUR. Bu tabloların **uçları** kendi adımlarında taşınır (sınav → 4,
+  madde analizi → 7). O adımlarda şema gerekirse genişletilir.
 
 ## Adım notları
 
@@ -79,3 +83,26 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   veritabanı hatası (500) yerine anlaşılır bir 422 mesajı döner; yeni kimliklerde çakışma olmaz.
 - Doğrulama: 38 backend birim testi, 204/204 eşdeğerlik (6 rol × 34 istek), yazma uçları için
   uçtan uca kontroller (oluştur, benzersiz kod, sürüm çakışması, geçiş kuralları, döngü, yetki, kapsam, sayaçlar).
+
+### 3 — Soru bankası
+- Uçlar: ortak CRUD + yayın akışı; `detail`, `versions` (GET/POST), `versions/compare`, `duplicate`,
+  `favorite`, `soft-delete`, `restore`, `submit-review`, `resubmit-review`, `approve`,
+  `request-revision`, `reject`, `comments`, `bulk`, `export`, `import/preview`.
+- Tablolar: `questions` (cevap yapıları JSON), `question_versions` (değişmez snapshot, soru+sürüm
+  tekil), `question_comments`; ayrıca okunan `exams`, `item_analyses`.
+- **Zengin metin:** Soru gövdesi kaydedilmeden önce frontend'le ortak izin listesiyle temizlenir.
+  Sunucuda `DOMParser` jsdom ile sağlanır (`common/html/rich-text.ts`); onsuz ortak kod bütün
+  biçimlendirmeyi silerdi.
+- **Güvenlik düzeltmeleri (mock'ta da vardı):**
+  - Temizleyici, sökülen izinsiz etiketin İÇİNDEKİ etiketleri denetlemiyordu:
+    `<div><img onerror=…></div>` olduğu gibi geçiyordu (XSS). Frontend kaynağında düzeltildi,
+    iki tarafın testine eklendi.
+  - Toplu yayınlama/arşivleme/taslağa alma `question:write` ile açıktı; eğitmen ölçme uzmanının
+    yayın kararını toplu işlemle verebiliyordu. Artık `question:publish` ister; yetkisiz satırlar
+    gerekçesiyle `failed` listesine girer (arayüz değişmeden çalışır).
+- Mock'tan diğer farklar: toplu silme de denetim kaydına yazılır; toplu yayında `publishedAt`
+  doldurulur; inceleme kararlarında eşzamanlı değişiklik 409 ile reddedilir (iki uzman aynı
+  soruya aynı anda karar veremez).
+- Doğrulama: 43 backend birim testi, 330/330 eşdeğerlik, frontend 485 test; inceleme akışı uçtan
+  uca (eğitmen yazar → uzman revizyon ister → eğitmen düzeltir → uzman onaylar → yayın →
+  snapshot → yeni versiyon; XSS temizliği, yetki ve kapsam kontrolleri).

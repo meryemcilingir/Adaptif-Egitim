@@ -43,7 +43,8 @@ export interface CrudConfig<T extends StatefulEntity> {
   readonly entityLabel: string;
   /** Denetim kaydındaki hedef tipi. */
   readonly auditType: string;
-  readonly query: () => QueryConfig<T>;
+  /** Liste sorgusu yapılandırması; çağırana özgü filtreler (favorilerim) için kullanıcıyı alır. */
+  readonly query: (caller: Caller) => QueryConfig<T> | Promise<QueryConfig<T>>;
   /** Veri kapsamı — kullanıcının göremeyeceği kayıt listeye hiç girmez. */
   readonly scope: (caller: Caller, item: T) => boolean;
   readonly labelOf: (item: T) => string;
@@ -72,11 +73,11 @@ export class CrudService<T extends StatefulEntity> {
   ) {}
 
   async list(caller: Caller, page: PageRequest): Promise<PageResponse<T>> {
-    const items = await this.config.store.all();
+    const [items, query] = await Promise.all([this.config.store.all(), this.config.query(caller)]);
     return runQuery(
       items.filter((item) => this.config.scope(caller, item)),
       page,
-      this.config.query(),
+      query,
     );
   }
 

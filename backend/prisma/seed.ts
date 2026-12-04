@@ -22,6 +22,9 @@ const prisma = new PrismaClient({
 
 const toDate = (value: string | null | undefined): Date | null => (value ? new Date(value) : null);
 
+/** Prisma JSON sütunu için düz kopya (readonly dizileri/nesneleri kabul ettirir). */
+const json = <T>(value: T) => JSON.parse(JSON.stringify(value)) as object;
+
 interface PublishableDates {
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -47,6 +50,11 @@ async function main(): Promise<void> {
   console.log('Eski kayıtlar siliniyor...');
   // Yabancı anahtar sırası: önce bağımlı tablolar.
   await prisma.$transaction([
+    prisma.questionComment.deleteMany(),
+    prisma.questionVersion.deleteMany(),
+    prisma.question.deleteMany(),
+    prisma.itemAnalysis.deleteMany(),
+    prisma.exam.deleteMany(),
     prisma.contentItem.deleteMany(),
     prisma.learningOutcome.deleteMany(),
     prisma.course.deleteMany(),
@@ -162,11 +170,57 @@ async function main(): Promise<void> {
     data: seed.contents.map((content) => ({ ...publishable(content), tags: [...content.tags] })),
   });
 
+  /* ── 3. adım: soru bankası (+ detayın okuduğu sınav ve madde analizi verisi) ── */
+
+  await prisma.question.createMany({
+    data: seed.questions.map((question) => ({
+      ...publishable(question),
+      deletedAt: toDate(question.deletedAt),
+      outcomeIds: [...question.outcomeIds],
+      tags: [...question.tags],
+      favoritedBy: [...question.favoritedBy],
+      options: json(question.options),
+      matchPairs: json(question.matchPairs),
+      sequenceItems: json(question.sequenceItems),
+      attachments: json(question.attachments),
+    })),
+  });
+  await prisma.questionVersion.createMany({
+    data: seed.questionVersions.map((version) => ({
+      ...version,
+      snapshot: json(version.snapshot),
+      publishedAt: new Date(version.publishedAt),
+    })),
+  });
+  await prisma.questionComment.createMany({
+    data: seed.questionComments.map((comment) => ({ ...comment, createdAt: new Date(comment.createdAt) })),
+  });
+  await prisma.exam.createMany({
+    data: seed.exams.map((exam) => ({
+      ...publishable(exam),
+      cohortIds: [...exam.cohortIds],
+      opensAt: new Date(exam.opensAt),
+      closesAt: new Date(exam.closesAt),
+      questions: json(exam.questions),
+      rules: json(exam.rules),
+    })),
+  });
+  await prisma.itemAnalysis.createMany({
+    data: seed.itemAnalyses.map((analysis) => ({
+      ...analysis,
+      distractors: json(analysis.distractors),
+      flags: [...analysis.flags],
+      calculatedAt: new Date(analysis.calculatedAt),
+    })),
+  });
+
   console.log(
     `Tamam: ${seed.users.length} kullanıcı, ${seed.roleDefinitions.length} rol, ` +
       `${seed.loginEvents.length} giriş kaydı, ${seed.auditEvents.length} denetim kaydı, ` +
       `${seed.programs.length} program, ${seed.courses.length} ders, ` +
-      `${seed.outcomes.length} kazanım, ${seed.contents.length} içerik.`,
+      `${seed.outcomes.length} kazanım, ${seed.contents.length} içerik, ` +
+      `${seed.questions.length} soru, ${seed.questionVersions.length} soru versiyonu, ` +
+      `${seed.exams.length} sınav, ${seed.itemAnalyses.length} madde analizi.`,
   );
 }
 

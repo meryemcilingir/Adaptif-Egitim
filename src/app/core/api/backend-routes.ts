@@ -31,6 +31,26 @@ export const REAL_BACKEND_ROUTES: readonly string[] = [
   'GET /api/terms',
   'GET /api/cohorts',
   'GET /api/staff',
+
+  // 3. adım — soru bankası ve inceleme akışı
+  'POST /api/questions/bulk',
+  'POST /api/questions/export',
+  'POST /api/questions/import/preview',
+  'GET /api/questions/:id/detail',
+  'GET /api/questions/:id/versions',
+  'POST /api/questions/:id/versions',
+  'GET /api/questions/:id/versions/compare',
+  'POST /api/questions/:id/duplicate',
+  'PUT /api/questions/:id/favorite',
+  'POST /api/questions/:id/soft-delete',
+  'POST /api/questions/:id/restore',
+  'POST /api/questions/:id/submit-review',
+  'POST /api/questions/:id/resubmit-review',
+  'POST /api/questions/:id/approve',
+  'POST /api/questions/:id/request-revision',
+  'POST /api/questions/:id/reject',
+  'POST /api/questions/:id/comments',
+  ...crudRoutes('/api/questions'),
 ];
 
 /** Ortak CRUD + yayın iş akışı uçları (mock `createCrudHandlers` ile aynı küme). */

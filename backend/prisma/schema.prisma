@@ -166,6 +166,8 @@ model Course {
   instructor User              @relation("CourseInstructor", fields: [instructorId], references: [id])
   outcomes   LearningOutcome[]
   contents   ContentItem[]
+  questions  Question[]
+  exams      Exam[]
 
   @@index([programId])
   @@map("courses")
@@ -313,4 +315,154 @@ model AuditEvent {
   @@index([actorId])
   @@index([targetType, targetId])
   @@map("audit_events")
+}
+
+/**
+ * ── 3. adım: soru bankası ───────────────────────────────────────────────
+ * İç içe cevap yapıları (seçenekler, eşleştirme, sıralama, ekler) frontend
+ * modeliyle aynı şekilde JSON olarak saklanır; doğrulama `validateAnswerShape`
+ * (ortak kod) ile uygulama katmanında yapılır.
+ */
+
+model Question {
+  id                        String    @id
+  code                      String
+  title                     String
+  /// Güvenli HTML alt kümesi — kaydedilmeden önce `sanitizeRichText` ile temizlenir.
+  stem                      String
+  type                      String
+  courseId                  String
+  outcomeIds                String[]
+  difficulty                String
+  level                     String
+  points                    Int
+  estimatedSolveTimeSeconds Int
+  options                   Json      @default("[]")
+  matchPairs                Json      @default("[]")
+  sequenceItems             Json      @default("[]")
+  expectedAnswer            String?
+  numericTolerance          Float?
+  explanation               String
+  attachments               Json      @default("[]")
+  tags                      String[]
+  state                     String
+  reviewStatus              String    @default("NONE")
+  rubricId                  String?
+  versionNumber             Int       @default(1)
+  pendingChangeNote         String?
+  publishedVersion          Int?
+  usageCount                Int       @default(0)
+  allowPartialCredit        Boolean   @default(false)
+  favoritedBy               String[]
+  publishedAt               DateTime?
+  archivedAt                DateTime?
+  /// Yumuşak silme (BR-36): kayıt korunur, listelerden düşer.
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @default(now())
+  version                   Int       @default(1)
+  createdBy                 String
+  updatedBy                 String
+
+  course   Course            @relation(fields: [courseId], references: [id])
+  versions QuestionVersion[]
+  comments QuestionComment[]
+
+  /// Kod benzersizliği yalnızca silinmemiş sorular arasındadır (uygulama katmanında).
+  @@index([code])
+  @@index([courseId])
+  @@map("questions")
+}
+
+/// Yayına alınan her sürümün değişmez kopyası (BR-03): geçmiş sınavlar bunu kullanır.
+model QuestionVersion {
+  id              String   @id
+  questionId      String
+  versionNumber   Int
+  snapshot        Json
+  changeNote      String
+  publishedBy     String
+  publishedByName String
+  publishedAt     DateTime
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, versionNumber])
+  @@map("question_versions")
+}
+
+model QuestionComment {
+  id         String   @id
+  questionId String
+  /// submitted | resubmitted | approved | revision_requested | rejected | comment
+  action     String
+  message    String
+  authorId   String
+  authorName String
+  authorRole String
+  createdAt  DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, createdAt])
+  @@map("question_comments")
+}
+
+/**
+ * Aşağıdaki iki tablo soru detayının OKUDUĞU veridir (kullanım ve istatistik).
+ * Uçları kendi adımlarında taşınır: sınav → 4. adım, madde analizi → 7. adım.
+ */
+
+model Exam {
+  id              String    @id
+  title           String
+  description     String
+  instructions    String
+  courseId        String
+  blueprintId     String?
+  cohortIds       String[]
+  durationMinutes Int
+  opensAt         DateTime
+  closesAt        DateTime
+  /// `ExamQuestionRef[]` — { questionId, questionVersionId, versionNumber, order, points }
+  questions       Json      @default("[]")
+  /// `ExamRules`
+  rules           Json
+  totalPoints     Int
+  state           String
+  publishedAt     DateTime?
+  archivedAt      DateTime?
+  attemptCount    Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  version         Int       @default(1)
+  createdBy       String
+  updatedBy       String
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@index([courseId])
+  @@map("exams")
+}
+
+model ItemAnalysis {
+  id                 String   @id
+  questionId         String
+  questionCode       String
+  questionStem       String
+  questionType       String
+  courseId           String
+  outcomeId          String
+  outcomeCode        String
+  declaredDifficulty String
+  sampleSize         Int
+  difficultyIndex    Float
+  discrimination     Float
+  averageTimeSeconds Float
+  distractors        Json     @default("[]")
+  flags              String[]
+  calculatedAt       DateTime
+
+  @@index([questionId])
+  @@map("item_analyses")
 }
