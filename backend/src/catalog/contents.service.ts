@@ -133,12 +133,15 @@ export class ContentsService {
             { key: 'thumbnailUrl', label: 'Kapak görseli' },
           ]),
 
-        /*
-         * Mock'taki "öğrenci ilerlemesi olan içerik silinemez" kuralı ilerleme
-         * kayıtları (6. adım) veritabanına taşınınca buraya eklenecek. Yalnızca
-         * taslak içerik silinebildiği ve öğrenciler taslağı hiç göremediği için
-         * taslakta ilerleme oluşamaz; kural şu an fiilen sağlanıyor.
-         */
+        // Öğrenci ilerlemesi olan içerik silinmez; geçmiş veri kopmasın diye arşivlenir.
+        assertDeletable: async (content) => {
+          const progressCount = await prisma.contentProgress.count({ where: { contentId: content.id } });
+          if (progressCount > 0) {
+            throw businessRule(`Bu içerikte ${progressCount} öğrenci ilerlemesi var. Silmek yerine arşivleyin.`, {
+              progressCount,
+            });
+          }
+        },
 
         assertPublishable: async (content) => {
           const outcome = await prisma.learningOutcome.findUnique({ where: { id: content.outcomeId } });

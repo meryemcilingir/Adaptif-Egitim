@@ -600,3 +600,46 @@ model Rubric {
 
   @@map("rubrics")
 }
+
+/**
+ * ── 6. adım: öğrenme yolu ve öneriler ───────────────────────────────────
+ * Öğrenme yolu ve öneriler SAKLANMAZ; istek anında bu tablolardan türetilir.
+ */
+
+model ContentProgress {
+  id                String    @id
+  contentId         String
+  studentId         String
+  /// not_started | in_progress | completed | locked
+  state             String
+  completionPercent Int
+  spentMinutes      Int
+  startedAt         DateTime?
+  completedAt       DateTime?
+  lastAccessedAt    DateTime?
+  scorePercent      Int?
+
+  @@unique([contentId, studentId])
+  @@index([studentId])
+  @@map("content_progress")
+}
+
+model MasteryScore {
+  id           String   @id
+  studentId    String
+  outcomeId    String
+  outcomeCode  String
+  outcomeTitle String
+  courseId     String
+  score        Float
+  band         String
+  confidence   Float
+  /// `MasteryInputs`
+  inputs       Json
+  trend        Float
+  calculatedAt DateTime
+
+  @@index([studentId])
+  @@index([outcomeId])
+  @@map("mastery_scores")
+}

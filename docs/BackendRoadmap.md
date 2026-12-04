@@ -33,8 +33,8 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 | 3 | **Soru bankası** ve inceleme akışı (versiyon, yorum, onay/red/revizyon) | `assessment/question*.ts` | ✅ Tamamlandı (2026-12-04) |
 | 4 | **Blueprint ve sınav** (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ✅ Tamamlandı (2026-12-04) |
 | 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ✅ Tamamlandı (2026-12-05) |
-| 6 | Öğrenme yolu ve öneriler | `learning/**` | ⏳ Sıradaki |
-| 7 | Analitik raporları ve paneller | `analytics/**`, `dashboard/**` | ⬜ |
+| 6 | **Öğrenme yolu ve öneriler** | `learning/**` | ✅ Tamamlandı (2026-12-05) |
+| 7 | Analitik raporları ve paneller | `analytics/**`, `dashboard/**` | ⏳ Sıradaki |
 | 8 | Yönetim: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ⬜ |
 | 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⬜ |
 
@@ -46,8 +46,8 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   formunda "ders bulunamadı") yeni kaydı tanımayabilir. İlgili modül taşınınca kendiliğinden düzelir.
 - **Sonraki adımlara bırakılan bütünlük kuralları** (ilgili tablo henüz backend'de yok):
   - ~~3. adımda: kazanım silinirken "bağlı soru varsa silinemez"~~ — 3. adımda eklendi.
-  - 6. adımda: içerik silinirken "öğrenci ilerlemesi varsa silinemez" kuralı (`ContentsService`).
-    Yalnızca taslak içerik silinebildiği ve öğrenci taslağı göremediği için şu an fiilen sağlanıyor.
+  - ~~6. adımda: içerik silinirken "öğrenci ilerlemesi varsa silinemez"~~ — 6. adımda eklendi.
+  Bu listede bekleyen kural kalmadı.
 - **Önden oluşturulan veri tabloları** (yalnızca OKUNUR; uçları kendi adımında taşınır):
   - `item_analyses` (3. adımda) — soru detayı istatistiği ve "sorunlu sorular" filtresi için → uçlar 7. adımda.
   - `attempts` (4. adımda) — sınav detayı istatistiği için → uçlar 5. adımda.
@@ -151,3 +151,20 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 - Doğrulama: 606/606 eşdeğerlik, frontend 487 test; uçtan uca oturum (başlat, autosave, sürüm çakışması,
   eşzamanlı kayıt, işaret, bağlantı, çift teslim) + değerlendirme (kapsam, sürüm, puanlama, açıklama)
   ve BR-03 senaryosu.
+
+### 6 — Öğrenme yolu ve öneriler
+- Uçlar: `learning/path`, `learning/recommendations`, `contents/:id/detail`, `contents/:id/progress` (PUT),
+  `contents/bulk`.
+- Tablolar: `content_progress` (içerik+öğrenci tekil), `mastery_scores`. Öğrenme yolu ve öneriler
+  saklanmaz; istek anında türetilir.
+- `learning-context.ts` ortak koda alındı; backend her istekte yalnızca O ÖĞRENCİNİN satırlarını
+  (grup dersleri, içerikleri, ilerlemesi, ustalık puanları, yaklaşan sınavlar) SQL ile çekip bu
+  derleyiciye verir. 7. adımda öğrenci paneli de aynı derleyiciyi kullanacak.
+- "İlerlemesi olan içerik silinemez" kuralı eklendi (2. adımdan kalan son kural).
+- **Düzeltilen açıklar (mock'ta vardı):**
+  - Öğrenci, kayıtlı olmadığı derslerin içeriklerine de ilerleme yazabiliyordu.
+  - İçerik toplu yayını "kazanımı yayında olmalı" kuralını atlıyor ve denetim kaydı yazmıyordu. Toplu
+    işlemler artık tekil işlemle aynı `CrudService` kurallarından geçer (yayın, silme, denetim, sayaçlar).
+- İlerleme süresi veritabanında atomik artırımla birikir (iki sekme birbirinin süresini ezmez).
+- Doğrulama: 672/672 eşdeğerlik (`generatedAt` saat alanı karşılaştırılmaz), frontend 487 test; uçtan uca
+  ilerleme (kapsam, birikim, tamamlama), silme kuralı, toplu işlem kuralları ve denetim kaydı.

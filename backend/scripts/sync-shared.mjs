@@ -38,6 +38,8 @@ const ENTRIES = [
   // 5. adım — oturum (doğru cevap ayıklama, BR-47) ve değerlendirme derleyicileri.
   'core/api/mock/handlers/session/session-context.ts',
   'core/api/mock/handlers/grading/grading-context.ts',
+  // 6. adım — öğrenciye özel adaptif veri derleyicisi (öğrenme yolu, öneriler, öğrenci paneli).
+  'core/api/mock/handlers/learning/learning-context.ts',
 ];
 
 /**

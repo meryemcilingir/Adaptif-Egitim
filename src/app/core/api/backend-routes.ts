@@ -81,6 +81,13 @@ export const REAL_BACKEND_ROUTES: readonly string[] = [
   'POST /api/attempts/:id/regrade',
   'POST /api/attempts/:id/resolve-conflict',
   'POST /api/attempts/:id/release',
+
+  // 6. adım — öğrenme yolu, öneriler, içerik detayı/ilerlemesi
+  'GET /api/learning/path',
+  'GET /api/learning/recommendations',
+  'GET /api/contents/:id/detail',
+  'PUT /api/contents/:id/progress',
+  'POST /api/contents/bulk',
 ];
 
 /** Ortak CRUD + yayın iş akışı uçları (mock `createCrudHandlers` ile aynı küme). */

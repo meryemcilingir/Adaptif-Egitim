@@ -73,6 +73,8 @@ async function main(): Promise<void> {
     prisma.questionVersion.deleteMany(),
     prisma.question.deleteMany(),
     prisma.itemAnalysis.deleteMany(),
+    prisma.contentProgress.deleteMany(),
+    prisma.masteryScore.deleteMany(),
     prisma.answerDraft.deleteMany(),
     prisma.examSession.deleteMany(),
     prisma.rubric.deleteMany(),
@@ -291,6 +293,25 @@ async function main(): Promise<void> {
       updatedAt: new Date(rubric.updatedAt),
     })),
   });
+
+  /* ── 6. adım: içerik ilerlemesi ve ustalık puanları ──────────────────── */
+
+  await prisma.contentProgress.createMany({
+    data: seed.contentProgress.map((progress) => ({
+      ...progress,
+      startedAt: toDate(progress.startedAt),
+      completedAt: toDate(progress.completedAt),
+      lastAccessedAt: toDate(progress.lastAccessedAt),
+    })),
+  });
+  await prisma.masteryScore.createMany({
+    data: seed.masteryScores.map((score) => ({
+      ...score,
+      inputs: json(score.inputs),
+      calculatedAt: new Date(score.calculatedAt),
+    })),
+  });
+  console.log(`Öğrenme: ${seed.contentProgress.length} ilerleme, ${seed.masteryScores.length} ustalık puanı.`);
 
   console.log(
     `Ölçme: ${seed.blueprints.length} blueprint, ${seed.attempts.length} deneme, ` +

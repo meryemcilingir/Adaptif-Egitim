@@ -13,11 +13,11 @@ describe('isRealBackendRoute', () => {
     expect(isRealBackendRoute('GET', '/api/contents?page=1&filter.type=video')).toBe(true);
   });
 
-  it('aynı önek altındaki henüz taşınmamış uçları mock\'ta bırakır', () => {
-    // İçerik detayı / ilerleme / toplu işlem öğrenme modülüdür (6. adım).
-    expect(isRealBackendRoute('GET', '/api/contents/cnt_001/detail')).toBe(false);
-    expect(isRealBackendRoute('PUT', '/api/contents/cnt_001/progress')).toBe(false);
-    expect(isRealBackendRoute('POST', '/api/contents/bulk')).toBe(false);
+  it('öğrenme uçlarını yönlendirir (aynı önek altındaki katalog uçlarıyla birlikte)', () => {
+    expect(isRealBackendRoute('GET', '/api/contents/cnt_001/detail')).toBe(true);
+    expect(isRealBackendRoute('PUT', '/api/contents/cnt_001/progress')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/contents/bulk')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/learning/path?courseId=crs_001')).toBe(true);
   });
 
   it('metot da eşleşmelidir', () => {
@@ -45,7 +45,7 @@ describe('isRealBackendRoute', () => {
   });
 
   it('taşınmamış modüller mock\'ta kalır', () => {
-    expect(isRealBackendRoute('GET', '/api/learning/path')).toBe(false);
-    expect(isRealBackendRoute('GET', '/api/contents/cnt_001/detail')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/analytics/overview')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/admin/users')).toBe(false);
   });
 });

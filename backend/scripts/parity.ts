@@ -80,6 +80,11 @@ const PATHS: readonly string[] = [
   '/api/grading/queue?page=1&size=10&sort=studentName,asc&filter.state=PENDING_MANUAL',
   '/api/grading/conflicts?page=1&size=50&sort=state,desc',
   '/api/my/exam-history',
+
+  // 6. adım — öğrenme
+  '/api/learning/path',
+  '/api/learning/recommendations',
+  '/api/learning/recommendations?limit=3',
 ];
 
 /** Seed'deki kimliklerden türetilen detay yolları (ilk birkaç kayıt). */
@@ -106,6 +111,10 @@ function detailPaths(seed: ReturnType<typeof buildSeed>): string[] {
     '/api/exams/yok/detail',
     ...pickAttempts(seed).flatMap((id) => [`/api/attempts/${id}`, `/api/attempts/${id}/detail`]),
     ...seed.exams.filter((exam) => exam.state === 'PUBLISHED').slice(0, 3).map((exam) => `/api/exams/${exam.id}/waiting-room`),
+    // Öğrencinin gördüğü yayındaki içerikler (kilitli ve açık örnekler) + başka öğrencinin yolu.
+    ...seed.contents.filter((content) => content.state === 'PUBLISHED').slice(0, 6).map((content) => `/api/contents/${content.id}/detail`),
+    `/api/learning/path?courseId=${seed.courses[0]!.id}`,
+    `/api/learning/path?studentId=${seed.users.find((user) => user.roles.includes('STUDENT'))!.id}`,
   ];
 }
 
@@ -306,7 +315,7 @@ function expectedDeviation(account: string, path: string, result: Result): Resul
 }
 
 /** Duvar saatine bağlı alanlar karşılaştırılmaz (iki taraf farklı milisaniyede cevaplar). */
-const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs']);
+const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs', 'generatedAt']);
 
 function normalize(result: Result): Result {
   return result.status === 404 && result.body === null
