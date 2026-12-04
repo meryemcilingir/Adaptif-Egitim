@@ -59,9 +59,180 @@ model User {
   updatedAt        DateTime  @updatedAt
   version          Int       @default(1)
 
-  loginEvents LoginEvent[]
+  loginEvents         LoginEvent[]
+  coordinatedPrograms Program[]     @relation("ProgramCoordinator")
+  taughtCourses       Course[]      @relation("CourseInstructor")
+  authoredContents    ContentItem[] @relation("ContentAuthor")
 
   @@map("users")
+}
+
+/**
+ * ── 2. adım: katalog ─────────────────────────────────────────────────────
+ * Alan adları frontend modelleriyle (`features/adaptive-learning/models`) aynıdır.
+ * Sayaç ve ad alanları (courseCount, instructorName…) mock'taki gibi saklanır ve
+ * her değişiklikten sonra `CatalogCounters` tarafından gerçek veriden yeniden hesaplanır.
+ * Durum (`state`) ve sınıflandırma alanları metindir; geçerli değerler frontend
+ * sabitlerinden (`PUBLISH_STATES`, `COURSE_LEVELS`…) doğrulanır.
+ */
+
+model Term {
+  id           String    @id
+  name         String
+  academicYear String
+  /// FALL | SPRING | SUMMER
+  semester     String
+  startDate    DateTime
+  endDate      DateTime
+  archivedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now())
+  version      Int       @default(1)
+
+  courses Course[]
+  cohorts Cohort[]
+
+  @@map("terms")
+}
+
+model Program {
+  id              String    @id
+  code            String    @unique
+  name            String
+  description     String
+  state           String
+  coordinatorId   String
+  coordinatorName String
+  courseCount     Int       @default(0)
+  outcomeCount    Int       @default(0)
+  studentCount    Int       @default(0)
+  publishedAt     DateTime?
+  archivedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  version         Int       @default(1)
+  createdBy       String
+  updatedBy       String
+
+  coordinator User     @relation("ProgramCoordinator", fields: [coordinatorId], references: [id])
+  courses     Course[]
+  cohorts     Cohort[]
+
+  @@map("programs")
+}
+
+model Cohort {
+  id         String   @id
+  name       String
+  programId  String
+  termId     String
+  /// Öğrenci kimlikleri — kayıt (enrollment) tablosu ileride gerekirse ayrılır.
+  studentIds String[]
+
+  program Program @relation(fields: [programId], references: [id])
+  term    Term    @relation(fields: [termId], references: [id])
+
+  @@map("cohorts")
+}
+
+model Course {
+  id                     String    @id
+  code                   String    @unique
+  name                   String
+  description            String
+  programId              String
+  termId                 String
+  instructorId           String
+  instructorName         String
+  cohortIds              String[]
+  category               String
+  level                  String
+  estimatedDurationHours Int
+  state                  String
+  outcomeCount           Int       @default(0)
+  contentCount           Int       @default(0)
+  enrolledCount          Int       @default(0)
+  publishedAt            DateTime?
+  archivedAt             DateTime?
+  color                  String
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @default(now())
+  version                Int       @default(1)
+  createdBy              String
+  updatedBy              String
+
+  program    Program           @relation(fields: [programId], references: [id])
+  term       Term              @relation(fields: [termId], references: [id])
+  instructor User              @relation("CourseInstructor", fields: [instructorId], references: [id])
+  outcomes   LearningOutcome[]
+  contents   ContentItem[]
+
+  @@index([programId])
+  @@map("courses")
+}
+
+model LearningOutcome {
+  id                       String    @id
+  code                     String    @unique
+  title                    String
+  description              String
+  courseId                 String
+  level                    String
+  difficulty               String
+  estimatedDurationMinutes Int
+  tags                     String[]
+  /// Önkoşul kimlikleri, sırası korunur. Döngü kontrolü (BR-01) uygulama katmanındadır.
+  prerequisiteIds          String[]
+  state                    String
+  weight                   Int       @default(1)
+  questionCount            Int       @default(0)
+  contentCount             Int       @default(0)
+  publishedAt              DateTime?
+  archivedAt               DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @default(now())
+  version                  Int       @default(1)
+  createdBy                String
+  updatedBy                String
+
+  course   Course        @relation(fields: [courseId], references: [id])
+  contents ContentItem[]
+
+  @@index([courseId])
+  @@map("outcomes")
+}
+
+model ContentItem {
+  id                       String    @id
+  title                    String
+  description              String
+  thumbnailUrl             String?
+  type                     String
+  courseId                 String
+  outcomeId                String
+  difficulty               String
+  level                    String
+  estimatedDurationMinutes Int
+  tags                     String[]
+  state                    String
+  authorId                 String
+  authorName               String
+  resourceUrl              String?
+  publishedAt              DateTime?
+  archivedAt               DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @default(now())
+  version                  Int       @default(1)
+  createdBy                String
+  updatedBy                String
+
+  course  Course          @relation(fields: [courseId], references: [id])
+  outcome LearningOutcome @relation(fields: [outcomeId], references: [id])
+  author  User            @relation("ContentAuthor", fields: [authorId], references: [id])
+
+  @@index([courseId])
+  @@index([outcomeId])
+  @@map("contents")
 }
 
 model RoleDefinition {
@@ -74,7 +245,7 @@ model RoleDefinition {
   system      Boolean
   archivedAt  DateTime?
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  updatedAt   DateTime  @default(now())
   version     Int       @default(1)
 
   @@map("role_definitions")

@@ -4,6 +4,7 @@ import { APP_FILTER } from '@nestjs/core';
 
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 import { ApiExceptionFilter } from './common/errors/api-exception.filter.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SystemModule } from './system/system.module.js';
@@ -15,6 +16,7 @@ import { SystemModule } from './system/system.module.js';
     SystemModule,
     AuditModule,
     AuthModule,
+    CatalogModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })

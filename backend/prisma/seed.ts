@@ -22,6 +22,13 @@ const prisma = new PrismaClient({
 
 const toDate = (value: string | null | undefined): Date | null => (value ? new Date(value) : null);
 
+interface PublishableDates {
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly publishedAt: string | null;
+  readonly archivedAt: string | null;
+}
+
 async function main(): Promise<void> {
   console.log('Seed verisi üretiliyor (frontend buildSeed)...');
   const seed = buildSeed();
@@ -38,7 +45,14 @@ async function main(): Promise<void> {
   };
 
   console.log('Eski kayıtlar siliniyor...');
+  // Yabancı anahtar sırası: önce bağımlı tablolar.
   await prisma.$transaction([
+    prisma.contentItem.deleteMany(),
+    prisma.learningOutcome.deleteMany(),
+    prisma.course.deleteMany(),
+    prisma.cohort.deleteMany(),
+    prisma.program.deleteMany(),
+    prisma.term.deleteMany(),
     prisma.auditEvent.deleteMany(),
     prisma.loginEvent.deleteMany(),
     prisma.user.deleteMany(),
@@ -109,9 +123,50 @@ async function main(): Promise<void> {
     })),
   });
 
+  /* ── 2. adım: katalog ─────────────────────────────────────────────── */
+
+  const publishable = <T extends PublishableDates>(item: T) => ({
+    ...item,
+    createdAt: new Date(item.createdAt),
+    updatedAt: new Date(item.updatedAt),
+    publishedAt: toDate(item.publishedAt),
+    archivedAt: toDate(item.archivedAt),
+  });
+
+  await prisma.term.createMany({
+    data: seed.terms.map((term) => ({
+      ...term,
+      startDate: new Date(term.startDate),
+      endDate: new Date(term.endDate),
+      archivedAt: toDate(term.archivedAt),
+      createdAt: new Date(term.createdAt),
+      updatedAt: new Date(term.updatedAt),
+    })),
+  });
+
+  await prisma.program.createMany({ data: seed.programs.map(publishable) });
+  await prisma.cohort.createMany({
+    data: seed.cohorts.map((cohort) => ({ ...cohort, studentIds: [...cohort.studentIds] })),
+  });
+  await prisma.course.createMany({
+    data: seed.courses.map((course) => ({ ...publishable(course), cohortIds: [...course.cohortIds] })),
+  });
+  await prisma.learningOutcome.createMany({
+    data: seed.outcomes.map((outcome) => ({
+      ...publishable(outcome),
+      tags: [...outcome.tags],
+      prerequisiteIds: [...outcome.prerequisiteIds],
+    })),
+  });
+  await prisma.contentItem.createMany({
+    data: seed.contents.map((content) => ({ ...publishable(content), tags: [...content.tags] })),
+  });
+
   console.log(
     `Tamam: ${seed.users.length} kullanıcı, ${seed.roleDefinitions.length} rol, ` +
-      `${seed.loginEvents.length} giriş kaydı, ${seed.auditEvents.length} denetim kaydı.`,
+      `${seed.loginEvents.length} giriş kaydı, ${seed.auditEvents.length} denetim kaydı, ` +
+      `${seed.programs.length} program, ${seed.courses.length} ders, ` +
+      `${seed.outcomes.length} kazanım, ${seed.contents.length} içerik.`,
   );
 }
 

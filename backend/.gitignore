@@ -4,3 +4,5 @@
 .env
 /src/generated
 *.tsbuildinfo
+# Frontend'den üretilen ortak kod (npm run sync:shared)
+/src/shared

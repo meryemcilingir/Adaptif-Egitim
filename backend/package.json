@@ -4,18 +4,24 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync:shared": "node scripts/sync-shared.mjs",
+    "prebuild": "npm run sync:shared",
     "build": "nest build",
+    "prestart": "npm run sync:shared",
     "start": "nest start",
+    "prestart:dev": "npm run sync:shared",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/src/main.js",
+    "pretest": "npm run sync:shared",
     "test": "vitest run",
     "test:watch": "vitest",
+    "typecheck": "npm run sync:shared && tsc --noEmit",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:generate": "prisma generate",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate && node scripts/sync-shared.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

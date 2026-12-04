@@ -1,0 +1,31 @@
+import { isRealBackendRoute } from './backend-routes';
+
+describe('isRealBackendRoute', () => {
+  it('taşınmış uçları backend\'e yönlendirir', () => {
+    expect(isRealBackendRoute('POST', '/api/auth/login')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/courses')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/courses/crs_001')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/outcomes/out_001/transition')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/outcomes/graph')).toBe(true);
+  });
+
+  it('sorgu dizesini yok sayar', () => {
+    expect(isRealBackendRoute('GET', '/api/contents?page=1&filter.type=video')).toBe(true);
+  });
+
+  it('aynı önek altındaki henüz taşınmamış uçları mock\'ta bırakır', () => {
+    // İçerik detayı / ilerleme / toplu işlem öğrenme modülüdür (6. adım).
+    expect(isRealBackendRoute('GET', '/api/contents/cnt_001/detail')).toBe(false);
+    expect(isRealBackendRoute('PUT', '/api/contents/cnt_001/progress')).toBe(false);
+    expect(isRealBackendRoute('POST', '/api/contents/bulk')).toBe(false);
+  });
+
+  it('metot da eşleşmelidir', () => {
+    expect(isRealBackendRoute('PATCH', '/api/courses/crs_001')).toBe(false);
+  });
+
+  it('taşınmamış modüller mock\'ta kalır', () => {
+    expect(isRealBackendRoute('GET', '/api/questions')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/exams/exm_001')).toBe(false);
+  });
+});

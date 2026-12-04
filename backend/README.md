@@ -31,6 +31,8 @@ Demo girişi: herhangi bir demo hesabı, parola `demo1234`.
 | `npm run db:migrate` | Şema değişikliğinden migration üretir ve uygular |
 | `npm run db:seed` | Veritabanını SİLİP demo verisiyle yeniden doldurur |
 | `npm run db:studio` | Prisma Studio (veritabanı tarayıcısı) |
+| `npm run sync:shared` | Frontend'in saf iş kurallarını `src/shared/`'a aktarır (build/test öncesi otomatik) |
+| `npx tsx scripts/parity.ts` | Eşdeğerlik testi: aynı istekler mock'a ve backend'e gider, cevaplar karşılaştırılır (backend açık ve seed taze olmalı) |
 
 ## Yapı
 
@@ -40,8 +42,13 @@ src/
 ├── users/       kullanıcı erişimi
 ├── system/      sistem ayarları, rol tanımları
 ├── audit/       denetim kaydı yazıcısı
-├── common/      hata sözleşmesi ({ code, message, details, fieldErrors }) ve filtre
-└── prisma/      veritabanı istemcisi
+├── catalog/     program, ders, kazanım (önkoşul grafiği), içerik, referans listeleri
+├── common/      hata sözleşmesi ve filtre; crud/ → ortak CRUD + yayın akışı
+├── prisma/      veritabanı istemcisi
+└── shared/      ÜRETİLİR (git'e girmez): frontend'den aktarılan saf kod — elle düzenlenmez
+scripts/
+├── sync-shared.mjs  frontend → src/shared aktarımı
+└── parity.ts        mock ↔ backend eşdeğerlik testi
 prisma/
 ├── schema.prisma
 └── seed.ts      frontend `buildSeed()` → veritabanı

@@ -1,4 +1,4 @@
-import { ApiException } from '../common/errors/api-exception.js';
+import { HttpError } from '../common/errors/api-exception.js';
 import { AuthService } from './auth.service.js';
 import { createCaller } from './caller.js';
 import {
@@ -35,10 +35,10 @@ async function expectApiError(promise: Promise<unknown>, status: number, message
     () => null,
     (caught: unknown) => caught,
   );
-  expect(error).toBeInstanceOf(ApiException);
-  expect((error as ApiException).getStatus()).toBe(status);
-  if (message) expect((error as ApiException).message).toBe(message);
-  return error as ApiException;
+  expect(error).toBeInstanceOf(HttpError);
+  expect((error as HttpError).status).toBe(status);
+  if (message) expect((error as HttpError).message).toBe(message);
+  return error as HttpError;
 }
 
 describe('AuthService.login', () => {

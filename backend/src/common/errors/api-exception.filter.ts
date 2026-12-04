@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { ApiErrorBody, ApiErrorCode, ApiException } from './api-exception.js';
+import { ApiErrorCode, HttpError } from './api-exception.js';
 
 const STATUS_CODES: Readonly<Record<number, ApiErrorCode>> = {
   400: 'VALIDATION',
@@ -19,6 +19,13 @@ const STATUS_CODES: Readonly<Record<number, ApiErrorCode>> = {
   422: 'BUSINESS_RULE',
   429: 'RATE_LIMITED',
 };
+
+interface ErrorBody {
+  readonly code: ApiErrorCode;
+  readonly message: string;
+  readonly details: Readonly<Record<string, unknown>>;
+  readonly fieldErrors: readonly unknown[];
+}
 
 /**
  * Bütün hataları frontend sözleşmesine çevirir.
@@ -33,12 +40,16 @@ export class ApiExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
     const { status, body } = this.toBody(exception);
+    if (status === HttpStatus.NO_CONTENT) {
+      response.status(status).end();
+      return;
+    }
     response.status(status).json(body);
   }
 
-  private toBody(exception: unknown): { status: number; body: ApiErrorBody } {
-    if (exception instanceof ApiException) {
-      return { status: exception.getStatus(), body: exception.toBody() };
+  private toBody(exception: unknown): { status: number; body: ErrorBody } {
+    if (exception instanceof HttpError) {
+      return { status: exception.status, body: exception.toBody() as unknown as ErrorBody };
     }
 
     if (exception instanceof HttpException) {

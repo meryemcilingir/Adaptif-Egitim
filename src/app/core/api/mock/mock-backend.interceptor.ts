@@ -51,7 +51,7 @@ export const mockBackendInterceptor: HttpInterceptorFn = (request, next) => {
   if (
     !config.settings().enabled ||
     !request.url.startsWith(API_PREFIX) ||
-    isRealBackendRoute(request.url)
+    isRealBackendRoute(request.method, request.url)
   ) {
     return next(request);
   }

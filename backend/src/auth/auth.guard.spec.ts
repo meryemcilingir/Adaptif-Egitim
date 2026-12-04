@@ -1,7 +1,7 @@
 import { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { ApiException } from '../common/errors/api-exception.js';
+import { HttpError } from '../common/errors/api-exception.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthenticatedRequest } from './caller.js';
 import { IS_PUBLIC, PermissionRequirement, REQUIRED_PERMISSIONS } from './decorators.js';
@@ -43,12 +43,12 @@ const bearer = (role: 'INSTRUCTOR' | 'ASSESSMENT_SPECIALIST' = 'INSTRUCTOR', use
 describe('AuthGuard', () => {
   it('korumalı uçta jeton yoksa 401', async () => {
     const { result } = await setup().run({});
-    expect((result as ApiException).getStatus()).toBe(401);
+    expect((result as HttpError).status).toBe(401);
   });
 
   it('eski mock jetonunu (imzasız) kabul etmez', async () => {
     const { result } = await setup().run({ Authorization: 'Bearer mock.usr_001.PLATFORM_ADMIN' });
-    expect((result as ApiException).getStatus()).toBe(401);
+    expect((result as HttpError).status).toBe(401);
   });
 
   it('geçerli jetonla kullanıcıyı ve izinlerini çözer', async () => {
@@ -68,13 +68,13 @@ describe('AuthGuard', () => {
 
   it('askıya alınan hesabın jetonu anında geçersizleşir', async () => {
     const { result } = await setup({}, makeUser({ state: 'SUSPENDED' })).run(bearer());
-    expect((result as ApiException).getStatus()).toBe(401);
+    expect((result as HttpError).status).toBe(401);
   });
 
   it('gerekli izin yoksa 403 ve izin adı', async () => {
     const { result } = await setup({ permissions: { mode: 'all', permissions: ['admin:manage'] } }).run(bearer());
-    expect((result as ApiException).getStatus()).toBe(403);
-    expect((result as ApiException).details).toEqual({ permission: 'admin:manage' });
+    expect((result as HttpError).status).toBe(403);
+    expect((result as HttpError).details).toEqual({ permission: 'admin:manage' });
   });
 
   it('"any" modunda izinlerden biri yeterli', async () => {
