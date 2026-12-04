@@ -40,7 +40,30 @@ const ENTRIES = [
   'core/api/mock/handlers/grading/grading-context.ts',
   // 6. adım — öğrenciye özel adaptif veri derleyicisi (öğrenme yolu, öneriler, öğrenci paneli).
   'core/api/mock/handlers/learning/learning-context.ts',
+  // 7. adım — analitik raporları ve rol panelleri (salt okunur hesaplama; bkz. analytics/).
+  'core/api/mock/handlers/analytics.handlers.ts',
+  'core/api/mock/handlers/analytics',
+  'core/api/mock/handlers/dashboard',
 ];
+
+/**
+ * Yalnızca TİP olarak kullanılan paketler için taslak modüller. `mock-router` ve
+ * `mock-auth` Angular'dan yalnızca `HttpRequest` tipini alır; sunucuda bu tipin
+ * kullanılan kısmı (başlık okuma) yeterlidir.
+ */
+const PACKAGE_STUBS = {
+  '@angular/common/http': {
+    path: '_stubs/angular-common-http.ts',
+    content: `/** Angular \`HttpRequest\` tipinin sunucuda kullanılan kısmı. */
+export interface HttpRequest<T> {
+  readonly method: string;
+  readonly url: string;
+  readonly body: T | null;
+  readonly headers: { get(name: string): string | null };
+}
+`,
+  },
+};
 
 /**
  * Yerine taslak yazılan dosyalar. `FakeDb` Angular servisidir; mock derleyicileri
@@ -141,6 +164,16 @@ while (queue.length > 0) {
   const source = readFileSync(file, 'utf8');
 
   const rewritten = source.replace(IMPORT_PATTERN, (match, prefix, quote, specifier) => {
+    const packageStub = PACKAGE_STUBS[specifier];
+    if (packageStub) {
+      // Taslak, `src/shared/` altında sanal bir dosya olarak yazılır.
+      const stubFile = join(frontendApp, packageStub.path);
+      visited.set(stubFile, packageStub.content);
+      let next = toPosix(relative(dirname(file), stubFile)).replace(/\.ts$/, '.js');
+      if (!next.startsWith('.')) next = `./${next}`;
+      return `${prefix}${quote}${next}${quote}`;
+    }
+
     if (!specifier.startsWith('.')) {
       throw new Error(
         `'${relative(frontendApp, file)}' bir paket import ediyor ('${specifier}'). ` +

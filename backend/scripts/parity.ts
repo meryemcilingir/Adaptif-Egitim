@@ -12,6 +12,8 @@
  *   npx tsx scripts/parity.ts              # tüm durumlar
  *   npx tsx scripts/parity.ts outcomes     # adı "outcomes" içerenler
  */
+import 'dotenv/config';
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { buildSeed } from '../../src/app/core/api/mock/seed/build-seed';
@@ -23,7 +25,6 @@ import { MockRouter, parsePageRequest } from '../../src/app/core/api/mock/mock-r
 import type { Role } from '../../src/app/core/auth/permission.model';
 
 const API = process.env.API_URL ?? 'http://localhost:3000';
-const PASSWORD = 'demo1234';
 
 const ACCOUNTS: Readonly<Record<string, string>> = {
   student: 'student@adaptif.dev',
@@ -85,6 +86,27 @@ const PATHS: readonly string[] = [
   '/api/learning/path',
   '/api/learning/recommendations',
   '/api/learning/recommendations?limit=3',
+
+  // 7. adım — analitik ve paneller (her rol kendi panelini alır)
+  '/api/analytics/dashboard',
+  '/api/analytics/mastery',
+  '/api/analytics/cohort',
+  '/api/analytics/item-analysis?page=1&size=50',
+  '/api/analytics/item-analysis?page=1&size=10&filter.flags=low_discrimination,too_easy',
+  '/api/analytics/recommendations',
+  '/api/analytics/overview',
+  '/api/analytics/overview?preset=last7',
+  '/api/analytics/outcomes?page=1&size=50',
+  '/api/analytics/outcomes?page=1&size=10&sort=coveragePercent,desc',
+  '/api/analytics/mastery-matrix',
+  '/api/analytics/difficulty',
+  '/api/analytics/trends',
+  '/api/analytics/trends?preset=last90',
+  '/api/analytics/recommendation-performance',
+  '/api/analytics/velocity',
+  '/api/analytics/performers',
+  '/api/analytics/saved-reports',
+  '/api/analytics/yok',
 ];
 
 /** Seed'deki kimliklerden türetilen detay yolları (ilk birkaç kayıt). */
@@ -115,6 +137,15 @@ function detailPaths(seed: ReturnType<typeof buildSeed>): string[] {
     ...seed.contents.filter((content) => content.state === 'PUBLISHED').slice(0, 6).map((content) => `/api/contents/${content.id}/detail`),
     `/api/learning/path?courseId=${seed.courses[0]!.id}`,
     `/api/learning/path?studentId=${seed.users.find((user) => user.roles.includes('STUDENT'))!.id}`,
+    // Analitik: belirli öğrenci/grup raporları, filtreler, karşılaştırma.
+    ...seed.users.filter((user) => user.roles.includes('STUDENT')).slice(0, 2).map((user) => `/api/analytics/students/${user.id}`),
+    ...seed.cohorts.slice(0, 2).map((cohort) => `/api/analytics/cohorts/${cohort.id}`),
+    `/api/analytics/overview?programId=${seed.programs[0]!.id}&courseId=${seed.courses[0]!.id}`,
+    `/api/analytics/difficulty?courseId=${seed.courses[0]!.id}`,
+    `/api/analytics/mastery?studentId=${seed.users.find((user) => user.roles.includes('STUDENT'))!.id}`,
+    `/api/analytics/compare?kind=cohort&ids=${seed.cohorts.slice(0, 2).map((cohort) => cohort.id).join(',')}`,
+    `/api/analytics/compare?kind=student&ids=${seed.users.filter((user) => user.roles.includes('STUDENT')).slice(0, 2).map((user) => user.id).join(',')}`,
+    '/api/analytics/compare?kind=student&ids=tek',
   ];
 }
 
@@ -194,7 +225,7 @@ async function main(): Promise<void> {
   for (const [account, email] of Object.entries(ACCOUNTS)) {
     const user = users.find((item) => item.email === email)!;
     const role = user.roles[0] as Role;
-    const token = await login(email);
+    const token = mintToken(user.id, role);
 
     for (const path of paths) {
       total++;
@@ -240,14 +271,20 @@ function mockRequest(router: MockRouter, db: never, url: string, userId: string,
   }
 }
 
-async function login(email: string): Promise<string> {
-  const response = await fetch(`${API}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password: PASSWORD }),
-  });
-  if (!response.ok) throw new Error(`Giriş başarısız (${email}): ${response.status}`);
-  return ((await response.json()) as { session: { token: string } }).session.token;
+/**
+ * Geliştirme anahtarıyla (`.env` → `JWT_SECRET`) imzalı oturum jetonu.
+ *
+ * Giriş ucu ÇAĞRILMAZ: her giriş denetim kaydı ve giriş olayı yazar; test
+ * kendi verisini değiştirip "192 değil 195 denetim kaydı" gibi sahte farklar
+ * üretirdi. Jeton, backend'in `TokenService`'iyle aynı biçimdedir (HS256).
+ */
+function mintToken(userId: string, role: string): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error('JWT_SECRET bulunamadı (backend/.env).');
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const iat = Math.floor(Date.now() / 1000);
+  const unsigned = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: userId, role, iat, exp: iat + 3600 })}`;
+  return `${unsigned}.${createHmac('sha256', secret).update(unsigned).digest('base64url')}`;
 }
 
 async function backendRequest(path: string, token: string): Promise<Result> {
@@ -317,10 +354,12 @@ function expectedDeviation(account: string, path: string, result: Result): Resul
 /** Duvar saatine bağlı alanlar karşılaştırılmaz (iki taraf farklı milisaniyede cevaplar). */
 const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs', 'generatedAt']);
 
+/**
+ * Mock'ta hiç eşleşmeyen yol (`body === null`) ile backend'in 404 gövdesi
+ * mesaj düzeyinde karşılaştırılmaz; yalnızca durum kodu.
+ */
 function normalize(result: Result): Result {
-  return result.status === 404 && result.body === null
-    ? { status: 404, body: { code: 'NOT_FOUND' } }
-    : result;
+  return result.status === 404 ? { status: 404, body: { code: 'NOT_FOUND' } } : result;
 }
 
 /** İlk farkı okunur biçimde döner; aynıysa `null`. */

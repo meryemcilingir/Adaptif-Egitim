@@ -73,6 +73,10 @@ async function main(): Promise<void> {
     prisma.questionVersion.deleteMany(),
     prisma.question.deleteMany(),
     prisma.itemAnalysis.deleteMany(),
+    prisma.notificationCampaign.deleteMany(),
+    prisma.recommendation.deleteMany(),
+    prisma.savedReport.deleteMany(),
+    prisma.notification.deleteMany(),
     prisma.contentProgress.deleteMany(),
     prisma.masteryScore.deleteMany(),
     prisma.answerDraft.deleteMany(),
@@ -312,6 +316,41 @@ async function main(): Promise<void> {
     })),
   });
   console.log(`Öğrenme: ${seed.contentProgress.length} ilerleme, ${seed.masteryScores.length} ustalık puanı.`);
+
+  /* ── 7. adım: öneri geçmişi, kayıtlı raporlar, bildirimler ──────────── */
+
+  await prisma.recommendation.createMany({
+    data: seed.recommendations.map((item) => ({
+      ...item,
+      reasons: json(item.reasons),
+      generatedAt: new Date(item.generatedAt),
+    })),
+  });
+  await prisma.savedReport.createMany({
+    data: seed.savedReports.map((report) => ({
+      ...report,
+      filters: json(report.filters),
+      widgets: json(report.widgets),
+      schedule: report.schedule ? json(report.schedule) : undefined,
+      createdAt: new Date(report.createdAt),
+      updatedAt: new Date(report.updatedAt),
+    })),
+  });
+  await prisma.notification.createMany({
+    data: seed.notifications.map((item) => ({ ...item, createdAt: new Date(item.createdAt) })),
+  });
+  await prisma.notificationCampaign.createMany({
+    data: seed.notificationCampaigns.map((campaign) => ({
+      ...campaign,
+      scheduledFor: toDate(campaign.scheduledFor),
+      sentAt: toDate(campaign.sentAt),
+      createdAt: new Date(campaign.createdAt),
+      updatedAt: new Date(campaign.updatedAt),
+    })),
+  });
+  console.log(
+    `Analitik: ${seed.recommendations.length} öneri, ${seed.savedReports.length} rapor, ${seed.notifications.length} bildirim.`,
+  );
 
   console.log(
     `Ölçme: ${seed.blueprints.length} blueprint, ${seed.attempts.length} deneme, ` +

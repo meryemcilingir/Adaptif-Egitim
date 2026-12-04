@@ -86,8 +86,8 @@ export class LearningService {
       this.outcomes.all(),
       this.prisma.course.findUnique({ where: { id: content.courseId }, select: { code: true, name: true } }),
       this.contents.all({ outcomeId: content.outcomeId, state: 'PUBLISHED', NOT: { id: content.id } }),
-      isStudent ? this.prisma.contentProgress.findMany({ where: { studentId: caller.userId } }) : [],
-      isStudent ? this.prisma.masteryScore.findMany({ where: { studentId: caller.userId }, orderBy: { id: 'asc' } }) : [],
+      isStudent ? this.prisma.contentProgress.findMany({ where: { studentId: caller.userId }, orderBy: { seq: 'asc' } }) : [],
+      isStudent ? this.prisma.masteryScore.findMany({ where: { studentId: caller.userId }, orderBy: { seq: 'asc' } }) : [],
     ]);
     const outcomeById = new Map(outcomes.map((outcome) => [outcome.id, outcome]));
     const outcome = outcomeById.get(content.outcomeId);
@@ -279,8 +279,8 @@ export class LearningService {
     const [outcomes, contents, progress, mastery, exams] = await Promise.all([
       this.outcomes.all({ courseId: { in: courseIds } }),
       this.contents.all({ courseId: { in: courseIds } }),
-      this.prisma.contentProgress.findMany({ where: { studentId }, orderBy: { id: 'asc' } }),
-      this.prisma.masteryScore.findMany({ where: { studentId }, orderBy: { id: 'asc' } }),
+      this.prisma.contentProgress.findMany({ where: { studentId }, orderBy: { seq: 'asc' } }),
+      this.prisma.masteryScore.findMany({ where: { studentId }, orderBy: { seq: 'asc' } }),
       this.exams.all({ courseId: { in: courseIds } }),
     ]);
 
@@ -297,7 +297,7 @@ export class LearningService {
   }
 }
 
-function toProgress(row: ProgressRow): ContentProgress {
+function toProgress({ seq: _seq, ...row }: ProgressRow): ContentProgress {
   const iso = (value: Date | null) => (value ? value.toISOString() : null);
   return {
     ...row,
@@ -308,7 +308,7 @@ function toProgress(row: ProgressRow): ContentProgress {
   };
 }
 
-function toMastery(row: MasteryRow): MasteryScore {
+function toMastery({ seq: _seq, ...row }: MasteryRow): MasteryScore {
   return {
     ...row,
     band: row.band as MasteryScore['band'],

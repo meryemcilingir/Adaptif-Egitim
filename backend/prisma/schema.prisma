@@ -283,6 +283,8 @@ model SystemSettings {
 
 model LoginEvent {
   id        String   @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq       Int      @unique @default(autoincrement())
   userId    String
   at        DateTime
   ipAddress String
@@ -297,6 +299,8 @@ model LoginEvent {
 
 model AuditEvent {
   id            String   @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq           Int      @unique @default(autoincrement())
   action        String
   actorId       String
   actorName     String
@@ -608,6 +612,8 @@ model Rubric {
 
 model ContentProgress {
   id                String    @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq               Int       @unique @default(autoincrement())
   contentId         String
   studentId         String
   /// not_started | in_progress | completed | locked
@@ -626,6 +632,8 @@ model ContentProgress {
 
 model MasteryScore {
   id           String   @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq          Int      @unique @default(autoincrement())
   studentId    String
   outcomeId    String
   outcomeCode  String
@@ -642,4 +650,89 @@ model MasteryScore {
   @@index([studentId])
   @@index([outcomeId])
   @@map("mastery_scores")
+}
+
+/**
+ * ── 7. adım: analitik ve paneller ───────────────────────────────────────
+ */
+
+/// Öneri motorunun geçmiş çıktıları — öneri performansı raporu bunları okur.
+/// (Öğrencinin canlı önerileri saklanmaz; istek anında üretilir, bkz. 6. adım.)
+model Recommendation {
+  id               String   @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq              Int      @unique @default(autoincrement())
+  studentId        String
+  kind             String
+  targetId         String
+  targetTitle      String
+  contentType      String?
+  courseId         String
+  courseCode       String
+  outcomeId        String
+  outcomeCode      String
+  priority         Float
+  estimatedMinutes Int
+  /// `RecommendationReason[]`
+  reasons          Json     @default("[]")
+  generatedAt      DateTime
+
+  @@index([studentId])
+  @@map("recommendations")
+}
+
+/// Kullanıcının kaydettiği rapor tanımları (kişiseldir).
+model SavedReport {
+  id          String   @id
+  name        String
+  description String
+  ownerId     String
+  filters     Json     @default("{}")
+  widgets     Json     @default("[]")
+  schedule    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([ownerId])
+  @@map("saved_reports")
+}
+
+/// Bildirimler — panellerin okuduğu veri. Uçları 8. adımda taşınır.
+model Notification {
+  id        String   @id
+  /// Ekleme sırası: listelerin temel sırası (kimlikler sıralı değil). API cevabına girmez.
+  seq       Int      @unique @default(autoincrement())
+  userId    String
+  kind      String
+  title     String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// Bildirim kampanyaları — yönetici panelinin okuduğu veri. Uçları 8. adımda taşınır.
+model NotificationCampaign {
+  id             String    @id
+  title          String
+  body           String
+  kind           String
+  audience       String
+  audienceValue  String?
+  audienceLabel  String
+  state          String
+  recipientCount Int?
+  scheduledFor   DateTime?
+  sentAt         DateTime?
+  createdBy      String
+  createdByName  String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now())
+  version        Int       @default(1)
+  deliveryNote   String
+
+  @@map("notification_campaigns")
 }

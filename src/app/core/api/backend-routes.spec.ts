@@ -44,8 +44,14 @@ describe('isRealBackendRoute', () => {
     expect(isRealBackendRoute('POST', '/api/attempts/att_001/release')).toBe(true);
   });
 
+  it('analitik uçlarını yönlendirir', () => {
+    expect(isRealBackendRoute('GET', '/api/analytics/dashboard')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/analytics/students/usr_001?preset=last30')).toBe(true);
+    expect(isRealBackendRoute('DELETE', '/api/analytics/saved-reports/rpt_001')).toBe(true);
+  });
+
   it('taşınmamış modüller mock\'ta kalır', () => {
-    expect(isRealBackendRoute('GET', '/api/analytics/overview')).toBe(false);
     expect(isRealBackendRoute('GET', '/api/admin/users')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/notifications')).toBe(false);
   });
 });

@@ -88,6 +88,28 @@ export const REAL_BACKEND_ROUTES: readonly string[] = [
   'GET /api/contents/:id/detail',
   'PUT /api/contents/:id/progress',
   'POST /api/contents/bulk',
+
+  // 7. adım — analitik raporları ve rol panelleri
+  'GET /api/analytics/dashboard',
+  'GET /api/analytics/mastery',
+  'GET /api/analytics/cohort',
+  'GET /api/analytics/item-analysis',
+  'GET /api/analytics/recommendations',
+  'GET /api/analytics/overview',
+  'GET /api/analytics/students/:id',
+  'GET /api/analytics/cohorts/:id',
+  'GET /api/analytics/outcomes',
+  'GET /api/analytics/mastery-matrix',
+  'GET /api/analytics/difficulty',
+  'GET /api/analytics/trends',
+  'GET /api/analytics/recommendation-performance',
+  'GET /api/analytics/velocity',
+  'GET /api/analytics/performers',
+  'GET /api/analytics/compare',
+  'GET /api/analytics/saved-reports',
+  'POST /api/analytics/saved-reports',
+  'PUT /api/analytics/saved-reports/:id',
+  'DELETE /api/analytics/saved-reports/:id',
 ];
 
 /** Ortak CRUD + yayın iş akışı uçları (mock `createCrudHandlers` ile aynı küme). */

@@ -34,8 +34,8 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 | 4 | **Blueprint ve sınav** (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ✅ Tamamlandı (2026-12-04) |
 | 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ✅ Tamamlandı (2026-12-05) |
 | 6 | **Öğrenme yolu ve öneriler** | `learning/**` | ✅ Tamamlandı (2026-12-05) |
-| 7 | Analitik raporları ve paneller | `analytics/**`, `dashboard/**` | ⏳ Sıradaki |
-| 8 | Yönetim: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ⬜ |
+| 7 | **Analitik raporları ve paneller** | `analytics/**`, `dashboard/**` | ✅ Tamamlandı (2026-12-05) |
+| 8 | Yönetim: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ⏳ Sıradaki |
 | 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⬜ |
 
 ## Geçiş dönemi kısıtları (bilinçli)
@@ -49,9 +49,12 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   - ~~6. adımda: içerik silinirken "öğrenci ilerlemesi varsa silinemez"~~ — 6. adımda eklendi.
   Bu listede bekleyen kural kalmadı.
 - **Önden oluşturulan veri tabloları** (yalnızca OKUNUR; uçları kendi adımında taşınır):
-  - `item_analyses` (3. adımda) — soru detayı istatistiği ve "sorunlu sorular" filtresi için → uçlar 7. adımda.
-  - `attempts` (4. adımda) — sınav detayı istatistiği için → uçlar 5. adımda.
-  - (`exams` de 3. adımda oluşturulmuştu; uçları 4. adımda taşındı.)
+  - `notifications`, `notification_campaigns` (7. adımda) — paneller okur → uçlar 8. adımda.
+  - (Önceki önden tablolar — `exams`, `attempts`, `item_analyses` — uçlarıyla birlikte tamamlandı.)
+- **Ekleme sırası (`seq`):** `content_progress`, `mastery_scores`, `recommendations`, `login_events`,
+  `audit_events`, `notifications` tablolarında kimlikler seed sırasıyla aynı sıralanmaz (`prg_1000` <
+  `prg_101`). Mock bu kayıtları ekleme sırasıyla işler; sıraya bağlı sonuçlar (ilk 10 kazanım, trend
+  yüzdeleri) değişmesin diye temel sıra `seq` sütunudur. `seq` hiçbir API cevabına girmez.
 - **Seed saati:** Seed birkaç sınavı "şu an açık" olsun diye gerçek saate göre üretir. Kullanılan
   saat `backend/.seed-clock` dosyasına yazılır; eşdeğerlik testi mock verisini aynı saatle üretir.
 
@@ -168,3 +171,27 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 - İlerleme süresi veritabanında atomik artırımla birikir (iki sekme birbirinin süresini ezmez).
 - Doğrulama: 672/672 eşdeğerlik (`generatedAt` saat alanı karşılaştırılmaz), frontend 487 test; uçtan uca
   ilerleme (kapsam, birikim, tamamlama), silme kuralı, toplu işlem kuralları ve denetim kaydı.
+
+### 7 — Analitik raporları ve paneller
+- Uçlar: `analytics/dashboard` (her rolün paneli), `mastery`, `cohort`, `item-analysis`, `recommendations`,
+  `overview`, `students/:id`, `cohorts/:id`, `outcomes`, `mastery-matrix`, `difficulty`, `trends`,
+  `recommendation-performance`, `velocity`, `performers`, `compare`; `saved-reports` (liste/oluştur/güncelle/sil).
+- Tablolar: `recommendations` (öneri geçmişi), `saved_reports`; panellerin okuduğu `notifications`,
+  `notification_campaigns` (uçları 8. adımda).
+- **Yöntem:** Rapor ve panel hesapları (~5.500 satır) frontend mock'undan ortak kod olarak gelir ve
+  backend'de AYNEN çalışır (`analytics/analytics.service.ts`). `mock-auth` ve `mock-router` da ortak
+  koda alındı; Angular'dan yalnızca tip olarak alınan `HttpRequest` için taslak modül yazılır
+  (`sync-shared` → `PACKAGE_STUBS`). Her rapor kendi izin, veri kapsamı ve küçük grup gizliliği
+  (BR-17) kontrolünü yapar; Nest guard'ı ayrıca oturumu zorunlu kılar.
+- Veri `AnalyticsDataset`'ten gelir: ilgili tablolar okunur (parola özeti ASLA girmez) ve raporlara
+  bellek-içi veritabanı olarak verilir. Bir sayfa açılırken gelen istekler 5 sn'lik pencerede aynı
+  kümeyi paylaşır (`ANALYTICS_DATASET_TTL_MS`).
+- **Teknik borç (bilinçli):** Yöntem veri boyutuyla doğrusal büyür. Ölçüm (yaklaşık 13 bin satır):
+  küme yükleme ~620 ms (soğuk), sonraki istekler 30–50 ms. Yüz binlerce deneme/ilerleme kaydında
+  raporlar SQL toplamlarına (materialized view) taşınmalıdır; o zaman rapor başına yalnızca gereken
+  özet satırları okunur. Sözleşme (URL'ler ve cevap biçimleri) değişmez.
+- Kayıtlı raporlar doğrudan Nest ile yazıldı; başkasının raporu "bulunamadı" döner.
+- Eşdeğerlik testi artık giriş ucunu çağırmaz, jetonu geliştirme anahtarıyla üretir (giriş denetim
+  kaydı yazıp veriyi değiştiriyordu).
+- Doğrulama: 846/846 eşdeğerlik (6 rol × panel ve 16 rapor, filtrelerle), frontend 488 test; uçtan uca
+  yetki (öğrenci/eğitmen kısıtları) ve kayıtlı rapor akışı.
