@@ -1,0 +1,18 @@
+# İmaj bağlamına girmez: bağımlılıklar imaj içinde kurulur, üretilen dosyalar yeniden üretilir.
+.git
+.angular
+.claude
+.vscode
+node_modules
+dist
+coverage
+**/*.spec.ts
+
+backend/node_modules
+backend/dist
+backend/src/generated
+backend/src/shared
+backend/.env
+backend/.seed-clock
+
+.env

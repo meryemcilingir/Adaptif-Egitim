@@ -11,11 +11,10 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 
 ## Geçiş yöntemi
 
-- **Yönlendirme:** `src/app/core/api/backend-routes.ts → REAL_BACKEND_ROUTES` listesindeki uçlar
-  (metot + yol deseni, ör. `GET /api/courses/:id`) mock'a uğramadan gerçek backend'e gider
-  (`proxy.conf.json` → `http://localhost:3000`). Önek değil tek tek uç listelenir: aynı önek
-  altında farklı adımlara ait uçlar var (`/api/contents/:id` katalog, `/api/contents/:id/detail`
-  öğrenme). Liste tüm `/api`'yi kapsadığında `mockBackendInterceptor` ve `FakeDb` kaldırılır.
+- **Yönlendirme (geçiş dönemi, 1–8. adımlar):** `backend-routes.ts` listesindeki uçlar (metot + yol
+  deseni) mock'a uğramadan backend'e gidiyordu. 9. adımda tüm uçlar taşınmış olduğu için liste,
+  `mockBackendInterceptor` ve `FakeDb` başlatması uygulamadan KALDIRILDI. Uygulama artık yalnızca
+  gerçek backend'le konuşur (geliştirmede `proxy.conf.json`, Docker'da nginx).
 - **Ortak kod:** `backend/scripts/sync-shared.mjs` frontend'in saf iş kurallarını, modellerini,
   izin matrisini, sorgu motorunu, alan doğrulayıcısını ve hata sınıfını `backend/src/shared/`
   altına aktarır (git'e girmez, her build/test öncesi yeniden üretilir). Kural ve mesajlar
@@ -36,7 +35,7 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 | 6 | **Öğrenme yolu ve öneriler** | `learning/**` | ✅ Tamamlandı (2026-12-05) |
 | 7 | **Analitik raporları ve paneller** | `analytics/**`, `dashboard/**` | ✅ Tamamlandı (2026-12-05) |
 | 8 | **Yönetim**: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ✅ Tamamlandı (2026-12-05) |
-| 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⏳ Sıradaki |
+| 9 | **Son**: mock'un uygulamadan kaldırılması, docker-compose ile tam kurulum (dosya depolama ve yayına alma: bkz. not 9) | — | ✅ Tamamlandı (2026-12-05) |
 
 ## Geçiş dönemi kısıtları (bilinçli)
 
@@ -221,3 +220,35 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 - Doğrulama: 984/984 eşdeğerlik (arama kapsam düzeltmesi testte modellendi), frontend 489 test; uçtan uca
   34 kontrol (kullanıcı yaşam döngüsü, parola, yönetici kilidi, roller, ayarlar, dönemler, kampanya
   gönderimi, bildirimler, denetim kaydı).
+
+### 9 — Mock'un kaldırılması ve tam kurulum
+- **Frontend:** `mockBackendInterceptor`, `FakeDb` başlatması, IndexedDB deposu ve geçiş dönemi
+  yönlendirme listesi uygulamadan kaldırıldı. Üretim paketinde mock kodu yoktur (derleme çıktısında
+  doğrulandı). Açılışta yalnızca oturum sunucuda doğrulanır.
+- **`core/api/mock` klasörü neden duruyor?** Uygulamada çalışmaz; ama (1) backend'in ortak kod kaynağıdır
+  (`sync-shared`: iş kuralları, rapor/panel hesapları, sorgu motoru, doğrulayıcı), (2) demo verisi
+  oradan üretilir (seed), (3) eşdeğerlik testi onu referans alır. İleride bu kod nötr bir
+  `packages/shared` klasörüne taşınabilir; davranış değişmez.
+- **Ağ simülasyonu:** Şartnamedeki yavaş servis / hata / çevrimdışı senaryoları için geliştirici
+  paneli (`/dev-tools`) artık gerçek backend önünde çalışan `networkSimulationInterceptor`'ı yönetir
+  (varsayılan KAPALI, yalnızca o tarayıcıyı etkiler). Başlıktaki çevrimdışı uyarısı tarayıcının gerçek
+  bağlantı durumunu da izler. "Demo veriyi sıfırla" düğmesi kaldırıldı (gerçek veritabanını tarayıcıdan
+  silmek tehlikeli); yerine `npm run db:seed` / `docker compose --profile seed run --rm seed`.
+- **Docker:** kökte `docker-compose.yml` → `db` (PostgreSQL, dışarıya kapalı), `api` (açılışta
+  `prisma migrate deploy`, sağlık kontrolü), `web` (Angular + nginx; `/api`'yi API'ye iletir),
+  isteğe bağlı `seed` profili. Temel imajlar Google aynasından (Docker Hub bu ağda erişilemiyor).
+- **Üretim sertleştirmesi:** zayıf/varsayılan `JWT_SECRET` ile API açılmaz; `TRUST_PROXY` yalnızca özel
+  ağdaki vekile güvenir (sahte `X-Forwarded-For` yok sayılır — doğrulandı); `x-powered-by` kapalı;
+  nginx güvenlik başlıkları her yanıtta (nginx'in `add_header` kalıtım tuzağı `security-headers.conf`
+  ile aşıldı); veritabanı parolası ve JWT anahtarı zorunlu `.env` değişkenleri.
+- **Bilinçli olarak YAPILMADI:**
+  - **Dosya depolama:** Frontend'de dosya yükleme ekranı YOK; içerik ve ekler URL olarak girilir.
+    Depolama eklemek yeni bir özelliktir (yükleme ucu + S3/MinIO + arayüz); kullanıcı kararı bekliyor.
+  - **Yayına alma (deploy):** hangi platforma/hesaba yapılacağı kullanıcı kararıdır. Docker imajları
+    herhangi bir Docker çalıştıran sunucuya (VPS, Render, Railway, Fly.io…) olduğu gibi gider.
+- **Bilinen sınırlar:** API imajı ~900 MB (seed ve migration araçları için geliştirme bağımlılıkları
+  içinde); ayrı ince bir çalışma imajı + ayrı seed imajı ile küçültülebilir. Analitik raporlar için
+  7. adımdaki ölçeklenme notu geçerlidir.
+- Doğrulama: frontend 484 test, backend 43 test, 984/984 eşdeğerlik; Docker'daki tam sistemde nginx
+  üzerinden 4 uçtan uca senaryo (soru inceleme, sınav oluşturma, sınav oturumu + notlandırma, yönetim)
+  ve güvenlik başlığı / SPA / sahte IP / kapalı veritabanı kontrolleri.

@@ -14,7 +14,7 @@ soru bankası kalite analizleri ve öğrenme analitiği sunan, **rol tabanlı, A
 tabanlı kurumsal SaaS yönetim paneli.
 
 **Proje adı:** Adaptif Eğitim, Sınav ve Öğrenme Analitiği Platformu
-**Tip:** Angular frontend + NestJS backend (`backend/`). Backend'e geçiş adım adım sürüyor; taşınmamış uçlar hâlâ Mock API + Fake DB ile simüle edilir. Bkz. `docs/BackendRoadmap.md`.
+**Tip:** Angular frontend + NestJS backend (`backend/`, PostgreSQL + Prisma). Uygulama yalnızca gerçek backend'le konuşur. Bkz. `docs/BackendRoadmap.md`.
 **Teslim:** Staj projesi — production kalitesinde kod bekleniyor.
 
 ---
@@ -23,7 +23,7 @@ tabanlı kurumsal SaaS yönetim paneli.
 
 | # | Kısıt |
 |---|-------|
-| 1 | **Geçiş dönemi.** `core/api/backend-routes.ts` listesindeki uçlar gerçek backend'e (`backend/`), kalanlar `core/api/mock` altındaki Mock API + `FakeDb`'ye gider. Component asla `FakeDb`'ye doğrudan dokunmaz. Taşıma sırası `docs/BackendRoadmap.md`'dedir ve değiştirilmez. |
+| 1 | **Gerçek backend.** Tüm `/api` istekleri NestJS backend'e gider. `core/api/mock` uygulamada ÇALIŞMAZ; yalnızca backend'in ortak kod kaynağı (`sync-shared`), demo verisi (seed) ve eşdeğerlik testi için durur. Oradaki saf iş kuralı / rapor kodunu değiştirmek backend'i de değiştirir — `backend` klasöründe `npm test` ve eşdeğerlik testi çalıştırılır. |
 | 2 | **Gerçek AI yok.** Öneri motoru *açıklanabilir kural tabanlı* çalışır; her öneri "neden önerildi" gerekçesi üretir. |
 | 3 | **UI katmanı veri kaynağını bilmez.** Page → Facade → Repository → ApiClient zinciri kırılmaz. |
 | 4 | **State yalnızca Signals** ile yönetilir. NgRx/Akita yok. Async akışlarda RxJS operatörleri kullanılır. |
@@ -59,7 +59,7 @@ tabanlı kurumsal SaaS yönetim paneli.
 ```
 src/app/
 ├── core/            → Uygulama genelinde TEK örnek (singleton) altyapı
-│   ├── api/         → HTTP client, interceptor'lar, hata eşleme, Mock API + FakeDb
+│   ├── api/         → HTTP client, interceptor'lar, hata eşleme, ağ simülasyonu (mock/ = backend ortak kod kaynağı + seed)
 │   ├── auth/        → session, rol, izin, guard'lar, veri kapsamı
 │   ├── state/       → global signal store'lar (UI state, event bus, toast)
 │   ├── storage/     → localStorage / IndexedDB adapter, offline outbox kuyruğu
@@ -202,7 +202,7 @@ Detaylı izin matrisi: `PROJECT_RULES.md → İzin Matrisi`.
 1. `ROADMAP.md`'de faz/görev var mı? Yoksa ekle.
 2. `models/` → tip tanımla (entity + dto + filter).
 3. `domain/` → saf iş kuralı fonksiyonu + **unit test**.
-4. Mock: `core/api/mock/seed/` → veri, `.../handlers/` → endpoint handler.
+4. Backend: `backend/src/` → Prisma şeması + servis + controller (izin `@RequirePermissions`, kapsam `isWithinScope`); demo verisi gerekiyorsa `core/api/mock/seed/` + `backend/prisma/seed.ts`.
 5. `data-access/` → repository (HTTP) + facade (orkestrasyon).
 6. `state/` → signal store + computed selector.
 7. `pages/` → smart component; sadece facade'e bağlanır.
@@ -271,7 +271,7 @@ Program → Ders → Kazanım hiyerarşisi ortak bir altyapı üzerine kuruludur
 
 | Katman | Ortak parça | Varlığa özgü olan |
 |--------|-------------|-------------------|
-| Mock API | `createCrudHandlers` fabrikası | doğrulama, kapsam, bütünlük kuralları |
+| Backend | `CrudService` + `createCrudController` (`backend/src/common/crud`) | doğrulama, kapsam, bütünlük kuralları |
 | HTTP | `CrudRepository` | yalnızca `endpoints` |
 | State | `CrudEngine` (+ `EntityStore`) | — |
 | Facade | `CatalogFacade` | kazanımda önkoşul/grafik ek davranışı |

@@ -1,14 +1,15 @@
 # Adaptif Eğitim — Backend
 
-NestJS 12 + PostgreSQL 17 + Prisma 7. Frontend'in mock API'sini adım adım gerçek
-sunucuya taşır. İlerleme ve sıra: [`docs/BackendRoadmap.md`](../docs/BackendRoadmap.md).
+NestJS 12 + PostgreSQL 17 + Prisma 7. Uygulamanın tüm API'si (158 uç). Mock API'den nasıl
+taşındığı ve mimari kararlar: [`docs/BackendRoadmap.md`](../docs/BackendRoadmap.md).
+Tüm sistemi Docker'la çalıştırmak için kök dizindeki README'ye bakın.
 
 ## İlk kurulum
 
 ```bash
 cd backend
-npm install
-cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+cp .env.example .env          # ÖNCE: kurulumdaki `prisma generate` DATABASE_URL ister
+npm install                   #       (Windows PowerShell: Copy-Item .env.example .env)
 docker compose up -d          # PostgreSQL (localhost:5432)
 npm run db:migrate            # tabloları oluşturur
 npm run db:seed               # frontend'in demo verisini yükler
@@ -16,8 +17,10 @@ npm run start:dev             # http://localhost:3000/api
 ```
 
 Ardından proje kökünde `npm start`: Angular dev sunucusu `/api` isteklerini
-`proxy.conf.json` ile backend'e iletir. Taşınmış uçlar
-(`src/app/core/api/backend-routes.ts`) backend'e, kalanlar hâlâ mock'a gider.
+`proxy.conf.json` ile backend'e iletir.
+
+Üretimde API, zayıf `JWT_SECRET` (32 karakterden kısa ya da varsayılan) ile **açılmaz**.
+Ters vekil arkasında `TRUST_PROXY` ayarlanır (Docker'da `uniquelocal`).
 
 Demo girişi: herhangi bir demo hesabı, parola `demo1234`.
 

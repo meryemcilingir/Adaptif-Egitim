@@ -263,13 +263,43 @@ src/
 
 # 🛠️ Kullanılan Teknolojiler
 
-- Angular
-- TypeScript
-- Angular Material
-- RxJS
-- SCSS
-- Mock Data
+- **Frontend:** Angular 21 (standalone, zoneless, Signals), TypeScript, RxJS, SCSS
+- **Backend:** NestJS 12, PostgreSQL 17, Prisma 7 (`backend/`)
+- **Kimlik doğrulama:** JWT + bcrypt, rol/izin/veri kapsamı sunucuda denetlenir
+- **Çalıştırma:** Docker Compose (PostgreSQL + API + nginx)
 - Feature Based Architecture
+
+---
+
+# ▶️ Çalıştırma
+
+## Tek komutla (Docker)
+
+```bash
+cp .env.example .env                              # POSTGRES_PASSWORD ve JWT_SECRET'ı doldurun
+docker compose up -d --build                      # http://localhost:8080
+docker compose --profile seed run --rm seed       # demo verisini yükler (var olan veriyi siler)
+```
+
+`JWT_SECRET` için: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
+Zayıf ya da boş anahtarla API açılmaz.
+
+## Geliştirme ortamı
+
+```bash
+cd backend && cp .env.example .env && npm install   # .env önce: kurulum DATABASE_URL ister
+docker compose up -d                  # yalnızca PostgreSQL (backend/docker-compose.yml)
+npm run db:migrate && npm run db:seed
+npm run start:dev                     # API: http://localhost:3000/api
+
+cd .. && npm install && npm start     # Uygulama: http://localhost:4200 (/api → proxy → backend)
+```
+
+Demo hesaplarının hepsinin parolası `demo1234` (ör. `student@adaptif.dev`, `instructor@adaptif.dev`,
+`specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`, `admin@adaptif.dev`).
+
+Backend ayrıntıları: [`backend/README.md`](backend/README.md) · Taşıma süreci ve mimari kararlar:
+[`docs/BackendRoadmap.md`](docs/BackendRoadmap.md).
 
 ---
 
