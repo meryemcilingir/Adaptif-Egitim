@@ -50,8 +50,17 @@ describe('isRealBackendRoute', () => {
     expect(isRealBackendRoute('DELETE', '/api/analytics/saved-reports/rpt_001')).toBe(true);
   });
 
-  it('taşınmamış modüller mock\'ta kalır', () => {
-    expect(isRealBackendRoute('GET', '/api/admin/users')).toBe(false);
-    expect(isRealBackendRoute('GET', '/api/notifications')).toBe(false);
+  it('yönetim uçlarını yönlendirir', () => {
+    expect(isRealBackendRoute('POST', '/api/users/usr_001/reset-password')).toBe(true);
+    expect(isRealBackendRoute('PUT', '/api/admin/settings')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/notifications/ntf_1/read')).toBe(true);
+  });
+
+  it('mock\'taki HER uç backend\'e taşınmıştır (9. adımın ön koşulu)', async () => {
+    const { MOCK_HANDLERS } = await import('./mock/handlers/handler-registry');
+    const missing = MOCK_HANDLERS.filter(
+      (handler) => !isRealBackendRoute(handler.method, handler.path.replace(/:([a-zA-Z]+)/g, 'x_$1')),
+    ).map((handler) => `${handler.method} ${handler.path}`);
+    expect(missing).toEqual([]);
   });
 });

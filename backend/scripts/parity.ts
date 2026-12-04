@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { buildSeed } from '../../src/app/core/api/mock/seed/build-seed';
 import { Collection } from '../../src/app/core/api/mock/db/collection';
 import { MOCK_HANDLERS } from '../../src/app/core/api/mock/handlers/handler-registry';
-import { resolveCaller } from '../../src/app/core/api/mock/mock-auth';
+import { isWithinScope, resolveCaller } from '../../src/app/core/api/mock/mock-auth';
 import { MockHttpError } from '../../src/app/core/api/mock/mock-errors';
 import { MockRouter, parsePageRequest } from '../../src/app/core/api/mock/mock-router';
 import type { Role } from '../../src/app/core/auth/permission.model';
@@ -107,6 +107,24 @@ const PATHS: readonly string[] = [
   '/api/analytics/performers',
   '/api/analytics/saved-reports',
   '/api/analytics/yok',
+
+  // 8. adım — yönetim (yalnızca yönetici yetkili; diğer roller 403 almalı), bildirim, denetim
+  '/api/users?page=1&size=50',
+  '/api/users?page=1&size=10&search=ozturk&filter.role=STUDENT&sort=email,desc',
+  '/api/users?page=1&size=25&filter.state=INVITED,SUSPENDED',
+  '/api/admin/roles',
+  '/api/admin/terms',
+  '/api/admin/settings',
+  '/api/admin/notification-campaigns?page=1&size=25',
+  '/api/admin/overview',
+  '/api/admin/health',
+  '/api/admin/search?q=veri',
+  '/api/admin/search?q=a',
+  '/api/notifications',
+  '/api/audit-events?page=1&size=50',
+  '/api/audit-events?page=1&size=10&filter.module=course,question&filter.result=success',
+  '/api/audit-events/timeline?limit=30',
+  '/api/audit-events/timeline?limit=10&module=exam',
 ];
 
 /** Seed'deki kimliklerden türetilen detay yolları (ilk birkaç kayıt). */
@@ -146,6 +164,8 @@ function detailPaths(seed: ReturnType<typeof buildSeed>): string[] {
     `/api/analytics/compare?kind=cohort&ids=${seed.cohorts.slice(0, 2).map((cohort) => cohort.id).join(',')}`,
     `/api/analytics/compare?kind=student&ids=${seed.users.filter((user) => user.roles.includes('STUDENT')).slice(0, 2).map((user) => user.id).join(',')}`,
     '/api/analytics/compare?kind=student&ids=tek',
+    ...seed.users.slice(0, 3).flatMap((user) => [`/api/users/${user.id}`, `/api/users/${user.id}/detail`]),
+    '/api/users/yok',
   ];
 }
 
@@ -254,14 +274,15 @@ function mockRequest(router: MockRouter, db: never, url: string, userId: string,
   if (!matched) return { status: 404, body: null };
 
   try {
+    const caller = resolveCaller(request, db);
     const response = matched.handler.handle({
-      db,
+      db: path === '/api/admin/search' && caller ? scopedSearchDb(db, caller) : db,
       request,
       params: matched.params,
       query,
       page: parsePageRequest(query),
       body: null,
-      caller: resolveCaller(request, db),
+      caller,
       now: Date.now(),
     }) as Result;
     return { status: response.status, body: response.body };
@@ -351,8 +372,39 @@ function expectedDeviation(account: string, path: string, result: Result): Resul
   return { ...result, body: redactAttempt(body) };
 }
 
+/**
+ * BİLİNÇLİ fark — genel arama: mock sınav ve soru sonuçlarını kapsam dışında da
+ * döndürüyordu (eğitmen başka derslerin soru metinlerini görebiliyordu). Backend
+ * bu iki koleksiyonu kullanıcının kapsamına daraltır; mock'a da AYNI daraltılmış
+ * veri verilir ve sonucun birebir aynı olduğu doğrulanır.
+ */
+function scopedSearchDb(db: never, caller: NonNullable<ReturnType<typeof resolveCaller>>): never {
+  const source = db as { collection(name: string): { all(): readonly Record<string, unknown>[] } };
+  const narrowed = new Map<string, Collection<never>>([
+    [
+      'exams',
+      new Collection(
+        'exams',
+        source.collection('exams').all().filter((exam) =>
+          isWithinScope(caller, { courseId: exam['courseId'] as string, cohortIds: exam['cohortIds'] as string[] }),
+        ) as never[],
+        () => {},
+      ),
+    ],
+    [
+      'questions',
+      new Collection(
+        'questions',
+        source.collection('questions').all().filter((question) => isWithinScope(caller, { courseId: question['courseId'] as string })) as never[],
+        () => {},
+      ),
+    ],
+  ]);
+  return { collection: (name: string) => narrowed.get(name) ?? source.collection(name) } as never;
+}
+
 /** Duvar saatine bağlı alanlar karşılaştırılmaz (iki taraf farklı milisaniyede cevaplar). */
-const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs', 'generatedAt']);
+const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs', 'generatedAt', 'checkedAt']);
 
 /**
  * Mock'ta hiç eşleşmeyen yol (`body === null`) ile backend'in 404 gövdesi

@@ -44,6 +44,10 @@ const ENTRIES = [
   'core/api/mock/handlers/analytics.handlers.ts',
   'core/api/mock/handlers/analytics',
   'core/api/mock/handlers/dashboard',
+  // 8. adım — yalnızca SALT OKUNUR yönetim derleyicileri (genel bakış, sağlık, arama).
+  // Yazma yapan yönetim uçları backend'de doğrudan yazılır (admin/).
+  'core/api/mock/handlers/admin/admin-overview.handlers.ts',
+  'core/api/mock/handlers/admin/search.handlers.ts',
 ];
 
 /**

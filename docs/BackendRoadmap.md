@@ -35,8 +35,8 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 | 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ✅ Tamamlandı (2026-12-05) |
 | 6 | **Öğrenme yolu ve öneriler** | `learning/**` | ✅ Tamamlandı (2026-12-05) |
 | 7 | **Analitik raporları ve paneller** | `analytics/**`, `dashboard/**` | ✅ Tamamlandı (2026-12-05) |
-| 8 | Yönetim: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ⏳ Sıradaki |
-| 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⬜ |
+| 8 | **Yönetim**: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ✅ Tamamlandı (2026-12-05) |
+| 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⏳ Sıradaki |
 
 ## Geçiş dönemi kısıtları (bilinçli)
 
@@ -195,3 +195,29 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   kaydı yazıp veriyi değiştiriyordu).
 - Doğrulama: 846/846 eşdeğerlik (6 rol × panel ve 16 rapor, filtrelerle), frontend 488 test; uçtan uca
   yetki (öğrenci/eğitmen kısıtları) ve kayıtlı rapor akışı.
+
+### 8 — Yönetim
+- Uçlar: `users` (liste/detay/oluştur/güncelle/sil, askıya al/etkinleştir/arşivle/geri al, parola sıfırla,
+  kilit aç); `admin/roles`, `admin/terms`, `admin/settings`, `admin/notification-campaigns` (+ önizleme,
+  gönder); `admin/overview`, `admin/health`, `admin/search`; `notifications` (akış, okundu); `audit-events`
+  (liste, zaman çizelgesi, istemci olayı).
+- Yazma uçları backend'de DOĞRUDAN yazıldı (güvenlik açısından en hassas bölüm). Saf kurallar ortak koddan:
+  rol doğrulama/kilitli izinler, dönem kuralları, ayar doğrulama, parola politikası, bildirim hedefleme.
+  Salt okunur genel bakış, sağlık ve arama 7. adımdaki gibi ortak kodla, veri kümesi üzerinde çalışır.
+- **Düzeltilen açıklar (mock'ta vardı):**
+  - Geçici parola `Math.random` ile tahmin edilebilir kalıpta üretilip DÜZ METİN saklanıyordu. Artık
+    kriptografik rastgele, en az 12 karakter; yalnızca bcrypt özeti saklanır, parola bir kez yanıtta döner.
+  - "Son platform yöneticisi" kuralı rol düzenlemede uygulanmıyordu (tek yönetici kendi rolünü kaldırıp
+    sistemi kilitleyebilirdi). Ayrıca kişi kendi yönetici rolünü kaldıramaz.
+  - Kalıcı silme bağlı kayıtları (ders, içerik, program, deneme) denetlemiyordu; artık reddedip arşivlemeyi önerir.
+  - Ayarlarda tip denetimi yoktu (`"true"` metni boolean alana yazılırdı).
+  - Kampanyaya eşzamanlı iki "gönder" bildirimi iki kez gönderirdi; artık tek işlem + koşullu güncelleme.
+  - `POST /audit-events` her kullanıcıya açıktı: sahte denetim kaydı yazılabiliyordu. Artık yalnızca
+    istemcinin gerçekten ürettiği `permission.denied` kabul edilir; aktör/zaman/IP sunucudan, `success=false`.
+  - Genel arama sınav ve soru sonuçlarını kapsam dışında da döndürüyordu (eğitmen başka derslerin soru
+    metinlerini görebiliyordu); artık kapsama daraltılır.
+- `AnalyticsDataset` analitik modülünden dışa aktarılır; yönetim aynı kümeyi (aynı önbelleği) kullanır.
+- **Mock'taki tüm uçlar taşındı** — frontend testi (`backend-routes.spec.ts`) bunu doğrular.
+- Doğrulama: 984/984 eşdeğerlik (arama kapsam düzeltmesi testte modellendi), frontend 489 test; uçtan uca
+  34 kontrol (kullanıcı yaşam döngüsü, parola, yönetici kilidi, roller, ayarlar, dönemler, kampanya
+  gönderimi, bildirimler, denetim kaydı).

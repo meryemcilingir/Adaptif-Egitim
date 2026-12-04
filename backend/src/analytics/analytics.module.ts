@@ -53,5 +53,6 @@ export class AnalyticsController {
 @Module({
   controllers: [SavedReportsController, AnalyticsController],
   providers: [AnalyticsService, AnalyticsDataset],
+  exports: [AnalyticsDataset],
 })
 export class AnalyticsModule {}
