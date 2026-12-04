@@ -14,7 +14,7 @@ soru bankası kalite analizleri ve öğrenme analitiği sunan, **rol tabanlı, A
 tabanlı kurumsal SaaS yönetim paneli.
 
 **Proje adı:** Adaptif Eğitim, Sınav ve Öğrenme Analitiği Platformu
-**Tip:** Frontend-only (gerçek backend yok, Mock API + Fake DB ile simüle edilir)
+**Tip:** Angular frontend + NestJS backend (`backend/`). Backend'e geçiş adım adım sürüyor; taşınmamış uçlar hâlâ Mock API + Fake DB ile simüle edilir. Bkz. `docs/BackendRoadmap.md`.
 **Teslim:** Staj projesi — production kalitesinde kod bekleniyor.
 
 ---
@@ -23,7 +23,7 @@ tabanlı kurumsal SaaS yönetim paneli.
 
 | # | Kısıt |
 |---|-------|
-| 1 | **Backend yok.** Tüm veri `core/api/mock` altındaki Mock API + `FakeDb` üzerinden gelir. Component asla `FakeDb`'ye doğrudan dokunmaz. |
+| 1 | **Geçiş dönemi.** `core/api/backend-routes.ts` listesindeki uçlar gerçek backend'e (`backend/`), kalanlar `core/api/mock` altındaki Mock API + `FakeDb`'ye gider. Component asla `FakeDb`'ye doğrudan dokunmaz. Taşıma sırası `docs/BackendRoadmap.md`'dedir ve değiştirilmez. |
 | 2 | **Gerçek AI yok.** Öneri motoru *açıklanabilir kural tabanlı* çalışır; her öneri "neden önerildi" gerekçesi üretir. |
 | 3 | **UI katmanı veri kaynağını bilmez.** Page → Facade → Repository → ApiClient zinciri kırılmaz. |
 | 4 | **State yalnızca Signals** ile yönetilir. NgRx/Akita yok. Async akışlarda RxJS operatörleri kullanılır. |

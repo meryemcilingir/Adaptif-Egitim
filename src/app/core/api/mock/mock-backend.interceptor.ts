@@ -9,6 +9,7 @@ import { inject } from '@angular/core';
 import { defer, delay, from, of, switchMap, throwError } from 'rxjs';
 
 import { API_PREFIX } from '../api-endpoints';
+import { isRealBackendRoute } from '../backend-routes';
 import { FakeDb } from './db/fake-db';
 import { resolveCaller } from './mock-auth';
 import { MockConfig } from './mock-config';
@@ -47,7 +48,11 @@ export const mockBackendInterceptor: HttpInterceptorFn = (request, next) => {
   const config = inject(MockConfig);
   const db = inject(FakeDb);
 
-  if (!config.settings().enabled || !request.url.startsWith(API_PREFIX)) {
+  if (
+    !config.settings().enabled ||
+    !request.url.startsWith(API_PREFIX) ||
+    isRealBackendRoute(request.url)
+  ) {
     return next(request);
   }
 

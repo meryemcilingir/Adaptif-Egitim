@@ -1,0 +1,145 @@
+// Adaptif Eğitim — veritabanı şeması.
+//
+// Tablolar frontend mock'undaki koleksiyonları (`core/api/mock/db/db-schema.ts`)
+// adım adım karşılar. Kimlikler seed ile uyumlu kalsın diye metindir
+// (`usr_001` gibi); böylece frontend'in bildiği demo verisi birebir korunur.
+// Yol haritası: docs/BackendRoadmap.md
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Sistem rolleri. Özel roller `role_definitions` tablosunda yaşar ama
+/// kullanıcıya yalnızca sistem rolü atanabilir (frontend `Role` tipi).
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ASSESSMENT_SPECIALIST
+  PROGRAM_MANAGER
+  OBSERVER
+  PLATFORM_ADMIN
+}
+
+enum UserState {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  ARCHIVED
+}
+
+model User {
+  id               String    @id
+  fullName         String
+  email            String    @unique
+  username         String    @unique
+  department       String
+  /// bcrypt özeti. Düz parola hiçbir yerde saklanmaz.
+  passwordHash     String
+  avatarUrl        String?
+  roles            Role[]
+  primaryRole      Role
+  title            String
+  /// İlişkiler 2. adımda (katalog) programs/courses/cohorts tabloları gelince kurulacak.
+  programId        String?
+  courseIds        String[]
+  cohortIds        String[]
+  state            UserState @default(ACTIVE)
+  lastLoginAt      DateTime?
+  /// Ard arda başarısız giriş. Eşiği (`system_settings.loginAttempts`) aşınca hesap kilitlidir.
+  failedLoginCount Int       @default(0)
+  archivedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  version          Int       @default(1)
+
+  loginEvents LoginEvent[]
+
+  @@map("users")
+}
+
+model RoleDefinition {
+  id          String    @id
+  key         String    @unique
+  name        String
+  description String
+  permissions String[]
+  /// Sistem rolü silinemez ve anahtarı değişmez.
+  system      Boolean
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  version     Int       @default(1)
+
+  @@map("role_definitions")
+}
+
+/// Tek satırlık tablo (`id = 'settings'`).
+model SystemSettings {
+  id                         String   @id
+  platformName               String
+  logoInitials               String
+  timeZone                   String
+  language                   String
+  examDurationMinutes        Int
+  autosaveSeconds            Int
+  regradeEnabled             Boolean
+  emailEnabled               Boolean
+  systemNotificationsEnabled Boolean
+  sessionTimeoutMinutes      Int
+  passwordMinLength          Int
+  passwordRequireNumber      Boolean
+  passwordRequireUppercase   Boolean
+  passwordRequireSymbol      Boolean
+  loginAttempts              Int
+  dataRetentionMonths        Int
+  exportRowLimit             Int
+  updatedAt                  DateTime
+  updatedBy                  String
+  version                    Int      @default(1)
+
+  @@map("system_settings")
+}
+
+model LoginEvent {
+  id        String   @id
+  userId    String
+  at        DateTime
+  ipAddress String
+  userAgent String
+  success   Boolean
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, at])
+  @@map("login_events")
+}
+
+model AuditEvent {
+  id            String   @id
+  action        String
+  actorId       String
+  actorName     String
+  actorRole     String
+  targetType    String
+  targetId      String
+  targetLabel   String
+  reason        String?
+  /// `AuditChange[]` — { field, label, oldValue, newValue }
+  changes       Json     @default("[]")
+  correlationId String?
+  ipAddress     String
+  success       Boolean
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@map("audit_events")
+}
