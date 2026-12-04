@@ -64,6 +64,12 @@ export interface CrudConfig<T extends StatefulEntity> {
   };
   /** Türetilmiş verileri (sayaçlar) yeniden hesaplar. */
   readonly afterChange?: () => Promise<void>;
+  /**
+   * Güncellemede varsayılan "kapsam + yalnızca taslak/inceleme düzenlenebilir"
+   * kontrolünün YERİNE çalışır. Yayın kilidi farklı olan varlıklar içindir
+   * (blueprint: yayındaki düzenlenebilir, yalnızca arşiv kilitli).
+   */
+  readonly updateGuard?: (caller: Caller, existing: T) => void;
 }
 
 export class CrudService<T extends StatefulEntity> {
@@ -99,14 +105,19 @@ export class CrudService<T extends StatefulEntity> {
 
   async update(caller: Caller, id: string, body: unknown, request: Request): Promise<T> {
     const existing = await this.find(id);
-    this.assertScope(caller, existing);
 
-    // Yayındaki/arşivlenmiş kayıt doğrudan düzenlenemez (BR-21).
-    if (!isEditable(existing.state)) {
-      throw businessRule(
-        `"${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} düzenlenemez. Önce taslağa geri alın.`,
-        { state: existing.state },
-      );
+    if (this.config.updateGuard) {
+      this.config.updateGuard(caller, existing);
+    } else {
+      this.assertScope(caller, existing);
+
+      // Yayındaki/arşivlenmiş kayıt doğrudan düzenlenemez (BR-21).
+      if (!isEditable(existing.state)) {
+        throw businessRule(
+          `"${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} düzenlenemez. Önce taslağa geri alın.`,
+          { state: existing.state },
+        );
+      }
     }
 
     assertExpectedVersion(body, existing);

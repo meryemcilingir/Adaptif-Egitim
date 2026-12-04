@@ -51,6 +51,36 @@ export const REAL_BACKEND_ROUTES: readonly string[] = [
   'POST /api/questions/:id/reject',
   'POST /api/questions/:id/comments',
   ...crudRoutes('/api/questions'),
+
+  // 4. adım — blueprint ve sınav
+  'GET /api/blueprints/:id/detail',
+  ...crudRoutes('/api/blueprints'),
+  'GET /api/exams/:id/detail',
+  'GET /api/exams/:id/validate',
+  'POST /api/exams/:id/auto-select',
+  'PUT /api/exams/:id/questions',
+  'POST /api/exams/:id/duplicate',
+  ...crudRoutes('/api/exams'),
+
+  // 5. adım — sınav oturumu, denemeler ve değerlendirme
+  'GET /api/exams/:id/waiting-room',
+  'POST /api/exams/:id/session',
+  'GET /api/sessions/:token',
+  'PUT /api/sessions/:token/answers',
+  'PUT /api/sessions/:token/flag',
+  'POST /api/sessions/:token/heartbeat',
+  'PUT /api/sessions/:token/position',
+  'POST /api/sessions/:token/submit',
+  'GET /api/my/exam-history',
+  'GET /api/grading/queue',
+  'GET /api/grading/conflicts',
+  'GET /api/attempts',
+  'GET /api/attempts/:id',
+  'GET /api/attempts/:id/detail',
+  'PUT /api/attempts/:id/grade',
+  'POST /api/attempts/:id/regrade',
+  'POST /api/attempts/:id/resolve-conflict',
+  'POST /api/attempts/:id/release',
 ];
 
 /** Ortak CRUD + yayın iş akışı uçları (mock `createCrudHandlers` ile aynı küme). */

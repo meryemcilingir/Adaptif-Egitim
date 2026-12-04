@@ -12,6 +12,8 @@
  *   npx tsx scripts/parity.ts              # tüm durumlar
  *   npx tsx scripts/parity.ts outcomes     # adı "outcomes" içerenler
  */
+import { readFileSync } from 'node:fs';
+
 import { buildSeed } from '../../src/app/core/api/mock/seed/build-seed';
 import { Collection } from '../../src/app/core/api/mock/db/collection';
 import { MOCK_HANDLERS } from '../../src/app/core/api/mock/handlers/handler-registry';
@@ -61,6 +63,23 @@ const PATHS: readonly string[] = [
   '/api/questions?page=1&size=50&filter.flaggedOnly=true',
   '/api/questions?page=1&size=50&filter.favoriteOnly=true',
   '/api/questions?page=1&size=50&filter.reviewStatus=UNDER_REVIEW,REVISION_REQUESTED',
+
+  // 4. adım — blueprint ve sınav
+  '/api/blueprints?page=1&size=100',
+  '/api/blueprints?page=1&size=10&sort=totalQuestions,desc&filter.cohortOnly=true',
+  '/api/blueprints?page=1&size=10&search=vize&filter.state=PUBLISHED',
+  '/api/exams?page=1&size=100',
+  '/api/exams?page=1&size=10&sort=opensAt,desc',
+  '/api/exams?page=2&size=10&sort=questionCount,asc&filter.state=PUBLISHED,DRAFT',
+  '/api/exams?page=1&size=10&search=final',
+
+  // 5. adım — denemeler, değerlendirme, öğrenci geçmişi
+  '/api/attempts?page=1&size=100',
+  '/api/attempts?page=2&size=25&sort=scorePercent,desc&filter.state=GRADED,RELEASED',
+  '/api/grading/queue?page=1&size=50',
+  '/api/grading/queue?page=1&size=10&sort=studentName,asc&filter.state=PENDING_MANUAL',
+  '/api/grading/conflicts?page=1&size=50&sort=state,desc',
+  '/api/my/exam-history',
 ];
 
 /** Seed'deki kimliklerden türetilen detay yolları (ilk birkaç kayıt). */
@@ -82,7 +101,36 @@ function detailPaths(seed: ReturnType<typeof buildSeed>): string[] {
     ]),
     ...multiVersionQuestion(seed),
     '/api/questions/yok/detail',
+    ...seed.blueprints.slice(0, 4).flatMap((item) => [`/api/blueprints/${item.id}`, `/api/blueprints/${item.id}/detail`]),
+    ...pickExams(seed).flatMap((id) => [`/api/exams/${id}`, `/api/exams/${id}/detail`, `/api/exams/${id}/validate`]),
+    '/api/exams/yok/detail',
+    ...pickAttempts(seed).flatMap((id) => [`/api/attempts/${id}`, `/api/attempts/${id}/detail`]),
+    ...seed.exams.filter((exam) => exam.state === 'PUBLISHED').slice(0, 3).map((exam) => `/api/exams/${exam.id}/waiting-room`),
   ];
+}
+
+/** Her durumdan bir deneme + demo öğrencisinin denemeleri. */
+function pickAttempts(seed: ReturnType<typeof buildSeed>): string[] {
+  const picked = new Set<string>();
+  for (const state of ['AUTO_GRADED', 'PENDING_MANUAL', 'GRADED', 'RELEASED', 'UNDER_REVIEW']) {
+    const attempt = seed.attempts.find((item) => item.state === state);
+    if (attempt) picked.add(attempt.id);
+  }
+  const student = seed.users.find((user) => user.email === ACCOUNTS['student']);
+  for (const attempt of seed.attempts.filter((item) => item.studentId === student?.id).slice(0, 3)) picked.add(attempt.id);
+  return [...picked];
+}
+
+/** Her durumdan (taslak, yayında, arşiv…) ve blueprint'li/blueprint'siz birer sınav. */
+function pickExams(seed: ReturnType<typeof buildSeed>): string[] {
+  const picked = new Set<string>();
+  for (const state of ['DRAFT', 'REVIEW', 'PUBLISHED', 'ARCHIVED']) {
+    const exam = seed.exams.find((item) => item.state === state);
+    if (exam) picked.add(exam.id);
+  }
+  const withoutBlueprint = seed.exams.find((item) => item.blueprintId === null);
+  if (withoutBlueprint) picked.add(withoutBlueprint.id);
+  return [...picked];
 }
 
 function pickQuestions(seed: ReturnType<typeof buildSeed>): string[] {
@@ -99,6 +147,22 @@ function multiVersionQuestion(seed: ReturnType<typeof buildSeed>): string[] {
   return id ? [`/api/questions/${id}/versions/compare?from=1&to=2`] : [];
 }
 
+/**
+ * Seed birkaç sınavı gerçek saate göre "şu an açık" yapar. Veritabanı hangi saatle
+ * doldurulduysa ( → ) mock verisi de o saatle üretilir.
+ */
+function seedAtDatabaseClock(): ReturnType<typeof buildSeed> {
+  const clock = Number(readFileSync(new URL('../.seed-clock', import.meta.url), 'utf8'));
+  if (!Number.isFinite(clock)) throw new Error('.seed-clock okunamadı — önce npm run db:seed çalıştırın.');
+  const original = Date.now;
+  Date.now = () => clock;
+  try {
+    return buildSeed();
+  } finally {
+    Date.now = original;
+  }
+}
+
 interface Result {
   readonly status: number;
   readonly body: unknown;
@@ -106,7 +170,7 @@ interface Result {
 
 async function main(): Promise<void> {
   const filter = process.argv[2] ?? '';
-  const seed = buildSeed();
+  const seed = seedAtDatabaseClock();
   const collections = new Map(
     Object.entries(seed).map(([name, rows]) => [name, new Collection(name, rows as never[], () => {})]),
   );
@@ -126,7 +190,7 @@ async function main(): Promise<void> {
     for (const path of paths) {
       total++;
       const [mock, real] = [mockRequest(router, db, path, user.id, role), await backendRequest(path, token)];
-      const difference = diff(normalize(mock), normalize(real));
+      const difference = diff(normalize(expectedDeviation(account, path, mock)), normalize(real));
       if (difference) {
         failures++;
         console.log(`✗ ${account.padEnd(10)} GET ${path}\n    ${difference}`);
@@ -184,6 +248,66 @@ async function backendRequest(path: string, token: string): Promise<Result> {
 }
 
 /** Uç bulunamadı (mock: eşleşme yok) ile kayıt bulunamadı ayrımı mesaj düzeyinde yapılmaz. */
+/**
+ * BİLİNÇLİ farklar — mock'taki bir açığın backend'de kapatıldığı yerler.
+ *
+ * Fark görmezden gelinmez: mock cevabına beklenen düzeltme uygulanır ve backend'in
+ * TAM OLARAK bu sonucu verdiği doğrulanır. Böylece düzeltmenin kendisi de test edilir.
+ *
+ *  · BR-49 — öğrenci, sonucu açıklanmamış denemesinde puan/doğru cevap/not almaz.
+ */
+function expectedDeviation(account: string, path: string, result: Result): Result {
+  if (account !== 'student' || result.status !== 200 || !path.startsWith('/api/attempts')) return result;
+
+  const redactAttempt = (attempt: Record<string, any>) =>
+    attempt.state === 'RELEASED'
+      ? attempt
+      : {
+          ...attempt,
+          totalScore: 0,
+          scorePercent: 0,
+          passed: false,
+          scoreHistory: [],
+          answers: attempt.answers.map((answer: Record<string, unknown>) => ({
+            ...answer,
+            awardedPoints: 0,
+            correct: null,
+            feedback: '',
+            rubricScores: [],
+            gradedBy: null,
+          })),
+        };
+
+  const body = result.body as Record<string, any>;
+  if (Array.isArray(body.items)) return { ...result, body: { ...body, items: body.items.map(redactAttempt) } };
+  if (body.attempt) {
+    if (body.attempt.state === 'RELEASED') return result;
+    return {
+      ...result,
+      body: {
+        ...body,
+        attempt: redactAttempt(body.attempt),
+        answers: body.answers.map((answer: Record<string, unknown>) => ({
+          ...answer,
+          expectedAnswer: '',
+          awardedPoints: 0,
+          correct: null,
+          feedback: '',
+          rubricScores: [],
+          graderScores: [],
+        })),
+        rubrics: [],
+        conflicts: [],
+        regrades: [],
+      },
+    };
+  }
+  return { ...result, body: redactAttempt(body) };
+}
+
+/** Duvar saatine bağlı alanlar karşılaştırılmaz (iki taraf farklı milisaniyede cevaplar). */
+const CLOCK_FIELDS = new Set(['serverNow', 'remainingMs']);
+
 function normalize(result: Result): Result {
   return result.status === 404 && result.body === null
     ? { status: 404, body: { code: 'NOT_FOUND' } }
@@ -211,6 +335,7 @@ function diff(expected: unknown, actual: unknown, path = ''): string | null {
   const a = expected as Record<string, unknown>;
   const b = actual as Record<string, unknown>;
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (CLOCK_FIELDS.has(key)) continue;
     const found = diff(a[key], b[key], path ? `${path}.${key}` : key);
     if (found) return found;
   }

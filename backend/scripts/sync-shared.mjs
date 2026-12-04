@@ -35,7 +35,26 @@ const ENTRIES = [
   'core/api/mock/mock-errors.ts',
   // 3. adım — soru gövdesi temizleyicisi (sunucuda DOMParser'ı common/html/dom.ts sağlar).
   'shared/utils/rich-text.util.ts',
+  // 5. adım — oturum (doğru cevap ayıklama, BR-47) ve değerlendirme derleyicileri.
+  'core/api/mock/handlers/session/session-context.ts',
+  'core/api/mock/handlers/grading/grading-context.ts',
 ];
+
+/**
+ * Yerine taslak yazılan dosyalar. `FakeDb` Angular servisidir; mock derleyicileri
+ * onu yalnızca TİP olarak kullanır. Backend bu derleyicilere, istek başına yalnızca
+ * gereken satırlarla kurulmuş küçük bir bellek-içi veritabanı verir
+ * (`common/request-db.ts`) — bu taslak o nesnenin sözleşmesidir.
+ */
+const STUBS = {
+  'core/api/mock/db/fake-db.ts': `import type { Collection, Identified } from './collection.js';
+import type { CollectionName, DbSchema } from './db-schema.js';
+
+export interface FakeDb {
+  collection<K extends CollectionName>(name: K): Collection<DbSchema[K][number] & Identified>;
+}
+`,
+};
 
 /**
  * UI dosyaları: yalnızca adı geçen tip tanımları alınır, gerisi (Angular
@@ -103,6 +122,13 @@ const queue = entryFiles();
 while (queue.length > 0) {
   const file = queue.pop();
   if (visited.has(file)) continue;
+
+  const stub = STUBS[toPosix(relative(frontendApp, file))];
+  if (stub) {
+    visited.set(file, stub);
+    queue.push(join(dirname(file), 'collection.ts'), join(dirname(file), 'db-schema.ts'));
+    continue;
+  }
 
   const typeOnly = TYPE_ONLY[toPosix(relative(frontendApp, file))];
   if (typeOnly) {

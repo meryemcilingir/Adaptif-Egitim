@@ -9,6 +9,7 @@
  * Var olan veriyi SİLER ve baştan yazar — yalnızca geliştirme ortamı içindir.
  */
 import 'dotenv/config';
+import { writeFileSync } from 'node:fs';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
@@ -22,6 +23,17 @@ const prisma = new PrismaClient({
 
 const toDate = (value: string | null | undefined): Date | null => (value ? new Date(value) : null);
 
+/** `fn` çalışırken `Date.now()` sabit döner (seed'in canlı pencereleri için). */
+function withFrozenClock<T>(now: number, fn: () => T): T {
+  const original = Date.now;
+  Date.now = () => now;
+  try {
+    return fn();
+  } finally {
+    Date.now = original;
+  }
+}
+
 /** Prisma JSON sütunu için düz kopya (readonly dizileri/nesneleri kabul ettirir). */
 const json = <T>(value: T) => JSON.parse(JSON.stringify(value)) as object;
 
@@ -34,7 +46,14 @@ interface PublishableDates {
 
 async function main(): Promise<void> {
   console.log('Seed verisi üretiliyor (frontend buildSeed)...');
-  const seed = buildSeed();
+  /*
+   * Seed çoğunlukla sabit bir referans tarihe göre üretilir, ama birkaç sınav
+   * "şu an açık" olsun diye gerçek saate göre konur. Kullanılan saat kaydedilir:
+   * eşdeğerlik testi (`scripts/parity.ts`) mock verisini AYNI saatle üretir.
+   */
+  const seedClock = Date.now();
+  writeFileSync(new URL('../.seed-clock', import.meta.url), String(seedClock));
+  const seed = withFrozenClock(seedClock, buildSeed);
 
   // Aynı parola için tek özet: binlerce kullanıcıyı tek tek hash'lemek dakikalar sürerdi.
   const hashes = new Map<string, string>();
@@ -54,7 +73,12 @@ async function main(): Promise<void> {
     prisma.questionVersion.deleteMany(),
     prisma.question.deleteMany(),
     prisma.itemAnalysis.deleteMany(),
+    prisma.answerDraft.deleteMany(),
+    prisma.examSession.deleteMany(),
+    prisma.rubric.deleteMany(),
+    prisma.attempt.deleteMany(),
     prisma.exam.deleteMany(),
+    prisma.examBlueprint.deleteMany(),
     prisma.contentItem.deleteMany(),
     prisma.learningOutcome.deleteMany(),
     prisma.course.deleteMany(),
@@ -214,6 +238,64 @@ async function main(): Promise<void> {
     })),
   });
 
+  /* ── 4. adım: blueprint (+ sınav istatistiğinin okuduğu deneme verisi) ── */
+
+  await prisma.examBlueprint.createMany({
+    data: seed.blueprints.map((blueprint) => ({ ...publishable(blueprint), rows: json(blueprint.rows) })),
+  });
+  await prisma.attempt.createMany({
+    data: seed.attempts.map((attempt) => ({
+      ...attempt,
+      answers: json(attempt.answers),
+      scoreHistory: json(attempt.scoreHistory),
+      startedAt: new Date(attempt.startedAt),
+      submittedAt: new Date(attempt.submittedAt),
+      gradedAt: toDate(attempt.gradedAt),
+      releasedAt: toDate(attempt.releasedAt),
+      createdAt: new Date(attempt.createdAt),
+      updatedAt: new Date(attempt.updatedAt),
+    })),
+  });
+
+  /* ── 5. adım: oturum, cevap taslağı, rubrik ─────────────────────────── */
+
+  await prisma.examSession.createMany({
+    // `serverNow` ve `remainingMs` saklanmaz; her okumada sunucu saatinden hesaplanır.
+    data: seed.sessions.map(({ serverNow: _now, remainingMs: _remaining, ...session }) => ({
+      ...session,
+      flaggedQuestionIds: [...session.flaggedQuestionIds],
+      visitedQuestionIds: [...session.visitedQuestionIds],
+      timeline: json(session.timeline),
+      integrity: json(session.integrity),
+      startedAt: new Date(session.startedAt),
+      expiresAt: new Date(session.expiresAt),
+      lastHeartbeatAt: toDate(session.lastHeartbeatAt),
+      submittedAt: toDate(session.submittedAt),
+      createdAt: new Date(session.createdAt),
+      updatedAt: new Date(session.updatedAt),
+    })),
+  });
+  await prisma.answerDraft.createMany({
+    data: seed.answerDrafts.map((draft) => ({
+      ...draft,
+      value: json(draft.value),
+      updatedAt: new Date(draft.updatedAt),
+      savedAt: toDate(draft.savedAt),
+    })),
+  });
+  await prisma.rubric.createMany({
+    data: seed.rubrics.map((rubric) => ({
+      ...rubric,
+      criteria: json(rubric.criteria),
+      createdAt: new Date(rubric.createdAt),
+      updatedAt: new Date(rubric.updatedAt),
+    })),
+  });
+
+  console.log(
+    `Ölçme: ${seed.blueprints.length} blueprint, ${seed.attempts.length} deneme, ` +
+      `${seed.sessions.length} oturum, ${seed.rubrics.length} rubrik.`,
+  );
   console.log(
     `Tamam: ${seed.users.length} kullanıcı, ${seed.roleDefinitions.length} rol, ` +
       `${seed.loginEvents.length} giriş kaydı, ${seed.auditEvents.length} denetim kaydı, ` +

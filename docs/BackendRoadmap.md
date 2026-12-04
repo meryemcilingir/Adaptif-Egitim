@@ -31,9 +31,9 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 | 1 | **Auth ve kullanıcılar**: giriş, oturum, rol değiştirme, çıkış, sunucu saati, JWT, izin/kapsam guard'ları, audit yazıcı, seed | `auth.handlers.ts`, `mock-auth.ts`, `audit-writer.ts` | ✅ Tamamlandı (2026-12-04) |
 | 2 | **Katalog**: program, ders, kazanım (önkoşul grafiği), içerik, dönem/cohort/kadro referansları | `handlers/catalog/**`, `crud/**`, `catalog.handlers.ts` | ✅ Tamamlandı (2026-12-04) |
 | 3 | **Soru bankası** ve inceleme akışı (versiyon, yorum, onay/red/revizyon) | `assessment/question*.ts` | ✅ Tamamlandı (2026-12-04) |
-| 4 | Blueprint ve sınav (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ⏳ Sıradaki |
-| 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ⬜ |
-| 6 | Öğrenme yolu ve öneriler | `learning/**` | ⬜ |
+| 4 | **Blueprint ve sınav** (doğrulama, otomatik soru seçimi, yayın) | `assessment/blueprint*.ts`, `exam*.ts` | ✅ Tamamlandı (2026-12-04) |
+| 5 | Sınav oturumu ve notlandırma (sunucu saati, autosave, puanlama, rubrik) | `session/**`, `grading/**` | ✅ Tamamlandı (2026-12-05) |
+| 6 | Öğrenme yolu ve öneriler | `learning/**` | ⏳ Sıradaki |
 | 7 | Analitik raporları ve paneller | `analytics/**`, `dashboard/**` | ⬜ |
 | 8 | Yönetim: kullanıcı/rol/dönem yönetimi, ayarlar, bildirim, kampanya, arama, audit listesi | `admin/**`, `notification*.ts`, `audit.handlers.ts` | ⬜ |
 | 9 | Son: mock'un kaldırılması, dosya depolama, docker-compose ile tam kurulum, deploy | — | ⬜ |
@@ -48,10 +48,12 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
   - ~~3. adımda: kazanım silinirken "bağlı soru varsa silinemez"~~ — 3. adımda eklendi.
   - 6. adımda: içerik silinirken "öğrenci ilerlemesi varsa silinemez" kuralı (`ContentsService`).
     Yalnızca taslak içerik silinebildiği ve öğrenci taslağı göremediği için şu an fiilen sağlanıyor.
-- **Önden oluşturulan veri tabloları:** `exams` ve `item_analyses` tabloları 3. adımda oluşturuldu
-  ve seed'le dolduruldu, çünkü soru detayı (kullanım listesi, istatistik) ve "sorunlu sorular"
-  filtresi bu veriyi OKUR. Bu tabloların **uçları** kendi adımlarında taşınır (sınav → 4,
-  madde analizi → 7). O adımlarda şema gerekirse genişletilir.
+- **Önden oluşturulan veri tabloları** (yalnızca OKUNUR; uçları kendi adımında taşınır):
+  - `item_analyses` (3. adımda) — soru detayı istatistiği ve "sorunlu sorular" filtresi için → uçlar 7. adımda.
+  - `attempts` (4. adımda) — sınav detayı istatistiği için → uçlar 5. adımda.
+  - (`exams` de 3. adımda oluşturulmuştu; uçları 4. adımda taşındı.)
+- **Seed saati:** Seed birkaç sınavı "şu an açık" olsun diye gerçek saate göre üretir. Kullanılan
+  saat `backend/.seed-clock` dosyasına yazılır; eşdeğerlik testi mock verisini aynı saatle üretir.
 
 ## Adım notları
 
@@ -106,3 +108,46 @@ başlıklarını (`Authorization`, `X-Active-Role`, `X-Correlation-Id`) birebir 
 - Doğrulama: 43 backend birim testi, 330/330 eşdeğerlik, frontend 485 test; inceleme akışı uçtan
   uca (eğitmen yazar → uzman revizyon ister → eğitmen düzeltir → uzman onaylar → yayın →
   snapshot → yeni versiyon; XSS temizliği, yetki ve kapsam kontrolleri).
+
+### 4 — Blueprint ve sınav
+- Uçlar: `blueprints` ortak CRUD + `:id/detail`; `exams` ortak CRUD + `:id/detail`, `:id/validate`,
+  `:id/auto-select`, `:id/questions` (PUT), `:id/duplicate`.
+- Doğrulama motoru (`exam-validation.ts`), otomatik soru seçici (`question-selector.ts`), blueprint
+  özeti ve çalışma durumu frontend'le ortak. Mock'un `exam-context.ts` dosyası hedefli sorgularla
+  yeniden yazıldı (`assessment/exam-context.ts`); mock tüm koleksiyonları tarıyordu.
+- Blueprint'in yayın kilidi bilinçli olarak farklıdır: yayındaki plan düzenlenebilir, yalnızca arşiv
+  kilitlidir (`CrudConfig.updateGuard`). Sınavlar plan satırlarını seçim anında kopyaladığı için
+  plan değişikliği mevcut sınavları etkilemez.
+- Mock'tan farklar: soru listesi kaydı ve otomatik seçim eşzamanlı değişikliğe karşı 409 ile korunur;
+  sınav tarihleri ISO biçimine normalize edilir.
+- Doğrulama: 480/480 eşdeğerlik, frontend 486 test; uçtan uca plan → sınav → otomatik seçim →
+  doğrulama → yayın (engellenen ve başarılı yol), yayın sonrası kilit, kopyalama, sıralama, yetki.
+
+### 5 — Sınav oturumu ve notlandırma
+- Uçlar: `exams/:id/waiting-room`, `exams/:id/session` (200 mevcut / 201 yeni), `sessions/:token` (GET),
+  `answers`, `flag`, `heartbeat`, `position`, `submit`, `my/exam-history`; `grading/queue`,
+  `grading/conflicts`, `attempts` (liste, detay), `grade`, `regrade`, `resolve-conflict`, `release`.
+- Tablolar: `exam_sessions`, `answer_drafts` (oturum+soru tekil), `rubrics`.
+- Ortak kod: `session-context.ts` (doğru cevap ayıklama, BR-47) ve `grading-context.ts` frontend'den;
+  `fake-db.ts` yerine arayüz taslağı (`STUBS`). Backend bu derleyicilere istek başına yalnızca
+  gereken satırlarla kurulmuş bellek-içi veritabanı verir (`common/request-db.ts`).
+- Deneme listesi ve kuyruklarda veri kapsamı SQL'de uygulanır (büyük tablo).
+- **Düzeltilen açıklar (mock'ta vardı):**
+  - Sınava kayıt kontrolü yoktu: her öğrenci yayındaki her sınava, `exam:read` olan her rol de oturum
+    açabiliyordu. Artık `session:start` + öğrencinin sınav grubunda olması gerekir.
+  - Süre sonrası cevap kabulü yalnızca istemcinin bildirdiği saate bakıyordu. Artık sunucuya ulaşma anı da
+    sınırlı (bitiş + 2 dk çevrimdışı eşitleme payı, `OFFLINE_SYNC_GRACE_MS`).
+  - Oturum anahtarı tahmin edilebilirdi; artık rastgele.
+  - Teslim tek işlem ve koşullu güncellemeyle: eşzamanlı çift teslim tek deneme üretir (BR-48).
+    Aynı anda iki autosave birbirini ezmez. Süresi dolup terk edilen oturumları süpürücü kapatır.
+  - `regrade`, `resolve-conflict`, `release` veri kapsamı denetlemiyordu (başka dersin eğitmeni
+    puan değiştirebiliyordu).
+  - Öğrenci, açıklanmamış sonucunda puanı ve **doğru cevapları** alabiliyordu (sınav açıkken
+    paylaşılabilirdi). Artık sunucuda çıkarılır; arayüz de puanı yalnızca RELEASED'da gösterir (BR-49).
+  - Sınav ekranı ve otomatik puanlama sorunun GÜNCEL hâlini kullanıyordu; artık sınavın bağlı olduğu
+    sürümün kopyası kullanılır (BR-03).
+- Eşdeğerlik testi bilinçli farkları açıkça modeller (`expectedDeviation`): mock cevabına beklenen
+  düzeltme uygulanır ve backend'in tam bu sonucu verdiği doğrulanır. Saat alanları karşılaştırılmaz.
+- Doğrulama: 606/606 eşdeğerlik, frontend 487 test; uçtan uca oturum (başlat, autosave, sürüm çakışması,
+  eşzamanlı kayıt, işaret, bağlantı, çift teslim) + değerlendirme (kapsam, sürüm, puanlama, açıklama)
+  ve BR-03 senaryosu.

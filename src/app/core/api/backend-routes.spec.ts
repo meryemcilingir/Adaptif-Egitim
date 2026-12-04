@@ -31,8 +31,21 @@ describe('isRealBackendRoute', () => {
     expect(isRealBackendRoute('POST', '/api/questions/qst_001/approve')).toBe(true);
   });
 
+  it('blueprint ve sınav uçlarını yönlendirir', () => {
+    expect(isRealBackendRoute('GET', '/api/blueprints?page=1')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/exams/exm_001/detail')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/exams/exm_001/auto-select')).toBe(true);
+  });
+
+  it('oturum ve değerlendirme uçlarını yönlendirir', () => {
+    expect(isRealBackendRoute('POST', '/api/exams/exm_001/session')).toBe(true);
+    expect(isRealBackendRoute('PUT', '/api/sessions/ses-abc/answers')).toBe(true);
+    expect(isRealBackendRoute('GET', '/api/grading/queue?page=1')).toBe(true);
+    expect(isRealBackendRoute('POST', '/api/attempts/att_001/release')).toBe(true);
+  });
+
   it('taşınmamış modüller mock\'ta kalır', () => {
-    expect(isRealBackendRoute('GET', '/api/exams/exm_001')).toBe(false);
-    expect(isRealBackendRoute('GET', '/api/blueprints')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/learning/path')).toBe(false);
+    expect(isRealBackendRoute('GET', '/api/contents/cnt_001/detail')).toBe(false);
   });
 });

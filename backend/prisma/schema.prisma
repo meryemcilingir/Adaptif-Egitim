@@ -168,6 +168,7 @@ model Course {
   contents   ContentItem[]
   questions  Question[]
   exams      Exam[]
+  blueprints ExamBlueprint[]
 
   @@index([programId])
   @@map("courses")
@@ -465,4 +466,137 @@ model ItemAnalysis {
 
   @@index([questionId])
   @@map("item_analyses")
+}
+
+/**
+ * ── 4. adım: blueprint ve sınav ───────────────────────────────────────────
+ */
+
+model ExamBlueprint {
+  id                    String    @id
+  name                  String
+  description           String
+  courseId              String
+  /// null → ders geneli plan; dolu → yalnızca o grup için.
+  cohortId              String?
+  /// `BlueprintOutcomeRow[]` — { outcomeId, easy, medium, hard }
+  rows                  Json      @default("[]")
+  targetTotalPoints     Int
+  targetDurationMinutes Int
+  state                 String
+  publishedAt           DateTime?
+  archivedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @default(now())
+  version               Int       @default(1)
+  createdBy             String
+  updatedBy             String
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@index([courseId])
+  @@map("blueprints")
+}
+
+/// Sınav denemesi. Uçları 5. adımda (oturum ve notlandırma) taşınır; 4. adımda
+/// yalnızca sınav istatistikleri için OKUNUR.
+model Attempt {
+  id              String    @id
+  examId          String
+  examTitle       String
+  courseId        String
+  studentId       String
+  studentName     String
+  cohortId        String
+  sessionToken    String
+  attemptNumber   Int
+  state           String
+  /// `AttemptAnswer[]`
+  answers         Json      @default("[]")
+  totalScore      Float
+  maxScore        Float
+  scorePercent    Float
+  passed          Boolean
+  startedAt       DateTime
+  submittedAt     DateTime
+  gradedAt        DateTime?
+  releasedAt      DateTime?
+  durationSeconds Int
+  /// `ScoreChange[]`
+  scoreHistory    Json      @default("[]")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  version         Int       @default(1)
+
+  @@index([examId])
+  @@index([studentId])
+  @@map("attempts")
+}
+
+/**
+ * ── 5. adım: sınav oturumu ve notlandırma ─────────────────────────────────
+ */
+
+model ExamSession {
+  id                   String    @id
+  /// Rastgele, tahmin edilemez oturum anahtarı (yalnızca sahibi kullanabilir).
+  token                String    @unique
+  examId               String
+  studentId            String
+  /// IN_PROGRESS | PAUSED | SUBMITTED | EXPIRED | TERMINATED
+  state                String
+  startedAt            DateTime
+  /// Sınav süresi ile sınav kapanışından hangisi önceyse (sunucu belirler, BR-07).
+  expiresAt            DateTime
+  connection           String    @default("online")
+  lastHeartbeatAt      DateTime?
+  flaggedQuestionIds   String[]
+  visitedQuestionIds   String[]
+  currentQuestionIndex Int       @default(0)
+  submittedAt          DateTime?
+  terminationReason    String?
+  autoSubmitted        Boolean   @default(false)
+  /// `SessionTimelineEvent[]`
+  timeline             Json      @default("[]")
+  /// `IntegritySignals`
+  integrity            Json
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @default(now())
+  version              Int       @default(1)
+
+  @@index([examId, studentId])
+  @@map("exam_sessions")
+}
+
+model AnswerDraft {
+  id           String    @id
+  sessionToken String
+  questionId   String
+  /// `AnswerValue`
+  value        Json
+  /// Autosave sürümü — sunucudaki daha yeniyse cevap sessizce ezilmez (BR-09).
+  version      Int
+  syncState    String
+  updatedAt    DateTime
+  savedAt      DateTime?
+
+  @@unique([sessionToken, questionId])
+  @@map("answer_drafts")
+}
+
+model Rubric {
+  id          String   @id
+  name        String
+  description String
+  courseId    String
+  /// `RubricCriterion[]`
+  criteria    Json
+  maxPoints   Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+  version     Int      @default(1)
+  createdBy   String
+  updatedBy   String
+
+  @@map("rubrics")
 }
