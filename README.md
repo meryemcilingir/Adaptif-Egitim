@@ -300,25 +300,27 @@ Demo hesaplarının hepsinin parolası `demo1234` (ör. `student@adaptif.dev`, `
 
 ## Render'a yayına alma
 
-Kök dizindeki [`render.yaml`](render.yaml) üç parçayı tanımlar: PostgreSQL (`adaptif-db`), API
-(`adaptif-api`, Docker) ve uygulama (`adaptif-web`, statik site; `/api/*` API'ye vekil edilir).
+Veritabanı [Neon](https://neon.tech)'dadır (ücretsiz, süre sınırı yok); API ve uygulama Render'dadır.
+Kök dizindeki [`render.yaml`](render.yaml) iki parçayı tanımlar: API (`adaptif-api`, Docker) ve
+uygulama (`adaptif-web`, statik site; `/api/*` API'ye vekil edilir).
 
-1. Render panosu → **New → Blueprint** → bu depoyu ve dalı seçin → **Apply**.
-   `JWT_SECRET` Render tarafından rastgele üretilir.
-2. API'nin adresi `https://adaptif-api.onrender.com` değilse (ad alınmışsa) `render.yaml`'daki
+1. Neon'da bir proje açın (bölge: Frankfurt) ve **doğrudan** bağlantı adresini kopyalayın
+   (Connect → "Connection pooling" kapalı; `postgresql://...?sslmode=require`).
+2. Render panosu → **New → Blueprint** → bu depoyu ve dalı seçin. `DATABASE_URL` sorulduğunda
+   Neon adresini yapıştırın → **Apply**. `JWT_SECRET` Render tarafından rastgele üretilir;
+   migration'lar API her açıldığında otomatik uygulanır.
+3. API'nin adresi `https://adaptif-api.onrender.com` değilse (ad alınmışsa) `render.yaml`'daki
    rewrite hedefini ve `CORS_ORIGIN`'i gerçek adreslerle güncelleyip push edin.
-3. Demo verisini **bir kez** yükleyin (var olan veriyi siler): veritabanının **Networking**
-   bölümünde kendi IP'nizi geçici olarak izin listesine ekleyin, **External Database URL**'i
-   kopyalayın ve:
+4. Demo verisini **bir kez** yükleyin (var olan veriyi siler):
 
    ```bash
    cd backend
-   DATABASE_URL="<External Database URL>" npx prisma db seed
+   DATABASE_URL="<Neon bağlantı adresi>" npx prisma db seed
    ```
 
-   Bitince IP'nizi izin listesinden kaldırın.
+   (PowerShell: `$env:DATABASE_URL="<Neon bağlantı adresi>"; npx prisma db seed`)
 
-Ücretsiz planda API boşta uyur (ilk istek ~1 dk sürer) ve veritabanı 30 gün sonra silinir.
+Ücretsiz planda API boşta uyur (ilk istek ~1 dk sürer); Neon veritabanı da boşta uyur ama saniyeler içinde uyanır.
 
 Backend ayrıntıları: [`backend/README.md`](backend/README.md) · Taşıma süreci ve mimari kararlar:
 [`docs/BackendRoadmap.md`](docs/BackendRoadmap.md).
