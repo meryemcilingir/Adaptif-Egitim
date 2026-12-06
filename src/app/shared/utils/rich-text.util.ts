@@ -61,7 +61,14 @@ function clean(node: Element): void {
     const tag = child.tagName.toLowerCase();
 
     if (!ALLOWED_TAGS.has(tag)) {
-      // Etiket düşer, içeriği korunur — kullanıcı yazdığı metni kaybetmez.
+      /*
+       * Etiket düşer, içeriği korunur — kullanıcı yazdığı metni kaybetmez.
+       *
+       * İçerik ÖNCE temizlenir, sonra yukarı taşınır. Sıra ters olsaydı taşınan
+       * alt etiketler bu döngünün kopyasında bulunmadığı için hiç denetlenmez
+       * ve `<div><img onerror=…></div>` gibi bir girdi öznitelikleriyle geçerdi.
+       */
+      clean(child);
       child.replaceWith(...[...child.childNodes]);
       continue;
     }

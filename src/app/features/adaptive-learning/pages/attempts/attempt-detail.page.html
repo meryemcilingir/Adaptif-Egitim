@@ -98,10 +98,13 @@
                         <span class="text-xs text-subtle">Öğrencinin cevabı</span>
                         <p class="answer__student">{{ answer.displayAnswer }}</p>
                       </div>
-                      <div>
-                        <span class="text-xs text-subtle">Beklenen</span>
-                        <p class="answer__expected">{{ answer.expectedAnswer }}</p>
-                      </div>
+                      <!-- Sonuç açıklanmadan öğrenciye doğru cevap gönderilmez (BR-49). -->
+                      @if (answer.expectedAnswer) {
+                        <div>
+                          <span class="text-xs text-subtle">Beklenen</span>
+                          <p class="answer__expected">{{ answer.expectedAnswer }}</p>
+                        </div>
+                      }
                     </div>
 
                     @if (answer.feedback) {

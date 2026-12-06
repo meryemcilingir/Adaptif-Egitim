@@ -1,0 +1,66 @@
+# Adaptif Eğitim — Render Blueprint (https://render.com/docs/blueprint-spec)
+#
+# İki parça (veritabanı Render'da DEĞİL, Neon'da: ücretsiz planı süre sınırsızdır):
+#   adaptif-api  NestJS API, backend/Dockerfile ile (ücretsiz plan boşta uyur; ilk istek ~1 dk)
+#   adaptif-web  Angular derlemesi, statik site. `/api/*` istekleri API'ye vekil edilir:
+#                tarayıcı için her şey AYNI kökendir (docker-compose'daki nginx'in yaptığı iş).
+#
+# Kurulum: Render panosu → New → Blueprint → bu depo ve dal. DATABASE_URL kurulumda sorulur:
+# Neon'un DOĞRUDAN (pooler'sız) bağlantı adresi verilir.
+# API adresi Render'ın verdiği addan farklı çıkarsa aşağıdaki rewrite hedefini güncelleyin.
+# Demo verisi bir kez, yerelden yüklenir: README'deki "Render'a yayına alma" bölümü.
+
+services:
+  - type: web
+    name: adaptif-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/auth/server-time
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # gizli: Render kurulumda panodan ister (Neon bağlantı adresi)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_HOURS
+        value: '12'
+      - key: CORS_ORIGIN
+        value: https://adaptif-web.onrender.com
+
+  - type: web
+    name: adaptif-web
+    runtime: static
+    region: frankfurt
+    buildCommand: npm ci --no-audit --no-fund && npx ng build --configuration production
+    staticPublishPath: ./dist/adaptif-egitim/browser
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+    routes:
+      # Sıra önemlidir: önce API vekili, sonra tek sayfa uygulama yönlendirmesi.
+      - type: rewrite
+        source: /api/*
+        destination: https://adaptif-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache

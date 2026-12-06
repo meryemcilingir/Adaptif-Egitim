@@ -1,0 +1,21 @@
+# Adaptif Eğitim — frontend imajı (Angular derlemesi + nginx).
+#
+# nginx hem uygulamayı sunar hem de `/api` isteklerini backend'e iletir: tarayıcı
+# için her şey AYNI kökendir (CORS gerekmez, oturum jetonu başka alana gitmez).
+ARG NODE_IMAGE=mirror.gcr.io/library/node:24-alpine
+ARG NGINX_IMAGE=mirror.gcr.io/library/nginx:1.27-alpine
+
+FROM ${NODE_IMAGE} AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY angular.json tsconfig.json tsconfig.app.json ./
+COPY public ./public
+COPY src ./src
+RUN npx ng build --configuration production
+
+FROM ${NGINX_IMAGE}
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY --from=build /app/dist/adaptif-egitim/browser /usr/share/nginx/html
+EXPOSE 80
