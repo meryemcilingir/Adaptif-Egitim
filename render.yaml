@@ -33,8 +33,7 @@ services:
 
   - type: web
     name: adaptif-web
-    runtime: static
-    region: frankfurt
+    runtime: static # statik siteler bölge almaz: Render'ın küresel CDN'inden sunulur
     buildCommand: npm ci --no-audit --no-fund && npx ng build --configuration production
     staticPublishPath: ./dist/adaptif-egitim/browser
     envVars:
