@@ -38,6 +38,9 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: process.env.CORS_ORIGIN?.split(',') ?? 'http://localhost:4200',
     allowedHeaders: ['Authorization', 'Content-Type', 'X-Active-Role', 'X-User-Id', 'X-Correlation-Id'],
+    // Farklı kökenden çağrıldığında (Render) tarayıcı her istekten önce OPTIONS sorar;
+    // cevabı 2 saat önbelleğe alsın ki her istek iki tur sürmesin (Chrome üst sınırı 2 saat).
+    maxAge: 7200,
   });
   // Sunucu teknolojisini ilan etmeye gerek yok.
   app.disable('x-powered-by');

@@ -2,12 +2,13 @@
 #
 # İki parça (veritabanı Render'da DEĞİL, Neon'da: ücretsiz planı süre sınırsızdır):
 #   adaptif-api  NestJS API, backend/Dockerfile ile (ücretsiz plan boşta uyur; ilk istek ~1 dk)
-#   adaptif-web  Angular derlemesi, statik site. `/api/*` istekleri API'ye vekil edilir:
-#                tarayıcı için her şey AYNI kökendir (docker-compose'daki nginx'in yaptığı iş).
+#   adaptif-web  Angular derlemesi, statik site. Uygulama API'ye DOĞRUDAN bağlanır
+#                (derlemede `--define API_ORIGIN`); Render'ın `/api` yönlendirmesi her isteğe
+#                ~0,4–0,8 sn ekliyordu. API tarafında izin: CORS_ORIGIN.
 #
 # Kurulum: Render panosu → New → Blueprint → bu depo ve dal. DATABASE_URL kurulumda sorulur:
 # Neon'un DOĞRUDAN (pooler'sız) bağlantı adresi verilir.
-# API adresi Render'ın verdiği addan farklı çıkarsa aşağıdaki rewrite hedefini güncelleyin.
+# API adresi Render'ın verdiği addan farklı çıkarsa buildCommand'deki API_ORIGIN'i ve rewrite hedefini güncelleyin.
 # Demo verisi bir kez, yerelden yüklenir: README'deki "Render'a yayına alma" bölümü.
 
 services:
@@ -34,13 +35,13 @@ services:
   - type: web
     name: adaptif-web
     runtime: static # statik siteler bölge almaz: Render'ın küresel CDN'inden sunulur
-    buildCommand: npm ci --no-audit --no-fund && npx ng build --configuration production
+    buildCommand: npm ci --no-audit --no-fund && npx ng build --configuration production --define "API_ORIGIN='https://adaptif-api.onrender.com'"
     staticPublishPath: ./dist/adaptif-egitim/browser
     envVars:
       - key: NODE_VERSION
         value: '24'
     routes:
-      # Sıra önemlidir: önce API vekili, sonra tek sayfa uygulama yönlendirmesi.
+      # Sıra önemlidir: önce API vekili (yedek; uygulama artık kullanmıyor), sonra tek sayfa uygulama yönlendirmesi.
       - type: rewrite
         source: /api/*
         destination: https://adaptif-api.onrender.com/api/*
