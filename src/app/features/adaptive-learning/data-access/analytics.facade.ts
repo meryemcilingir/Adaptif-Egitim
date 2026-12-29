@@ -183,7 +183,7 @@ export class AnalyticsFacade {
         state.status.set('error');
 
         // Filtre hatası alan bazında gösterilir; toast yalnızca beklenmedik hatalarda.
-        if (error.code !== 'VALIDATION') this.toast.error(error.message);
+        if (error.code !== 'VALIDATION') this.toast.apiError(error);
       },
     });
   }

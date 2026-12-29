@@ -31,6 +31,13 @@ const DEFAULT_DURATIONS: Readonly<Record<ToastTone, number>> = {
 
 const MAX_VISIBLE = 4;
 
+/** Kullanıcının yapabileceği bir şey olmayan, sistemin bilerek kapattığı işlemler: amber. */
+const WARNING_CODES: ReadonlySet<string> = new Set(['FORBIDDEN', 'DEMO_DISABLED']);
+
+export function apiErrorTone(error: Pick<ApiError, 'code'>): ToastTone {
+  return WARNING_CODES.has(error.code) ? 'warning' : 'error';
+}
+
 /**
  * Bildirim kuyruğu. Aynı anda en fazla `MAX_VISIBLE` bildirim gösterilir;
  * hata bildirimleri kullanıcı kapatana kadar durur.
@@ -60,10 +67,21 @@ export class ToastStore {
     return this.push({ tone: 'error', title, message, action });
   }
 
+  /**
+   * Başlıksız API hatası: mesaj başlık olur (`error(error.message)` ile aynı görünüm).
+   * Tonu koddan gelir — demoda kapalı işlem ve yetki reddi uyarı (amber), diğerleri hata.
+   */
+  apiError(error: ApiError): string {
+    return this.push({
+      tone: apiErrorTone(error),
+      title: error.message,
+    });
+  }
+
   /** `ApiError`'ı doğrudan bildirime çevirir — çağıran yerde tekrar mesaj yazılmaz. */
   fromApiError(error: ApiError, title?: string, retry?: () => void): string {
     return this.push({
-      tone: error.code === 'FORBIDDEN' || error.code === 'DEMO_DISABLED' ? 'warning' : 'error',
+      tone: apiErrorTone(error),
       title: title ?? this.i18n.t('toast.actionFailed'),
       message: error.message,
       correlationId: error.correlationId,

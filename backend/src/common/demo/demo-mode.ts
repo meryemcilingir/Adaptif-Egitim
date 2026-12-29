@@ -1,4 +1,13 @@
-import { CanActivate, ExecutionContext, Global, Injectable, Module, SetMetadata, UseGuards, applyDecorators } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Global,
+  Injectable,
+  Module,
+  SetMetadata,
+  UseGuards,
+  applyDecorators,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
@@ -13,7 +22,9 @@ import { HttpError } from '../errors/api-exception.js';
  * sonraki ziyaretçilerin demosunu bozabileceği işlemler kapatılır; olağan
  * düzenleme (program, ders, soru, sınav...) açık kalır:
  *   · demo hesaplarında başarısız giriş sayılmaz (kilitlenme yok),
- *   · demo hesaplarını silme, askıya alma, arşivleme ve parola sıfırlama,
+ *   · demo hesaplarında HER düzenleme: profil, e-posta, roller, atamalar, durum
+ *     (askıya alma/etkinleştirme/arşiv/geri alma), kilit açma, parola sıfırlama ve silme —
+ *     hesaplar e-postayla tanındığı için düzenlenebilselerdi koruma da kalkardı,
  *   · sistem rollerini değiştirme ve arşivleme,
  *   · sistem ayarlarını kaydetme,
  *   · bildirim gönderme.
@@ -43,7 +54,10 @@ export class DemoMode {
   readonly enabled: boolean;
 
   constructor(config: ConfigService) {
-    this.enabled = String(config.get('DEMO_MODE') ?? '').trim().toLowerCase() === 'true';
+    this.enabled =
+      String(config.get('DEMO_MODE') ?? '')
+        .trim()
+        .toLowerCase() === 'true';
   }
 }
 
@@ -77,7 +91,10 @@ export class DemoModeGuard implements CanActivate {
       return true;
     }
 
-    const role = await this.prisma.roleDefinition.findUnique({ where: { id }, select: { system: true } });
+    const role = await this.prisma.roleDefinition.findUnique({
+      where: { id },
+      select: { system: true },
+    });
     if (role?.system) throw demoDisabled();
     return true;
   }

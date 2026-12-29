@@ -165,7 +165,7 @@ export class SavedReportsPage implements OnInit {
       },
       error: (error: ApiError) => {
         this.savingState.set(false);
-        this.toast.error(error.message);
+        this.toast.apiError(error);
       },
     });
   }
@@ -185,7 +185,7 @@ export class SavedReportsPage implements OnInit {
         this.toast.success(t('analytics.toast.reportDeleted'));
         this.load();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
