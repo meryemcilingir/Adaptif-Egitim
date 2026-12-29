@@ -71,8 +71,8 @@
           <p class="question__stem text-sm">{{ question.stem }}</p>
 
           <div class="question__meta">
-            <span class="question__chip">{{ question.typeLabel }}</span>
-            <span class="question__chip">{{ question.difficultyLabel }}</span>
+            <span class="question__chip">{{ question.type | appEnum: 'questionType' }}</span>
+            <span class="question__chip">{{ question.difficulty | appEnum: 'difficulty' }}</span>
             @for (code of question.outcomeCodes; track code) {
               <span class="question__chip">{{ code }}</span>
             }

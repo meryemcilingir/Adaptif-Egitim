@@ -1,0 +1,142 @@
+{
+  "answer": {
+    "options": "Cevap seçenekleri",
+    "multipleHint": "Birden fazla seçenek işaretleyebilirsiniz.",
+    "trueFalse": "Doğru veya yanlış",
+    "true": "Doğru",
+    "false": "Yanlış",
+    "yourAnswer": "Cevabınız",
+    "tolerance": "±{{numericTolerance}} sapma kabul edilir.",
+    "selectMatch": "Karşılığını seçin",
+    "orderHint": "Öğeleri ok düğmeleriyle doğru sıraya getirin.",
+    "matchFor": "{{item}} için karşılık",
+    "moveUp": "{{item}} — yukarı taşı",
+    "moveDown": "{{item}} — aşağı taşı"
+  },
+  "timer": {
+    "remaining": "Kalan süre {{text}}"
+  },
+  "integrity": {
+    "connection": "Bağlantı",
+    "fullscreen": "Tam ekran",
+    "on": "Açık",
+    "off": "Kapalı",
+    "tabSwitches": "Sekme değişimi",
+    "disconnects": "Bağlantı kopması",
+    "times": "{{offlineCount}} kez",
+    "warning": "Uyarı",
+    "note": "Bu sayaçlar tarayıcı olaylarından toplanır ve yalnızca bilgi amaçlıdır. Sınavı kesmez, puanı etkilemez ve tek başına bir kural ihlali kanıtı değildir.",
+    "online": "Bağlı",
+    "unstable": "Kararsız",
+    "offline": "Bağlantı yok"
+  },
+  "navigator": {
+    "label": "Soru navigatörü",
+    "answered": "Cevaplanan",
+    "flagged": "İşaretli"
+  },
+  "save": {
+    "offlinePending": "Çevrimdışı — {{pending}} cevap cihazınızda bekliyor",
+    "offline": "Çevrimdışı — cevaplarınız cihazınızda saklanıyor",
+    "failed": "Kaydedilemedi — bağlantınızı kontrol edin",
+    "waiting": "Bağlantı bekleniyor",
+    "on": "Otomatik kayıt açık"
+  },
+  "summary": {
+    "total": "Toplam soru",
+    "blank": "Boş",
+    "unansweredTitle": "Cevaplanmamış sorular var",
+    "goToFirst": "İlkine git",
+    "flaggedTitle": "İşaretlediğiniz sorular var",
+    "allDone": "Tüm sorular cevaplandı, işaretli soru kalmadı.",
+    "finalNote": "Sınavı teslim ettikten sonra cevaplarınızı değiştiremezsiniz.",
+    "backToExam": "Sınava dön",
+    "submit": "Sınavı teslim et",
+    "more": "{{shown}} ve {{rest}} soru daha"
+  },
+  "results": {
+    "title": "Sonuçlarım",
+    "subtitle": "Girdiğiniz sınavların sonuçlarını buradan görüntüleyebilirsiniz.",
+    "loading": "Sonuçlarınız yükleniyor…",
+    "loadFailed": "Sonuçlar yüklenemedi",
+    "pendingTitle": "Değerlendirme bekleyenler",
+    "pendingDescription": "Sonuç henüz açıklanmadı",
+    "noPendingTitle": "Bekleyen değerlendirme yok",
+    "noPendingDescription": "Tüm denemelerinizin sonucu açıklandı.",
+    "releasedTitle": "Sonuçlanan sınavlarım",
+    "releasedDescription": "Puan ve geçme durumu",
+    "noReleasedTitle": "Henüz sonuçlanan sınav yok",
+    "noReleasedDescription": "Sonucu açıklanan denemeleriniz burada listelenecek.",
+    "appealInReview": "İtiraz inceleniyor",
+    "toBeReleased": "Sonuç açıklanacak",
+    "passed": "Geçti",
+    "failed": "Kaldı"
+  },
+  "list": {
+    "searchPlaceholder": "Sınav veya ders kodunda ara…",
+    "allCourses": "Tüm dersler"
+  },
+  "session": {
+    "loading": "Sınav yükleniyor…",
+    "openFailed": "Sınav açılamadı",
+    "exit": "Çık",
+    "position": "Soru {{facade}} / {{questionsCount}}",
+    "questionMeta": "{{typeLabel}} · {{points}} puan",
+    "unflag": "İşareti kaldır",
+    "flag": "İşaretle",
+    "previous": "Önceki",
+    "finish": "Sınavı bitir",
+    "next": "Sonraki",
+    "questions": "Sorular",
+    "exitTitle": "Sınavdan çık",
+    "exitMessage": "Sınavdan çıkarsanız süreniz işlemeye devam eder. Cevaplarınız kaydedilir ve daha sonra kaldığınız yerden devam edebilirsiniz."
+  },
+  "submitted": {
+    "title": "Sınavınız başarıyla teslim edildi",
+    "autoSubmitted": "Süre dolduğu için sınavınız sistem tarafından otomatik olarak teslim edildi. O ana kadar verdiğiniz tüm cevaplar kaydedilmiştir.",
+    "time": "Teslim zamanı",
+    "duration": "Sınavda geçen süre",
+    "answered": "Cevaplanan soru",
+    "nextTitle": "Bundan sonra ne olacak?",
+    "nextBody": "Sonucunuz, değerlendirme süreci tamamlandıktan sonra açıklanacaktır. Açık uçlu sorular ölçme uzmanları tarafından elle değerlendirilir; bu nedenle puanınız hemen görüntülenmez.",
+    "notify": "Sonuç açıklandığında bildirim alacaksınız ve sınav geçmişinizden görüntüleyebileceksiniz.",
+    "thanks": "Katılımınız için teşekkür ederiz.",
+    "history": "Sınav geçmişim",
+    "notFoundTitle": "Teslim bilgisi bulunamadı",
+    "notFoundDescription": "Bu sayfa yalnızca sınav teslim edildikten hemen sonra görüntülenebilir. Teslim ettiğiniz sınavları geçmişinizden görebilirsiniz."
+  },
+  "waiting": {
+    "loading": "Sınav bilgileri yükleniyor…",
+    "loadFailed": "Sınav yüklenemedi",
+    "open": "Giriş açık",
+    "closed": "Giriş kapalı",
+    "startsIn": "Sınavın başlamasına",
+    "duration": "Süre",
+    "minutes": "{{durationMinutes}} dakika",
+    "questionCount": "Soru sayısı",
+    "totalPoints": "Toplam puan",
+    "start": "Başlangıç",
+    "lastEntry": "Son giriş",
+    "attempts": "Deneme hakkı",
+    "instructions": "Yönerge",
+    "rules": "Sınav kuralları",
+    "backToMyExams": "Sınavlarıma dön",
+    "continue": "Sınava devam et",
+    "begin": "Sınava başla"
+  },
+  "myExams": {
+    "title": "Sınavlarım",
+    "subtitle": "Henüz girmediğiniz sınavlar burada listelenir.",
+    "loading": "Sınavlarınız yükleniyor…",
+    "loadFailed": "Sınavlar yüklenemedi",
+    "upcoming": "Yaklaşan sınavlar",
+    "noUpcomingTitle": "Yaklaşan sınav yok",
+    "noUpcomingDescription": "Şu anda girebileceğiniz veya planlanmış bir sınav bulunmuyor.",
+    "itemMeta": "{{formatWindow}} · {{questionsCount}} soru · {{totalPoints}} puan",
+    "enter": "Sınava gir",
+    "details": "Detayları gör",
+    "openNow": "Şu anda açık",
+    "scheduled": "Planlandı",
+    "window": "{{opens}} · {{durationMinutes}} dakika"
+  }
+}

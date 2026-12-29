@@ -15,6 +15,7 @@ import { AppTableComponent } from '../../../../shared/components/app-table/app-t
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { GradingQueueItem } from '../../models/attempt.model';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Çakışma listesi — değerlendirici anlaşmazlıklarının hakemlik kuyruğu.
@@ -72,7 +73,7 @@ export class ConflictListPage implements OnInit {
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
-      value: (row) => new Date(row.submittedAt).toLocaleDateString('tr-TR'),
+      value: (row) => new Date(row.submittedAt).toLocaleDateString(activeLocale()),
     },
     {
       key: 'waitingHours',

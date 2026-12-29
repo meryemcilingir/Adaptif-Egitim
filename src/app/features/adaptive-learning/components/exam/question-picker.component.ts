@@ -7,6 +7,7 @@ import { AppIconComponent } from '../../../../shared/components/app-icon/app-ico
 import { ExamQuestionView } from '../../models/exam.model';
 import { Question } from '../../models/question.model';
 import { DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 /**
  * Sınavdaki soruların elle düzenlenmesi.
@@ -18,7 +19,13 @@ import { DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/e
 @Component({
   selector: 'app-question-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoPipe, AppButtonComponent, AppEmptyStateComponent, AppIconComponent],
+  imports: [
+    AppEnumPipe,
+    TranslocoPipe,
+    AppButtonComponent,
+    AppEmptyStateComponent,
+    AppIconComponent,
+  ],
   templateUrl: './question-picker.component.html',
   styleUrl: './question-picker.component.scss',
 })

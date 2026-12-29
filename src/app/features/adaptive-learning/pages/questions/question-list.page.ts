@@ -61,7 +61,7 @@ import {
   QUESTION_REVIEW_STATUS_LABELS,
   QUESTION_TYPE_LABELS,
 } from '../../../../shared/i18n/enum-labels';
-import { t } from '../../../../core/i18n/active-lang';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kolon görünürlüğü menüsündeki anahtarlanabilir kolonlar.
@@ -279,7 +279,7 @@ export class QuestionListPage implements OnInit {
         sortable: true,
         width: '130px',
         hideBelow: 'laptop',
-        value: (row) => new Date(row.updatedAt).toLocaleDateString('tr-TR'),
+        value: (row) => new Date(row.updatedAt).toLocaleDateString(activeLocale()),
         toggleKey: 'updatedAt',
       },
       { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },

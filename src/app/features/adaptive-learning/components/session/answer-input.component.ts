@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AnswerValue, SessionQuestionView } from '../../models/exam-session.model';
@@ -16,7 +17,8 @@ import { AnswerValue, SessionQuestionView } from '../../models/exam-session.mode
 @Component({
   selector: 'app-answer-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [TranslocoPipe, AppIconComponent],
   templateUrl: './answer-input.component.html',
   styleUrl: './answer-input.component.scss',
 })

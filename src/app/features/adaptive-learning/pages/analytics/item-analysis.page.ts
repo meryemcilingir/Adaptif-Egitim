@@ -31,6 +31,7 @@ import { CourseRepository } from '../../data-access/catalog.repository';
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
 import { ITEM_FLAG_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Madde analizi (§5).
@@ -278,7 +279,7 @@ export class ItemAnalysisPage implements OnInit {
   }
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString('tr-TR');
+    return new Date(iso).toLocaleDateString(activeLocale());
   }
 
   openQuestion(row: ItemAnalysis): void {

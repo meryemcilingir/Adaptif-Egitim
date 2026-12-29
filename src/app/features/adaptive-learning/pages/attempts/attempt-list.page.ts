@@ -25,6 +25,7 @@ import { CourseRepository } from '../../data-access/catalog.repository';
 import { ExamRepository } from '../../data-access/exam.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Deneme listesi.
@@ -186,7 +187,7 @@ export class AttemptListPage implements OnInit {
   }
 
   private formatDateTime(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',

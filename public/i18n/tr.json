@@ -1187,5 +1187,13 @@
       "scheduleOrder": "Kapanış tarihi açılış tarihinden sonra olmalıdır.",
       "scheduleWindow": "Sınav penceresi, sınav süresinden kısa. Öğrenciler sınavı tamamlayamayabilir."
     }
+  },
+  "session": {
+    "toast": {
+      "conflict": "Bu soru başka bir sekmede güncellenmiş.",
+      "conflictMessage": "Ekrandaki cevap, en son kaydedilen hâliyle değiştirildi.",
+      "offline": "Bağlantı kesildi. Cevaplarınız cihazınızda saklanıyor.",
+      "online": "Bağlantı geri geldi. Bekleyen cevaplar gönderiliyor."
+    }
   }
 }

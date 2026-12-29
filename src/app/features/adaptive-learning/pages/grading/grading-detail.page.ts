@@ -37,6 +37,7 @@ import {
 } from '../../components/grading/answer-grader.component';
 import { ConflictPanelComponent } from '../../components/grading/conflict-panel.component';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Deneme puanlama ekranı.
@@ -116,8 +117,8 @@ export class GradingDetailPage implements OnInit, OnDestroy {
     () => (this.detail()?.answers ?? []).filter((answer) => !answer.autoGraded).length,
   );
 
-  readonly openConflicts = computed(
-    () => (this.detail()?.conflicts ?? []).filter((item) => item.resolvedPoints === null),
+  readonly openConflicts = computed(() =>
+    (this.detail()?.conflicts ?? []).filter((item) => item.resolvedPoints === null),
   );
 
   /** Taslakta değişen cevap var mı? Kaydet düğmesi buna bakar. */
@@ -176,7 +177,8 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   });
 
   readonly canSave = computed(
-    () => this.canGrade() && this.isDirty() && this.issues().length === 0 && !this.facade.isSaving(),
+    () =>
+      this.canGrade() && this.isDirty() && this.issues().length === 0 && !this.facade.isSaving(),
   );
 
   readonly canRelease = computed(
@@ -255,7 +257,7 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   }
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

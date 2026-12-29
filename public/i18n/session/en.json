@@ -1,0 +1,142 @@
+{
+  "answer": {
+    "options": "Answer options",
+    "multipleHint": "You can select more than one option.",
+    "trueFalse": "True or false",
+    "true": "True",
+    "false": "False",
+    "yourAnswer": "Your answer",
+    "tolerance": "A deviation of ±{{numericTolerance}} is accepted.",
+    "selectMatch": "Select a match",
+    "orderHint": "Use the arrow buttons to put the items in the correct order.",
+    "matchFor": "Match for {{item}}",
+    "moveUp": "{{item}}: move up",
+    "moveDown": "{{item}}: move down"
+  },
+  "timer": {
+    "remaining": "Time remaining {{text}}"
+  },
+  "integrity": {
+    "connection": "Connection",
+    "fullscreen": "Full screen",
+    "on": "On",
+    "off": "Off",
+    "tabSwitches": "Tab switches",
+    "disconnects": "Disconnects",
+    "times": "{offlineCount, plural, one {# time} other {# times}}",
+    "warning": "Warning",
+    "note": "These counters come from browser events and are for information only. They do not stop the exam, do not affect the score and are not proof of a rule violation on their own.",
+    "online": "Connected",
+    "unstable": "Unstable",
+    "offline": "No connection"
+  },
+  "navigator": {
+    "label": "Question navigator",
+    "answered": "Answered",
+    "flagged": "Flagged"
+  },
+  "save": {
+    "offlinePending": "Offline: {pending, plural, one {# answer is} other {# answers are}} waiting on your device",
+    "offline": "Offline: your answers are stored on your device",
+    "failed": "Could not save; check your connection",
+    "waiting": "Waiting for connection",
+    "on": "Autosave is on"
+  },
+  "summary": {
+    "total": "Total questions",
+    "blank": "Unanswered",
+    "unansweredTitle": "Some questions are unanswered",
+    "goToFirst": "Go to the first one",
+    "flaggedTitle": "You have flagged questions",
+    "allDone": "All questions are answered and none are flagged.",
+    "finalNote": "You cannot change your answers after submitting the exam.",
+    "backToExam": "Back to the exam",
+    "submit": "Submit the exam",
+    "more": "{{shown}} and {rest, plural, one {# more question} other {# more questions}}"
+  },
+  "results": {
+    "title": "My results",
+    "subtitle": "See the results of the exams you have taken.",
+    "loading": "Loading your results…",
+    "loadFailed": "Could not load results",
+    "pendingTitle": "Awaiting grading",
+    "pendingDescription": "Results not released yet",
+    "noPendingTitle": "No grading pending",
+    "noPendingDescription": "Results for all your attempts have been released.",
+    "releasedTitle": "My graded exams",
+    "releasedDescription": "Score and pass status",
+    "noReleasedTitle": "No graded exams yet",
+    "noReleasedDescription": "Your attempts will be listed here once their results are released.",
+    "appealInReview": "Appeal under review",
+    "toBeReleased": "Result to be released",
+    "passed": "Passed",
+    "failed": "Failed"
+  },
+  "list": {
+    "searchPlaceholder": "Search exam or course code…",
+    "allCourses": "All courses"
+  },
+  "session": {
+    "loading": "Loading exam…",
+    "openFailed": "Could not open the exam",
+    "exit": "Exit",
+    "position": "Question {{facade}} of {{questionsCount}}",
+    "questionMeta": "{{typeLabel}} · {points, plural, one {# point} other {# points}}",
+    "unflag": "Remove flag",
+    "flag": "Flag",
+    "previous": "Previous",
+    "finish": "Finish exam",
+    "next": "Next",
+    "questions": "Questions",
+    "exitTitle": "Leave the exam",
+    "exitMessage": "If you leave, the timer keeps running. Your answers are saved and you can continue where you left off later."
+  },
+  "submitted": {
+    "title": "Your exam was submitted successfully",
+    "autoSubmitted": "Time ran out, so your exam was submitted automatically. All the answers you gave up to that point have been saved.",
+    "time": "Submitted at",
+    "duration": "Time spent",
+    "answered": "Questions answered",
+    "nextTitle": "What happens next?",
+    "nextBody": "Your result will be released once grading is complete. Open-ended questions are graded by hand, so your score is not shown right away.",
+    "notify": "You will be notified when the result is released, and you can see it in your exam history.",
+    "thanks": "Thank you for taking part.",
+    "history": "My exam history",
+    "notFoundTitle": "No submission found",
+    "notFoundDescription": "This page is only available right after an exam is submitted. You can find the exams you have submitted in your history."
+  },
+  "waiting": {
+    "loading": "Loading exam details…",
+    "loadFailed": "Could not load the exam",
+    "open": "Entry open",
+    "closed": "Entry closed",
+    "startsIn": "Exam starts in",
+    "duration": "Duration",
+    "minutes": "{durationMinutes, plural, one {# minute} other {# minutes}}",
+    "questionCount": "Questions",
+    "totalPoints": "Total points",
+    "start": "Starts",
+    "lastEntry": "Last entry",
+    "attempts": "Attempts allowed",
+    "instructions": "Instructions",
+    "rules": "Exam rules",
+    "backToMyExams": "Back to my exams",
+    "continue": "Continue the exam",
+    "begin": "Start the exam"
+  },
+  "myExams": {
+    "title": "My exams",
+    "subtitle": "Exams you have not taken yet are listed here.",
+    "loading": "Loading your exams…",
+    "loadFailed": "Could not load exams",
+    "upcoming": "Upcoming exams",
+    "noUpcomingTitle": "No upcoming exams",
+    "noUpcomingDescription": "There are no exams you can take now or that are scheduled.",
+    "itemMeta": "{{formatWindow}} · {questionsCount, plural, one {# question} other {# questions}} · {totalPoints, plural, one {# point} other {# points}}",
+    "enter": "Enter the exam",
+    "details": "View details",
+    "openNow": "Open now",
+    "scheduled": "Scheduled",
+    "window": "{{opens}} · {durationMinutes, plural, one {# minute} other {# minutes}}"
+  }
+}

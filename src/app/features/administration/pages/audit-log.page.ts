@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  TemplateRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { FilterValue } from '../../../core/api/page-request';
 import { AUDIT_MODULES, AuditAction } from '../../../core/observability/audit.model';
@@ -19,6 +28,7 @@ import { ActivityTimelineComponent } from '../components/activity-timeline.compo
 import { AuditRow } from '../models/admin.model';
 import { AuditFacade } from '../data-access/audit.facade';
 import { AUDIT_ACTION_LABELS, AUDIT_MODULE_LABELS } from '../../../shared/i18n/enum-labels';
+import { activeLocale } from '../../../core/i18n/active-lang';
 
 const VIEWS: readonly TabItem[] = [
   { id: 'table', label: 'Liste', icon: 'layout-list' },
@@ -55,9 +65,12 @@ const VIEWS: readonly TabItem[] = [
 export class AuditLogPage implements OnInit {
   protected readonly facade = inject(AuditFacade);
 
-  private readonly actionCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actionCell');
-  private readonly actorCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actorCell');
-  private readonly resultCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('resultCell');
+  private readonly actionCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actionCell');
+  private readonly actorCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actorCell');
+  private readonly resultCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('resultCell');
 
   private readonly viewState = signal('table');
   private readonly expandedState = signal<string | null>(null);
@@ -85,7 +98,13 @@ export class AuditLogPage implements OnInit {
       value: (row) => formatDateTime(row.createdAt),
     },
     { key: 'action', header: 'İşlem', sortable: true, cell: this.actionCell() },
-    { key: 'actorName', header: 'Kullanıcı', sortable: true, width: '190px', cell: this.actorCell() },
+    {
+      key: 'actorName',
+      header: 'Kullanıcı',
+      sortable: true,
+      width: '190px',
+      cell: this.actorCell(),
+    },
     {
       key: 'targetLabel',
       header: 'Hedef',
@@ -199,7 +218,7 @@ export class AuditLogPage implements OnInit {
 }
 
 function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString('tr-TR', {
+  return new Date(value).toLocaleString(activeLocale(), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

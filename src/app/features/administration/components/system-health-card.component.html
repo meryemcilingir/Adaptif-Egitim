@@ -3,7 +3,7 @@
     <header class="health__head">
       <app-status-badge [label]="labels[health().overall]" [tone]="overallTone()" />
       <span class="text-xs text-subtle">
-        {{ health().checkedAt | date: 'dd MMM HH:mm' }} itibarıyla
+        {{ health().checkedAt | appDate: 'dd MMM HH:mm' }} itibarıyla
       </span>
     </header>
 
@@ -33,10 +33,7 @@
             }
           </span>
 
-          <app-status-badge
-            [label]="labels[component.state]"
-            [tone]="toneOf(component.state)"
-          />
+          <app-status-badge [label]="labels[component.state]" [tone]="toneOf(component.state)" />
         </li>
       }
     </ul>

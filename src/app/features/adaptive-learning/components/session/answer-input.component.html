@@ -4,7 +4,7 @@
     <div
       class="options"
       [attr.role]="question().multipleCorrect ? 'group' : 'radiogroup'"
-      aria-label="Cevap seçenekleri"
+      [attr.aria-label]="'session.answer.options' | transloco"
     >
       @for (option of question().options; track option.id; let index = $index) {
         <button
@@ -29,13 +29,17 @@
     </div>
 
     @if (question().multipleCorrect) {
-      <p class="hint text-xs text-subtle">Birden fazla seçenek işaretleyebilirsiniz.</p>
+      <p class="hint text-xs text-subtle">{{ 'session.answer.multipleHint' | transloco }}</p>
     }
   }
 
   <!-- Doğru / yanlış -->
   @case ('boolean') {
-    <div class="options" role="radiogroup" aria-label="Doğru veya yanlış">
+    <div
+      class="options"
+      role="radiogroup"
+      [attr.aria-label]="'session.answer.trueFalse' | transloco"
+    >
       <button
         type="button"
         class="option"
@@ -52,7 +56,7 @@
             D
           }
         </span>
-        <span class="option__text">Doğru</span>
+        <span class="option__text">{{ 'session.answer.true' | transloco }}</span>
       </button>
 
       <button
@@ -71,7 +75,7 @@
             Y
           }
         </span>
-        <span class="option__text">Yanlış</span>
+        <span class="option__text">{{ 'session.answer.false' | transloco }}</span>
       </button>
     </div>
   }
@@ -79,7 +83,9 @@
   <!-- Sayısal -->
   @case ('numeric') {
     <div class="numeric">
-      <label class="text-sm" [attr.for]="'answer-' + question().questionId">Cevabınız</label>
+      <label class="text-sm" [attr.for]="'answer-' + question().questionId">{{
+        'session.answer.yourAnswer' | transloco
+      }}</label>
       <input
         class="numeric__input tabular"
         type="text"
@@ -92,7 +98,10 @@
       />
       @if (question().numericTolerance !== null) {
         <span class="text-xs text-subtle">
-          ±{{ question().numericTolerance }} sapma kabul edilir.
+          {{
+            'session.answer.tolerance'
+              | transloco: { numericTolerance: question().numericTolerance }
+          }}
         </span>
       }
     </div>
@@ -101,7 +110,9 @@
   <!-- Kısa cevap / açık uçlu -->
   @case ('text') {
     <div class="text-answer">
-      <label class="text-sm" [attr.for]="'answer-' + question().questionId">Cevabınız</label>
+      <label class="text-sm" [attr.for]="'answer-' + question().questionId">{{
+        'session.answer.yourAnswer' | transloco
+      }}</label>
       <textarea
         class="text-answer__input"
         rows="6"
@@ -129,10 +140,10 @@
             [id]="'match-' + pair.id"
             [value]="matchValueFor(pair.id)"
             [disabled]="disabled()"
-            [attr.aria-label]="pair.left + ' için karşılık'"
+            [attr.aria-label]="'session.answer.matchFor' | transloco: { item: pair.left }"
             (change)="setMatch(pair.id, $any($event.target).value)"
           >
-            <option value="">Karşılığını seçin</option>
+            <option value="">{{ 'session.answer.selectMatch' | transloco }}</option>
             @for (choice of pair.rightChoices; track choice.id) {
               <option [value]="choice.id" [selected]="matchValueFor(pair.id) === choice.id">
                 {{ choice.text }}
@@ -157,7 +168,7 @@
               type="button"
               class="sequence__move"
               [disabled]="disabled() || index === 0"
-              [attr.aria-label]="item.text + ' — yukarı taşı'"
+              [attr.aria-label]="'session.answer.moveUp' | transloco: { item: item.text }"
               (click)="moveSequence(index, -1)"
             >
               <app-icon name="chevron-up" [size]="14" />
@@ -166,7 +177,7 @@
               type="button"
               class="sequence__move"
               [disabled]="disabled() || index === count - 1"
-              [attr.aria-label]="item.text + ' — aşağı taşı'"
+              [attr.aria-label]="'session.answer.moveDown' | transloco: { item: item.text }"
               (click)="moveSequence(index, 1)"
             >
               <app-icon name="chevron-down" [size]="14" />
@@ -176,6 +187,6 @@
       }
     </ol>
 
-    <p class="hint text-xs text-subtle">Öğeleri ok düğmeleriyle doğru sıraya getirin.</p>
+    <p class="hint text-xs text-subtle">{{ 'session.answer.orderHint' | transloco }}</p>
   }
 }

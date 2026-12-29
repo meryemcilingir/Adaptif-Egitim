@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { ConnectionState } from '../../models/exam-session.model';
 import { SaveState } from '../../data-access/session.facade';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kayıt ve bağlantı göstergesi.
@@ -16,7 +18,8 @@ import { SaveState } from '../../data-access/session.facade';
 @Component({
   selector: 'app-save-indicator',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [TranslocoPipe, AppIconComponent],
   template: `
     <span class="indicator" [class]="'is-' + tone()" role="status" aria-live="polite">
       <app-icon [name]="icon()" [size]="14" />
@@ -70,8 +73,8 @@ export class SaveIndicatorComponent {
 
     if (this.connection() === 'offline') {
       return pending > 0
-        ? `Çevrimdışı — ${pending} cevap cihazınızda bekliyor`
-        : 'Çevrimdışı — cevaplarınız cihazınızda saklanıyor';
+        ? t('session.save.offlinePending', { pending: pending })
+        : t('session.save.offline');
     }
 
     switch (this.state()) {
@@ -80,11 +83,11 @@ export class SaveIndicatorComponent {
       case 'saved':
         return this.savedLabel();
       case 'error':
-        return 'Kaydedilemedi — bağlantınızı kontrol edin';
+        return t('session.save.failed');
       case 'offline':
-        return 'Bağlantı bekleniyor';
+        return t('session.save.waiting');
       default:
-        return this.lastSavedAt() ? this.savedLabel() : 'Otomatik kayıt açık';
+        return this.lastSavedAt() ? this.savedLabel() : t('session.save.on');
     }
   });
 
@@ -99,7 +102,7 @@ export class SaveIndicatorComponent {
     const saved = this.lastSavedAt();
     if (!saved) return 'Kaydedildi';
 
-    const time = new Date(saved).toLocaleTimeString('tr-TR', {
+    const time = new Date(saved).toLocaleTimeString(activeLocale(), {
       hour: '2-digit',
       minute: '2-digit',
     });

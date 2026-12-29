@@ -252,8 +252,8 @@
                               | transloco
                                 : {
                                     code: question.code,
-                                    typeLabel: question.typeLabel,
-                                    difficultyLabel: question.difficultyLabel,
+                                    typeLabel: (question.type | appEnum: 'questionType'),
+                                    difficultyLabel: (question.difficulty | appEnum: 'difficulty'),
                                     points: question.points,
                                     versionNumber: question.versionNumber,
                                   }

@@ -39,6 +39,7 @@ import { OutcomeStatus, StudentAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrenci analitiği (§2).
@@ -199,7 +200,7 @@ export class StudentAnalyticsPage implements OnInit {
   }
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString('tr-TR', {
+    return new Date(iso).toLocaleDateString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric',

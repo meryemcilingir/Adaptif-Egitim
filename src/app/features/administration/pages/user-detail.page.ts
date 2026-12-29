@@ -1,5 +1,12 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ROLE_LABELS, Role } from '../../../core/auth/permission.model';
@@ -17,6 +24,7 @@ import { UserState } from '../../adaptive-learning/models/user.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { UserAdminFacade } from '../data-access/user-admin.facade';
 import { AUDIT_ACTION_LABELS, USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {
   ACTIVE: 'success',
@@ -45,6 +53,7 @@ const TABS: readonly TabItem[] = [
   selector: 'app-user-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -53,7 +62,6 @@ const TABS: readonly TabItem[] = [
     AppLoadingStateComponent,
     AppStatusBadgeComponent,
     AppTabsComponent,
-    DatePipe,
   ],
   templateUrl: './user-detail.page.html',
   styleUrl: './user-detail.page.scss',
@@ -91,9 +99,7 @@ export class UserDetailPage implements OnInit {
     const activity = this.detail()?.activity;
     if (!activity) return false;
 
-    return (
-      activity.examAttempts > 0 || activity.completedContents > 0 || activity.studyMinutes > 0
-    );
+    return activity.examAttempts > 0 || activity.completedContents > 0 || activity.studyMinutes > 0;
   });
 
   ngOnInit(): void {

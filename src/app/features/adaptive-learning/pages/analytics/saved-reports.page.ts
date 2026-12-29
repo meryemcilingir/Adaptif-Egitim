@@ -6,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 
 import { ApiError } from '../../../../core/api/api-error';
@@ -26,7 +25,12 @@ import {
 import { SavedReport } from '../../models/analytics.model';
 import { RANGE_PRESETS, RangePreset } from '../../domain/analytics-range';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
-import { RANGE_PRESET_LABELS, REPORT_FREQUENCY_LABELS, REPORT_WIDGET_LABELS } from '../../../../shared/i18n/enum-labels';
+import {
+  RANGE_PRESET_LABELS,
+  REPORT_FREQUENCY_LABELS,
+  REPORT_WIDGET_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /** Tarih aralığı, boyut filtrelerinden AYRI saklanır; ikisi karışmamalı. */
 const RANGE_KEYS = ['preset', 'from', 'to'] as const;
@@ -54,6 +58,7 @@ const SOURCE_ROUTES: Readonly<Record<string, string>> = {
   selector: 'app-saved-reports-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -61,7 +66,6 @@ const SOURCE_ROUTES: Readonly<Record<string, string>> = {
     AppIconComponent,
     AppLoadingStateComponent,
     AppStatusBadgeComponent,
-    DatePipe,
     ReportBuilderComponent,
   ],
   templateUrl: './saved-reports.page.html',
@@ -203,7 +207,7 @@ export class SavedReportsPage implements OnInit {
     const frequency = REPORT_FREQUENCY_LABELS[schedule.frequency];
     const day =
       schedule.frequency === 'weekly'
-        ? WEEKDAYS[schedule.dayOfPeriod - 1] ?? `${schedule.dayOfPeriod}. gün`
+        ? (WEEKDAYS[schedule.dayOfPeriod - 1] ?? `${schedule.dayOfPeriod}. gün`)
         : `ayın ${schedule.dayOfPeriod}. günü`;
 
     return `${frequency} · ${day} · ${String(schedule.hour).padStart(2, '0')}:00`;

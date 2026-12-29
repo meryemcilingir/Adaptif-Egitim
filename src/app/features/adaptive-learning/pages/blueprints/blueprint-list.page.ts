@@ -182,7 +182,7 @@ export class BlueprintListPage implements OnInit {
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
-      value: (row) => new Date(row.updatedAt).toLocaleDateString('tr-TR'),
+      value: (row) => new Date(row.updatedAt).toLocaleDateString(activeLocale()),
     },
     { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
   ]);

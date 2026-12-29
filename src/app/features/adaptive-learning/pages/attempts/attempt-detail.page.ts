@@ -35,6 +35,7 @@ import { IntegrityPanelComponent } from '../../components/session/integrity-pane
 import { GradingFacade } from '../../data-access/grading.facade';
 import { TIMELINE_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 
@@ -158,7 +159,7 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
   }
 
   formatDateTime(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric',

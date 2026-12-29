@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { TemplateRef } from '@angular/core';
 
@@ -24,6 +31,7 @@ import { USER_STATES, User, UserState } from '../../adaptive-learning/models/use
 import { AdminFacade } from '../data-access/admin.facade';
 import { LifecycleAction, UserAdminFacade } from '../data-access/user-admin.facade';
 import { USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
+import { activeLocale } from '../../../core/i18n/active-lang';
 
 /** Durum → rozet tonu. Tek yerde tanımlanır, üç ekran aynı renkleri kullanır. */
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {
@@ -63,10 +71,12 @@ export class UserListPage implements OnInit {
   private readonly dialog = inject(DialogService);
   private readonly router = inject(Router);
 
-  private readonly identityCell = viewChild.required<TemplateRef<{ $implicit: User }>>('identityCell');
+  private readonly identityCell =
+    viewChild.required<TemplateRef<{ $implicit: User }>>('identityCell');
   private readonly rolesCell = viewChild.required<TemplateRef<{ $implicit: User }>>('rolesCell');
   private readonly stateCell = viewChild.required<TemplateRef<{ $implicit: User }>>('stateCell');
-  private readonly actionsCell = viewChild.required<TemplateRef<{ $implicit: User }>>('actionsCell');
+  private readonly actionsCell =
+    viewChild.required<TemplateRef<{ $implicit: User }>>('actionsCell');
 
   readonly items = this.facade.items;
   readonly total = this.facade.total;
@@ -292,7 +302,7 @@ export class UserListPage implements OnInit {
 /** Tarih yoksa "—"; "hiç giriş yapmadı" ile "bugün girdi" karıştırılmamalı. */
 function formatDate(value: string | null): string {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString('tr-TR', {
+  return new Date(value).toLocaleDateString(activeLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

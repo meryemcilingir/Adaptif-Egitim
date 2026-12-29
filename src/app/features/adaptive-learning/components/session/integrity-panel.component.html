@@ -1,43 +1,42 @@
 <div class="integrity" [class.is-compact]="compact()">
   <dl class="integrity__grid">
     <div>
-      <dt>Bağlantı</dt>
+      <dt>{{ 'session.integrity.connection' | transloco }}</dt>
       <dd>
-        <app-status-badge
-          [label]="connectionLabel()"
-          [tone]="connectionTone()"
-          [dot]="true"
-        />
+        <app-status-badge [label]="connectionLabel()" [tone]="connectionTone()" [dot]="true" />
       </dd>
     </div>
 
     <div>
-      <dt>Tam ekran</dt>
+      <dt>{{ 'session.integrity.fullscreen' | transloco }}</dt>
       <dd>
         <app-status-badge
-          [label]="signals().fullscreen ? 'Açık' : 'Kapalı'"
+          [label]="
+            signals().fullscreen
+              ? ('session.integrity.on' | transloco)
+              : ('session.integrity.off' | transloco)
+          "
           [tone]="signals().fullscreen ? 'success' : 'neutral'"
         />
       </dd>
     </div>
 
     <div>
-      <dt>Sekme değişimi</dt>
+      <dt>{{ 'session.integrity.tabSwitches' | transloco }}</dt>
       <dd>
-        <app-status-badge
-          [label]="signals().tabSwitchCount + ' kez'"
-          [tone]="tabTone()"
-        />
+        <app-status-badge [label]="signals().tabSwitchCount + ' kez'" [tone]="tabTone()" />
       </dd>
     </div>
 
     <div>
-      <dt>Bağlantı kopması</dt>
-      <dd class="tabular text-body-strong">{{ signals().offlineCount }} kez</dd>
+      <dt>{{ 'session.integrity.disconnects' | transloco }}</dt>
+      <dd class="tabular text-body-strong">
+        {{ 'session.integrity.times' | transloco: { offlineCount: signals().offlineCount } }}
+      </dd>
     </div>
 
     <div>
-      <dt>Uyarı</dt>
+      <dt>{{ 'session.integrity.warning' | transloco }}</dt>
       <dd class="tabular text-body-strong">{{ signals().warningCount }}</dd>
     </div>
   </dl>
@@ -45,8 +44,7 @@
   @if (!compact()) {
     <p class="integrity__note text-xs">
       <app-icon name="info" [size]="14" />
-      Bu sayaçlar tarayıcı olaylarından toplanır ve yalnızca bilgi amaçlıdır.
-      Sınavı kesmez, puanı etkilemez ve tek başına bir kural ihlali kanıtı değildir.
+      {{ 'session.integrity.note' | transloco }}
     </p>
   }
 </div>

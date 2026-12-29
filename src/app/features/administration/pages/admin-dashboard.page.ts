@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -12,6 +11,7 @@ import { AppIconName } from '../../../shared/icons/app-icons';
 import { toTimeCategories, toTimeSeries } from '../../../shared/utils/chart-adapters';
 import { SystemHealthCardComponent } from '../components/system-health-card.component';
 import { AdminFacade } from '../data-access/admin.facade';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 /** Panodan doğrudan erişilen yönetim işlemleri (§1). */
 interface QuickAction {
@@ -65,13 +65,13 @@ const QUICK_ACTIONS: readonly QuickAction[] = [
   selector: 'app-admin-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppChartCardComponent,
     AppErrorStateComponent,
     AppIconComponent,
     AppLoadingStateComponent,
-    DatePipe,
     SystemHealthCardComponent,
   ],
   templateUrl: './admin-dashboard.page.html',

@@ -54,9 +54,7 @@
             {{ data.user.state === 'SUSPENDED' ? 'Etkinleştir' : 'Askıya al' }}
           </app-button>
 
-          <app-button variant="danger" icon="trash-2" (pressed)="delete()">
-            Sil
-          </app-button>
+          <app-button variant="danger" icon="trash-2" (pressed)="delete()"> Sil </app-button>
         </div>
       }
     </header>
@@ -69,8 +67,8 @@
             Geçici parola: <code>{{ password }}</code>
           </p>
           <p class="text-xs">
-            Bu projede e-posta gönderimi yoktur. Parolayı kullanıcıya siz iletmelisiniz;
-            sayfadan ayrıldığınızda bir daha görüntülenemez.
+            Bu projede e-posta gönderimi yoktur. Parolayı kullanıcıya siz iletmelisiniz; sayfadan
+            ayrıldığınızda bir daha görüntülenemez.
           </p>
         </div>
         <app-button
@@ -90,11 +88,26 @@
         <div class="split">
           <app-card title="Kişisel bilgiler">
             <dl class="facts">
-              <div><dt>Ad soyad</dt><dd>{{ data.user.fullName }}</dd></div>
-              <div><dt>E-posta</dt><dd>{{ data.user.email }}</dd></div>
-              <div><dt>Kullanıcı adı</dt><dd>{{ data.user.username }}</dd></div>
-              <div><dt>Birim</dt><dd>{{ data.user.department || '—' }}</dd></div>
-              <div><dt>Ünvan</dt><dd>{{ data.user.title || '—' }}</dd></div>
+              <div>
+                <dt>Ad soyad</dt>
+                <dd>{{ data.user.fullName }}</dd>
+              </div>
+              <div>
+                <dt>E-posta</dt>
+                <dd>{{ data.user.email }}</dd>
+              </div>
+              <div>
+                <dt>Kullanıcı adı</dt>
+                <dd>{{ data.user.username }}</dd>
+              </div>
+              <div>
+                <dt>Birim</dt>
+                <dd>{{ data.user.department || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Ünvan</dt>
+                <dd>{{ data.user.title || '—' }}</dd>
+              </div>
 
               <div>
                 <dt>Roller</dt>
@@ -110,7 +123,7 @@
                 <dd>
                   {{
                     data.user.lastLoginAt
-                      ? (data.user.lastLoginAt | date: 'dd MMM yyyy HH:mm')
+                      ? (data.user.lastLoginAt | appDate: 'dd MMM yyyy HH:mm')
                       : 'Hiç giriş yapmadı'
                   }}
                 </dd>
@@ -118,7 +131,7 @@
 
               <div>
                 <dt>Oluşturma</dt>
-                <dd>{{ data.user.createdAt | date: 'dd MMM yyyy' }}</dd>
+                <dd>{{ data.user.createdAt | appDate: 'dd MMM yyyy' }}</dd>
               </div>
 
               <div>
@@ -170,7 +183,7 @@
               @if (data.activity.lastActivityAt) {
                 <p class="note text-xs">
                   <app-icon name="clock" [size]="13" />
-                  Son etkinlik {{ data.activity.lastActivityAt | date: 'dd MMM yyyy HH:mm' }}
+                  Son etkinlik {{ data.activity.lastActivityAt | appDate: 'dd MMM yyyy HH:mm' }}
                 </p>
               }
             }
@@ -244,7 +257,7 @@
                   </span>
 
                   <span class="row__body">
-                    <span class="text-sm">{{ login.at | date: 'dd MMM yyyy HH:mm' }}</span>
+                    <span class="text-sm">{{ login.at | appDate: 'dd MMM yyyy HH:mm' }}</span>
                     <span class="text-xs text-subtle">{{ login.userAgent }}</span>
                   </span>
 
@@ -275,7 +288,7 @@
                   <span class="row__body">
                     <span class="text-sm">{{ item.title }}</span>
                     <span class="text-xs text-subtle">
-                      {{ item.createdAt | date: 'dd MMM yyyy HH:mm' }} ·
+                      {{ item.createdAt | appDate: 'dd MMM yyyy HH:mm' }} ·
                       {{ item.read ? 'okundu' : 'okunmadı' }}
                     </span>
                   </span>
@@ -308,7 +321,7 @@
                   <span class="row__body">
                     <span class="text-sm">{{ actionLabel(event.action) }}</span>
                     <span class="text-xs text-subtle">
-                      {{ event.targetLabel }} · {{ event.createdAt | date: 'dd MMM HH:mm' }}
+                      {{ event.targetLabel }} · {{ event.createdAt | appDate: 'dd MMM HH:mm' }}
                     </span>
                   </span>
 

@@ -1187,5 +1187,13 @@
       "scheduleOrder": "The closing date must be after the opening date.",
       "scheduleWindow": "The exam window is shorter than the exam duration. Students may not be able to finish."
     }
+  },
+  "session": {
+    "toast": {
+      "conflict": "This question was updated in another tab.",
+      "conflictMessage": "The answer on screen was replaced with the most recently saved version.",
+      "offline": "Connection lost. Your answers are stored on your device.",
+      "online": "Connection restored. Pending answers are being sent."
+    }
   }
 }

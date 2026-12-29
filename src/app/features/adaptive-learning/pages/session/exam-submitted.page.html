@@ -6,53 +6,51 @@
           <app-icon name="circle-check-big" [size]="36" />
         </span>
 
-        <h1 class="text-h2">Sınavınız başarıyla teslim edildi</h1>
+        <h1 class="text-h2">{{ 'session.submitted.title' | transloco }}</h1>
         <p class="text-sm text-muted">{{ view.examTitle }} · {{ view.courseCode }}</p>
       </div>
 
       @if (view.autoSubmitted) {
         <p class="notice" role="status">
           <app-icon name="clock" [size]="16" />
-          Süre dolduğu için sınavınız sistem tarafından otomatik olarak teslim edildi.
-          O ana kadar verdiğiniz tüm cevaplar kaydedilmiştir.
+          {{ 'session.submitted.autoSubmitted' | transloco }}
         </p>
       }
 
       <dl class="receipt">
         <div>
-          <dt>Teslim zamanı</dt>
+          <dt>{{ 'session.submitted.time' | transloco }}</dt>
           <dd>{{ submittedAt() }}</dd>
         </div>
         <div>
-          <dt>Sınavda geçen süre</dt>
+          <dt>{{ 'session.submitted.duration' | transloco }}</dt>
           <dd class="tabular">{{ duration() }}</dd>
         </div>
         <div>
-          <dt>Cevaplanan soru</dt>
+          <dt>{{ 'session.submitted.answered' | transloco }}</dt>
           <dd class="tabular">{{ view.answered }} / {{ view.totalQuestions }}</dd>
         </div>
       </dl>
 
       <!-- Puan BİLİNÇLİ olarak gösterilmez (BR-49). -->
       <section class="next-steps">
-        <h2 class="text-h4">Bundan sonra ne olacak?</h2>
+        <h2 class="text-h4">{{ 'session.submitted.nextTitle' | transloco }}</h2>
         <p class="text-sm">
-          Sonucunuz, değerlendirme süreci tamamlandıktan sonra açıklanacaktır. Açık uçlu
-          sorular ölçme uzmanları tarafından elle değerlendirilir; bu nedenle puanınız
-          hemen görüntülenmez.
+          {{ 'session.submitted.nextBody' | transloco }}
         </p>
         <p class="text-sm">
-          Sonuç açıklandığında bildirim alacaksınız ve sınav geçmişinizden
-          görüntüleyebileceksiniz.
+          {{ 'session.submitted.notify' | transloco }}
         </p>
       </section>
 
-      <p class="thanks text-sm">Katılımınız için teşekkür ederiz.</p>
+      <p class="thanks text-sm">{{ 'session.submitted.thanks' | transloco }}</p>
 
       <footer class="submitted__actions">
-        <app-button variant="secondary" (pressed)="goToDashboard()">Panele dön</app-button>
+        <app-button variant="secondary" (pressed)="goToDashboard()">{{
+          'common.backToDashboard' | transloco
+        }}</app-button>
         <app-button variant="primary" icon="history" (pressed)="goToHistory()">
-          Sınav geçmişim
+          {{ 'session.submitted.history' | transloco }}
         </app-button>
       </footer>
     </app-card>
@@ -61,9 +59,9 @@
   <div class="submitted">
     <app-empty-state
       icon="inbox"
-      title="Teslim bilgisi bulunamadı"
-      description="Bu sayfa yalnızca sınav teslim edildikten hemen sonra görüntülenebilir. Teslim ettiğiniz sınavları geçmişinizden görebilirsiniz."
-      actionLabel="Sınav geçmişim"
+      [title]="'session.submitted.notFoundTitle' | transloco"
+      [description]="'session.submitted.notFoundDescription' | transloco"
+      [actionLabel]="'session.submitted.history' | transloco"
       (action)="goToHistory()"
     />
   </div>

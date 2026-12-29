@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Kayıtlı raporlar</h1>
       <p class="text-sm text-muted">
-        Raporlar kişiseldir; yalnızca sizin kayıtlarınız listelenir. Zamanlama
-        ayarları örnektir — gerçek bir gönderim yapılmaz.
+        Raporlar kişiseldir; yalnızca sizin kayıtlarınız listelenir. Zamanlama ayarları örnektir —
+        gerçek bir gönderim yapılmaz.
       </p>
     </div>
 
@@ -86,14 +86,19 @@
                 @if (report.schedule; as schedule) {
                   <p class="note text-xs">
                     <app-icon name="clock" [size]="13" />
-                    Sonraki çalışma {{ schedule.nextRunAt | date: 'dd MMM yyyy HH:mm' }} ·
+                    Sonraki çalışma {{ schedule.nextRunAt | appDate: 'dd MMM yyyy HH:mm' }} ·
                     {{ schedule.recipients.length }} alıcı · gönderim yapılmaz (örnek)
                   </p>
                 }
               </div>
 
               <div class="report__actions">
-                <app-button variant="secondary" size="sm" icon="circle-play" (pressed)="run(report)">
+                <app-button
+                  variant="secondary"
+                  size="sm"
+                  icon="circle-play"
+                  (pressed)="run(report)"
+                >
                   Çalıştır
                 </app-button>
                 <app-button

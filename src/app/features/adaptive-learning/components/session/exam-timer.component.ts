@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ClockReading, formatDuration } from '../../domain/exam-clock';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Geri sayım göstergesi.
@@ -16,7 +18,8 @@ import { ClockReading, formatDuration } from '../../domain/exam-clock';
 @Component({
   selector: 'app-exam-timer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [TranslocoPipe, AppIconComponent],
   template: `
     @if (reading(); as clock) {
       <div
@@ -44,5 +47,5 @@ export class ExamTimerComponent {
    * `aria-live` kapalıdır: her saniye okunması sınavı takip edilemez hâle
    * getirirdi. Eşik uyarıları zaten ayrıca duyuruluyor.
    */
-  readonly label = computed(() => `Kalan süre ${this.text()}`);
+  readonly label = computed(() => t('session.timer.remaining', { text: this.text() }));
 }

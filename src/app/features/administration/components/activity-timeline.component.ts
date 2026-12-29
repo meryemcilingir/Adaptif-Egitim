@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { AuditAction, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
@@ -6,6 +6,7 @@ import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.c
 import { AppIconName } from '../../../shared/icons/app-icons';
 import { TimelineDay } from '../data-access/audit.facade';
 import { AUDIT_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 /**
  * Denetim kayıtlarının zaman çizelgesi görünümü (Sprint 9 §11).
@@ -59,7 +60,7 @@ interface TimelineGroup {
 @Component({
   selector: 'app-activity-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, DatePipe, NgTemplateOutlet],
+  imports: [AppDatePipe, AppIconComponent, NgTemplateOutlet],
   templateUrl: './activity-timeline.component.html',
   styleUrl: './activity-timeline.component.scss',
 })

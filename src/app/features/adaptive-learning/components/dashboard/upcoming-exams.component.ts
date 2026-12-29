@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
 
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -7,16 +6,17 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { UpcomingExamCard } from '../../models/dashboard.model';
+import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /** Yaklaşan sınavlar listesi — öğrenci, eğitmen ve yönetici panellerinde ortak. */
 @Component({
   selector: 'app-upcoming-exams',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppEmptyStateComponent,
     AppIconComponent,
     AppStatusBadgeComponent,
-    DatePipe,
     DurationPipe,
   ],
   template: `
@@ -40,7 +40,7 @@ import { UpcomingExamCard } from '../../models/dashboard.model';
                 <span><app-icon name="library" [size]="12" /> {{ exam.courseCode }}</span>
                 <span>
                   <app-icon name="calendar" [size]="12" />
-                  {{ exam.opensAt | date: 'd MMM, HH:mm' }}
+                  {{ exam.opensAt | appDate: 'd MMM, HH:mm' }}
                 </span>
                 <span>
                   <app-icon name="clock" [size]="12" />

@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -13,6 +21,7 @@ import { StatusPresentation } from '../../../../shared/utils/status-tone';
 import { formatDuration } from '../../domain/exam-clock';
 import { ExamHistoryRow, SessionRepository } from '../../data-access/session.repository';
 import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrencinin sınav sonuçları sayfası.
@@ -28,7 +37,9 @@ import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 @Component({
   selector: 'app-exam-results-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('session')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -132,7 +143,7 @@ export class ExamResultsPage implements OnInit {
   /* ── Gösterim ──────────────────────────────────────────────────────────── */
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -159,15 +170,15 @@ export class ExamResultsPage implements OnInit {
    */
   pendingStatusFor(row: ExamHistoryRow): StatusPresentation {
     if (row.state === 'UNDER_REVIEW') {
-      return { label: 'İtiraz inceleniyor', tone: 'warning', icon: 'eye' };
+      return { label: t('session.results.appealInReview'), tone: 'warning', icon: 'eye' };
     }
-    return { label: 'Sonuç açıklanacak', tone: 'warning', icon: 'clock' };
+    return { label: t('session.results.toBeReleased'), tone: 'warning', icon: 'clock' };
   }
 
   /** Sonuç açıklandıysa puan, açıklanmadıysa sürecin aşaması gösterilir. */
   resultLabel(row: ExamHistoryRow): string {
     if (row.scorePercent === null) return this.stateLabels[row.state];
-    return `%${row.scorePercent} · ${row.passed ? 'Geçti' : 'Kaldı'}`;
+    return `%${row.scorePercent} · ${row.passed ? t('session.results.passed') : t('session.results.failed')}`;
   }
 
   isReleased(row: ExamHistoryRow): boolean {

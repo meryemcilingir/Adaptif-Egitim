@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
@@ -7,6 +6,7 @@ import { AppProgressBarComponent } from '../../../shared/components/app-progress
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { HealthState, SystemHealth } from '../models/admin.model';
 import { HEALTH_STATE_LABELS } from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 /**
  * Sistem sağlığı kartı (Sprint 9 §14).
@@ -19,11 +19,11 @@ import { HEALTH_STATE_LABELS } from '../../../shared/i18n/enum-labels';
   selector: 'app-system-health-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppCardComponent,
     AppIconComponent,
     AppProgressBarComponent,
     AppStatusBadgeComponent,
-    DatePipe,
   ],
   templateUrl: './system-health-card.component.html',
   styleUrl: './system-health-card.component.scss',

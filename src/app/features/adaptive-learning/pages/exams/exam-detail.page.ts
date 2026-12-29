@@ -39,6 +39,7 @@ import { ExamFacade } from '../../data-access/exam.facade';
 import { EXAM_RUNTIME_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 import { t } from '../../../../core/i18n/active-lang';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 
@@ -54,6 +55,7 @@ type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideTranslocoScope('exams')],
   imports: [
+    AppEnumPipe,
     TranslocoPipe,
     AppPercentPipe,
     AppBreadcrumbComponent,

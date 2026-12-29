@@ -166,7 +166,7 @@ export class ExamListPage implements OnInit {
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
-      value: (row) => new Date(row.opensAt).toLocaleDateString('tr-TR'),
+      value: (row) => new Date(row.opensAt).toLocaleDateString(activeLocale()),
     },
     { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
   ]);

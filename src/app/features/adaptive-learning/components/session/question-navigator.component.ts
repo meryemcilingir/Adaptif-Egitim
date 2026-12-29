@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { NavigatorState } from '../../domain/session.rules';
@@ -15,7 +16,8 @@ import { NAVIGATOR_LABELS } from '../../../../shared/i18n/enum-labels';
 @Component({
   selector: 'app-question-navigator',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [TranslocoPipe, AppIconComponent],
   templateUrl: './question-navigator.component.html',
   styleUrl: './question-navigator.component.scss',
 })

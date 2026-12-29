@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { SubmitSummary } from '../../models/exam-session.model';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Teslim özeti.
@@ -14,7 +16,8 @@ import { SubmitSummary } from '../../models/exam-session.model';
 @Component({
   selector: 'app-submit-summary',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [TranslocoPipe, AppButtonComponent, AppIconComponent],
   templateUrl: './submit-summary.component.html',
   styleUrl: './submit-summary.component.scss',
 })
@@ -40,6 +43,6 @@ export class SubmitSummaryComponent {
   formatNumbers(numbers: readonly number[]): string {
     const shown = numbers.slice(0, 8).join(', ');
     const rest = numbers.length - 8;
-    return rest > 0 ? `${shown} ve ${rest} soru daha` : shown;
+    return rest > 0 ? t('session.summary.more', { shown: shown, rest: rest }) : shown;
   }
 }

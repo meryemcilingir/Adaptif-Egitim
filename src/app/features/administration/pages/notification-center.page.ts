@@ -1,5 +1,11 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
@@ -22,16 +28,30 @@ import { AppLoadingStateComponent } from '../../../shared/components/app-loading
 import { AppSelectComponent } from '../../../shared/components/app-select/app-select.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTextareaComponent } from '../../../shared/components/app-textarea/app-textarea.component';
-import { CAMPAIGN_LIMITS, NOTIFICATION_AUDIENCES, NotificationAudience } from '../../adaptive-learning/domain/notification-targeting';
+import {
+  CAMPAIGN_LIMITS,
+  NOTIFICATION_AUDIENCES,
+  NotificationAudience,
+} from '../../adaptive-learning/domain/notification-targeting';
 import {
   CourseRepository,
   ProgramRepository,
   ReferenceRepository,
 } from '../../adaptive-learning/data-access/catalog.repository';
 import { CohortSummary } from '../../adaptive-learning/models/common.model';
-import { CAMPAIGN_KINDS, CampaignKind, CampaignState, NotificationCampaign } from '../models/admin.model';
+import {
+  CAMPAIGN_KINDS,
+  CampaignKind,
+  CampaignState,
+  NotificationCampaign,
+} from '../models/admin.model';
 import { NotificationAdminFacade } from '../data-access/notification-admin.facade';
-import { CAMPAIGN_KIND_LABELS, CAMPAIGN_STATE_LABELS, NOTIFICATION_AUDIENCE_LABELS } from '../../../shared/i18n/enum-labels';
+import {
+  CAMPAIGN_KIND_LABELS,
+  CAMPAIGN_STATE_LABELS,
+  NOTIFICATION_AUDIENCE_LABELS,
+} from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutral'>> = {
   DRAFT: 'neutral',
@@ -53,6 +73,7 @@ const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutr
   selector: 'app-notification-center-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -64,7 +85,6 @@ const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutr
     AppSelectComponent,
     AppStatusBadgeComponent,
     AppTextareaComponent,
-    DatePipe,
     ExportMenuComponent,
     ReactiveFormsModule,
   ],
@@ -150,7 +170,9 @@ export class NotificationCenterPage implements OnInit {
 
   readonly canSubmit = computed(() => {
     void this.formValue();
-    return this.form.valid && (!this.needsTarget() || this.form.controls.audienceValue.value !== '');
+    return (
+      this.form.valid && (!this.needsTarget() || this.form.controls.audienceValue.value !== '')
+    );
   });
 
   readonly exportTable = computed<ExportTable | null>(() => {
@@ -159,16 +181,7 @@ export class NotificationCenterPage implements OnInit {
 
     return {
       fileName: 'bildirimler',
-      columns: [
-        'Başlık',
-        'Tür',
-        'Hedef',
-        'Durum',
-        'Alıcı',
-        'Oluşturma',
-        'Gönderim',
-        'Teslim notu',
-      ],
+      columns: ['Başlık', 'Tür', 'Hedef', 'Durum', 'Alıcı', 'Oluşturma', 'Gönderim', 'Teslim notu'],
       rows: rows.map((campaign) => [
         campaign.title,
         CAMPAIGN_KIND_LABELS[campaign.kind],
@@ -194,11 +207,9 @@ export class NotificationCenterPage implements OnInit {
       if (audience === 'all') this.facade.previewAudience({ audience, value: null });
     });
 
-    this.form.controls.audienceValue.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => {
-        this.facade.previewAudience({ audience: this.audienceValue(), value: value || null });
-      });
+    this.form.controls.audienceValue.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.facade.previewAudience({ audience: this.audienceValue(), value: value || null });
+    });
   }
 
   ngOnInit(): void {
@@ -296,9 +307,7 @@ export class NotificationCenterPage implements OnInit {
     this.facade.goToPage(page);
   }
 
-  private optionsFor(
-    audience: NotificationAudience,
-  ): readonly { value: string; label: string }[] {
+  private optionsFor(audience: NotificationAudience): readonly { value: string; label: string }[] {
     switch (audience) {
       case 'role':
         return ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));

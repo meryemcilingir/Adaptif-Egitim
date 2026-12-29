@@ -21,6 +21,7 @@ import { ATTEMPT_STATES, GradingQueueItem } from '../../models/attempt.model';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
 import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Değerlendirme kuyruğu.
@@ -72,7 +73,7 @@ export class GradingQueuePage implements OnInit {
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
-      value: (row) => new Date(row.submittedAt).toLocaleDateString('tr-TR'),
+      value: (row) => new Date(row.submittedAt).toLocaleDateString(activeLocale()),
     },
     {
       key: 'waitingHours',

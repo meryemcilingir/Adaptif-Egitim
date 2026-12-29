@@ -31,7 +31,7 @@
                     | transloco
                       : {
                           code: question.code,
-                          difficultyLabel: question.difficultyLabel,
+                          difficultyLabel: (question.difficulty | appEnum: 'difficulty'),
                           points: question.points,
                         }
                 }}

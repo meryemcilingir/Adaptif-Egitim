@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Yönetim panosu</h1>
       <p class="text-sm text-muted">
-        Platformun anlık durumu. Tüm sayımlar istek anında gerçek kayıtlardan
-        yapılır; hiçbir sayaç ayrıca saklanmaz.
+        Platformun anlık durumu. Tüm sayımlar istek anında gerçek kayıtlardan yapılır; hiçbir sayaç
+        ayrıca saklanmaz.
       </p>
     </div>
   </header>
@@ -12,11 +12,7 @@
   @if (isLoading()) {
     <app-loading-state variant="skeleton-card" [rows]="4" message="Pano hazırlanıyor…" />
   } @else if (hasError()) {
-    <app-error-state
-      [error]="error()"
-      title="Pano yüklenemedi"
-      (retry)="facade.loadOverview()"
-    />
+    <app-error-state [error]="error()" title="Pano yüklenemedi" (retry)="facade.loadOverview()" />
   } @else if (overview(); as data) {
     <section class="metrics" aria-label="Platform göstergeleri">
       @for (metric of data.metrics; track metric.key) {
@@ -110,7 +106,7 @@
 
     <p class="footnote text-xs">
       <app-icon name="clock" [size]="13" />
-      Pano {{ data.generatedAt | date: 'HH:mm' }} itibarıyla üretildi.
+      Pano {{ data.generatedAt | appDate: 'HH:mm' }} itibarıyla üretildi.
       <app-button variant="ghost" size="sm" icon="refresh-cw" (pressed)="facade.loadOverview()">
         Yenile
       </app-button>

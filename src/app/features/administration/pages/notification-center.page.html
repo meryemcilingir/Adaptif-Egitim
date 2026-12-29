@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Bildirim merkezi</h1>
       <p class="text-sm text-muted">
-        Uygulama içi bildirim gönderin. Alıcılar gönderim anında hedeften
-        çözülür; e-posta gönderimi bu projede yapılmaz.
+        Uygulama içi bildirim gönderin. Alıcılar gönderim anında hedeften çözülür; e-posta gönderimi
+        bu projede yapılmaz.
       </p>
     </div>
 
@@ -27,7 +27,11 @@
             [control]="form.controls.title"
             [maxLength]="limits.title.max"
           >
-            <app-input inputId="ntf-title" formControlName="title" placeholder="Kısa ve net bir başlık" />
+            <app-input
+              inputId="ntf-title"
+              formControlName="title"
+              placeholder="Kısa ve net bir başlık"
+            />
           </app-form-field>
 
           <app-form-field
@@ -161,18 +165,23 @@
                   <span class="dot">·</span>
                   {{ campaign.createdByName }}
                   <span class="dot">·</span>
-                  {{ campaign.createdAt | date: 'dd MMM' }}
+                  {{ campaign.createdAt | appDate: 'dd MMM' }}
                 </p>
 
                 @if (campaign.state === 'SENT') {
                   <p class="campaign__delivery text-xs">
                     <app-icon name="check" [size]="12" />
                     {{ campaign.recipientCount }} alıcı ·
-                    {{ campaign.sentAt | date: 'dd MMM HH:mm' }} · {{ campaign.deliveryNote }}
+                    {{ campaign.sentAt | appDate: 'dd MMM HH:mm' }} · {{ campaign.deliveryNote }}
                   </p>
                 } @else {
                   <div class="campaign__actions">
-                    <app-button variant="secondary" size="sm" icon="send" (pressed)="send(campaign)">
+                    <app-button
+                      variant="secondary"
+                      size="sm"
+                      icon="send"
+                      (pressed)="send(campaign)"
+                    >
                       Gönder
                     </app-button>
                     <app-button
