@@ -1,11 +1,18 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { createPageRequest } from '../../../core/api/page-request';
-import { ROLES, ROLE_LABELS } from '../../../core/auth/permission.model';
+import { ROLES } from '../../../core/auth/permission.model';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { DialogService } from '../../../shared/components/app-dialog/dialog.service';
@@ -25,7 +32,6 @@ import { AppTextareaComponent } from '../../../shared/components/app-textarea/ap
 import {
   CAMPAIGN_LIMITS,
   NOTIFICATION_AUDIENCES,
-  NOTIFICATION_AUDIENCE_LABELS,
   NotificationAudience,
 } from '../../adaptive-learning/domain/notification-targeting';
 import {
@@ -36,13 +42,19 @@ import {
 import { CohortSummary } from '../../adaptive-learning/models/common.model';
 import {
   CAMPAIGN_KINDS,
-  CAMPAIGN_KIND_LABELS,
-  CAMPAIGN_STATE_LABELS,
   CampaignKind,
   CampaignState,
   NotificationCampaign,
 } from '../models/admin.model';
 import { NotificationAdminFacade } from '../data-access/notification-admin.facade';
+import {
+  CAMPAIGN_KIND_LABELS,
+  CAMPAIGN_STATE_LABELS,
+  NOTIFICATION_AUDIENCE_LABELS,
+  ROLE_LABELS,
+} from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../core/i18n/active-lang';
 
 const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutral'>> = {
   DRAFT: 'neutral',
@@ -63,7 +75,10 @@ const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutr
 @Component({
   selector: 'app-notification-center-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -75,7 +90,6 @@ const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutr
     AppSelectComponent,
     AppStatusBadgeComponent,
     AppTextareaComponent,
-    DatePipe,
     ExportMenuComponent,
     ReactiveFormsModule,
   ],
@@ -161,7 +175,9 @@ export class NotificationCenterPage implements OnInit {
 
   readonly canSubmit = computed(() => {
     void this.formValue();
-    return this.form.valid && (!this.needsTarget() || this.form.controls.audienceValue.value !== '');
+    return (
+      this.form.valid && (!this.needsTarget() || this.form.controls.audienceValue.value !== '')
+    );
   });
 
   readonly exportTable = computed<ExportTable | null>(() => {
@@ -171,14 +187,14 @@ export class NotificationCenterPage implements OnInit {
     return {
       fileName: 'bildirimler',
       columns: [
-        'Başlık',
-        'Tür',
+        t('admin.notifications.title'),
+        t('admin.notifications.kind'),
         'Hedef',
-        'Durum',
-        'Alıcı',
-        'Oluşturma',
-        'Gönderim',
-        'Teslim notu',
+        t('common.status'),
+        t('admin.notifications.recipient'),
+        t('admin.export.created'),
+        t('admin.export.sent'),
+        t('admin.export.deliveryNote'),
       ],
       rows: rows.map((campaign) => [
         campaign.title,
@@ -205,11 +221,9 @@ export class NotificationCenterPage implements OnInit {
       if (audience === 'all') this.facade.previewAudience({ audience, value: null });
     });
 
-    this.form.controls.audienceValue.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => {
-        this.facade.previewAudience({ audience: this.audienceValue(), value: value || null });
-      });
+    this.form.controls.audienceValue.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.facade.previewAudience({ audience: this.audienceValue(), value: value || null });
+    });
   }
 
   ngOnInit(): void {
@@ -277,11 +291,16 @@ export class NotificationCenterPage implements OnInit {
     const preview = this.preview();
 
     const confirmed = await this.dialog.confirm({
-      title: 'Bildirim gönderilsin mi?',
-      message: `“${campaign.title}” — ${campaign.audienceLabel}. Gönderim geri alınamaz ve bildirim düzenlenemez hâle gelir.${
-        preview ? ` Tahminî alıcı: ${preview.recipientCount}.` : ''
-      }`,
-      confirmLabel: 'Gönder',
+      title: t('admin.notifications.sendTitle'),
+      message:
+        t('admin.notifications.sendMessage', {
+          title: campaign.title,
+          audienceLabel: campaign.audienceLabel,
+        }) +
+        (preview
+          ? ' ' + t('admin.notifications.sendEstimate', { count: preview.recipientCount })
+          : ''),
+      confirmLabel: t('admin.notifications.send'),
       tone: 'primary',
     });
 
@@ -292,9 +311,9 @@ export class NotificationCenterPage implements OnInit {
 
   async remove(campaign: NotificationCampaign): Promise<void> {
     const confirmed = await this.dialog.confirm({
-      title: 'Bildirim silinsin mi?',
-      message: `“${campaign.title}” taslağı kalıcı olarak silinecek.`,
-      confirmLabel: 'Sil',
+      title: t('admin.notifications.deleteTitle'),
+      message: t('admin.notifications.deleteMessage', { title: campaign.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -307,9 +326,7 @@ export class NotificationCenterPage implements OnInit {
     this.facade.goToPage(page);
   }
 
-  private optionsFor(
-    audience: NotificationAudience,
-  ): readonly { value: string; label: string }[] {
+  private optionsFor(audience: NotificationAudience): readonly { value: string; label: string }[] {
     switch (audience) {
       case 'role':
         return ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }));

@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, firstValueFrom, map } from 'rxjs';
+import { Observable, firstValueFrom, forkJoin, map } from 'rxjs';
 
 import { STORAGE_ADAPTER, STORAGE_KEYS } from '../storage/storage.token';
 import { TranslationParams, activeLang, activeLocale, translationsVersion } from './active-lang';
@@ -34,10 +34,16 @@ export class I18n {
   readonly locale = activeLocale;
   readonly availableLangs = AVAILABLE_LANGS;
 
+  /** Şimdiye kadar yüklenen özellik kapsamları — dil değişince bunlar da önceden yüklenir. */
+  private readonly loadedScopes = new Set<string>();
+
   constructor() {
     this.langState.set(this.resolveInitialLang());
     this.transloco.events$.subscribe((event) => {
-      if (event.type === 'translationLoadSuccess') this.loadVersion.update((value) => value + 1);
+      if (event.type !== 'translationLoadSuccess') return;
+      const scope = event.payload.scope;
+      if (scope) this.loadedScopes.add(scope);
+      this.loadVersion.update((value) => value + 1);
     });
   }
 
@@ -86,8 +92,12 @@ export class I18n {
     return typeof value === 'string' && value.length > 0;
   }
 
+  /** Kök çeviri + açık ekranların kapsamları; hepsi gelmeden dil değişmez (anahtar görünmesin). */
   private loadRoot(lang: AppLang): Observable<unknown> {
-    return this.transloco.load(lang).pipe(map(() => undefined));
+    const requests = [lang, ...[...this.loadedScopes].map((scope) => `${scope}/${lang}`)].map(
+      (path) => this.transloco.load(path),
+    );
+    return forkJoin(requests).pipe(map(() => undefined));
   }
 
   private activate(lang: AppLang): void {

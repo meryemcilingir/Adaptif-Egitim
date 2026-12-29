@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -35,17 +36,10 @@ import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { SelectOption } from '../../../../shared/components/app-select/app-select.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import {
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-  PUBLISH_STATES,
-  PUBLISH_STATE_LABELS,
-  PublishState,
-} from '../../models/common.model';
+import { DIFFICULTIES, PUBLISH_STATES, PublishState } from '../../models/common.model';
 import {
   CONTENT_TYPES,
   CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
   ContentBulkAction,
   ContentCreateRequest,
   ContentItem,
@@ -56,6 +50,12 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ContentFacade, ContentViewMode } from '../../data-access/content.facade';
 import { ContentFormComponent } from './content-form.component';
 import { ContentPreviewComponent } from './content-preview.component';
+import {
+  CONTENT_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+  PUBLISH_STATE_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * İçerik listesi.
@@ -68,7 +68,9 @@ import { ContentPreviewComponent } from './content-preview.component';
 @Component({
   selector: 'app-content-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('contents')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppEmptyStateComponent,
@@ -140,7 +142,10 @@ export class ContentListPage implements OnInit {
   readonly showGrouped = computed(() => this.isGrid() && !this.canWrite());
 
   readonly groupedContent = computed(() => {
-    const groups = new Map<string, { courseId: string; courseLabel: string; items: ContentItem[] }>();
+    const groups = new Map<
+      string,
+      { courseId: string; courseLabel: string; items: ContentItem[] }
+    >();
 
     for (const item of this.facade.items()) {
       const existing = groups.get(item.courseId);
@@ -149,7 +154,7 @@ export class ContentListPage implements OnInit {
       } else {
         groups.set(item.courseId, {
           courseId: item.courseId,
-          courseLabel: this.courseLabel(item.courseId) || 'Diğer',
+          courseLabel: this.courseLabel(item.courseId) || t('contents.list.otherGroup'),
           items: [item],
         });
       }
@@ -184,7 +189,7 @@ export class ContentListPage implements OnInit {
       ? [
           {
             key: 'state',
-            label: 'Durum',
+            label: t('common.status'),
             kind: 'multi' as const,
             options: PUBLISH_STATES.map((state) => ({
               value: state,
@@ -195,13 +200,13 @@ export class ContentListPage implements OnInit {
       : []),
     {
       key: 'type',
-      label: 'Tür',
+      label: t('contents.fields.type'),
       kind: 'multi',
       options: CONTENT_TYPES.map((value) => ({ value, label: CONTENT_TYPE_LABELS[value] })),
     },
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('contents.fields.course'),
       kind: 'single',
       options: this.courseOptionsState().map((option) => ({
         value: option.value,
@@ -210,7 +215,7 @@ export class ContentListPage implements OnInit {
     },
     {
       key: 'outcomeId',
-      label: 'Kazanım',
+      label: t('contents.fields.outcome'),
       kind: 'single',
       options: this.outcomeListState().map((outcome) => ({
         value: outcome.id,
@@ -219,13 +224,13 @@ export class ContentListPage implements OnInit {
     },
     {
       key: 'difficulty',
-      label: 'Zorluk',
+      label: t('common.difficulty'),
       kind: 'multi',
       options: DIFFICULTIES.map((value) => ({ value, label: DIFFICULTY_LABELS[value] })),
     },
     {
       key: 'tags',
-      label: 'Etiket',
+      label: t('common.tag'),
       kind: 'multi',
       options: this.tagPool().map((tag) => ({ value: tag, label: tag })),
     },
@@ -239,26 +244,43 @@ export class ContentListPage implements OnInit {
     }
 
     columns.push(
-      { key: 'title', header: 'İçerik', sortable: true, cell: this.titleCell() },
-      { key: 'type', header: 'Tür', sortable: true, width: '150px', cell: this.typeCell() },
+      {
+        key: 'title',
+        header: t('contents.list.columns.content'),
+        sortable: true,
+        cell: this.titleCell(),
+      },
+      {
+        key: 'type',
+        header: t('contents.fields.type'),
+        sortable: true,
+        width: '150px',
+        cell: this.typeCell(),
+      },
       {
         key: 'outcomeId',
-        header: 'Kazanım',
+        header: t('contents.fields.outcome'),
         width: '190px',
         hideBelow: 'laptop',
         cell: this.outcomeCell(),
       },
       {
         key: 'estimatedDurationMinutes',
-        header: 'Süre',
+        header: t('contents.list.columns.duration'),
         sortable: true,
         align: 'end',
         numeric: true,
         width: '90px',
         hideBelow: 'tablet',
-        value: (row) => `${row.estimatedDurationMinutes} dk`,
+        value: (row) => t('common.minutes', { n: row.estimatedDurationMinutes }),
       },
-      { key: 'state', header: 'Durum', sortable: true, width: '150px', cell: this.stateCell() },
+      {
+        key: 'state',
+        header: t('common.status'),
+        sortable: true,
+        width: '150px',
+        cell: this.stateCell(),
+      },
       { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
     );
 
@@ -310,14 +332,14 @@ export class ContentListPage implements OnInit {
 
   rowActions(content: ContentItem): readonly DropdownItem[] {
     const items: DropdownItem[] = [
-      { id: 'preview', label: 'Hızlı önizleme', icon: 'eye' },
-      { id: 'detail', label: 'Detayı aç', icon: 'external-link' },
+      { id: 'preview', label: t('contents.list.quickPreview'), icon: 'eye' },
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
     ];
 
     if (this.canWrite()) {
       items.push({
         id: 'edit',
-        label: 'Düzenle',
+        label: t('common.edit'),
         icon: 'pencil-line',
         disabled: content.state === 'PUBLISHED' || content.state === 'ARCHIVED',
       });
@@ -328,7 +350,7 @@ export class ContentListPage implements OnInit {
 
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'trash-2',
         tone: 'danger',
         separatorBefore: true,
@@ -394,10 +416,16 @@ export class ContentListPage implements OnInit {
   /* ── Toplu işlemler ──────────────────────────────────────────────────── */
 
   readonly bulkActions: readonly DropdownItem[] = [
-    { id: 'publish', label: 'Yayına al', icon: 'book-open-check' },
-    { id: 'draft', label: 'Taslağa al', icon: 'rotate-ccw' },
-    { id: 'archive', label: 'Arşivle', icon: 'archive' },
-    { id: 'delete', label: 'Sil', icon: 'trash-2', tone: 'danger', separatorBefore: true },
+    { id: 'publish', label: 'enums.contentBulkAction.publish', icon: 'book-open-check' },
+    { id: 'draft', label: 'enums.contentBulkAction.draft', icon: 'rotate-ccw' },
+    { id: 'archive', label: 'enums.contentBulkAction.archive', icon: 'archive' },
+    {
+      id: 'delete',
+      label: 'common.delete',
+      icon: 'trash-2',
+      tone: 'danger',
+      separatorBefore: true,
+    },
   ];
 
   async onBulkAction(item: DropdownItem): Promise<void> {
@@ -405,12 +433,12 @@ export class ContentListPage implements OnInit {
     const count = this.facade.selectedCount();
 
     const confirmed = await this.dialogs.confirm({
-      title: `${item.label} · ${count} içerik`,
+      title: t('contents.bulk.title', { label: t(item.label), count: count }),
       message:
         action === 'delete'
-          ? `Seçili ${count} içerik kalıcı olarak silinecek. Bu işlem geri alınamaz.`
-          : `Seçili ${count} içerik için "${item.label}" işlemi uygulanacak. Uygun olmayan kayıtlar atlanır.`,
-      confirmLabel: item.label,
+          ? t('contents.bulk.deleteMessage', { count: count })
+          : t('contents.bulk.actionMessage', { count: count, label: t(item.label) }),
+      confirmLabel: t(item.label),
       tone: action === 'delete' ? 'danger' : 'primary',
     });
 
@@ -419,9 +447,9 @@ export class ContentListPage implements OnInit {
 
   private async confirmDelete(content: ContentItem): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'İçeriği sil',
-      message: `"${content.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('contents.confirmDelete.title'),
+      message: t('contents.confirmDelete.message', { title: content.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -443,8 +471,8 @@ export class ContentListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('contents.reasonHint'),
     });
 
     if (result.confirmed) {

@@ -3,12 +3,14 @@
     <div class="heatmap__scroll">
       <table class="matrix">
         <caption class="sr-only">
-          Kazanım ve ders bazında ortalama ustalık yüzdeleri
+          {{
+            'analytics.heatmap.description' | transloco
+          }}
         </caption>
 
         <thead>
           <tr>
-            <th scope="col" class="matrix__corner">Kazanım</th>
+            <th scope="col" class="matrix__corner">{{ 'analytics.common.outcome' | transloco }}</th>
             @for (column of matrix().columns; track column) {
               <th scope="col" class="matrix__column">{{ column }}</th>
             }
@@ -50,12 +52,30 @@
     </div>
 
     <ul class="legend">
-      <li><span class="swatch is-critical"></span><span class="text-xs">0–39 Kritik</span></li>
-      <li><span class="swatch is-weak"></span><span class="text-xs">40–54 Zayıf</span></li>
-      <li><span class="swatch is-fair"></span><span class="text-xs">55–69 Orta</span></li>
-      <li><span class="swatch is-good"></span><span class="text-xs">70–84 İyi</span></li>
-      <li><span class="swatch is-excellent"></span><span class="text-xs">85+ Çok iyi</span></li>
-      <li><span class="swatch is-empty"></span><span class="text-xs">Ölçüm yok</span></li>
+      <li>
+        <span class="swatch is-critical"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.critical' | transloco }}</span>
+      </li>
+      <li>
+        <span class="swatch is-weak"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.weak' | transloco }}</span>
+      </li>
+      <li>
+        <span class="swatch is-fair"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.average' | transloco }}</span>
+      </li>
+      <li>
+        <span class="swatch is-good"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.good' | transloco }}</span>
+      </li>
+      <li>
+        <span class="swatch is-excellent"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.veryGood' | transloco }}</span>
+      </li>
+      <li>
+        <span class="swatch is-empty"></span
+        ><span class="text-xs">{{ 'analytics.heatmap.legend.none' | transloco }}</span>
+      </li>
     </ul>
   </div>
 }

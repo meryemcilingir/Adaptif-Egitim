@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
@@ -29,6 +30,8 @@ import {
 import { LearningPathStep } from '../../../models/learning-path.model';
 import { Notification } from '../../../models/notification.model';
 import { Recommendation } from '../../../models/recommendation.model';
+import { AppPercentPipe } from '../../../../../shared/pipes/locale-format.pipes';
+import { activeLocale, t } from '../../../../../core/i18n/active-lang';
 
 /**
  * Öğrenci öğrenme paneli (Sprint 4).
@@ -50,7 +53,10 @@ const HEATMAP_ROW_HEIGHT = 34;
 @Component({
   selector: 'app-student-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AchievementGridComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -97,17 +103,18 @@ export class StudentDashboardComponent {
   /** Haftalık çalışma: dakika (kolon) + tamamlanan içerik (çizgi) aynı grafikte. */
   readonly weeklySeries = computed(() => [
     {
-      name: 'Çalışma süresi (dk)',
+      name: t('learning.student.studyMinutes'),
       data: this.data().weeklyProgress.days.map((day) => day.minutes),
     },
     {
-      name: 'Tamamlanan içerik',
+      name: t('learning.student.completedContent'),
       data: this.data().weeklyProgress.days.map((day) => day.completedCount),
     },
   ]);
 
   readonly weeklyCategories = computed(() =>
-    this.data().weeklyProgress.days.map((day) => day.label),
+    // Gün kısaltması sunucudan Türkçe gelir (`Pzt`…); etkin dilde yeniden üretilir.
+    this.data().weeklyProgress.days.map((day) => weekdayLabel(day.label)),
   );
 
   /*
@@ -161,4 +168,15 @@ export class StudentDashboardComponent {
   openContents(): void {
     void this.router.navigate(['/contents']);
   }
+}
+
+/** Sunucunun Türkçe gün kısaltmaları (engagement.ts `DAY_LABELS`, Pazar = 0). */
+const SERVER_DAY_LABELS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+
+function weekdayLabel(serverLabel: string): string {
+  const index = SERVER_DAY_LABELS.indexOf(serverLabel);
+  if (index < 0) return serverLabel;
+  // 7 Ocak 2024 bir pazar günüdür; yalnızca gün adını üretmek için kullanılır.
+  const date = new Date(Date.UTC(2024, 0, 7 + index));
+  return date.toLocaleDateString(activeLocale(), { weekday: 'short', timeZone: 'UTC' });
 }

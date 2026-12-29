@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
 import { AppChartCardComponent } from '../../../../../shared/components/app-chart-card/app-chart-card.component';
@@ -22,6 +23,7 @@ import { QuickActionsComponent } from '../../../components/dashboard/quick-actio
 import { UpcomingExamsComponent } from '../../../components/dashboard/upcoming-exams.component';
 import { ProgramManagerDashboard, UpcomingExamCard } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
+import { t } from '../../../../../core/i18n/active-lang';
 
 /**
  * Program yöneticisi paneli.
@@ -30,7 +32,9 @@ import { Notification } from '../../../models/notification.model';
 @Component({
   selector: 'app-program-manager-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppCardComponent,
     AppChartCardComponent,
     AppProgressBarComponent,
@@ -51,26 +55,26 @@ export class ProgramManagerDashboardComponent {
   readonly notificationRead = output<Notification>();
 
   readonly cohortSeries = computed(() =>
-    toBarSeries('Ortalama ustalık', this.data().cohortComparison),
+    toBarSeries(t('learning.fields.averageMastery'), this.data().cohortComparison),
   );
   readonly cohortCategories = computed(() => toBarCategories(this.data().cohortComparison));
 
   readonly pipelineSeries = computed(() =>
-    toDistributionSeries('Ders sayısı', this.data().publishPipeline),
+    toDistributionSeries(t('learning.fields.courseCount'), this.data().publishPipeline),
   );
   readonly pipelineCategories = computed(() =>
     toDistributionCategories(this.data().publishPipeline),
   );
 
   readonly programDistributionSeries = computed(() =>
-    toBarSeries('Ders sayısı', this.data().programDistribution),
+    toBarSeries(t('learning.fields.courseCount'), this.data().programDistribution),
   );
   readonly programDistributionCategories = computed(() =>
     toBarCategories(this.data().programDistribution),
   );
 
   readonly outcomeStatisticsSeries = computed(() =>
-    toDistributionSeries('Kazanım sayısı', this.data().outcomeStatistics),
+    toDistributionSeries(t('learning.fields.outcomeCount'), this.data().outcomeStatistics),
   );
   readonly outcomeStatisticsCategories = computed(() =>
     toDistributionCategories(this.data().outcomeStatistics),

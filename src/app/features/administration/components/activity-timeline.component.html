@@ -1,17 +1,15 @@
 @if (isEmpty()) {
-  <p class="timeline__empty text-sm text-muted">
-    Bu filtrede gösterilecek işlem kaydı yok.
-  </p>
+  <p class="timeline__empty text-sm text-muted">{{ 'admin.timeline.empty' | transloco }}</p>
 } @else {
   <div class="timeline">
     @for (group of groups(); track group.date) {
       <section class="day">
-        <h3 class="day__label text-xs">{{ group.date | date: 'dd MMMM yyyy, EEEE' }}</h3>
+        <h3 class="day__label text-xs">{{ group.date | appDate: 'dd MMMM yyyy, EEEE' }}</h3>
 
         <ol class="entries">
           @for (entry of group.entries; track entry.id) {
             <li class="entry" [class.is-failed]="!entry.success">
-              <span class="entry__time tabular text-xs">{{ entry.time | date: 'HH:mm' }}</span>
+              <span class="entry__time tabular text-xs">{{ entry.time | appDate: 'HH:mm' }}</span>
 
               <span class="entry__marker" aria-hidden="true">
                 <app-icon [name]="entry.icon" [size]="13" />
@@ -19,11 +17,17 @@
 
               @if (selectable()) {
                 <button type="button" class="entry__body" (click)="onSelect(entry.id)">
-                  <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                  <ng-container
+                    [ngTemplateOutlet]="body"
+                    [ngTemplateOutletContext]="{ $implicit: entry }"
+                  />
                 </button>
               } @else {
                 <div class="entry__body entry__body--static">
-                  <ng-container [ngTemplateOutlet]="body" [ngTemplateOutletContext]="{ $implicit: entry }" />
+                  <ng-container
+                    [ngTemplateOutlet]="body"
+                    [ngTemplateOutletContext]="{ $implicit: entry }"
+                  />
                 </div>
               }
             </li>
@@ -46,7 +50,7 @@
     <span class="entry__dot" aria-hidden="true">·</span>
     {{ entry.ipAddress }}
     @if (!entry.success) {
-      <span class="entry__failed">başarısız</span>
+      <span class="entry__failed">{{ 'admin.timeline.failed' | transloco }}</span>
     }
   </span>
 

@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -20,11 +21,13 @@ import { AppErrorStateComponent } from '../../../../shared/components/app-error-
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppLoadingStateComponent } from '../../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { AppTabsComponent, TabItem } from '../../../../shared/components/app-tabs/app-tabs.component';
+import {
+  AppTabsComponent,
+  TabItem,
+} from '../../../../shared/components/app-tabs/app-tabs.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PublishState } from '../../models/common.model';
-import { EXAM_RUNTIME_LABELS } from '../../models/exam.model';
 import { availableActions } from '../../domain/publish-workflow';
 import {
   PublishActionsComponent,
@@ -33,6 +36,10 @@ import {
 import { ConstraintPanelComponent } from '../../components/exam/constraint-panel.component';
 import { ExamPreviewComponent } from '../../components/exam/exam-preview.component';
 import { ExamFacade } from '../../data-access/exam.facade';
+import { EXAM_RUNTIME_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 
@@ -46,7 +53,11 @@ type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 @Component({
   selector: 'app-exam-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('exams')],
   imports: [
+    AppEnumPipe,
+    TranslocoPipe,
+    AppPercentPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -88,10 +99,10 @@ export class ExamDetailPage implements OnInit, OnDestroy {
   readonly canEdit = computed(() => this.canWrite() && (this.detail()?.isEditable ?? false));
 
   readonly tabs: readonly TabItem[] = [
-    { id: 'overview', label: 'Genel bakış', icon: 'layout-dashboard' },
-    { id: 'questions', label: 'Sorular', icon: 'list-checks' },
-    { id: 'preview', label: 'Önizleme', icon: 'eye' },
-    { id: 'history', label: 'Yayın geçmişi', icon: 'history' },
+    { id: 'overview', label: 'exams.tabs.overview', icon: 'layout-dashboard' },
+    { id: 'questions', label: 'exams.tabs.questions', icon: 'list-checks' },
+    { id: 'preview', label: 'exams.detail.preview', icon: 'eye' },
+    { id: 'history', label: 'exams.detail.history', icon: 'history' },
   ];
 
   readonly runtimeLabel = computed(() => {
@@ -115,8 +126,8 @@ export class ExamDetailPage implements OnInit, OnDestroy {
   readonly statusView = computed(() => statusPresentation(this.exam()?.state ?? 'DRAFT'));
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Sınavlar', link: '/exams' },
-    { label: this.exam()?.title ?? 'Sınav' },
+    { label: 'nav.items.exams', link: '/exams' },
+    { label: this.exam()?.title ?? 'exams.detail.breadcrumbFallback' },
   ]);
 
   ngOnInit(): void {
@@ -181,9 +192,9 @@ export class ExamDetailPage implements OnInit, OnDestroy {
     if (!exam) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Sınavı sil',
-      message: `"${exam.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('exams.confirmDelete.title'),
+      message: t('exams.confirmDelete.message', { title: exam.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

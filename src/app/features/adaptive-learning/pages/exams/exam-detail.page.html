@@ -1,7 +1,15 @@
 @if (facade.isExamDetailLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Sınav yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'exams.detail.loading' | transloco"
+  />
 } @else if (facade.hasExamDetailError()) {
-  <app-error-state [error]="facade.examDetailError()" title="Sınav yüklenemedi" (retry)="reload()" />
+  <app-error-state
+    [error]="facade.examDetailError()"
+    [title]="'exams.detail.loadFailed' | transloco"
+    (retry)="reload()"
+  />
 } @else if (detail(); as view) {
   <div class="page">
     <app-breadcrumb [items]="breadcrumbs()" />
@@ -38,14 +46,18 @@
 
           @if (canEdit()) {
             <app-button variant="secondary" icon="square-pen" (pressed)="openWizard()">
-              Sihirbazda düzenle
+              {{ 'exams.actions.editInWizard' | transloco }}
             </app-button>
           }
 
-          <app-button variant="ghost" icon="copy" (pressed)="clone('clone')">Klonla</app-button>
+          <app-button variant="ghost" icon="copy" (pressed)="clone('clone')">{{
+            'exams.actions.clone' | transloco
+          }}</app-button>
 
           @if (view.exam.state === 'DRAFT') {
-            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">Sil</app-button>
+            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">{{
+              'common.delete' | transloco
+            }}</app-button>
           }
         }
       </div>
@@ -54,8 +66,7 @@
     @if (!view.isEditable) {
       <p class="notice text-sm" role="note">
         <app-icon name="lock" [size]="15" />
-        Bu sınav "{{ statusView().label }}" durumunda ve doğrudan düzenlenemez. Değişiklik için
-        taslağa geri alın ya da klonlayarak yeni bir sınav oluşturun.
+        {{ 'exams.detail.lockedNotice' | transloco: { label: statusView().label } }}
       </p>
     }
 
@@ -65,81 +76,91 @@
       <div class="detail-grid__main">
         @switch (tab()) {
           @case ('overview') {
-            <app-card title="Sınav bilgisi">
+            <app-card [title]="'exams.detail.info' | transloco">
               <dl class="meta">
                 <div class="meta__wide">
-                  <dt>Açıklama</dt>
+                  <dt>{{ 'common.description' | transloco }}</dt>
                   <dd>{{ view.exam.description || '—' }}</dd>
                 </div>
                 <div>
-                  <dt>Süre</dt>
-                  <dd class="tabular">{{ view.exam.durationMinutes }} dk</dd>
+                  <dt>{{ 'exams.fields.duration' | transloco }}</dt>
+                  <dd class="tabular">
+                    {{ 'common.minutes' | transloco: { n: view.exam.durationMinutes } }}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Açılış</dt>
+                  <dt>{{ 'exams.fields.opensAt' | transloco }}</dt>
                   <dd>{{ view.exam.opensAt | appRelativeTime }}</dd>
                 </div>
                 <div>
-                  <dt>Kapanış</dt>
+                  <dt>{{ 'exams.fields.closesAt' | transloco }}</dt>
                   <dd>{{ view.exam.closesAt | appRelativeTime }}</dd>
                 </div>
                 <div>
-                  <dt>Geçme puanı</dt>
+                  <dt>{{ 'exams.fields.passingScore' | transloco }}</dt>
                   <dd class="tabular">{{ view.exam.rules.passingScore }}</dd>
                 </div>
                 <div>
-                  <dt>Deneme hakkı</dt>
+                  <dt>{{ 'exams.fields.attempts' | transloco }}</dt>
                   <dd class="tabular">{{ view.exam.rules.maxAttempts }}</dd>
                 </div>
                 <div>
-                  <dt>Soru sırası</dt>
-                  <dd>{{ view.exam.rules.shuffleQuestions ? 'Karışık' : 'Sabit' }}</dd>
+                  <dt>{{ 'exams.fields.order' | transloco }}</dt>
+                  <dd>
+                    {{
+                      view.exam.rules.shuffleQuestions
+                        ? ('exams.fields.shuffled' | transloco)
+                        : 'Sabit'
+                    }}
+                  </dd>
                 </div>
               </dl>
 
               @if (view.exam.instructions) {
                 <div class="instructions">
-                  <span class="text-overline text-muted">Yönerge</span>
+                  <span class="text-overline text-muted">{{
+                    'exams.fields.instructions' | transloco
+                  }}</span>
                   <p class="text-sm">{{ view.exam.instructions }}</p>
                 </div>
               }
             </app-card>
 
-            <app-card title="Blueprint özeti">
+            <app-card [title]="'blueprints.editor.summary' | transloco">
               @if (view.blueprintSummary; as summary) {
                 <dl class="meta">
                   <div class="meta__wide">
-                    <dt>Ölçme planı</dt>
+                    <dt>{{ 'exams.fields.blueprint' | transloco }}</dt>
                     <dd>{{ view.blueprintName }}</dd>
                   </div>
                   <div>
-                    <dt>Hedef soru</dt>
+                    <dt>{{ 'exams.detail.targetQuestions' | transloco }}</dt>
                     <dd class="tabular">{{ summary.totalQuestions }}</dd>
                   </div>
                   <div>
-                    <dt>Hedef puan</dt>
+                    <dt>{{ 'exams.detail.targetPoints' | transloco }}</dt>
                     <dd class="tabular">{{ summary.targetTotalPoints }}</dd>
                   </div>
                   <div>
-                    <dt>Kazanım kapsaması</dt>
-                    <dd class="tabular">%{{ summary.coveragePercent }}</dd>
+                    <dt>{{ 'blueprints.editor.coverage' | transloco }}</dt>
+                    <dd class="tabular">{{ summary.coveragePercent | appPercent: 1 }}</dd>
                   </div>
                 </dl>
               } @else {
                 <app-empty-state
                   icon="file-text"
-                  title="Blueprint bağlı değil"
-                  description="Sınav bir ölçme planına bağlanmadan yayına alınamaz."
+                  [title]="'exams.detail.noBlueprintTitle' | transloco"
+                  [description]="'exams.detail.noBlueprintDescription' | transloco"
                 />
               }
             </app-card>
 
-            <app-card title="Ölçülen kazanımlar">
+            <app-card [title]="'exams.detail.outcomesTitle' | transloco">
               @if (view.outcomes.length === 0) {
                 <app-empty-state
                   icon="target"
-                  title="Kazanım yok"
-                  description="Sınava soru eklendiğinde ölçülen kazanımlar burada listelenir."
+                  [title]="'exams.detail.noOutcomesTitle' | transloco"
+                  [description]="'exams.detail.noOutcomesDescription' | transloco"
                 />
               } @else {
                 <ul class="outcomes">
@@ -153,44 +174,50 @@
               }
             </app-card>
 
-            <app-card title="İstatistikler" description="Deneme verisinden türetilir">
+            <app-card
+              [title]="'exams.detail.statsTitle' | transloco"
+              [description]="'exams.detail.statsDescription' | transloco"
+            >
               @if (view.statistics.attemptCount === 0) {
                 <app-empty-state
                   icon="chart-column"
-                  title="Henüz deneme yok"
-                  description="Sınav uygulandığında sonuç istatistikleri burada oluşur."
+                  [title]="'exams.detail.noAttemptsTitle' | transloco"
+                  [description]="'exams.detail.noAttemptsDescription' | transloco"
                 />
               } @else {
                 <dl class="meta">
                   <div>
-                    <dt>Deneme</dt>
+                    <dt>{{ 'exams.detail.attempts' | transloco }}</dt>
                     <dd class="tabular">{{ view.statistics.attemptCount }}</dd>
                   </div>
                   <div>
-                    <dt>Ortalama puan</dt>
+                    <dt>{{ 'exams.detail.averageScore' | transloco }}</dt>
                     <dd class="tabular">
                       @if (view.statistics.averageScorePercent !== null) {
-                        %{{ view.statistics.averageScorePercent }}
+                        {{ view.statistics.averageScorePercent | appPercent: 1 }}
                       } @else {
                         —
                       }
                     </dd>
                   </div>
                   <div>
-                    <dt>Geçme oranı</dt>
+                    <dt>{{ 'exams.detail.passRate' | transloco }}</dt>
                     <dd class="tabular">
                       @if (view.statistics.passRatePercent !== null) {
-                        %{{ view.statistics.passRatePercent }}
+                        {{ view.statistics.passRatePercent | appPercent: 1 }}
                       } @else {
                         —
                       }
                     </dd>
                   </div>
                   <div>
-                    <dt>Ortalama süre</dt>
+                    <dt>{{ 'exams.detail.averageTime' | transloco }}</dt>
                     <dd class="tabular">
                       @if (view.statistics.averageDurationMinutes !== null) {
-                        {{ view.statistics.averageDurationMinutes }} dk
+                        {{
+                          'common.minutes'
+                            | transloco: { n: view.statistics.averageDurationMinutes }
+                        }}
                       } @else {
                         —
                       }
@@ -203,14 +230,14 @@
 
           @case ('questions') {
             <app-card
-              [title]="'Sorular · ' + view.questions.length"
-              description="Sınav soruya değil, sorunun yayınlanmış sürümüne bağlanır"
+              [title]="'exams.detail.questionsTitle' | transloco: { count: view.questions.length }"
+              [description]="'exams.detail.questionsDescription' | transloco"
             >
               @if (view.questions.length === 0) {
                 <app-empty-state
                   icon="list-checks"
-                  title="Sınavda soru yok"
-                  description="Sihirbazın soru seçimi adımından otomatik seçim yapabilirsiniz."
+                  [title]="'exams.detail.noQuestionsTitle' | transloco"
+                  [description]="'exams.detail.noQuestionsDescription' | transloco"
                 />
               } @else {
                 <ol class="questions">
@@ -220,9 +247,16 @@
                       <div class="question__body">
                         <span class="text-sm text-body-strong">{{ question.title }}</span>
                         <span class="text-xs text-subtle">
-                          {{ question.code }} · {{ question.typeLabel }} ·
-                          {{ question.difficultyLabel }} · {{ question.points }} puan · v{{
-                            question.versionNumber
+                          {{
+                            'exams.detail.questionMeta'
+                              | transloco
+                                : {
+                                    code: question.code,
+                                    typeLabel: (question.type | appEnum: 'questionType'),
+                                    difficultyLabel: (question.difficulty | appEnum: 'difficulty'),
+                                    points: question.points,
+                                    versionNumber: question.versionNumber,
+                                  }
                           }}
                           @if (question.outcomeCodes.length > 0) {
                             · {{ question.outcomeCodes.join(', ') }}
@@ -231,10 +265,14 @@
                       </div>
 
                       @if (!question.isPublished) {
-                        <app-status-badge label="Yayında değil" tone="danger" icon="circle-alert" />
+                        <app-status-badge
+                          [label]="'exams.detail.notPublished' | transloco"
+                          tone="danger"
+                          icon="circle-alert"
+                        />
                       } @else if (!question.isLatestVersion) {
                         <app-status-badge
-                          label="Eski sürüm"
+                          [label]="'exams.detail.oldVersion' | transloco"
                           tone="warning"
                           icon="triangle-alert"
                         />
@@ -248,8 +286,8 @@
 
           @case ('preview') {
             <app-card
-              title="Önizleme"
-              description="Öğrencinin göreceği hâle yakın gösterim (sayaç örnektir)"
+              [title]="'exams.detail.preview' | transloco"
+              [description]="'exams.detail.previewDescription' | transloco"
             >
               <app-exam-preview
                 [title]="view.exam.title"
@@ -263,12 +301,15 @@
           }
 
           @case ('history') {
-            <app-card title="Yayın geçmişi" description="Denetim kaydından okunur">
+            <app-card
+              [title]="'exams.detail.history' | transloco"
+              [description]="'exams.detail.historyDescription' | transloco"
+            >
               @if (view.publishHistory.length === 0) {
                 <app-empty-state
                   icon="history"
-                  title="Kayıt yok"
-                  description="Sınav üzerinde yapılan durum değişiklikleri burada listelenir."
+                  [title]="'exams.detail.historyEmptyTitle' | transloco"
+                  [description]="'exams.detail.historyEmptyDescription' | transloco"
                 />
               } @else {
                 <ul class="history">
@@ -303,7 +344,7 @@
 } @else {
   <app-empty-state
     icon="inbox"
-    title="Sınav bulunamadı"
-    description="Aradığınız sınav silinmiş veya kapsamınız dışında olabilir."
+    [title]="'exams.detail.notFoundTitle' | transloco"
+    [description]="'exams.detail.notFoundDescription' | transloco"
   />
 }

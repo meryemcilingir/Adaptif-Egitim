@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -41,6 +42,7 @@ import {
   TransitionRequest,
 } from '../../components/publish-actions/publish-actions.component';
 import { BlueprintFacade } from '../../data-access/blueprint.facade';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Blueprint detayı ve editörü.
@@ -52,7 +54,9 @@ import { BlueprintFacade } from '../../data-access/blueprint.facade';
 @Component({
   selector: 'app-blueprint-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('blueprints')],
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     AppBreadcrumbComponent,
     AppButtonComponent,
@@ -148,7 +152,7 @@ export class BlueprintDetailPage implements OnInit, OnDestroy {
   readonly statusView = computed(() => statusPresentation(this.blueprint()?.state ?? 'DRAFT'));
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Ölçme planları', link: '/blueprints' },
+    { label: 'nav.items.blueprints', link: '/blueprints' },
     { label: this.blueprint()?.name ?? 'Plan' },
   ]);
 
@@ -274,13 +278,16 @@ export class BlueprintDetailPage implements OnInit, OnDestroy {
 
     const usage =
       detail.examCount > 0
-        ? ` Bu plana bağlı ${detail.examCount} sınav var; bağlantıları kopacak.`
+        ? t('blueprints.detail.deleteUsage', { examCount: detail.examCount })
         : '';
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Planı sil',
-      message: `"${detail.blueprint.name}" kalıcı olarak silinecek.${usage} Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('blueprints.confirmDelete.title'),
+      message: t('blueprints.confirmDelete.messageWithUsage', {
+        name: detail.blueprint.name,
+        usage,
+      }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export type CardPadding = 'none' | 'compact' | 'default' | 'roomy';
 
@@ -9,15 +10,16 @@ export type CardPadding = 'none' | 'compact' | 'default' | 'roomy';
 @Component({
   selector: 'app-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AppLabelPipe],
   template: `
     @if (title() || description() || hasActions()) {
       <header class="card__header">
         <div class="card__titles">
           @if (title(); as value) {
-            <h3 class="card__title text-h3">{{ value }}</h3>
+            <h3 class="card__title text-h3">{{ value | appLabel }}</h3>
           }
           @if (description(); as value) {
-            <p class="card__description text-sm text-muted">{{ value }}</p>
+            <p class="card__description text-sm text-muted">{{ value | appLabel }}</p>
           }
         </div>
         <div class="card__actions"><ng-content select="[card-actions]" /></div>

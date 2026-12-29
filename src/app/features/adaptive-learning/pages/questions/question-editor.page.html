@@ -1,7 +1,11 @@
 @if (isLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Soru yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'questions.detail.loading' | transloco"
+  />
 } @else if (loadError(); as error) {
-  <app-error-state [error]="error" title="Soru yüklenemedi" />
+  <app-error-state [error]="error" [title]="'questions.detail.loadFailed' | transloco" />
 } @else {
   <div class="page">
     <app-breadcrumb [items]="breadcrumbs()" />
@@ -18,29 +22,42 @@
           [icon]="isPreviewOpen() ? 'square-pen' : 'eye'"
           (pressed)="togglePreview()"
         >
-          {{ isPreviewOpen() ? 'Düzenlemeye dön' : 'Önizle' }}
+          {{
+            isPreviewOpen()
+              ? ('questions.editor.backToEdit' | transloco)
+              : ('questions.editor.preview' | transloco)
+          }}
         </app-button>
-        <app-button variant="ghost" [disabled]="isSaving()" (pressed)="cancel()">Vazgeç</app-button>
+        <app-button variant="ghost" [disabled]="isSaving()" (pressed)="cancel()">{{
+          'common.cancel' | transloco
+        }}</app-button>
         <app-button variant="primary" [loading]="isSaving()" (pressed)="submit()">
-          {{ isEditMode() ? 'Değişiklikleri kaydet' : 'Soruyu oluştur' }}
+          {{
+            isEditMode()
+              ? ('common.saveChanges' | transloco)
+              : ('questions.editor.create' | transloco)
+          }}
         </app-button>
       </div>
     </header>
 
     @if (isPreviewOpen() && previewQuestion(); as draft) {
-      <app-card title="Önizleme" description="Öğrencinin göreceği hâle yakın gösterim">
+      <app-card
+        [title]="'questions.editor.previewTitle' | transloco"
+        [description]="'questions.preview.description' | transloco"
+      >
         <app-question-preview [question]="draft" />
       </app-card>
     } @else {
       <form class="editor" [formGroup]="form" (ngSubmit)="submit()">
         <div class="editor__main">
-          <app-card title="Soru">
+          <app-card [title]="'questions.detail.question' | transloco">
             <div class="form">
               <div class="form__row">
                 <app-form-field
                   fieldId="question-code"
-                  label="Soru kodu"
-                  hint="Benzersiz olmalıdır. Örn. MAT101.K1-S3"
+                  [label]="'questions.editor.code' | transloco"
+                  [hint]="'questions.editor.codeHint' | transloco"
                   [required]="true"
                   [control]="codeControl"
                   [maxLength]="limits.code.max"
@@ -48,7 +65,7 @@
                 >
                   <app-input
                     inputId="question-code"
-                    placeholder="Örn. MAT101.K1-S3"
+                    [placeholder]="'questions.editor.codePlaceholder' | transloco"
                     formControlName="code"
                     [invalid]="codeControl.invalid && (codeControl.touched || submitted())"
                   />
@@ -56,7 +73,7 @@
 
                 <app-form-field
                   fieldId="question-type"
-                  label="Soru türü"
+                  [label]="'questions.editor.type' | transloco"
                   [hint]="meta().description"
                   [required]="true"
                   [control]="typeControl"
@@ -74,8 +91,8 @@
 
               <app-form-field
                 fieldId="question-title"
-                label="Soru başlığı"
-                [hint]="'Listede görünen kısa ad. En az ' + limits.title.min + ' karakter.'"
+                [label]="'questions.editor.title' | transloco"
+                [hint]="'questions.editor.titleHint' | transloco: { min: limits.title.min }"
                 [required]="true"
                 [control]="titleControl"
                 [maxLength]="limits.title.max"
@@ -83,7 +100,7 @@
               >
                 <app-input
                   inputId="question-title"
-                  placeholder="Örn. Türev kuralları — kavram kontrolü"
+                  [placeholder]="'questions.editor.titlePlaceholder' | transloco"
                   formControlName="title"
                   [invalid]="titleControl.invalid && (titleControl.touched || submitted())"
                 />
@@ -91,15 +108,18 @@
 
               <app-form-field
                 fieldId="question-stem"
-                label="Soru gövdesi"
-                [hint]="'Zengin metin. ' + stemLength() + ' / ' + limits.stem.max + ' karakter.'"
+                [label]="'questions.editor.stem' | transloco"
+                [hint]="
+                  'questions.editor.stemHint'
+                    | transloco: { length: stemLength(), max: limits.stem.max }
+                "
                 [required]="true"
                 [control]="stemControl"
                 [forceShowError]="submitted()"
               >
                 <app-rich-text
                   inputId="question-stem"
-                  placeholder="Soruyu buraya yazın; biçimlendirme ve görsel ekleyebilirsiniz…"
+                  [placeholder]="'questions.editor.stemPlaceholder' | transloco"
                   formControlName="stem"
                   [invalid]="stemControl.invalid && (stemControl.touched || submitted())"
                 />
@@ -129,22 +149,24 @@
                         <input
                           type="checkbox"
                           [checked]="control.get('correct')?.value"
-                          [attr.aria-label]="index + 1 + '. seçenek doğru'"
+                          [attr.aria-label]="
+                            'questions.editor.optionCorrect' | transloco: { n: index + 1 }
+                          "
                           (change)="onCorrectToggle(index, $any($event.target).checked)"
                         />
-                        <span class="text-xs">Doğru</span>
+                        <span class="text-xs">{{ 'questions.editor.correct' | transloco }}</span>
                       </label>
 
                       <div class="option__fields">
                         <app-input
                           [inputId]="'option-text-' + index"
-                          placeholder="Seçenek metni"
+                          [placeholder]="'questions.editor.optionPlaceholder' | transloco"
                           formControlName="text"
                           [invalid]="control.get('text')!.invalid && submitted()"
                         />
                         <app-input
                           [inputId]="'option-rationale-' + index"
-                          placeholder="Çeldirici gerekçesi (isteğe bağlı)"
+                          [placeholder]="'questions.editor.distractorPlaceholder' | transloco"
                           formControlName="rationale"
                         />
                       </div>
@@ -153,7 +175,7 @@
                         variant="ghost"
                         size="sm"
                         icon="trash-2"
-                        ariaLabel="Seçeneği kaldır"
+                        [ariaLabel]="'questions.editor.removeOption' | transloco"
                         [disabled]="optionsArray.length <= meta().minOptions"
                         (pressed)="removeOption(index)"
                       />
@@ -168,13 +190,13 @@
                   [disabled]="optionsArray.length >= meta().maxOptions"
                   (pressed)="addOption()"
                 >
-                  Seçenek ekle
+                  {{ 'questions.editor.addOption' | transloco }}
                 </app-button>
 
                 @if (meta().multipleCorrect) {
                   <label class="switch">
                     <input type="checkbox" formControlName="allowPartialCredit" />
-                    <span class="text-sm">Kısmi puan verilsin</span>
+                    <span class="text-sm">{{ 'questions.editor.partialCredit' | transloco }}</span>
                   </label>
                 }
               }
@@ -183,14 +205,14 @@
                 <div class="form__row">
                   <app-form-field
                     fieldId="question-expected"
-                    label="Beklenen cevap"
+                    [label]="'questions.editor.expectedAnswer' | transloco"
                     [required]="true"
                     [control]="expectedAnswerControl"
                     [forceShowError]="submitted()"
                   >
                     <app-input
                       inputId="question-expected"
-                      placeholder="Örn. 42"
+                      [placeholder]="'questions.editor.expectedPlaceholder' | transloco"
                       formControlName="expectedAnswer"
                       [invalid]="expectedAnswerControl.invalid && submitted()"
                     />
@@ -198,8 +220,8 @@
 
                   <app-form-field
                     fieldId="question-tolerance"
-                    label="Tolerans"
-                    hint="Kabul edilebilir sapma miktarı."
+                    [label]="'questions.editor.tolerance' | transloco"
+                    [hint]="'questions.editor.toleranceHint' | transloco"
                     [control]="toleranceControl"
                   >
                     <app-number-input
@@ -215,15 +237,15 @@
               @case ('text') {
                 <app-form-field
                   fieldId="question-expected"
-                  label="Örnek cevap"
-                  hint="Değerlendiriciye referans olur; öğrenciye gösterilmez."
+                  [label]="'questions.editor.sampleAnswer' | transloco"
+                  [hint]="'questions.editor.sampleAnswerHint' | transloco"
                   [required]="true"
                   [control]="expectedAnswerControl"
                   [forceShowError]="submitted()"
                 >
                   <app-input
                     inputId="question-expected"
-                    placeholder="Beklenen kısa cevap"
+                    [placeholder]="'questions.editor.sampleAnswerPlaceholder' | transloco"
                     formControlName="expectedAnswer"
                     [invalid]="expectedAnswerControl.invalid && submitted()"
                   />
@@ -236,14 +258,14 @@
                     <div class="pair-row" [formGroupName]="index">
                       <app-input
                         [inputId]="'pair-left-' + index"
-                        placeholder="Sol öğe"
+                        [placeholder]="'questions.editor.leftItem' | transloco"
                         formControlName="left"
                         [invalid]="control.get('left')!.invalid && submitted()"
                       />
                       <app-icon name="arrow-right" [size]="15" />
                       <app-input
                         [inputId]="'pair-right-' + index"
-                        placeholder="Doğru karşılığı"
+                        [placeholder]="'questions.editor.rightItem' | transloco"
                         formControlName="right"
                         [invalid]="control.get('right')!.invalid && submitted()"
                       />
@@ -251,7 +273,7 @@
                         variant="ghost"
                         size="sm"
                         icon="trash-2"
-                        ariaLabel="Eşleşmeyi kaldır"
+                        [ariaLabel]="'questions.editor.removePair' | transloco"
                         [disabled]="pairsArray.length <= limits.pairCount.min"
                         (pressed)="removePair(index)"
                       />
@@ -266,7 +288,7 @@
                   [disabled]="pairsArray.length >= limits.pairCount.max"
                   (pressed)="addPair()"
                 >
-                  Eşleşme ekle
+                  {{ 'questions.editor.addPair' | transloco }}
                 </app-button>
               }
 
@@ -282,7 +304,7 @@
                       />
                       <app-input
                         [inputId]="'sequence-text-' + index"
-                        placeholder="Adım metni"
+                        [placeholder]="'questions.editor.stepPlaceholder' | transloco"
                         formControlName="text"
                         [invalid]="control.get('text')!.invalid && submitted()"
                       />
@@ -290,7 +312,7 @@
                         variant="ghost"
                         size="sm"
                         icon="trash-2"
-                        ariaLabel="Adımı kaldır"
+                        [ariaLabel]="'questions.editor.removeStep' | transloco"
                         [disabled]="sequenceArray.length <= limits.sequenceCount.min"
                         (pressed)="removeSequenceItem(index)"
                       />
@@ -305,25 +327,24 @@
                   [disabled]="sequenceArray.length >= limits.sequenceCount.max"
                   (pressed)="addSequenceItem()"
                 >
-                  Adım ekle
+                  {{ 'questions.editor.addStep' | transloco }}
                 </app-button>
               }
 
               @case ('manual') {
                 <p class="text-sm text-muted">
-                  Açık uçlu sorular rubrikle değerlendirilir; cevap anahtarı girilmez.
-                  Değerlendiriciye yol göstermesi için aşağıdaki açıklama alanını doldurun.
+                  {{ 'questions.editor.openEndedNotice' | transloco }}
                 </p>
               }
             }
           </app-card>
 
-          <app-card title="Açıklama ve ekler">
+          <app-card [title]="'questions.editor.explanationSection' | transloco">
             <div class="form">
               <app-form-field
                 fieldId="question-explanation"
-                label="Açıklama"
-                hint="Doğru cevabın gerekçesi. Sonuç ekranında öğrenciye gösterilir."
+                [label]="'questions.preview.explanation' | transloco"
+                [hint]="'questions.editor.explanationHint' | transloco"
                 [control]="explanationControl"
                 [maxLength]="limits.explanation.max"
                 [forceShowError]="submitted()"
@@ -332,7 +353,7 @@
                   inputId="question-explanation"
                   [rows]="4"
                   [maxLength]="limits.explanation.max"
-                  placeholder="Çözüm yolu ve gerekçe…"
+                  [placeholder]="'questions.editor.explanationPlaceholder' | transloco"
                   formControlName="explanation"
                   [invalid]="explanationControl.invalid && submitted()"
                 />
@@ -356,14 +377,14 @@
                     />
                     <app-input
                       [inputId]="'attachment-name-' + index"
-                      placeholder="Görünen ad"
+                      [placeholder]="'questions.editor.attachmentName' | transloco"
                       formControlName="name"
                     />
                     <app-button
                       variant="ghost"
                       size="sm"
                       icon="trash-2"
-                      ariaLabel="Eki kaldır"
+                      [ariaLabel]="'questions.editor.removeAttachment' | transloco"
                       (pressed)="removeAttachment(index)"
                     />
                   </div>
@@ -377,18 +398,18 @@
                 [disabled]="attachmentsArray.length >= limits.attachmentCount.max"
                 (pressed)="addAttachment()"
               >
-                Ek ekle
+                {{ 'questions.editor.addAttachment' | transloco }}
               </app-button>
             </div>
           </app-card>
         </div>
 
         <aside class="editor__side">
-          <app-card title="Sınıflandırma">
+          <app-card [title]="'questions.editor.classification' | transloco">
             <div class="form">
               <app-form-field
                 fieldId="question-course"
-                label="Ders"
+                [label]="'questions.fields.course' | transloco"
                 [required]="true"
                 [control]="courseControl"
                 [forceShowError]="submitted()"
@@ -396,7 +417,7 @@
                 <app-select
                   selectId="question-course"
                   [options]="courseOptions()"
-                  placeholder="Ders seçin"
+                  [placeholder]="'questions.editor.coursePlaceholder' | transloco"
                   formControlName="courseId"
                   [invalid]="courseControl.invalid && submitted()"
                 />
@@ -404,11 +425,9 @@
 
               <app-form-field
                 fieldId="question-outcomes"
-                label="Kazanımlar"
+                [label]="'questions.detail.outcomes' | transloco"
                 [hint]="
-                  'Soru en az bir kazanıma bağlanmalıdır (en fazla ' +
-                  limits.outcomeCount.max +
-                  ').'
+                  'questions.editor.outcomesHint' | transloco: { max: limits.outcomeCount.max }
                 "
                 [required]="true"
                 [control]="outcomeControl"
@@ -418,9 +437,9 @@
                   inputId="question-outcomes"
                   [options]="outcomeOptions()"
                   [maxSelected]="limits.outcomeCount.max"
-                  placeholder="Kazanım seçin"
-                  searchPlaceholder="Kazanım kodu veya adı ara…"
-                  emptyMessage="Bu derste kazanım tanımlı değil."
+                  [placeholder]="'questions.editor.outcomePlaceholder' | transloco"
+                  [searchPlaceholder]="'questions.editor.outcomeSearch' | transloco"
+                  [emptyMessage]="'questions.editor.outcomeEmpty' | transloco"
                   formControlName="outcomeIds"
                   [invalid]="outcomeControl.invalid && submitted()"
                 />
@@ -428,7 +447,7 @@
 
               <app-form-field
                 fieldId="question-difficulty"
-                label="Zorluk"
+                [label]="'common.difficulty' | transloco"
                 [required]="true"
                 [control]="difficultyControl"
                 [forceShowError]="submitted()"
@@ -444,8 +463,8 @@
 
               <app-form-field
                 fieldId="question-level"
-                label="Bloom seviyesi"
-                hint="Sorunun ölçtüğü bilişsel düzey."
+                [label]="'questions.fields.bloom' | transloco"
+                [hint]="'questions.editor.bloomHint' | transloco"
                 [required]="true"
                 [control]="levelControl"
                 [forceShowError]="submitted()"
@@ -461,11 +480,11 @@
             </div>
           </app-card>
 
-          <app-card title="Puanlama">
+          <app-card [title]="'questions.editor.scoring' | transloco">
             <div class="form">
               <app-form-field
                 fieldId="question-points"
-                label="Puan"
+                [label]="'questions.fields.points' | transloco"
                 [hint]="limits.points.min + '–' + limits.points.max"
                 [required]="true"
                 [control]="pointsControl"
@@ -482,7 +501,7 @@
 
               <app-form-field
                 fieldId="question-time"
-                label="Tahmini çözüm süresi"
+                [label]="'questions.fields.solveTime' | transloco"
                 [hint]="
                   limits.estimatedSolveTimeSeconds.min +
                   '–' +
@@ -495,7 +514,7 @@
               >
                 <app-number-input
                   inputId="question-time"
-                  suffix="sn"
+                  [suffix]="'common.unit.seconds' | transloco"
                   [min]="limits.estimatedSolveTimeSeconds.min"
                   [max]="limits.estimatedSolveTimeSeconds.max"
                   formControlName="estimatedSolveTimeSeconds"
@@ -505,13 +524,9 @@
 
               <app-form-field
                 fieldId="question-tags"
-                label="Etiketler"
+                [label]="'common.tags' | transloco"
                 [hint]="
-                  'Her etiket en fazla ' +
-                  limits.tag.max +
-                  ' karakter, en çok ' +
-                  limits.tagCount.max +
-                  ' etiket.'
+                  'common.tagsHint' | transloco: { max: limits.tag.max, count: limits.tagCount.max }
                 "
                 [control]="tagsControl"
                 [forceShowError]="submitted()"

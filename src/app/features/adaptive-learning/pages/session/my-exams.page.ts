@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -20,6 +21,7 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { Exam } from '../../models/exam.model';
 import { examRuntimeStatus } from '../../domain/exam-runtime';
 import { ExamRepository } from '../../data-access/exam.repository';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrencinin sınav sayfası.
@@ -32,7 +34,9 @@ import { ExamRepository } from '../../data-access/exam.repository';
 @Component({
   selector: 'app-my-exams-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('session')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -143,18 +147,18 @@ export class MyExamsPage implements OnInit {
   }
 
   examStatusLabel(exam: Exam): string {
-    return this.isOpen(exam) ? 'Şu anda açık' : 'Planlandı';
+    return this.isOpen(exam) ? t('session.myExams.openNow') : t('session.myExams.scheduled');
   }
 
   formatWindow(exam: Exam): string {
-    const opens = new Date(exam.opensAt).toLocaleString('tr-TR', {
+    const opens = new Date(exam.opensAt).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       hour: '2-digit',
       minute: '2-digit',
     });
 
-    return `${opens} · ${exam.durationMinutes} dakika`;
+    return t('session.myExams.window', { opens: opens, durationMinutes: exam.durationMinutes });
   }
 
   /* ── Gezinme ───────────────────────────────────────────────────────────── */

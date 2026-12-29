@@ -14,6 +14,7 @@ import {
   ResolveConflictRequest,
 } from '../models/attempt.model';
 import { GradingRepository } from './grading.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Değerlendirme orkestrasyonu.
@@ -218,14 +219,18 @@ export class GradingFacade {
   /* ── Yazma ─────────────────────────────────────────────────────────────── */
 
   grade(attemptId: string, request: GradeAttemptRequest): Observable<Attempt> {
-    return this.write(attemptId, this.repository.grade(attemptId, request), 'Değerlendirme kaydedildi.');
+    return this.write(
+      attemptId,
+      this.repository.grade(attemptId, request),
+      t('grading.toast.graded'),
+    );
   }
 
   regrade(attemptId: string, request: RegradeRequest): Observable<Attempt> {
     return this.write(
       attemptId,
       this.repository.regrade(attemptId, request),
-      'İtiraz kaydedildi; deneme incelemeye alındı.',
+      t('grading.toast.regraded'),
     );
   }
 
@@ -233,12 +238,12 @@ export class GradingFacade {
     return this.write(
       attemptId,
       this.repository.resolveConflict(attemptId, request),
-      'Çakışma sonuçlandırıldı.',
+      t('grading.toast.resolved'),
     );
   }
 
   release(attemptId: string): Observable<Attempt> {
-    return this.write(attemptId, this.repository.release(attemptId), 'Sonuç öğrenciye açıldı.');
+    return this.write(attemptId, this.repository.release(attemptId), t('grading.toast.released'));
   }
 
   /**

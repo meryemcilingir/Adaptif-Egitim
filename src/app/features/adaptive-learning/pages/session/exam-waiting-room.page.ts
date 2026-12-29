@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -19,8 +20,10 @@ import { AppLoadingStateComponent } from '../../../../shared/components/app-load
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { WaitingRoomView } from '../../models/exam-session.model';
 import { humanizeDuration, serverOffset, serverTime } from '../../domain/exam-clock';
-import { WAITING_PHASE_MESSAGES, canEnter } from '../../domain/session.rules';
+import { canEnter } from '../../domain/session.rules';
 import { SessionRepository } from '../../data-access/session.repository';
+import { WAITING_PHASE_MESSAGES } from '../../../../shared/i18n/enum-labels';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Bekleme odası.
@@ -33,7 +36,9 @@ import { SessionRepository } from '../../data-access/session.repository';
 @Component({
   selector: 'app-exam-waiting-room-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('session')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppErrorStateComponent,
@@ -82,7 +87,7 @@ export class ExamWaitingRoomPage implements OnInit {
   });
 
   readonly startLabel = computed(() =>
-    this.viewState()?.resumableToken ? 'Sınava devam et' : 'Sınava başla',
+    this.viewState()?.resumableToken ? t('session.waiting.continue') : t('session.waiting.begin'),
   );
 
   readonly openingTime = computed(() => this.formatDateTime(this.viewState()?.opensAt));
@@ -156,7 +161,7 @@ export class ExamWaitingRoomPage implements OnInit {
   private formatDateTime(iso: string | undefined): string {
     if (!iso) return '—';
 
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       hour: '2-digit',

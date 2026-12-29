@@ -6,14 +6,14 @@
       [class]="'dialog__panel--' + size()"
       role="dialog"
       aria-modal="true"
-      [attr.aria-label]="title()"
+      [attr.aria-label]="title() | appLabel"
       tabindex="-1"
     >
       <header class="dialog__header">
         <div class="dialog__titles">
-          <h2 class="text-h2">{{ title() }}</h2>
+          <h2 class="text-h2">{{ title() | appLabel }}</h2>
           @if (description(); as value) {
-            <p class="text-sm text-muted">{{ value }}</p>
+            <p class="text-sm text-muted">{{ value | appLabel }}</p>
           }
         </div>
 

@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { Permission } from '../../../../core/auth/permission.model';
@@ -29,6 +30,8 @@ import { ReportHeaderComponent } from '../../components/analytics/report-header.
 import { AnalyticsInsight, AnalyticsOverview, PerformerRow } from '../../models/analytics.model';
 import { drilldownLink } from '../../domain/drilldown-access';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Analitik genel bakış (§1).
@@ -43,7 +46,10 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-analytics-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -86,7 +92,10 @@ export class AnalyticsOverviewPage implements OnInit {
     const report = this.data();
     if (!report) return null;
 
-    const access = { can: (permission: Permission) => this.permissions.can(permission), role: this.permissions.role() };
+    const access = {
+      can: (permission: Permission) => this.permissions.can(permission),
+      role: this.permissions.role(),
+    };
 
     return {
       ...report,
@@ -113,12 +122,12 @@ export class AnalyticsOverviewPage implements OnInit {
   readonly isEmpty = computed(() => (this.data()?.meta.sampleSize ?? 0) === 0);
 
   readonly scoreSeries = computed(() =>
-    toTimeSeries('Ortalama puan', this.data()?.scoreTrend ?? []),
+    toTimeSeries(t('analytics.common.averageScore'), this.data()?.scoreTrend ?? []),
   );
   readonly scoreCategories = computed(() => toTimeCategories(this.data()?.scoreTrend ?? []));
 
   readonly masterySeries = computed(() =>
-    toTimeSeries('Ortalama ustalık', this.data()?.masteryTrend ?? []),
+    toTimeSeries(t('analytics.common.averageMastery'), this.data()?.masteryTrend ?? []),
   );
   readonly masteryCategories = computed(() => toTimeCategories(this.data()?.masteryTrend ?? []));
 
@@ -129,7 +138,13 @@ export class AnalyticsOverviewPage implements OnInit {
 
     return {
       fileName: 'analitik-genel-bakis',
-      columns: ['Gösterge', 'Değer', 'Birim', 'Önceki dönem', 'Değişim %'],
+      columns: [
+        t('analytics.export.indicator'),
+        t('analytics.export.value'),
+        'Birim',
+        t('analytics.export.previous'),
+        t('analytics.export.change'),
+      ],
       rows: report.metrics.map((metric) => [
         metric.label,
         metric.value,

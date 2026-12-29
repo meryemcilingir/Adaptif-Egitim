@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -7,6 +8,7 @@ import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { SubmissionReceipt } from '../../models/exam-session.model';
 import { formatDuration } from '../../domain/exam-clock';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /**
  * Teslim makbuzu.
@@ -22,7 +24,14 @@ import { formatDuration } from '../../domain/exam-clock';
 @Component({
   selector: 'app-exam-submitted-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppCardComponent, AppEmptyStateComponent, AppIconComponent],
+  providers: [provideTranslocoScope('session')],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppCardComponent,
+    AppEmptyStateComponent,
+    AppIconComponent,
+  ],
   templateUrl: './exam-submitted.page.html',
   styleUrl: './exam-submitted.page.scss',
 })
@@ -41,7 +50,7 @@ export class ExamSubmittedPage {
     const receipt = this.receiptState();
     if (!receipt) return '';
 
-    return new Date(receipt.submittedAt).toLocaleString('tr-TR', {
+    return new Date(receipt.submittedAt).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric',

@@ -1,29 +1,41 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Sonuçlarım</h1>
-      <p class="text-sm text-muted">Girdiğiniz sınavların sonuçlarını buradan görüntüleyebilirsiniz.</p>
+      <h1 class="text-h1">{{ 'session.results.title' | transloco }}</h1>
+      <p class="text-sm text-muted">{{ 'session.results.subtitle' | transloco }}</p>
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Sonuçlarınız yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'session.results.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Sonuçlar yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'session.results.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else {
     <div class="results-toolbar">
       <div class="results-search">
         <app-icon name="search" [size]="15" />
         <input
           type="search"
-          placeholder="Sınav veya ders kodunda ara…"
+          [placeholder]="'session.list.searchPlaceholder' | transloco"
           [value]="search()"
           (input)="onSearchInput($event)"
         />
       </div>
 
-      <select class="results-filter" [value]="courseFilter() ?? ''" (change)="onCourseFilterChange($event)">
-        <option value="">Tüm dersler</option>
+      <select
+        class="results-filter"
+        [value]="courseFilter() ?? ''"
+        (change)="onCourseFilterChange($event)"
+      >
+        <option value="">{{ 'session.list.allCourses' | transloco }}</option>
         @for (code of courseOptions(); track code) {
           <option [value]="code">{{ code }}</option>
         }
@@ -31,21 +43,21 @@
 
       @if (search().length > 0 || courseFilter() !== null) {
         <app-button variant="ghost" size="sm" icon="x" (pressed)="clearFilters()">
-          Filtreleri temizle
+          {{ 'common.clearFilters' | transloco }}
         </app-button>
       }
     </div>
 
     <!-- ── Değerlendirme bekleyen denemeler ──────────────────────────── -->
     <app-card
-      title="Değerlendirme bekleyenler"
-      description="Sonuç henüz açıklanmadı"
+      [title]="'session.results.pendingTitle' | transloco"
+      [description]="'session.results.pendingDescription' | transloco"
     >
       @if (pendingHistory().length === 0) {
         <app-empty-state
           icon="clock"
-          title="Bekleyen değerlendirme yok"
-          description="Tüm denemelerinizin sonucu açıklandı."
+          [title]="'session.results.noPendingTitle' | transloco"
+          [description]="'session.results.noPendingDescription' | transloco"
         />
       } @else {
         <ul class="history-list">
@@ -74,12 +86,15 @@
     </app-card>
 
     <!-- ── Sonuçlanan denemeler ─────────────────────────────────────── -->
-    <app-card title="Sonuçlanan sınavlarım" description="Puan ve geçme durumu">
+    <app-card
+      [title]="'session.results.releasedTitle' | transloco"
+      [description]="'session.results.releasedDescription' | transloco"
+    >
       @if (releasedHistory().length === 0) {
         <app-empty-state
           icon="history"
-          title="Henüz sonuçlanan sınav yok"
-          description="Sonucu açıklanan denemeleriniz burada listelenecek."
+          [title]="'session.results.noReleasedTitle' | transloco"
+          [description]="'session.results.noReleasedDescription' | transloco"
         />
       } @else {
         <ul class="history-list">

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -10,7 +11,14 @@ import { ContinueLearningCard } from '../../models/dashboard.model';
 @Component({
   selector: 'app-continue-learning-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, AppProgressBarComponent, RelativeTimePipe],
+  providers: [provideTranslocoScope('learning')],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppIconComponent,
+    AppProgressBarComponent,
+    RelativeTimePipe,
+  ],
   template: `
     @let data = card();
 
@@ -25,9 +33,16 @@ import { ContinueLearningCard } from '../../models/dashboard.model';
         </span>
         <p class="text-body-strong clamp-2">{{ data.title }}</p>
         <p class="text-xs text-subtle">
-          {{ data.type }} · {{ data.estimatedDurationMinutes }} dk
+          {{
+            'learning.continue.meta'
+              | transloco
+                : { type: data.type, estimatedDurationMinutes: data.estimatedDurationMinutes }
+          }}
           @if (data.lastAccessedAt) {
-            · son erişim {{ data.lastAccessedAt | appRelativeTime }}
+            {{
+              'learning.continue.lastAccess'
+                | transloco: { lastAccessedAt: (data.lastAccessedAt | appRelativeTime) }
+            }}
           }
         </p>
       </div>
@@ -36,7 +51,7 @@ import { ContinueLearningCard } from '../../models/dashboard.model';
     <app-progress-bar
       [value]="data.progressPercent"
       tone="primary"
-      label="İçerik ilerlemesi"
+      [label]="'learning.continue.progress' | transloco"
       [showFraction]="true"
     />
 
@@ -46,7 +61,11 @@ import { ContinueLearningCard } from '../../models/dashboard.model';
       [fullWidth]="true"
       (pressed)="continueStudy.emit(data.contentId)"
     >
-      {{ data.progressPercent > 0 ? 'Kaldığın yerden devam et' : 'Çalışmaya başla' }}
+      {{
+        data.progressPercent > 0
+          ? ('learning.continue.resume' | transloco)
+          : ('learning.continue.start' | transloco)
+      }}
     </app-button>
   `,
   styleUrl: './continue-learning-card.component.scss',

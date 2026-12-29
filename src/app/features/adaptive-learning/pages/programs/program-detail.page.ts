@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { PermissionService } from '../../../../core/auth/permission.service';
@@ -33,6 +34,7 @@ import { Course } from '../../models/course.model';
 import { ProgramCreateRequest } from '../../models/program.model';
 import { isEditable } from '../../domain/publish-workflow';
 import { ProgramFormComponent } from './program-form.component';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Program detayı: künye, yayın iş akışı ve programa bağlı dersler.
@@ -41,7 +43,9 @@ import { ProgramFormComponent } from './program-form.component';
 @Component({
   selector: 'app-program-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('programs')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -146,9 +150,9 @@ export class ProgramDetailPage implements OnInit {
     if (!program) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Programı sil',
-      message: `"${program.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('programs.confirmDelete.title'),
+      message: t('programs.confirmDelete.message', { name: program.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

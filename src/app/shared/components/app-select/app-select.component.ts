@@ -3,6 +3,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export interface SelectOption {
   readonly value: string;
@@ -14,7 +15,7 @@ export interface SelectOption {
 @Component({
   selector: 'app-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppIconComponent, TranslocoPipe],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AppSelectComponent), multi: true },
   ],
@@ -30,7 +31,7 @@ export interface SelectOption {
         (blur)="onBlur()"
       >
         @if (placeholder() !== null) {
-          <option value="" disabled>{{ placeholder() ?? ('common.select' | transloco) }}</option>
+          <option value="" disabled>{{ (placeholder() | appLabel) || ('common.select' | transloco) }}</option>
         }
         @for (option of options(); track option.value) {
           <!--
@@ -42,7 +43,7 @@ export interface SelectOption {
             [selected]="option.value === value()"
             [disabled]="option.disabled ?? false"
           >
-            {{ option.label }}
+            {{ option.label | appLabel }}
           </option>
         }
       </select>

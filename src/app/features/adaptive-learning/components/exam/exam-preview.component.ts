@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ExamQuestionView } from '../../models/exam.model';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 /**
  * Sınav önizlemesi — öğrencinin göreceği hâle yakın gösterim.
@@ -14,7 +16,7 @@ import { ExamQuestionView } from '../../models/exam.model';
 @Component({
   selector: 'app-exam-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [AppEnumPipe, TranslocoPipe, AppButtonComponent, AppIconComponent],
   templateUrl: './exam-preview.component.html',
   styleUrl: './exam-preview.component.scss',
 })

@@ -1,9 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Kazanım ısı haritası</h1>
+      <h1 class="text-h1">{{ 'analytics.mastery.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Kazanım × ders matrisi. Hücreye tıklayarak kazanım detayına gidebilirsiniz.
+        {{ 'analytics.mastery.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -18,15 +18,23 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="5" message="Matris hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="5"
+      [message]="'analytics.mastery.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Matris yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.mastery.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (matrix(); as data) {
     <app-report-header [meta]="meta()" [exportTable]="exportTable()" />
 
     <app-card
-      title="Kazanım başarı matrisi"
-      description="Renkler ortalama ustalık yüzdesini gösterir; ölçülmemiş hücreler boş bırakılır"
+      [title]="'analytics.mastery.matrixTitle' | transloco"
+      [description]="'analytics.mastery.matrixDescription' | transloco"
     >
       @if (hasData()) {
         <app-mastery-heatmap [matrix]="pagedMatrix() ?? data" (select)="onSelect($event)" />
@@ -40,9 +48,9 @@
       } @else {
         <app-empty-state
           icon="target"
-          title="Ölçülmüş kazanım yok"
-          description="Bu kapsamda ustalık skoru hesaplanmış kazanım bulunmuyor. Öğrenciler soru çözdükçe matris dolacaktır."
-          actionLabel="Filtreleri temizle"
+          [title]="'analytics.mastery.emptyTitle' | transloco"
+          [description]="'analytics.mastery.emptyDescription' | transloco"
+          [actionLabel]="'common.clearFilters' | transloco"
           actionIcon="x"
           (action)="onReset()"
         />

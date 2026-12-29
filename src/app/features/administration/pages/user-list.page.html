@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Kullanıcılar</h1>
+      <h1 class="text-h1">{{ 'nav.items.users' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Hesap oluşturma, rol atama ve yaşam döngüsü işlemleri. Yeni hesaplar
-        “Davet edildi” durumunda başlar; ilk girişte aktifleşir.
+        {{ 'admin.users.listSubtitle' | transloco }}
       </p>
     </div>
 
@@ -15,7 +14,7 @@
 
       @if (canManage()) {
         <app-button variant="primary" icon="plus" (pressed)="create()">
-          Yeni kullanıcı
+          {{ 'admin.users.newTitle' | transloco }}
         </app-button>
       }
     </div>
@@ -24,7 +23,7 @@
   <app-filter-bar
     [query]="query()"
     [filters]="filters"
-    searchPlaceholder="Ad, e-posta, kullanıcı adı veya birimde ara…"
+    [searchPlaceholder]="'admin.users.searchPlaceholder' | transloco"
     (searchChange)="onSearch($event)"
     (filterChange)="onFilter($event.key, $event.value)"
     (clearAll)="onClearFilters()"
@@ -39,8 +38,8 @@
     [error]="errorOf()"
     [filtered]="isFiltered()"
     [rowClickable]="true"
-    emptyTitle="Kullanıcı bulunamadı"
-    emptyDescription="Bu filtrelerle eşleşen kullanıcı yok."
+    [emptyTitle]="'admin.users.emptyTitle' | transloco"
+    [emptyDescription]="'admin.users.emptyDescription' | transloco"
     (sortChange)="onSort($event)"
     (pageChange)="onPage($event)"
     (sizeChange)="onSize($event)"

@@ -18,6 +18,9 @@ export interface GradingIssue {
   readonly field: 'awardedPoints' | 'feedback' | 'reason' | 'rubric' | 'state';
   readonly questionId: string | null;
   readonly message: string;
+  /** Dilden bağımsız kod; arayüz `grading.rules.<code>` olarak çevirir. */
+  readonly code?: string;
+  readonly params?: Readonly<Record<string, number>>;
 }
 
 /** Bir puanın geçerli olup olmadığı — negatif olamaz, soru puanını aşamaz. */
@@ -27,11 +30,21 @@ export function validateScore(
   questionId: string,
 ): GradingIssue | null {
   if (!Number.isFinite(awardedPoints)) {
-    return { field: 'awardedPoints', questionId, message: 'Puan sayısal olmalıdır.' };
+    return {
+      field: 'awardedPoints',
+      questionId,
+      message: 'Puan sayısal olmalıdır.',
+      code: 'notNumber',
+    };
   }
 
   if (awardedPoints < 0) {
-    return { field: 'awardedPoints', questionId, message: 'Puan negatif olamaz.' };
+    return {
+      field: 'awardedPoints',
+      questionId,
+      message: 'Puan negatif olamaz.',
+      code: 'negative',
+    };
   }
 
   if (awardedPoints > maxPoints) {
@@ -39,6 +52,8 @@ export function validateScore(
       field: 'awardedPoints',
       questionId,
       message: `Puan, sorunun en yüksek puanını (${maxPoints}) geçemez.`,
+      code: 'aboveMax',
+      params: { max: maxPoints },
     };
   }
 
@@ -82,6 +97,7 @@ export function validateGrading(
       field: 'state',
       questionId: null,
       message: 'Sonucu açıklanmış deneme doğrudan puanlanamaz; önce itiraz incelemesi açılmalıdır.',
+      code: 'released',
     });
   }
 
@@ -94,6 +110,8 @@ export function validateGrading(
         field: 'feedback',
         questionId: input.questionId,
         message: `Geri bildirim en fazla ${GRADING_LIMITS.feedback.max} karakter olabilir.`,
+        code: 'feedbackTooLong',
+        params: { max: GRADING_LIMITS.feedback.max },
       });
     }
   }
@@ -103,6 +121,7 @@ export function validateGrading(
       field: 'reason',
       questionId: null,
       message: 'Mevcut bir puanı değiştirirken en az 10 karakterlik gerekçe zorunludur.',
+      code: 'reasonRequired',
     });
   }
 
@@ -111,6 +130,8 @@ export function validateGrading(
       field: 'reason',
       questionId: null,
       message: `Gerekçe en fazla ${GRADING_LIMITS.regradeReason.max} karakter olabilir.`,
+      code: 'reasonTooLong',
+      params: { max: GRADING_LIMITS.regradeReason.max },
     });
   }
 

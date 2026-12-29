@@ -22,10 +22,12 @@ import {
   SelectOption,
 } from '../../../../shared/components/app-select/app-select.component';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 import { OutcomeGraphComponent } from '../../components/outcome-graph/outcome-graph.component';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { OutcomeFacade } from '../../data-access/outcome.facade';
 import { OutcomeGraphNode } from '../../models/learning-outcome.model';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kazanım haritası.
@@ -37,7 +39,9 @@ import { OutcomeGraphNode } from '../../models/learning-outcome.model';
 @Component({
   selector: 'app-outcome-map-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -65,7 +69,7 @@ export class OutcomeMapPage implements OnInit {
   private readonly selectedNodeState = signal<OutcomeGraphNode | null>(null);
 
   readonly courseOptions = computed<readonly SelectOption[]>(() => [
-    { value: '', label: 'Tüm dersler' },
+    { value: '', label: t('outcomes.map.allCourses') },
     ...this.courseOptionsState(),
   ]);
   readonly selectedCourse = this.selectedCourseState.asReadonly();

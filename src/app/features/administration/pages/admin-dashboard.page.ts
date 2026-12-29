@@ -1,6 +1,6 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
@@ -12,6 +12,9 @@ import { AppIconName } from '../../../shared/icons/app-icons';
 import { toTimeCategories, toTimeSeries } from '../../../shared/utils/chart-adapters';
 import { SystemHealthCardComponent } from '../components/system-health-card.component';
 import { AdminFacade } from '../data-access/admin.facade';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../core/i18n/active-lang';
+import { AppLabelPipe } from '../../../shared/pipes/app-label.pipe';
 
 /** Panodan doğrudan erişilen yönetim işlemleri (§1). */
 interface QuickAction {
@@ -23,32 +26,32 @@ interface QuickAction {
 
 const QUICK_ACTIONS: readonly QuickAction[] = [
   {
-    label: 'Kullanıcı oluştur',
-    description: 'Yeni hesap açıp rol ve program ata',
+    label: 'admin.quick.createUser',
+    description: 'admin.quick.createUserDescription',
     icon: 'user-round',
     link: '/admin/users/new',
   },
   {
-    label: 'Bildirim gönder',
-    description: 'Role, gruba veya herkese duyuru ilet',
+    label: 'admin.quick.sendNotification',
+    description: 'admin.quick.sendNotificationDescription',
     icon: 'bell',
     link: '/admin/notifications',
   },
   {
-    label: 'Akademik dönem',
-    description: 'Dönem tanımla, tarihleri düzenle',
+    label: 'admin.quick.term',
+    description: 'admin.quick.termDescription',
     icon: 'calendar',
     link: '/admin/terms',
   },
   {
-    label: 'Sistem ayarları',
-    description: 'Platform, sınav, güvenlik parametreleri',
+    label: 'nav.items.systemSettings',
+    description: 'admin.quick.settingsDescription',
     icon: 'settings',
     link: '/admin/settings',
   },
   {
-    label: 'Denetim kaydı',
-    description: 'Kim, ne zaman, ne yaptı',
+    label: 'nav.items.auditLog',
+    description: 'admin.quick.auditDescription',
     icon: 'scroll-text',
     link: '/audit-log',
   },
@@ -64,14 +67,17 @@ const QUICK_ACTIONS: readonly QuickAction[] = [
 @Component({
   selector: 'app-admin-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    AppLabelPipe,
+    TranslocoPipe,
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppChartCardComponent,
     AppErrorStateComponent,
     AppIconComponent,
     AppLoadingStateComponent,
-    DatePipe,
     SystemHealthCardComponent,
   ],
   templateUrl: './admin-dashboard.page.html',
@@ -92,19 +98,19 @@ export class AdminDashboardPage implements OnInit {
   readonly categories = computed(() => toTimeCategories(this.overview()?.userGrowth ?? []));
 
   readonly userGrowthSeries = computed(() =>
-    toTimeSeries('Toplam kullanıcı', this.overview()?.userGrowth ?? []),
+    toTimeSeries(t('admin.dashboard.totalUsers'), this.overview()?.userGrowth ?? []),
   );
   readonly loginSeries = computed(() =>
-    toTimeSeries('Başarılı giriş', this.overview()?.loginActivity ?? []),
+    toTimeSeries(t('admin.dashboard.successfulLogins'), this.overview()?.loginActivity ?? []),
   );
   readonly examSeries = computed(() =>
-    toTimeSeries('Teslim edilen sınav', this.overview()?.examActivity ?? []),
+    toTimeSeries(t('admin.dashboard.examsSubmitted'), this.overview()?.examActivity ?? []),
   );
   readonly courseSeries = computed(() =>
-    toTimeSeries('İçerik erişimi', this.overview()?.courseActivity ?? []),
+    toTimeSeries(t('admin.dashboard.contentViews'), this.overview()?.courseActivity ?? []),
   );
   readonly questionSeries = computed(() =>
-    toTimeSeries('Toplam soru', this.overview()?.questionGrowth ?? []),
+    toTimeSeries(t('admin.dashboard.totalQuestions'), this.overview()?.questionGrowth ?? []),
   );
 
   ngOnInit(): void {

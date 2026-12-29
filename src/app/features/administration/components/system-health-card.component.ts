@@ -1,11 +1,13 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../shared/components/app-progress-bar/app-progress-bar.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
-import { HEALTH_STATE_LABELS, HealthState, SystemHealth } from '../models/admin.model';
+import { HealthState, SystemHealth } from '../models/admin.model';
+import { HEALTH_STATE_LABELS } from '../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 /**
  * Sistem sağlığı kartı (Sprint 9 §14).
@@ -17,12 +19,14 @@ import { HEALTH_STATE_LABELS, HealthState, SystemHealth } from '../models/admin.
 @Component({
   selector: 'app-system-health-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
+    AppDatePipe,
     AppCardComponent,
     AppIconComponent,
     AppProgressBarComponent,
     AppStatusBadgeComponent,
-    DatePipe,
   ],
   templateUrl: './system-health-card.component.html',
   styleUrl: './system-health-card.component.scss',

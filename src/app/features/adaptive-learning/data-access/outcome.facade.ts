@@ -10,6 +10,7 @@ import {
 } from '../models/learning-outcome.model';
 import { CatalogFacade } from './catalog.facade';
 import { CycleCheckResult, OutcomeRepository, PrerequisiteView } from './catalog.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Kazanım orkestrasyonu.
@@ -72,7 +73,8 @@ export class OutcomeFacade extends CatalogFacade<LearningOutcome, OutcomeCreateR
     this.prerequisiteState.set(null);
     this.repository.prerequisites(outcomeId).subscribe({
       next: (view) => this.prerequisiteState.set(view),
-      error: (error: ApiError) => this.toastStore.fromApiError(error, 'Önkoşullar yüklenemedi'),
+      error: (error: ApiError) =>
+        this.toastStore.fromApiError(error, t('outcomes.toast.prerequisitesLoadFailed')),
     });
   }
 
@@ -91,11 +93,15 @@ export class OutcomeFacade extends CatalogFacade<LearningOutcome, OutcomeCreateR
           this.loadPrerequisites(updated.id);
           this.load();
           this.toastStore.success(
-            'Önkoşullar güncellendi',
-            `"${updated.title}" için ${prerequisiteIds.length} önkoşul tanımlı.`,
+            t('outcomes.toast.prerequisitesUpdated'),
+            t('outcomes.toast.prerequisitesUpdatedMessage', {
+              title: updated.title,
+              count: prerequisiteIds.length,
+            }),
           );
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Önkoşullar kaydedilemedi'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('outcomes.toast.prerequisitesSaveFailed')),
       }),
     );
   }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
@@ -22,7 +23,13 @@ export interface CompareRequest {
 @Component({
   selector: 'app-version-history',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppEmptyStateComponent, AppIconComponent, RelativeTimePipe],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppEmptyStateComponent,
+    AppIconComponent,
+    RelativeTimePipe,
+  ],
   templateUrl: './version-history.component.html',
   styleUrl: './version-history.component.scss',
 })

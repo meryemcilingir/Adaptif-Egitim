@@ -28,6 +28,9 @@ export interface AnswerIssue {
   /** Formda hangi alanın altında gösterileceği. */
   readonly field: string;
   readonly message: string;
+  /** Dilden bağımsız kural kodu; arayüz `questions.rules.<code>` olarak çevirir. */
+  readonly code: string;
+  readonly params?: Readonly<Record<string, number>>;
 }
 
 /**
@@ -67,6 +70,8 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'options',
           message: `Bu soru türü için en az ${meta.minOptions} seçenek girilmelidir.`,
+          code: 'minOptions',
+          params: { min: meta.minOptions },
         });
         break;
       }
@@ -74,29 +79,37 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'options',
           message: `Bu soru türü için en fazla ${meta.maxOptions} seçenek girilebilir.`,
+          code: 'maxOptions',
+          params: { max: meta.maxOptions },
         });
       }
 
       if (hasDuplicates(filled.map((option) => option.text))) {
         issues.push({
           field: 'options',
-          message:
-            'Seçenekler birbirinden farklı olmalıdır; aynı metni taşıyan iki seçenek var.',
+          message: 'Seçenekler birbirinden farklı olmalıdır; aynı metni taşıyan iki seçenek var.',
+          code: 'duplicateOptions',
         });
       }
 
       const correct = filled.filter((option) => option.correct).length;
       if (correct === 0) {
-        issues.push({ field: 'options', message: 'En az bir seçenek doğru işaretlenmelidir.' });
+        issues.push({
+          field: 'options',
+          message: 'En az bir seçenek doğru işaretlenmelidir.',
+          code: 'noCorrectOption',
+        });
       } else if (!meta.multipleCorrect && correct > 1) {
         issues.push({
           field: 'options',
           message: 'Bu soru türünde yalnızca bir seçenek doğru olabilir.',
+          code: 'singleCorrectOnly',
         });
       } else if (meta.multipleCorrect && correct === filled.length) {
         issues.push({
           field: 'options',
           message: 'Tüm seçenekler doğru işaretlenemez; en az bir çeldirici bulunmalıdır.',
+          code: 'allCorrect',
         });
       }
       break;
@@ -104,7 +117,11 @@ export function validateAnswerShape(question: {
 
     case 'numeric':
       if (!isFiniteNumber(question.expectedAnswer)) {
-        issues.push({ field: 'expectedAnswer', message: 'Beklenen cevap sayısal olmalıdır.' });
+        issues.push({
+          field: 'expectedAnswer',
+          message: 'Beklenen cevap sayısal olmalıdır.',
+          code: 'numericExpected',
+        });
       }
       break;
 
@@ -113,6 +130,7 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'expectedAnswer',
           message: 'Kısa cevap sorularında örnek cevap girilmelidir.',
+          code: 'sampleAnswerRequired',
         });
       }
       break;
@@ -125,12 +143,16 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'matchPairs',
           message: `Eşleştirme sorusunda en az ${QUESTION_LIMITS.pairCount.min} eşleşme tanımlanmalıdır.`,
+          code: 'minPairs',
+          params: { min: QUESTION_LIMITS.pairCount.min },
         });
       }
       if (filled.length > QUESTION_LIMITS.pairCount.max) {
         issues.push({
           field: 'matchPairs',
           message: `En fazla ${QUESTION_LIMITS.pairCount.max} eşleşme tanımlanabilir.`,
+          code: 'maxPairs',
+          params: { max: QUESTION_LIMITS.pairCount.max },
         });
       }
 
@@ -144,12 +166,14 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'matchPairs',
           message: 'Sol sütundaki öğeler birbirinden farklı olmalıdır.',
+          code: 'duplicateLeft',
         });
       }
       if (hasDuplicates(filled.map((pair) => pair.right))) {
         issues.push({
           field: 'matchPairs',
           message: 'Sağ sütundaki öğeler birbirinden farklı olmalıdır.',
+          code: 'duplicateRight',
         });
       }
       break;
@@ -161,6 +185,8 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'sequenceItems',
           message: `Sıralama sorusunda en az ${QUESTION_LIMITS.sequenceCount.min} öğe bulunmalıdır.`,
+          code: 'minSequence',
+          params: { min: QUESTION_LIMITS.sequenceCount.min },
         });
         break;
       }
@@ -168,6 +194,8 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'sequenceItems',
           message: `En fazla ${QUESTION_LIMITS.sequenceCount.max} öğe tanımlanabilir.`,
+          code: 'maxSequence',
+          params: { max: QUESTION_LIMITS.sequenceCount.max },
         });
         break;
       }
@@ -180,6 +208,7 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'sequenceItems',
           message: 'Sıralanacak öğeler birbirinden farklı olmalıdır.',
+          code: 'duplicateSequence',
         });
       }
 
@@ -190,6 +219,7 @@ export function validateAnswerShape(question: {
         issues.push({
           field: 'sequenceItems',
           message: 'Sıra numaraları 1’den başlayarak birer artmalı ve tekrar etmemelidir.',
+          code: 'sequenceOrder',
         });
       }
       break;
@@ -228,7 +258,10 @@ export function isQuestionEditable(
 }
 
 /** Onaylanmış bir soru, yayınlanana kadar kilitlidir — ne eğitmen ne ölçme uzmanı düzenleyebilir. */
-export function isQuestionLocked(state: QuestionState, reviewStatus: QuestionReviewStatus): boolean {
+export function isQuestionLocked(
+  state: QuestionState,
+  reviewStatus: QuestionReviewStatus,
+): boolean {
   return state === 'REVIEW' && (reviewStatus === 'UNDER_REVIEW' || reviewStatus === 'APPROVED');
 }
 
@@ -309,7 +342,10 @@ export function canDecideReview(state: QuestionState, reviewStatus: QuestionRevi
 }
 
 /** Yayına almadan önce soru onaylanmış olmalıdır (Approved → Published). */
-export function canPublishQuestion(state: QuestionState, reviewStatus: QuestionReviewStatus): boolean {
+export function canPublishQuestion(
+  state: QuestionState,
+  reviewStatus: QuestionReviewStatus,
+): boolean {
   return state === 'REVIEW' && reviewStatus === 'APPROVED';
 }
 

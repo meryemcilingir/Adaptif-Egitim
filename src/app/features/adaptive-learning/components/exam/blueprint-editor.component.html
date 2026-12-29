@@ -2,28 +2,34 @@
 
 <div class="editor">
   <!-- Canlı özet -->
-  <section class="summary" aria-label="Blueprint özeti">
+  <section class="summary" [attr.aria-label]="'blueprints.editor.summary' | transloco">
     <div class="summary__stat">
-      <span class="text-overline text-muted">Toplam soru</span>
+      <span class="text-overline text-muted">{{
+        'blueprints.editor.totalQuestions' | transloco
+      }}</span>
       <span class="summary__value tabular">{{ data.totalQuestions }}</span>
     </div>
     <div class="summary__stat">
-      <span class="text-overline text-muted">Toplam puan</span>
+      <span class="text-overline text-muted">{{
+        'blueprints.editor.totalPoints' | transloco
+      }}</span>
       <span class="summary__value tabular">{{ data.targetTotalPoints }}</span>
     </div>
     <div class="summary__stat">
-      <span class="text-overline text-muted">Süre</span>
-      <span class="summary__value tabular">{{ data.targetDurationMinutes }} dk</span>
+      <span class="text-overline text-muted">{{ 'blueprints.editor.duration' | transloco }}</span>
+      <span class="summary__value tabular">{{
+        'common.minutes' | transloco: { n: data.targetDurationMinutes }
+      }}</span>
     </div>
     <div class="summary__stat">
-      <span class="text-overline text-muted">Kazanım kapsaması</span>
+      <span class="text-overline text-muted">{{ 'blueprints.editor.coverage' | transloco }}</span>
       <span class="summary__value tabular">
         {{ data.coveredOutcomes }}/{{ data.totalOutcomes }}
       </span>
       <app-progress-bar
         [value]="data.coveragePercent"
         [tone]="data.coveragePercent >= 80 ? 'success' : 'warning'"
-        label="Kazanım kapsaması"
+        [label]="'blueprints.editor.coverage' | transloco"
       />
     </div>
   </section>
@@ -34,12 +40,14 @@
     genişliktedir. Önceki hâlde etiket yoktu ve kutular metin uzunluğuna göre
     büyüyüp küçülüyordu; %8 ile %100 aynı boyda görünmüyordu.
   -->
-  <section class="shares" aria-label="Zorluk dağılımı">
+  <section class="shares" [attr.aria-label]="'blueprints.editor.difficultyMix' | transloco">
     @for (share of data.difficultyShares; track share.difficulty) {
       <div class="share" [class]="'share--' + share.difficulty">
         <span class="share__label text-overline">{{ difficultyLabel(share.difficulty) }}</span>
-        <span class="share__value tabular">%{{ share.percent }}</span>
-        <span class="share__count text-xs tabular">{{ share.count }} soru</span>
+        <span class="share__value tabular">{{ share.percent | appPercent: 1 }}</span>
+        <span class="share__count text-xs tabular">{{
+          'blueprints.editor.questionCount' | transloco: { count: share.count }
+        }}</span>
       </div>
     }
   </section>
@@ -54,15 +62,17 @@
     -->
     <table class="matrix">
       <caption class="sr-only">
-        Kazanım başına zorluk dağılımı
+        {{
+          'blueprints.editor.perOutcome' | transloco
+        }}
       </caption>
       <thead>
         <tr>
-          <th scope="col" class="matrix__outcome">Kazanım</th>
-          <th scope="col" class="matrix__cell">Kolay</th>
-          <th scope="col" class="matrix__cell">Orta</th>
-          <th scope="col" class="matrix__cell">Zor</th>
-          <th scope="col" class="matrix__cell">Toplam</th>
+          <th scope="col" class="matrix__outcome">{{ 'blueprints.editor.outcome' | transloco }}</th>
+          <th scope="col" class="matrix__cell">{{ 'enums.difficulty.easy' | transloco }}</th>
+          <th scope="col" class="matrix__cell">{{ 'enums.difficulty.medium' | transloco }}</th>
+          <th scope="col" class="matrix__cell">{{ 'enums.difficulty.hard' | transloco }}</th>
+          <th scope="col" class="matrix__cell">{{ 'blueprints.editor.total' | transloco }}</th>
         </tr>
       </thead>
       <tbody>
@@ -86,7 +96,11 @@
               <input
                 type="number"
                 class="cell-input"
-                [attr.aria-label]="outcome.code + ' kolay soru sayısı'"
+                [attr.aria-label]="
+                  'blueprints.editor.cellLabel'
+                    | transloco
+                      : { code: outcome.code, level: ('enums.difficulty.easy' | transloco) }
+                "
                 [min]="limits.questionsPerCell.min"
                 [max]="limits.questionsPerCell.max"
                 [value]="rowFor(outcome.id).easy"
@@ -98,7 +112,11 @@
               <input
                 type="number"
                 class="cell-input"
-                [attr.aria-label]="outcome.code + ' orta soru sayısı'"
+                [attr.aria-label]="
+                  'blueprints.editor.cellLabel'
+                    | transloco
+                      : { code: outcome.code, level: ('enums.difficulty.medium' | transloco) }
+                "
                 [min]="limits.questionsPerCell.min"
                 [max]="limits.questionsPerCell.max"
                 [value]="rowFor(outcome.id).medium"
@@ -110,7 +128,11 @@
               <input
                 type="number"
                 class="cell-input"
-                [attr.aria-label]="outcome.code + ' zor soru sayısı'"
+                [attr.aria-label]="
+                  'blueprints.editor.cellLabel'
+                    | transloco
+                      : { code: outcome.code, level: ('enums.difficulty.hard' | transloco) }
+                "
                 [min]="limits.questionsPerCell.min"
                 [max]="limits.questionsPerCell.max"
                 [value]="rowFor(outcome.id).hard"
@@ -129,8 +151,10 @@
   @if (data.emptyOutcomeIds.length > 0) {
     <p class="hint text-xs">
       <app-icon name="info" [size]="13" />
-      {{ data.emptyOutcomeIds.length }} kazanımdan soru istenmiyor. Bu kazanımlar sınavda
-      ölçülmeyecek.
+      {{
+        'blueprints.editor.emptyOutcomes'
+          | transloco: { emptyOutcomeIdsCount: data.emptyOutcomeIds.length }
+      }}
     </p>
   }
 </div>

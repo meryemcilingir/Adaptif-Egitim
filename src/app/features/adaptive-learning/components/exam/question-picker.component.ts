@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
-import { DIFFICULTY_LABELS } from '../../models/common.model';
 import { ExamQuestionView } from '../../models/exam.model';
-import { QUESTION_TYPE_META, Question } from '../../models/question.model';
+import { Question } from '../../models/question.model';
+import { DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 /**
  * Sınavdaki soruların elle düzenlenmesi.
@@ -17,7 +19,13 @@ import { QUESTION_TYPE_META, Question } from '../../models/question.model';
 @Component({
   selector: 'app-question-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppEmptyStateComponent, AppIconComponent],
+  imports: [
+    AppEnumPipe,
+    TranslocoPipe,
+    AppButtonComponent,
+    AppEmptyStateComponent,
+    AppIconComponent,
+  ],
   templateUrl: './question-picker.component.html',
   styleUrl: './question-picker.component.scss',
 })

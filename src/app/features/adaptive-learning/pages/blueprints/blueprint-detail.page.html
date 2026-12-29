@@ -1,9 +1,13 @@
 @if (facade.isBlueprintDetailLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Plan yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'blueprints.detail.loading' | transloco"
+  />
 } @else if (facade.hasBlueprintDetailError()) {
   <app-error-state
     [error]="facade.blueprintDetailError()"
-    title="Plan yüklenemedi"
+    [title]="'blueprints.detail.loadFailed' | transloco"
     (retry)="reload()"
   />
 } @else if (detail(); as view) {
@@ -19,7 +23,7 @@
             [icon]="statusView().icon"
           />
           <app-status-badge
-            [label]="view.cohortName ?? 'Ders geneli'"
+            [label]="view.cohortName ?? ('blueprints.scope.course' | transloco)"
             [tone]="view.cohortName ? 'info' : 'neutral'"
             [icon]="view.cohortName ? 'users' : 'book-open'"
           />
@@ -27,8 +31,15 @@
 
         <h1 class="text-h1">{{ view.blueprint.name }}</h1>
         <p class="text-sm text-muted">
-          {{ view.courseCode }} · {{ view.courseName }} — bu planı {{ view.examCount }} sınav
-          kullanıyor.
+          {{
+            'blueprints.detail.usage'
+              | transloco
+                : {
+                    courseCode: view.courseCode,
+                    courseName: view.courseName,
+                    examCount: view.examCount,
+                  }
+          }}
         </p>
       </div>
 
@@ -51,12 +62,14 @@
               [loading]="isSaving()"
               (pressed)="save()"
             >
-              Kaydet
+              {{ 'common.save' | transloco }}
             </app-button>
           }
 
           @if (view.blueprint.state === 'DRAFT') {
-            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">Sil</app-button>
+            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">{{
+              'common.delete' | transloco
+            }}</app-button>
           }
         }
       </div>
@@ -65,29 +78,29 @@
     @if (!canEdit() && canWrite()) {
       <p class="notice text-sm" role="note">
         <app-icon name="lock" [size]="15" />
-        Arşivlenmiş plan düzenlenemez; değişiklik için önce taslağa geri alın.
+        {{ 'blueprints.detail.archivedNotice' | transloco }}
       </p>
     } @else if (isDirty()) {
       <p class="notice is-info text-sm" role="status">
         <app-icon name="info" [size]="15" />
-        Kaydedilmemiş değişiklikler var. Aşağıdaki özet, kaydedilmemiş hâli gösterir.
+        {{ 'blueprints.detail.unsavedNotice' | transloco }}
       </p>
     }
 
     <div class="stack">
-      <app-card title="Plan bilgisi">
+      <app-card [title]="'blueprints.detail.info' | transloco">
         <div class="form" [formGroup]="form">
           <app-form-field
             fieldId="bp-name"
-            label="Plan adı"
-            [hint]="'En az ' + limits.name.min + ' karakter.'"
+            [label]="'blueprints.detail.name' | transloco"
+            [hint]="'common.minChars' | transloco: { min: limits.name.min }"
             [required]="true"
             [maxLength]="limits.name.max"
             [control]="nameControl"
           >
             <app-input
               inputId="bp-name"
-              placeholder="Örn. MAT101 Ara Sınav Planı"
+              [placeholder]="'blueprints.detail.namePlaceholder' | transloco"
               formControlName="name"
               [disabled]="!canEdit()"
               [invalid]="nameControl.invalid && nameControl.touched"
@@ -96,7 +109,7 @@
 
           <app-form-field
             fieldId="bp-description"
-            label="Açıklama"
+            [label]="'common.description' | transloco"
             [maxLength]="limits.description.max"
             [control]="descriptionControl"
           >
@@ -104,7 +117,7 @@
               inputId="bp-description"
               [rows]="2"
               [maxLength]="limits.description.max"
-              placeholder="Planın kapsamı ve varsayımları…"
+              [placeholder]="'blueprints.detail.descriptionPlaceholder' | transloco"
               formControlName="description"
               [disabled]="!canEdit()"
             />
@@ -113,8 +126,8 @@
           <div class="form__row">
             <app-form-field
               fieldId="bp-points"
-              label="Hedef toplam puan"
-              hint="Sınavın toplam puanı bu değere eşit olmalıdır."
+              [label]="'blueprints.detail.targetPoints' | transloco"
+              [hint]="'blueprints.detail.targetPointsHint' | transloco"
               [required]="true"
               [control]="pointsControl"
             >
@@ -130,17 +143,21 @@
 
             <app-form-field
               fieldId="bp-duration"
-              label="Hedef süre"
+              [label]="'blueprints.detail.targetDuration' | transloco"
               [hint]="
-                limits.targetDurationMinutes.min + '–' + limits.targetDurationMinutes.max +
-                ' dakika'
+                'common.durationMinutesHint'
+                  | transloco
+                    : {
+                        min: limits.targetDurationMinutes.min,
+                        max: limits.targetDurationMinutes.max,
+                      }
               "
               [required]="true"
               [control]="durationControl"
             >
               <app-number-input
                 inputId="bp-duration"
-                suffix="dk"
+                [suffix]="'common.unit.minutes' | transloco"
                 [min]="limits.targetDurationMinutes.min"
                 [max]="limits.targetDurationMinutes.max"
                 formControlName="targetDurationMinutes"
@@ -153,14 +170,14 @@
       </app-card>
 
       <app-card
-        title="Kazanım × zorluk tablosu"
-        description="Her hücre, o kazanımdan sorulacak soru sayısıdır"
+        [title]="'blueprints.detail.matrixTitle' | transloco"
+        [description]="'blueprints.detail.matrixDescription' | transloco"
       >
         @if (view.outcomes.length === 0) {
           <app-empty-state
             icon="target"
-            title="Derse ait kazanım yok"
-            description="Plan kurulabilmesi için önce derse öğrenme kazanımı tanımlanmalıdır."
+            [title]="'blueprints.detail.noOutcomesTitle' | transloco"
+            [description]="'blueprints.detail.noOutcomesDescription' | transloco"
           />
         } @else {
           <app-blueprint-editor
@@ -178,7 +195,7 @@
 } @else {
   <app-empty-state
     icon="inbox"
-    title="Plan bulunamadı"
-    description="Aradığınız ölçme planı silinmiş veya kapsamınız dışında olabilir."
+    [title]="'blueprints.detail.notFoundTitle' | transloco"
+    [description]="'blueprints.detail.notFoundDescription' | transloco"
   />
 }

@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -26,13 +27,10 @@ import {
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
-import {
-  COMPARE_KINDS,
-  COMPARE_KIND_LABELS,
-  CompareKind,
-  ComparisonResult,
-} from '../../models/analytics.model';
+import { COMPARE_KINDS, CompareKind, ComparisonResult } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { COMPARE_KIND_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /** En az iki, en fazla dört taraf — sunucu tarafındaki kuralla aynı. */
 const MIN_SUBJECTS = 2;
@@ -48,7 +46,9 @@ const MAX_SUBJECTS = 4;
 @Component({
   selector: 'app-compare-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AnalyticsFilterBarComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -123,8 +123,9 @@ export class CompareAnalyticsPage implements OnInit {
 
   readonly selectionHint = computed(() => {
     const count = this.selectedCount();
-    if (count < MIN_SUBJECTS) return `En az ${MIN_SUBJECTS} kayıt seçin (${count} seçili).`;
-    return `${count} kayıt seçili · en fazla ${MAX_SUBJECTS}`;
+    if (count < MIN_SUBJECTS)
+      return t('analytics.compare.minHint', { MIN_SUBJECTS: MIN_SUBJECTS, count: count });
+    return t('analytics.compare.countHint', { count: count, MAX_SUBJECTS: MAX_SUBJECTS });
   });
 
   /** Öğrenci listesi yalnızca karşılaştırmada gerekir; talep üzerine doldurulur. */
@@ -175,11 +176,17 @@ export class CompareAnalyticsPage implements OnInit {
 
     return {
       fileName: 'karsilastirma',
-      columns: ['Ölçüm', 'Birim', ...result.subjects.map((subject) => subject.label)],
+      columns: [
+        t('analytics.compare.metric'),
+        'Birim',
+        ...result.subjects.map((subject) => subject.label),
+      ],
       rows: this.metricRows().map((row) => [
         row.label,
         row.unit,
-        ...row.cells.map((cell) => (cell.measured ? cell.value : 'ölçüm yok')),
+        ...row.cells.map((cell) =>
+          cell.measured ? cell.value : t('analytics.compare.noMeasurementShort'),
+        ),
       ]),
     };
   });
@@ -212,7 +219,6 @@ export class CompareAnalyticsPage implements OnInit {
     );
   }
 
-
   onFilterChange(value: AnalyticsFilterValue): void {
     this.facade.setFilters(value);
   }
@@ -231,7 +237,7 @@ export class CompareAnalyticsPage implements OnInit {
   /** Farkı okunur biçime çevirir; ilk taraf referans olduğu için tire gösterir. */
   differenceLabel(difference: number, index: number): string {
     if (index === 0) return 'referans';
-    if (difference === 0) return 'fark yok';
+    if (difference === 0) return t('analytics.compare.noDifference');
     return difference > 0 ? `+${difference}` : `${difference}`;
   }
 
@@ -255,9 +261,7 @@ export class CompareAnalyticsPage implements OnInit {
         const rows = [...board.topPerformers, ...board.atRisk];
         const unique = new Map(rows.map((row) => [row.studentId, row.studentName]));
 
-        this.facade.setStudentOptions(
-          [...unique].map(([value, label]) => ({ value, label })),
-        );
+        this.facade.setStudentOptions([...unique].map(([value, label]) => ({ value, label })));
       },
       // Liste dolmazsa çoklu seçim boş kalır; boş durum mesajı devreye girer.
       error: () => undefined,

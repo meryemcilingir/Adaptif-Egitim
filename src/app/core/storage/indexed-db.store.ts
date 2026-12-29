@@ -87,12 +87,12 @@ export class IndexedDbStore implements AsyncKeyValueStore {
       try {
         request = operation(db.transaction(STORE_NAME, mode).objectStore(STORE_NAME));
       } catch (error) {
-        reject(error instanceof Error ? error : new Error('IndexedDB işlemi başarısız'));
+        reject(error instanceof Error ? error : new Error('IndexedDB operation failed'));
         return;
       }
 
       request.onsuccess = () => resolve(request.result as T);
-      request.onerror = () => reject(request.error ?? new Error('IndexedDB işlemi başarısız'));
+      request.onerror = () => reject(request.error ?? new Error('IndexedDB operation failed'));
     });
   }
 }

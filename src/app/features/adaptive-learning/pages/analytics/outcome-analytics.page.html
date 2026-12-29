@@ -1,9 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Kazanım analitiği</h1>
+      <h1 class="text-h1">{{ 'analytics.outcomes.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Her kazanımın ustalık düzeyi, sınavlarda ne kadar ölçüldüğü ve soru havuzu.
+        {{ 'analytics.outcomes.subtitle' | transloco }}
       </p>
     </div>
 
@@ -22,7 +22,7 @@
   <app-filter-bar
     [query]="query()"
     [filters]="tableFilters"
-    searchPlaceholder="Kazanım kodu, başlığı veya ders kodunda ara…"
+    [searchPlaceholder]="'analytics.outcomes.searchPlaceholder' | transloco"
     (searchChange)="onSearch($event)"
     (filterChange)="onFilter($event.key, $event.value)"
     (clearAll)="onClearFilters()"
@@ -37,8 +37,8 @@
     [error]="error()"
     [filtered]="isFiltered()"
     [rowClickable]="true"
-    emptyTitle="Kazanım bulunamadı"
-    emptyDescription="Bu filtrelerle görüntülenecek kazanım yok. Tarih aralığını veya filtreleri gözden geçirin."
+    [emptyTitle]="'analytics.outcomes.emptyTitle' | transloco"
+    [emptyDescription]="'analytics.outcomes.emptyDescription' | transloco"
     (sortChange)="onSort($event)"
     (pageChange)="onPage($event)"
     (sizeChange)="onSize($event)"
@@ -58,7 +58,7 @@
 <ng-template #masteryCell let-row>
   <div class="bar-cell">
     <app-progress-bar [value]="row.masteryPercent" [max]="100" [tone]="toneOf(row.status)" />
-    <span class="text-xs tabular">%{{ row.masteryPercent }}</span>
+    <span class="text-xs tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
   </div>
 </ng-template>
 
@@ -69,7 +69,7 @@
       [max]="100"
       [tone]="coverageTone(row.coveragePercent)"
     />
-    <span class="text-xs tabular">%{{ row.coveragePercent }}</span>
+    <span class="text-xs tabular">{{ row.coveragePercent | appPercent: 1 }}</span>
   </div>
 </ng-template>
 

@@ -1,12 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  TemplateRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { FilterValue } from '../../../core/api/page-request';
-import {
-  AUDIT_ACTION_LABELS,
-  AUDIT_MODULE_LABELS,
-  AUDIT_MODULES,
-  AuditAction,
-} from '../../../core/observability/audit.model';
+import { AUDIT_MODULES, AuditAction } from '../../../core/observability/audit.model';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { AppFilterBarComponent } from '../../../shared/components/app-filter-bar/app-filter-bar.component';
@@ -23,10 +28,13 @@ import { AppTabsComponent, TabItem } from '../../../shared/components/app-tabs/a
 import { ActivityTimelineComponent } from '../components/activity-timeline.component';
 import { AuditRow } from '../models/admin.model';
 import { AuditFacade } from '../data-access/audit.facade';
+import { AUDIT_ACTION_LABELS, AUDIT_MODULE_LABELS } from '../../../shared/i18n/enum-labels';
+import { activeLocale } from '../../../core/i18n/active-lang';
+import { t } from '../../../core/i18n/active-lang';
 
 const VIEWS: readonly TabItem[] = [
-  { id: 'table', label: 'Liste', icon: 'layout-list' },
-  { id: 'timeline', label: 'Zaman çizelgesi', icon: 'history' },
+  { id: 'table', label: 'admin.audit.tabs.list', icon: 'layout-list' },
+  { id: 'timeline', label: 'admin.audit.tabs.timeline', icon: 'history' },
 ];
 
 /**
@@ -42,7 +50,9 @@ const VIEWS: readonly TabItem[] = [
 @Component({
   selector: 'app-audit-log-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     ActivityTimelineComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -59,9 +69,12 @@ const VIEWS: readonly TabItem[] = [
 export class AuditLogPage implements OnInit {
   protected readonly facade = inject(AuditFacade);
 
-  private readonly actionCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actionCell');
-  private readonly actorCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actorCell');
-  private readonly resultCell = viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('resultCell');
+  private readonly actionCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actionCell');
+  private readonly actorCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('actorCell');
+  private readonly resultCell =
+    viewChild.required<TemplateRef<{ $implicit: AuditRow }>>('resultCell');
 
   private readonly viewState = signal('table');
   private readonly expandedState = signal<string | null>(null);
@@ -83,34 +96,50 @@ export class AuditLogPage implements OnInit {
   readonly columns = computed<readonly ColumnDef<AuditRow>[]>(() => [
     {
       key: 'createdAt',
-      header: 'Zaman',
+      header: t('admin.audit.columns.time'),
       sortable: true,
       width: '150px',
       value: (row) => formatDateTime(row.createdAt),
     },
-    { key: 'action', header: 'İşlem', sortable: true, cell: this.actionCell() },
-    { key: 'actorName', header: 'Kullanıcı', sortable: true, width: '190px', cell: this.actorCell() },
+    {
+      key: 'action',
+      header: t('admin.audit.columns.action'),
+      sortable: true,
+      cell: this.actionCell(),
+    },
+    {
+      key: 'actorName',
+      header: t('admin.audit.columns.user'),
+      sortable: true,
+      width: '190px',
+      cell: this.actorCell(),
+    },
     {
       key: 'targetLabel',
-      header: 'Hedef',
+      header: t('admin.audit.columns.target'),
       width: '220px',
       hideBelow: 'laptop',
       value: (row) => row.targetLabel,
     },
     {
       key: 'ipAddress',
-      header: 'IP',
+      header: t('admin.audit.columns.ip'),
       width: '120px',
       hideBelow: 'laptop',
       value: (row) => row.ipAddress,
     },
-    { key: 'success', header: 'Sonuç', width: '110px', cell: this.resultCell() },
+    {
+      key: 'success',
+      header: t('admin.audit.columns.result'),
+      width: '110px',
+      cell: this.resultCell(),
+    },
   ]);
 
   readonly filters: readonly FilterDefinition[] = [
     {
       key: 'module',
-      label: 'Modül',
+      label: 'admin.audit.columns.module',
       kind: 'multi',
       options: AUDIT_MODULES.map((module) => ({
         value: module,
@@ -119,11 +148,11 @@ export class AuditLogPage implements OnInit {
     },
     {
       key: 'result',
-      label: 'Sonuç',
+      label: 'admin.audit.columns.result',
       kind: 'multi',
       options: [
-        { value: 'success', label: 'Başarılı' },
-        { value: 'failure', label: 'Başarısız' },
+        { value: 'success', label: 'admin.audit.success' },
+        { value: 'failure', label: 'admin.audit.failure' },
       ],
     },
   ];
@@ -134,7 +163,17 @@ export class AuditLogPage implements OnInit {
 
     return {
       fileName: 'denetim-kaydi',
-      columns: ['Zaman', 'İşlem', 'Modül', 'Kullanıcı', 'Rol', 'Hedef', 'IP', 'Sonuç', 'Gerekçe'],
+      columns: [
+        t('admin.audit.columns.time'),
+        t('admin.audit.columns.action'),
+        t('admin.audit.columns.module'),
+        t('admin.audit.columns.user'),
+        t('admin.roles.exportRole'),
+        t('admin.audit.columns.target'),
+        t('admin.audit.columns.ip'),
+        t('admin.audit.columns.result'),
+        t('common.reason'),
+      ],
       rows: rows.map((row) => [
         formatDateTime(row.createdAt),
         row.actionLabel,
@@ -143,7 +182,7 @@ export class AuditLogPage implements OnInit {
         row.actorRole,
         row.targetLabel,
         row.ipAddress,
-        row.success ? 'Başarılı' : 'Başarısız',
+        row.success ? t('admin.audit.success') : t('admin.audit.failure'),
         row.reason ?? '',
       ]),
     };
@@ -203,7 +242,7 @@ export class AuditLogPage implements OnInit {
 }
 
 function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString('tr-TR', {
+  return new Date(value).toLocaleString(activeLocale(), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { QuickAction } from '../../models/dashboard.model';
@@ -11,9 +12,10 @@ import { QuickAction } from '../../models/dashboard.model';
 @Component({
   selector: 'app-quick-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RouterLink],
+  providers: [provideTranslocoScope('learning')],
+  imports: [TranslocoPipe, AppIconComponent, RouterLink],
   template: `
-    <nav class="quick" aria-label="Hızlı işlemler">
+    <nav class="quick" [attr.aria-label]="'learning.quickActions' | transloco">
       @for (action of actions(); track action.id) {
         <a class="quick__item" [class]="'quick__item--' + action.tone" [routerLink]="action.link">
           <span class="quick__icon"><app-icon [name]="action.icon" [size]="17" /></span>

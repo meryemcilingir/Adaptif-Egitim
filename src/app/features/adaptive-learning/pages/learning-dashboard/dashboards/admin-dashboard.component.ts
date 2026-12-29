@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
 import { AppChartCardComponent } from '../../../../../shared/components/app-chart-card/app-chart-card.component';
@@ -20,6 +21,7 @@ import { QuickActionsComponent } from '../../../components/dashboard/quick-actio
 import { RankedListComponent } from '../../../components/dashboard/ranked-list.component';
 import { AdminDashboard, CardTone } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
+import { t } from '../../../../../core/i18n/active-lang';
 
 /** Sistem sağlığı tonlarını rozet tonlarına eşler. */
 const TONE_MAP: Readonly<
@@ -40,7 +42,9 @@ const TONE_MAP: Readonly<
 @Component({
   selector: 'app-admin-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppCardComponent,
     AppChartCardComponent,
     AppStatusBadgeComponent,
@@ -60,11 +64,13 @@ export class AdminDashboardComponent {
   readonly notificationRead = output<Notification>();
 
   readonly auditActionSeries = computed(() =>
-    toBarSeries('İşlem sayısı', this.data().auditByAction),
+    toBarSeries(t('learning.admin.actionCount'), this.data().auditByAction),
   );
   readonly auditActionCategories = computed(() => toBarCategories(this.data().auditByAction));
 
-  readonly auditTrendSeries = computed(() => toTimeSeries('Kayıt', this.data().auditTrend));
+  readonly auditTrendSeries = computed(() =>
+    toTimeSeries(t('learning.admin.records'), this.data().auditTrend),
+  );
   readonly auditTrendCategories = computed(() => toTimeCategories(this.data().auditTrend));
 
   readonly auditTimeline = computed<TimelineItem[]>(() =>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { OutcomeGraph, OutcomeGraphNode } from '../../models/learning-outcome.model';
 import { NODE_HEIGHT, NODE_WIDTH, PositionedNode, layoutGraph } from './graph-layout';
@@ -18,6 +19,8 @@ import { NODE_HEIGHT, NODE_WIDTH, PositionedNode, layoutGraph } from './graph-la
 @Component({
   selector: 'app-outcome-graph',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
+  imports: [TranslocoPipe],
   templateUrl: './outcome-graph.component.html',
   styleUrl: './outcome-graph.component.scss',
 })

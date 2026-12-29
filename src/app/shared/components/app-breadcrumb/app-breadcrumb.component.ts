@@ -3,6 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export interface BreadcrumbItem {
   readonly label: string;
@@ -13,17 +14,17 @@ export interface BreadcrumbItem {
 @Component({
   selector: 'app-breadcrumb',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RouterLink, TranslocoPipe],
+  imports: [AppLabelPipe, AppIconComponent, RouterLink, TranslocoPipe],
   template: `
     <nav [attr.aria-label]="'breadcrumb.label' | transloco">
       <ol class="breadcrumb">
         @for (item of items(); track item.label; let last = $last) {
           <li class="breadcrumb__item">
             @if (item.link && !last) {
-              <a class="breadcrumb__link" [routerLink]="item.link">{{ item.label }}</a>
+              <a class="breadcrumb__link" [routerLink]="item.link">{{ item.label | appLabel }}</a>
             } @else {
               <span class="breadcrumb__current" [attr.aria-current]="last ? 'page' : null">
-                {{ item.label }}
+                {{ item.label | appLabel }}
               </span>
             }
 

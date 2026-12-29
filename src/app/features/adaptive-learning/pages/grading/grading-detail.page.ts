@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -37,6 +38,8 @@ import {
 } from '../../components/grading/answer-grader.component';
 import { ConflictPanelComponent } from '../../components/grading/conflict-panel.component';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Deneme puanlama ekranı.
@@ -52,7 +55,9 @@ import { GradingFacade } from '../../data-access/grading.facade';
 @Component({
   selector: 'app-grading-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('grading')],
   imports: [
+    TranslocoPipe,
     AnswerGraderComponent,
     AppBreadcrumbComponent,
     AppButtonComponent,
@@ -93,7 +98,7 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   );
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Değerlendirme', link: '/grading' },
+    { label: t('nav.items.grading'), link: '/grading' },
     { label: this.detail()?.attempt.studentName ?? 'Deneme' },
   ]);
 
@@ -116,8 +121,8 @@ export class GradingDetailPage implements OnInit, OnDestroy {
     () => (this.detail()?.answers ?? []).filter((answer) => !answer.autoGraded).length,
   );
 
-  readonly openConflicts = computed(
-    () => (this.detail()?.conflicts ?? []).filter((item) => item.resolvedPoints === null),
+  readonly openConflicts = computed(() =>
+    (this.detail()?.conflicts ?? []).filter((item) => item.resolvedPoints === null),
   );
 
   /** Taslakta değişen cevap var mı? Kaydet düğmesi buna bakar. */
@@ -176,7 +181,8 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   });
 
   readonly canSave = computed(
-    () => this.canGrade() && this.isDirty() && this.issues().length === 0 && !this.facade.isSaving(),
+    () =>
+      this.canGrade() && this.isDirty() && this.issues().length === 0 && !this.facade.isSaving(),
   );
 
   readonly canRelease = computed(
@@ -255,7 +261,7 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   }
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -337,14 +343,13 @@ export class GradingDetailPage implements OnInit, OnDestroy {
   /** İtiraz: sonucu açıklanmış denemeyi bile yeniden incelemeye açar. */
   async openRegrade(): Promise<void> {
     const result = await this.dialogs.ask({
-      title: 'İtiraz incelemesi başlat',
-      message:
-        'Deneme yeniden değerlendirmeye alınacak ve durumu "İtiraz incelemesi" olarak güncellenecek. Puan değişikliğini inceleme sırasında yapabilirsiniz.',
-      confirmLabel: 'İncelemeyi başlat',
+      title: t('grading.detail.appealTitle'),
+      message: t('grading.detail.appealMessage'),
+      confirmLabel: t('grading.detail.appealConfirm'),
       tone: 'warning',
       requireReason: true,
-      reasonLabel: 'İtiraz gerekçesi',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('grading.detail.appealReason'),
+      reasonHint: t('grading.reasonHint'),
     });
 
     if (!result.confirmed) return;
@@ -363,9 +368,9 @@ export class GradingDetailPage implements OnInit, OnDestroy {
     if (!detail) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Sonucu açıkla',
-      message: `${detail.attempt.studentName} adlı öğrenci puanını ve geri bildirimleri görebilecek. Bu işlemden sonra puan değişikliği için itiraz incelemesi açmanız gerekir.`,
-      confirmLabel: 'Sonucu açıkla',
+      title: t('grading.detail.release'),
+      message: t('grading.detail.releaseMessage', { studentName: detail.attempt.studentName }),
+      confirmLabel: t('grading.detail.release'),
       tone: 'primary',
     });
 

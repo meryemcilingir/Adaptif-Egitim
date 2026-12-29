@@ -3,21 +3,25 @@
   <header class="exam-header">
     <div class="exam-header__titles">
       <span class="text-overline exam-header__course">{{ courseCode() }}</span>
-      <h3 class="text-h2">{{ title() || 'Sınav adı girilmedi' }}</h3>
+      <h3 class="text-h2">{{ title() || ('exams.preview.untitled' | transloco) }}</h3>
     </div>
 
     <div class="exam-header__meta">
-      <span class="exam-header__timer" title="Örnek sayaç — gerçek oturum Sprint 7'de">
+      <span class="exam-header__timer" [title]="'exams.preview.sampleTimer' | transloco">
         <app-icon name="timer" [size]="15" />
         <span class="tabular">{{ mockTimer() }}</span>
       </span>
-      <span class="exam-header__chip">{{ questions().length }} soru</span>
-      <span class="exam-header__chip">{{ totalPoints() }} puan</span>
+      <span class="exam-header__chip">{{
+        'exams.preview.questionCount' | transloco: { questionsCount: questions().length }
+      }}</span>
+      <span class="exam-header__chip">{{
+        'questions.preview.points' | transloco: { points: totalPoints() }
+      }}</span>
     </div>
   </header>
 
   @if (instructions()) {
-    <section class="instructions" aria-label="Sınav yönergesi">
+    <section class="instructions" [attr.aria-label]="'exams.preview.instructions' | transloco">
       <app-icon name="info" [size]="15" />
       <p class="text-sm">{{ instructions() }}</p>
     </section>
@@ -25,13 +29,13 @@
 
   @if (questions().length === 0) {
     <p class="empty text-sm">
-      Sınavda henüz soru yok. Önizleme için önce soru seçimi yapın.
+      {{ 'exams.preview.empty' | transloco }}
     </p>
   } @else {
     <div class="body">
       <!-- Soru gezinme paneli -->
-      <nav class="navigator" aria-label="Soru gezinme">
-        <span class="text-overline text-muted">Sorular</span>
+      <nav class="navigator" [attr.aria-label]="'exams.preview.navigation' | transloco">
+        <span class="text-overline text-muted">{{ 'exams.preview.questions' | transloco }}</span>
         <div class="navigator__grid">
           @for (question of questions(); track question.questionId; let i = $index) {
             <button
@@ -53,17 +57,22 @@
         <article class="question">
           <header class="question__head">
             <span class="text-overline text-muted">
-              Soru {{ index() + 1 }} / {{ questions().length }}
+              {{
+                'exams.preview.position'
+                  | transloco: { index: index() + 1, questionsCount: questions().length }
+              }}
             </span>
-            <span class="question__points tabular">{{ question.points }} puan</span>
+            <span class="question__points tabular">{{
+              'questions.preview.points' | transloco: { points: question.points }
+            }}</span>
           </header>
 
           <p class="question__title text-body-strong">{{ question.title }}</p>
           <p class="question__stem text-sm">{{ question.stem }}</p>
 
           <div class="question__meta">
-            <span class="question__chip">{{ question.typeLabel }}</span>
-            <span class="question__chip">{{ question.difficultyLabel }}</span>
+            <span class="question__chip">{{ question.type | appEnum: 'questionType' }}</span>
+            <span class="question__chip">{{ question.difficulty | appEnum: 'difficulty' }}</span>
             @for (code of question.outcomeCodes; track code) {
               <span class="question__chip">{{ code }}</span>
             }
@@ -71,7 +80,7 @@
 
           <p class="question__note text-xs">
             <app-icon name="info" [size]="12" />
-            Cevap alanı sınav oturumu modülünde etkinleşecek.
+            {{ 'exams.preview.answerPlaceholder' | transloco }}
           </p>
 
           <footer class="question__footer">
@@ -82,7 +91,7 @@
               [disabled]="!hasPrevious()"
               (pressed)="previous()"
             >
-              Önceki
+              {{ 'exams.preview.previous' | transloco }}
             </app-button>
             <app-button
               variant="secondary"
@@ -91,7 +100,7 @@
               [disabled]="!hasNext()"
               (pressed)="next()"
             >
-              Sonraki
+              {{ 'exams.preview.next' | transloco }}
             </app-button>
           </footer>
         </article>

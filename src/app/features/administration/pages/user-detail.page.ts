@@ -1,9 +1,17 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
-import { ROLE_LABELS, Role } from '../../../core/auth/permission.model';
-import { AUDIT_ACTION_LABELS, AuditAction } from '../../../core/observability/audit.model';
+import { Role } from '../../../core/auth/permission.model';
+import { AuditAction } from '../../../core/observability/audit.model';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { DialogService } from '../../../shared/components/app-dialog/dialog.service';
@@ -13,9 +21,16 @@ import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.c
 import { AppLoadingStateComponent } from '../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTabsComponent, TabItem } from '../../../shared/components/app-tabs/app-tabs.component';
-import { USER_STATE_LABELS, UserState } from '../../adaptive-learning/models/user.model';
+import { UserState } from '../../adaptive-learning/models/user.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { UserAdminFacade } from '../data-access/user-admin.facade';
+import {
+  AUDIT_ACTION_LABELS,
+  ROLE_LABELS,
+  USER_STATE_LABELS,
+} from '../../../shared/i18n/enum-labels';
+import { AppDatePipe, AppPercentPipe } from '../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../core/i18n/active-lang';
 
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {
   ACTIVE: 'success',
@@ -25,11 +40,11 @@ const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' |
 };
 
 const TABS: readonly TabItem[] = [
-  { id: 'overview', label: 'Genel' },
-  { id: 'assignments', label: 'Atamalar' },
-  { id: 'logins', label: 'Giriş geçmişi' },
-  { id: 'notifications', label: 'Bildirimler' },
-  { id: 'audit', label: 'Denetim' },
+  { id: 'overview', label: 'admin.users.tabs.general' },
+  { id: 'assignments', label: 'admin.users.tabs.assignments' },
+  { id: 'logins', label: 'admin.users.loginHistory' },
+  { id: 'notifications', label: 'header.notifications' },
+  { id: 'audit', label: 'admin.users.tabs.audit' },
 ];
 
 /**
@@ -43,7 +58,11 @@ const TABS: readonly TabItem[] = [
 @Component({
   selector: 'app-user-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    AppPercentPipe,
+    TranslocoPipe,
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -52,7 +71,6 @@ const TABS: readonly TabItem[] = [
     AppLoadingStateComponent,
     AppStatusBadgeComponent,
     AppTabsComponent,
-    DatePipe,
   ],
   templateUrl: './user-detail.page.html',
   styleUrl: './user-detail.page.scss',
@@ -90,9 +108,7 @@ export class UserDetailPage implements OnInit {
     const activity = this.detail()?.activity;
     if (!activity) return false;
 
-    return (
-      activity.examAttempts > 0 || activity.completedContents > 0 || activity.studyMinutes > 0
-    );
+    return activity.examAttempts > 0 || activity.completedContents > 0 || activity.studyMinutes > 0;
   });
 
   ngOnInit(): void {
@@ -124,9 +140,9 @@ export class UserDetailPage implements OnInit {
     if (!detail) return;
 
     const confirmed = await this.dialog.confirm({
-      title: 'Parola sıfırlansın mı?',
-      message: `“${detail.user.fullName}” için yeni bir geçici parola üretilecek. Bu projede e-posta gönderilmez; parolayı kullanıcıya siz iletmelisiniz.`,
-      confirmLabel: 'Sıfırla',
+      title: t('admin.users.resetTitle'),
+      message: t('admin.users.resetMessage', { fullName: detail.user.fullName }),
+      confirmLabel: t('admin.users.reset'),
       tone: 'warning',
     });
 
@@ -147,9 +163,9 @@ export class UserDetailPage implements OnInit {
     if (!detail) return;
 
     const confirmed = await this.dialog.confirm({
-      title: 'Kullanıcı kalıcı olarak silinsin mi?',
-      message: `“${detail.user.fullName}” kalıcı olarak silinecek. Bu işlem GERİ ALINAMAZ — kayıt geri getirilemez. Geri alınabilir bir devre dışı bırakma istiyorsanız bunun yerine "Arşivle"yi kullanın.`,
-      confirmLabel: 'Kalıcı olarak sil',
+      title: t('admin.users.deleteTitle'),
+      message: t('admin.users.deleteMessage', { fullName: detail.user.fullName }),
+      confirmLabel: t('admin.users.deleteConfirm'),
       tone: 'danger',
     });
 
@@ -169,9 +185,9 @@ export class UserDetailPage implements OnInit {
 
     if (!suspended) {
       const confirmed = await this.dialog.confirm({
-        title: 'Hesap askıya alınsın mı?',
-        message: `“${detail.user.fullName}” geçici olarak giriş yapamayacak.`,
-        confirmLabel: 'Askıya al',
+        title: t('admin.users.suspendTitle'),
+        message: t('admin.users.suspendMessage', { fullName: detail.user.fullName }),
+        confirmLabel: t('admin.users.suspend'),
         tone: 'warning',
       });
 

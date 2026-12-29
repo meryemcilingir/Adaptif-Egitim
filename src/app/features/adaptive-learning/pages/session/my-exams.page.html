@@ -1,29 +1,41 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Sınavlarım</h1>
-      <p class="text-sm text-muted">Henüz girmediğiniz sınavlar burada listelenir.</p>
+      <h1 class="text-h1">{{ 'session.myExams.title' | transloco }}</h1>
+      <p class="text-sm text-muted">{{ 'session.myExams.subtitle' | transloco }}</p>
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Sınavlarınız yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'session.myExams.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Sınavlar yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'session.myExams.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else {
     <div class="my-exams-toolbar">
       <div class="my-exams-search">
         <app-icon name="search" [size]="15" />
         <input
           type="search"
-          placeholder="Sınav veya ders kodunda ara…"
+          [placeholder]="'session.list.searchPlaceholder' | transloco"
           [value]="search()"
           (input)="onSearchInput($event)"
         />
       </div>
 
-      <select class="my-exams-filter" [value]="courseFilter() ?? ''" (change)="onCourseFilterChange($event)">
-        <option value="">Tüm dersler</option>
+      <select
+        class="my-exams-filter"
+        [value]="courseFilter() ?? ''"
+        (change)="onCourseFilterChange($event)"
+      >
+        <option value="">{{ 'session.list.allCourses' | transloco }}</option>
         @for (code of courseOptions(); track code) {
           <option [value]="code">{{ code }}</option>
         }
@@ -31,18 +43,18 @@
 
       @if (search().length > 0 || courseFilter() !== null) {
         <app-button variant="ghost" size="sm" icon="x" (pressed)="clearFilters()">
-          Filtreleri temizle
+          {{ 'common.clearFilters' | transloco }}
         </app-button>
       }
     </div>
 
     <!-- ── Yaklaşan / açık sınavlar ──────────────────────────────────── -->
-    <app-card title="Yaklaşan sınavlar">
+    <app-card [title]="'session.myExams.upcoming' | transloco">
       @if (upcoming().length === 0) {
         <app-empty-state
           icon="calendar"
-          title="Yaklaşan sınav yok"
-          description="Şu anda girebileceğiniz veya planlanmış bir sınav bulunmuyor."
+          [title]="'session.myExams.noUpcomingTitle' | transloco"
+          [description]="'session.myExams.noUpcomingDescription' | transloco"
         />
       } @else {
         <ul class="exam-list">
@@ -58,8 +70,15 @@
                   />
                 </div>
                 <span class="text-xs text-subtle">
-                  {{ formatWindow(exam) }} · {{ exam.questions.length }} soru ·
-                  {{ exam.totalPoints }} puan
+                  {{
+                    'session.myExams.itemMeta'
+                      | transloco
+                        : {
+                            formatWindow: formatWindow(exam),
+                            questionsCount: exam.questions.length,
+                            totalPoints: exam.totalPoints,
+                          }
+                  }}
                 </span>
               </div>
 
@@ -69,7 +88,11 @@
                 [icon]="isOpen(exam) ? 'circle-play' : 'clock'"
                 (pressed)="enter(exam)"
               >
-                {{ isOpen(exam) ? 'Sınava gir' : 'Detayları gör' }}
+                {{
+                  isOpen(exam)
+                    ? ('session.myExams.enter' | transloco)
+                    : ('session.myExams.details' | transloco)
+                }}
               </app-button>
             </li>
           }

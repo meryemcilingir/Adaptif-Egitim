@@ -19,6 +19,8 @@ import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppIconComponent } from '../app-icon/app-icon.component';
 import { PanelPlacement, placePanel } from '../../utils/panel-position';
 import { FilterDefinition, FilterOption } from './filter-definition';
+import { AppLabelPipe, labelOf } from '../../pipes/app-label.pipe';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /**
  * Arama + çoklu filtre çubuğu.
@@ -29,7 +31,7 @@ import { FilterDefinition, FilterOption } from './filter-definition';
 @Component({
   selector: 'app-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, AppIconComponent, TranslocoPipe],
   templateUrl: './app-filter-bar.component.html',
   styleUrl: './app-filter-bar.component.scss',
   host: {
@@ -42,6 +44,7 @@ import { FilterDefinition, FilterOption } from './filter-definition';
 export class AppFilterBarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly i18n = inject(I18n);
 
   readonly query = input.required<PageRequest>();
   readonly filters = input<readonly FilterDefinition[]>([]);
@@ -160,12 +163,13 @@ export class AppFilterBarComponent {
 
   selectionLabel(definition: FilterDefinition): string {
     const selected = this.selectedValues(definition.key);
-    if (selected.length === 0) return definition.label;
+    const label = labelOf(this.i18n, definition.label);
+    if (selected.length === 0) return label;
     if (selected.length === 1) {
       const option = (definition.options ?? []).find((item) => item.value === selected[0]);
-      return `${definition.label}: ${option?.label ?? selected[0]}`;
+      return `${label}: ${option ? labelOf(this.i18n, option.label) : selected[0]}`;
     }
-    return `${definition.label} (${selected.length})`;
+    return `${label} (${selected.length})`;
   }
 
   /* ── Anahtar (boolean) filtreler ─────────────────────────────────────── */

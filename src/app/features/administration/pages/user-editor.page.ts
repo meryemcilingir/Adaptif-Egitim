@@ -10,9 +10,10 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../core/api/api-error';
-import { ROLES, ROLE_LABELS, Role } from '../../../core/auth/permission.model';
+import { ROLES, Role } from '../../../core/auth/permission.model';
 import { createPageRequest } from '../../../core/api/page-request';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
@@ -32,6 +33,8 @@ import { CohortSummary } from '../../adaptive-learning/models/common.model';
 import { USER_LIMITS, UserDraft } from '../models/admin.model';
 import { AdminRepository } from '../data-access/admin.repository';
 import { UserAdminFacade } from '../data-access/user-admin.facade';
+import { t } from '../../../core/i18n/active-lang';
+import { ROLE_LABELS } from '../../../shared/i18n/enum-labels';
 
 interface Option {
   readonly value: string;
@@ -52,7 +55,9 @@ interface Option {
 @Component({
   selector: 'app-user-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppErrorStateComponent,
@@ -96,7 +101,9 @@ export class UserEditorPage implements OnInit {
   readonly cohortOptions = this.cohortOptionsState.asReadonly();
 
   readonly isEditing = computed(() => this.id() !== undefined);
-  readonly title = computed(() => (this.isEditing() ? 'Kullanıcıyı düzenle' : 'Yeni kullanıcı'));
+  readonly title = computed(() =>
+    this.isEditing() ? t('admin.users.editTitle') : t('admin.users.newTitle'),
+  );
 
   readonly roleOptions: readonly Option[] = ROLES.map((role) => ({
     value: role,
@@ -114,7 +121,11 @@ export class UserEditorPage implements OnInit {
     }),
     email: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.email, Validators.maxLength(USER_LIMITS.email.max)],
+      validators: [
+        Validators.required,
+        Validators.email,
+        Validators.maxLength(USER_LIMITS.email.max),
+      ],
     }),
     username: new FormControl('', {
       nonNullable: true,

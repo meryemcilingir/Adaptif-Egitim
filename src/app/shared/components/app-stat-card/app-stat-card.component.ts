@@ -5,6 +5,7 @@ import { AppIconName } from '../../icons/app-icons';
 import { AppIconComponent } from '../app-icon/app-icon.component';
 import { I18n } from '../../../core/i18n/i18n.service';
 import { formatNumberIn, formatPercentIn } from '../../utils/locale-format';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export type TrendDirection = 'up' | 'down' | 'flat';
 
@@ -17,15 +18,15 @@ export type TrendDirection = 'up' | 'down' | 'flat';
 @Component({
   selector: 'app-stat-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppIconComponent, TranslocoPipe],
   template: `
     <div class="stat__head">
-      <span class="stat__label text-overline text-muted">{{ label() }}</span>
+      <span class="stat__label text-overline text-muted">{{ label() | appLabel }}</span>
       <span class="stat__icon"><app-icon [name]="icon()" [size]="16" /></span>
     </div>
 
     <div class="stat__value text-metric">
-      {{ formattedValue() }}<span class="stat__unit">{{ unit() }}</span>
+      {{ formattedValue() }}<span class="stat__unit">{{ unit() | appLabel }}</span>
     </div>
 
     <div class="stat__foot">
@@ -40,7 +41,7 @@ export type TrendDirection = 'up' | 'down' | 'flat';
           {{ 'stat.noChange' | transloco }}
         </span>
       }
-      <span class="stat__caption text-xs text-subtle">{{ caption() }}</span>
+      <span class="stat__caption text-xs text-subtle">{{ caption() | appLabel }}</span>
     </div>
 
     <ng-content />

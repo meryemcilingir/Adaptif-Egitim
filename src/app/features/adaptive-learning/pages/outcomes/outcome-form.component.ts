@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -27,17 +28,14 @@ import {
 import { AppTagInputComponent } from '../../../../shared/components/app-tag-input/app-tag-input.component';
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES } from '../../models/common.model';
 import {
   OUTCOME_LIMITS,
   LearningOutcome,
   OutcomeCreateRequest,
 } from '../../models/learning-outcome.model';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kazanım oluşturma/düzenleme formu.
@@ -48,7 +46,9 @@ import {
 @Component({
   selector: 'app-outcome-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppFormFieldComponent,
@@ -136,7 +136,9 @@ export class OutcomeFormComponent implements OnInit {
   readonly submitted = this.submittedState.asReadonly();
 
   readonly isEditMode = computed(() => this.outcome() !== null);
-  readonly title2 = computed(() => (this.isEditMode() ? 'Kazanımı düzenle' : 'Yeni kazanım'));
+  readonly title2 = computed(() =>
+    this.isEditMode() ? t('outcomes.form.editTitle') : t('outcomes.form.newTitle'),
+  );
 
   ngOnInit(): void {
     const outcome = this.outcome();

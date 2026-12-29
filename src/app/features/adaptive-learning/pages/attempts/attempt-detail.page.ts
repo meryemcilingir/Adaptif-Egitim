@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -18,7 +19,10 @@ import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-
 import { AppErrorStateComponent } from '../../../../shared/components/app-error-state/app-error-state.component';
 import { AppLoadingStateComponent } from '../../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { AppTabsComponent, TabItem } from '../../../../shared/components/app-tabs/app-tabs.component';
+import {
+  AppTabsComponent,
+  TabItem,
+} from '../../../../shared/components/app-tabs/app-tabs.component';
 import {
   AppTimelineComponent,
   TimelineItem,
@@ -26,10 +30,14 @@ import {
 } from '../../../../shared/components/app-timeline/app-timeline.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { TIMELINE_LABELS, TimelineKind } from '../../models/exam-session.model';
+import { TimelineKind } from '../../models/exam-session.model';
 import { formatDuration } from '../../domain/exam-clock';
 import { IntegrityPanelComponent } from '../../components/session/integrity-panel.component';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { TIMELINE_LABELS, questionTypeLabelFromServer } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 
@@ -43,7 +51,10 @@ type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 @Component({
   selector: 'app-attempt-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('grading')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -59,6 +70,7 @@ type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
   styleUrl: './attempt-detail.page.scss',
 })
 export class AttemptDetailPage implements OnInit, OnDestroy {
+  protected readonly serverTypeLabel = questionTypeLabelFromServer;
   protected readonly facade = inject(GradingFacade);
   private readonly permissions = inject(PermissionService);
   private readonly router = inject(Router);
@@ -76,10 +88,10 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
   private readonly canViewList = computed(() => this.permissions.hasRole('INSTRUCTOR'));
 
   readonly tabs: readonly TabItem[] = [
-    { id: 'answers', label: 'Cevaplar', icon: 'list-checks' },
-    { id: 'timeline', label: 'Zaman çizelgesi', icon: 'history' },
-    { id: 'integrity', label: 'Bütünlük', icon: 'shield-check' },
-    { id: 'history', label: 'Puan geçmişi', icon: 'refresh-cw' },
+    { id: 'answers', label: 'grading.attempt.tabs.answers', icon: 'list-checks' },
+    { id: 'timeline', label: 'grading.attempt.tabs.timeline', icon: 'history' },
+    { id: 'integrity', label: 'grading.attempt.tabs.integrity', icon: 'shield-check' },
+    { id: 'history', label: 'grading.attempt.scoreHistory', icon: 'refresh-cw' },
   ];
 
   readonly statusView = computed(() =>
@@ -92,7 +104,9 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
    * onun için erişilebilir değildir; bağlantı olmadan yalnızca etiket görünür.
    */
   readonly breadcrumbs = computed(() => [
-    this.canViewList() ? { label: 'Denemeler', link: '/attempts' } : { label: 'Denemeler' },
+    this.canViewList()
+      ? { label: t('nav.items.attempts'), link: '/attempts' }
+      : { label: t('nav.items.attempts') },
     { label: this.detail()?.attempt.studentName ?? 'Deneme' },
   ]);
 
@@ -152,7 +166,7 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
   }
 
   formatDateTime(iso: string): string {
-    return new Date(iso).toLocaleString('tr-TR', {
+    return new Date(iso).toLocaleString(activeLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric',

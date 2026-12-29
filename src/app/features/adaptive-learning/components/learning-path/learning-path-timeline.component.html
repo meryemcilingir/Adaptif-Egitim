@@ -16,17 +16,25 @@
             [dot]="true"
           />
           <span class="text-xs text-subtle tabular">
-            {{ section.completedSteps }} / {{ section.totalSteps }} adım
+            {{
+              'learning.path.steps'
+                | transloco
+                  : { completedSteps: section.completedSteps, totalSteps: section.totalSteps }
+            }}
           </span>
         </div>
       </header>
 
       @if (section.steps.length === 0) {
-        <p class="text-sm text-subtle">Bu kazanım için henüz yayınlanmış içerik yok.</p>
+        <p class="text-sm text-subtle">{{ 'learning.path.noContent' | transloco }}</p>
       } @else {
         <ol class="path__steps">
           @for (step of section.steps; track step.contentId) {
-            <li class="path__step" [class]="'is-' + step.state" [class.is-current]="isCurrent(step)">
+            <li
+              class="path__step"
+              [class]="'is-' + step.state"
+              [class.is-current]="isCurrent(step)"
+            >
               <span class="path__marker" aria-hidden="true">
                 <app-icon [name]="stepIcon(step)" [size]="14" />
               </span>
@@ -43,7 +51,14 @@
                     <span class="path__state text-xs">{{ stepStateLabel(step) }}</span>
                   </div>
                   <span class="text-xs text-subtle">
-                    {{ typeLabel(step) }} · {{ step.estimatedDurationMinutes }} dk
+                    {{
+                      'learning.path.stepMeta'
+                        | transloco
+                          : {
+                              typeLabel: typeLabel(step),
+                              estimatedDurationMinutes: step.estimatedDurationMinutes,
+                            }
+                    }}
                   </span>
                 </div>
 
@@ -51,7 +66,7 @@
                   <app-progress-bar
                     [value]="step.completionPercent"
                     tone="primary"
-                    label="Adım ilerlemesi"
+                    [label]="'learning.path.stepProgress' | transloco"
                   />
                 }
 
@@ -73,8 +88,11 @@
 @if (!compact()) {
   <footer class="path__footer">
     <span class="text-xs text-subtle">
-      {{ data.completedMinutes }} / {{ data.totalMinutes }} dk tamamlandı
+      {{
+        'learning.path.minutesDone'
+          | transloco: { completedMinutes: data.completedMinutes, totalMinutes: data.totalMinutes }
+      }}
     </span>
-    <span class="text-xs text-subtle tabular">%{{ data.completionPercent }}</span>
+    <span class="text-xs text-subtle tabular">{{ data.completionPercent | appPercent: 1 }}</span>
   </footer>
 }

@@ -12,6 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -26,6 +27,8 @@ import { QuestionNavigatorComponent } from '../../components/session/question-na
 import { SaveIndicatorComponent } from '../../components/session/save-indicator.component';
 import { SubmitSummaryComponent } from '../../components/session/submit-summary.component';
 import { SessionFacade } from '../../data-access/session.facade';
+import { t } from '../../../../core/i18n/active-lang';
+import { AppEnumPipe } from '../../../../shared/pipes/app-enum.pipe';
 
 /**
  * Sınav oynatıcı.
@@ -41,8 +44,10 @@ import { SessionFacade } from '../../data-access/session.facade';
 @Component({
   selector: 'app-exam-session-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [SessionFacade],
+  providers: [provideTranslocoScope('session'), SessionFacade],
   imports: [
+    AppEnumPipe,
+    TranslocoPipe,
     AnswerInputComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -229,10 +234,9 @@ export class ExamSessionPage implements OnInit, OnDestroy {
 
   async exit(): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Sınavdan çık',
-      message:
-        'Sınavdan çıkarsanız süreniz işlemeye devam eder. Cevaplarınız kaydedilir ve daha sonra kaldığınız yerden devam edebilirsiniz.',
-      confirmLabel: 'Çık',
+      title: t('session.session.exitTitle'),
+      message: t('session.session.exitMessage'),
+      confirmLabel: t('session.session.exit'),
       tone: 'warning',
     });
 

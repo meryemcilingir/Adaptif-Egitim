@@ -13,6 +13,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin, of, switchMap } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { PermissionService } from '../../../../core/auth/permission.service';
@@ -39,12 +40,7 @@ import {
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { availableActions } from '../../domain/publish-workflow';
 import { ExamBlueprint } from '../../models/blueprint.model';
-import {
-  EXAM_LIMITS,
-  EXAM_WIZARD_STEP_HINTS,
-  EXAM_WIZARD_STEP_LABELS,
-  ExamWizardStep,
-} from '../../models/exam.model';
+import { EXAM_LIMITS, ExamWizardStep } from '../../models/exam.model';
 import { Question } from '../../models/question.model';
 import { BlueprintEditorComponent } from '../../components/exam/blueprint-editor.component';
 import { ConstraintPanelComponent } from '../../components/exam/constraint-panel.component';
@@ -55,6 +51,10 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ExamFacade } from '../../data-access/exam.facade';
 import { BlueprintRepository, ExamRepository } from '../../data-access/exam.repository';
 import { QuestionRepository } from '../../data-access/question.repository';
+import { EXAM_WIZARD_STEP_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
+import { examIssueText } from '../../../../shared/i18n/rule-text';
+import { EXAM_WIZARD_STEP_HINTS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Sınav oluşturma sihirbazı (7 adım).
@@ -69,7 +69,9 @@ import { QuestionRepository } from '../../data-access/question.repository';
 @Component({
   selector: 'app-exam-wizard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('exams')],
   imports: [
+    TranslocoPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -94,6 +96,7 @@ import { QuestionRepository } from '../../data-access/question.repository';
   styleUrl: './exam-wizard.page.scss',
 })
 export class ExamWizardPage implements OnInit, OnDestroy {
+  protected readonly issueText = examIssueText;
   private readonly formBuilder = inject(FormBuilder);
   protected readonly facade = inject(ExamFacade);
   private readonly exams = inject(ExamRepository);
@@ -115,9 +118,9 @@ export class ExamWizardPage implements OnInit, OnDestroy {
   private readonly loadErrorState = signal<ApiError | null>(null);
   private readonly blueprintListState = signal<readonly ExamBlueprint[]>([]);
   private readonly cohortOptionsState = signal<readonly MultiSelectOption[]>([]);
-  private readonly outcomeListState = signal<readonly { id: string; code: string; title: string }[]>(
-    [],
-  );
+  private readonly outcomeListState = signal<
+    readonly { id: string; code: string; title: string }[]
+  >([]);
   private readonly poolState = signal<readonly Question[]>([]);
   private readonly publishingState = signal(false);
 
@@ -231,23 +234,21 @@ export class ExamWizardPage implements OnInit, OnDestroy {
     this.blueprintListState().map((blueprint) => ({
       value: blueprint.id,
       label: blueprint.cohortId
-        ? `${blueprint.name} · gruba özel`
-        : `${blueprint.name} · ders geneli`,
+        ? t('exams.wizard.cohortBlueprint', { name: blueprint.name })
+        : t('exams.wizard.courseBlueprint', { name: blueprint.name }),
     })),
   );
 
   readonly selectedBlueprint = computed(() =>
-    this.blueprintListState().find(
-      (blueprint) => blueprint.id === this.facade.draft().blueprintId,
-    ),
+    this.blueprintListState().find((blueprint) => blueprint.id === this.facade.draft().blueprintId),
   );
 
   /** Seçili blueprint'in kazanım listesi tabloyu besler. */
   readonly blueprintOutcomes = computed(() => this.outcomeListState());
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Sınavlar', link: '/exams' },
-    { label: this.facade.draft().title || 'Yeni sınav' },
+    { label: t('nav.items.exams'), link: '/exams' },
+    { label: this.facade.draft().title || t('exams.list.new') },
   ]);
 
   /** Otomatik kayıt göstergesi metni. */
@@ -256,11 +257,11 @@ export class ExamWizardPage implements OnInit, OnDestroy {
       case 'saving':
         return 'Kaydediliyor…';
       case 'saved':
-        return 'Taslak kaydedildi';
+        return t('exams.wizard.draftSaved');
       case 'error':
         return 'Kaydedilemedi';
       default:
-        return this.facade.isDirty() ? 'Kaydedilmemiş değişiklik' : 'Taslak güncel';
+        return this.facade.isDirty() ? t('exams.wizard.unsaved') : t('exams.wizard.upToDate');
     }
   });
 
@@ -425,8 +426,8 @@ export class ExamWizardPage implements OnInit, OnDestroy {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('exams.reasonHint'),
     });
 
     if (!result.confirmed) return;
@@ -456,9 +457,9 @@ export class ExamWizardPage implements OnInit, OnDestroy {
   async exit(): Promise<void> {
     if (this.facade.isDirty()) {
       const confirmed = await this.dialogs.confirm({
-        title: 'Sihirbazdan çık',
-        message: 'Kaydedilmemiş değişiklikleriniz var. Çıkmadan önce kaydedilsin mi?',
-        confirmLabel: 'Kaydet ve çık',
+        title: t('exams.wizard.exitTitle'),
+        message: t('exams.wizard.exitMessage'),
+        confirmLabel: t('exams.wizard.saveAndExit'),
         tone: 'primary',
       });
 

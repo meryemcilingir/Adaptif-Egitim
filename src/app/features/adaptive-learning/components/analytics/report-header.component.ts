@@ -1,8 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ReportMeta } from '../../models/analytics.model';
-import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import {
+  ExportMenuComponent,
+  ExportTable,
+} from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
+import { formatRange } from '../../domain/analytics-range';
 
 /**
  * Rapor künyesi.
@@ -17,13 +23,14 @@ import { ExportMenuComponent, ExportTable } from '../../../../shared/components/
 @Component({
   selector: 'app-report-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [AppIconComponent, ExportMenuComponent],
   template: `
     <header class="report-header">
       <div class="report-header__meta">
         <span class="chip">
           <app-icon name="calendar" [size]="13" />
-          {{ meta().rangeLabel }}
+          {{ rangeLabel() }}
         </span>
 
         <span class="chip" [class.is-warning]="isEmpty()">
@@ -47,6 +54,12 @@ import { ExportMenuComponent, ExportTable } from '../../../../shared/components/
   styleUrl: './report-header.component.scss',
 })
 export class ReportHeaderComponent {
+  /** Sunucunun Türkçe aralık metni yerine tarihlerden etkin dilde üretilir. */
+  protected rangeLabel(): string {
+    const meta = this.meta();
+    return formatRange({ from: meta.rangeFrom, to: meta.rangeTo }, activeLocale());
+  }
+
   readonly meta = input.required<ReportMeta>();
   /** Verilmezse dışa aktarım düğmesi gösterilmez. */
   readonly exportTable = input<ExportTable | null>(null);
@@ -54,6 +67,8 @@ export class ReportHeaderComponent {
   readonly isEmpty = computed(() => this.meta().sampleSize === 0);
 
   readonly sampleLabel = computed(() =>
-    this.isEmpty() ? 'Bu filtrede kayıt yok' : `${this.meta().sampleSize} kayıt`,
+    this.isEmpty()
+      ? t('analytics.header.noRecords')
+      : t('analytics.header.records', { sampleSize: this.meta().sampleSize }),
   );
 }

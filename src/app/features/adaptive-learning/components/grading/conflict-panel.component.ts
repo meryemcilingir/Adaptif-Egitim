@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { GRADING_LIMITS, GradingConflict, ResolveConflictRequest } from '../../models/attempt.model';
+import {
+  GRADING_LIMITS,
+  GradingConflict,
+  ResolveConflictRequest,
+} from '../../models/attempt.model';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Değerlendirici çakışması.
@@ -19,7 +25,8 @@ import { GRADING_LIMITS, GradingConflict, ResolveConflictRequest } from '../../m
 @Component({
   selector: 'app-conflict-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, AppStatusBadgeComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [TranslocoPipe, AppButtonComponent, AppIconComponent, AppStatusBadgeComponent],
   templateUrl: './conflict-panel.component.html',
   styleUrl: './conflict-panel.component.scss',
 })
@@ -45,12 +52,12 @@ export class ConflictPanelComponent {
   /** Karar verilemiyorsa GERÇEK sebebi söyler — kullanıcı hatayı kendinde aramasın. */
   readonly lockReason = computed(() => {
     if (this.locked()) {
-      return 'Sonuç öğrenciye açıklandığı için deneme kilitli; puan yalnızca itiraz akışıyla değiştirilebilir.';
+      return t('grading.conflict.locked');
     }
     if (!this.hasPermission()) {
-      return 'Çakışmayı sonuçlandırma yetkisi rolünüzde yok. Program yöneticisi karar verebilir.';
+      return t('grading.conflict.noPermission');
     }
-    return 'Bu çakışma şu anda sonuçlandırılamıyor.';
+    return t('grading.conflict.unavailable');
   });
 
   /** Seçili puan; henüz seçilmediyse ortada bir değer önerilir. */
@@ -67,10 +74,7 @@ export class ConflictPanelComponent {
     const conflict = this.conflict();
     const midpoint = Math.round(((conflict.minPoints + conflict.maxPoints) / 2) * 100) / 100;
 
-    const values = new Set<number>([
-      ...conflict.scores.map((score) => score.points),
-      midpoint,
-    ]);
+    const values = new Set<number>([...conflict.scores.map((score) => score.points), midpoint]);
 
     return [...values].sort((a, b) => a - b);
   });

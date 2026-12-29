@@ -1,7 +1,15 @@
 @if (facade.isDetailLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Deneme yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'grading.attempt.loading' | transloco"
+  />
 } @else if (facade.hasDetailError()) {
-  <app-error-state [error]="facade.detailError()" title="Deneme yüklenemedi" (retry)="reload()" />
+  <app-error-state
+    [error]="facade.detailError()"
+    [title]="'grading.attempt.loadFailed' | transloco"
+    (retry)="reload()"
+  />
 } @else if (detail(); as view) {
   <div class="page">
     <app-breadcrumb [items]="breadcrumbs()" />
@@ -21,17 +29,17 @@
 
       <div class="row-wrap gap-2">
         <app-button variant="ghost" icon="external-link" (pressed)="openAttempt()">
-          Deneme detayı
+          {{ 'grading.detail.attemptDetail' | transloco }}
         </app-button>
 
         @if (canGrade()) {
           <app-button variant="ghost" icon="history" (pressed)="openRegrade()">
-            İtiraz incelemesi
+            {{ 'grading.detail.appealReview' | transloco }}
           </app-button>
 
           @if (canRelease()) {
             <app-button variant="secondary" icon="send" (pressed)="release()">
-              Sonucu açıkla
+              {{ 'grading.detail.release' | transloco }}
             </app-button>
           }
         }
@@ -41,8 +49,7 @@
     @if (!view.isGradable) {
       <p class="notice" role="note">
         <app-icon name="lock" [size]="15" />
-        Bu denemenin sonucu öğrenciye açıklandı ve doğrudan puanlanamaz. Değişiklik için
-        itiraz incelemesi başlatın.
+        {{ 'grading.detail.releasedNotice' | transloco }}
       </p>
     }
 
@@ -51,8 +58,8 @@
         <!-- ── Çakışmalar ─────────────────────────────────────────────── -->
         @if (view.conflicts.length > 0) {
           <app-card
-            [title]="'Değerlendirici çakışmaları · ' + openConflicts().length"
-            description="Aynı cevaba farklı puan verilmiş; nihai karar kayıt altına alınır"
+            [title]="'grading.detail.conflictsTitle' | transloco: { count: openConflicts().length }"
+            [description]="'grading.detail.conflictsDescription' | transloco"
           >
             <div class="conflicts">
               @for (conflict of view.conflicts; track conflict.questionId) {
@@ -74,15 +81,19 @@
         <app-card [title]="'Cevaplar · ' + visibleAnswers().length" [hasActions]="true">
           <div card-actions>
             <app-button variant="ghost" size="sm" (pressed)="toggleShowAll()">
-              {{ showAll() ? 'Yalnızca elle puanlananlar' : 'Tümünü göster' }}
+              {{
+                showAll()
+                  ? ('grading.detail.manualOnly' | transloco)
+                  : ('grading.detail.showAll' | transloco)
+              }}
             </app-button>
           </div>
 
           @if (visibleAnswers().length === 0) {
             <app-empty-state
               icon="circle-check-big"
-              title="Elle puanlanacak cevap yok"
-              description="Bu denemedeki tüm sorular otomatik puanlandı."
+              [title]="'grading.detail.noManualTitle' | transloco"
+              [description]="'grading.detail.noManualDescription' | transloco"
             />
           } @else {
             <div class="answers">
@@ -102,7 +113,10 @@
 
         <!-- ── Puan geçmişi ───────────────────────────────────────────── -->
         @if (view.attempt.scoreHistory.length > 0) {
-          <app-card title="Puan geçmişi" description="Her değişiklik gerekçesiyle saklanır">
+          <app-card
+            [title]="'grading.attempt.scoreHistory' | transloco"
+            [description]="'grading.attempt.scoreHistoryDescription' | transloco"
+          >
             <ul class="history">
               @for (change of view.attempt.scoreHistory; track change.id) {
                 <li class="history__item">
@@ -124,16 +138,16 @@
 
       <!-- ── Kaydetme paneli ──────────────────────────────────────────── -->
       <aside class="grading-grid__side">
-        <app-card title="Değerlendirme">
+        <app-card [title]="'grading.detail.grading' | transloco">
           <dl class="totals">
             <div>
-              <dt>Toplam puan</dt>
+              <dt>{{ 'grading.detail.totalScore' | transloco }}</dt>
               <dd class="tabular" [class.is-changed]="isDirty()">
                 {{ draftTotal() }} / {{ view.attempt.maxScore }}
               </dd>
             </div>
             <div>
-              <dt>Elle puanlanacak</dt>
+              <dt>{{ 'grading.detail.toGrade' | transloco }}</dt>
               <dd class="tabular">{{ view.pendingManualCount }} / {{ manualCount() }}</dd>
             </div>
           </dl>
@@ -141,7 +155,7 @@
           @if (canGrade() && view.isGradable) {
             <div class="reason">
               <label class="text-sm" for="grade-reason">
-                Gerekçe
+                {{ 'common.reason' | transloco }}
                 @if (changesExistingScore()) {
                   <span class="reason__required">*</span>
                 }
@@ -155,8 +169,8 @@
                 [disabled]="facade.isSaving()"
                 [placeholder]="
                   changesExistingScore()
-                    ? 'Mevcut puanı değiştirdiğiniz için gerekçe zorunlu (en az 10 karakter)'
-                    : 'İsteğe bağlı not'
+                    ? ('grading.detail.reasonRequired' | transloco)
+                    : ('grading.detail.optionalNote' | transloco)
                 "
                 (input)="setReason($any($event.target).value)"
               ></textarea>
@@ -184,12 +198,12 @@
               [loading]="facade.isSaving()"
               (pressed)="save()"
             >
-              Değerlendirmeyi kaydet
+              {{ 'grading.detail.save' | transloco }}
             </app-button>
           } @else if (!canGrade()) {
             <p class="notice" role="note">
               <app-icon name="lock" [size]="15" />
-              Puanlama yetkiniz yok; bu ekranı yalnızca görüntüleyebilirsiniz.
+              {{ 'grading.detail.readOnly' | transloco }}
             </p>
           }
         </app-card>
@@ -199,7 +213,7 @@
 } @else {
   <app-empty-state
     icon="inbox"
-    title="Deneme bulunamadı"
-    description="Aradığınız deneme silinmiş veya kapsamınız dışında olabilir."
+    [title]="'grading.attempt.notFoundTitle' | transloco"
+    [description]="'grading.attempt.notFoundDescription' | transloco"
   />
 }

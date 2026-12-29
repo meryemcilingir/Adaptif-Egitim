@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -20,10 +21,15 @@ import {
   AnalyticsFilterBarComponent,
   AnalyticsFilterValue,
 } from '../../components/analytics/analytics-filter-bar.component';
-import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import {
+  ExportMenuComponent,
+  ExportTable,
+} from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { PerformerRow } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { PerformerBoardResponse } from '../../data-access/analytics.repository';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Başarı panosu ve risk listesi (§11).
@@ -38,7 +44,10 @@ import { PerformerBoardResponse } from '../../data-access/analytics.repository';
 @Component({
   selector: 'app-performers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -102,17 +111,17 @@ export class PerformersPage implements OnInit {
     return {
       fileName: 'basari-panosu',
       columns: [
-        'Liste',
-        'Öğrenci',
+        t('analytics.export.list'),
+        t('analytics.common.student'),
         'Grup',
-        'Bileşik skor',
-        'Ustalık %',
-        'Sınav ort. %',
+        t('analytics.performers.composite'),
+        t('analytics.export.masteryPercent'),
+        t('analytics.export.examAverageShort'),
         'Tamamlama %',
-        'Risk gerekçeleri',
+        t('analytics.export.riskReasons'),
       ],
       rows: [
-        ...board.topPerformers.map((row) => toRow(row, 'Başarılı')),
+        ...board.topPerformers.map((row) => toRow(row, t('analytics.performers.successful'))),
         ...board.atRisk.map((row) => toRow(row, 'Riskli')),
       ],
     };

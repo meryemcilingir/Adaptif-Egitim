@@ -1,7 +1,7 @@
 @let dashboard = data();
 
 <!-- 1. Hero: karşılama + genel ilerleme + tek büyük eylem -->
-<section class="hero" aria-label="Karşılama">
+<section class="hero" [attr.aria-label]="'learning.student.welcome' | transloco">
   <div class="hero__body">
     <span class="text-overline hero__greeting">{{ dashboard.hero.greeting }}</span>
     <h2 class="text-h2 hero__headline">{{ dashboard.hero.headline }}</h2>
@@ -11,24 +11,26 @@
       <app-progress-bar
         [value]="dashboard.hero.progressPercent"
         tone="primary"
-        label="Ders ilerlemesi"
+        [label]="'learning.student.courseProgress' | transloco"
       />
-      <span class="text-xs hero__percent tabular">%{{ dashboard.hero.progressPercent }}</span>
+      <span class="text-xs hero__percent tabular">{{
+        dashboard.hero.progressPercent | appPercent: 1
+      }}</span>
     </div>
   </div>
 
   <div class="hero__actions">
     @if (dashboard.hero.continueContentId; as contentId) {
       <app-button variant="primary" size="lg" icon="circle-play" (pressed)="openContent(contentId)">
-        Öğrenmeye devam et
+        {{ 'learning.student.keepLearning' | transloco }}
       </app-button>
     } @else {
       <app-button variant="primary" size="lg" icon="library" (pressed)="openContents()">
-        İçerikleri keşfet
+        {{ 'learning.student.explore' | transloco }}
       </app-button>
     }
     <app-button variant="secondary" size="lg" icon="workflow" (pressed)="openPath()">
-      Öğrenme yolum
+      {{ 'nav.items.myLearningPath' | transloco }}
     </app-button>
   </div>
 </section>
@@ -36,9 +38,9 @@
 @if (dashboard.isNewLearner) {
   <app-empty-state
     icon="sparkles"
-    title="Öğrenmeye başlayalım"
-    description="Henüz bir çalışma kaydın yok. Öğrenme yolundaki ilk adımı tamamladığında ilerlemen, önerilerin ve başarımların burada görünecek."
-    actionLabel="Öğrenme yolumu aç"
+    [title]="'learning.student.startTitle' | transloco"
+    [description]="'learning.student.startDescription' | transloco"
+    [actionLabel]="'learning.student.openPath' | transloco"
     actionIcon="workflow"
     (action)="openPath()"
   />
@@ -47,27 +49,27 @@
 <app-kpi-grid [cards]="dashboard.kpis" />
 
 <!-- 2. Devam et + günlük hedef + seri/XP -->
-<section class="grid grid-3" aria-label="Bugünkü çalışman">
-  <app-card title="Kaldığın yerden devam et" padding="compact">
+<section class="grid grid-3" [attr.aria-label]="'learning.student.today' | transloco">
+  <app-card [title]="'learning.continue.resume' | transloco" padding="compact">
     @if (dashboard.continueLearning; as card) {
       <app-continue-learning-card [card]="card" (continueStudy)="openContent($event)" />
     } @else {
       <app-empty-state
         icon="circle-play"
-        title="Devam edilecek içerik yok"
-        description="Öğrenme yolundan yeni bir adım başlatabilirsin."
-        actionLabel="Öğrenme yolum"
+        [title]="'learning.student.nothingToContinueTitle' | transloco"
+        [description]="'learning.student.nothingToContinueDescription' | transloco"
+        [actionLabel]="'nav.items.myLearningPath' | transloco"
         actionIcon="workflow"
         (action)="openPath()"
       />
     }
   </app-card>
 
-  <app-card title="Bugünün hedefi" padding="compact">
+  <app-card [title]="'learning.student.todaysGoal' | transloco" padding="compact">
     <app-daily-goal-card [goal]="dashboard.dailyGoal" (taskSelect)="openTask($event)" />
   </app-card>
 
-  <app-card title="Çalışma serisi" padding="compact">
+  <app-card [title]="'learning.student.streak' | transloco" padding="compact">
     <app-streak-card [streak]="dashboard.streak" />
   </app-card>
 </section>
@@ -75,10 +77,13 @@
 <app-quick-actions [actions]="dashboard.quickActions" />
 
 <!-- 3. Öğrenme yolu + öneriler -->
-<section class="grid grid-2-1" aria-label="Öğrenme yolu ve öneriler">
+<section
+  class="grid grid-2-1"
+  [attr.aria-label]="'learning.student.pathAndRecommendations' | transloco"
+>
   <app-card
-    title="Öğrenme yolun"
-    description="Tamamlanan, devam eden, sıradaki ve kilitli adımların"
+    [title]="'learning.student.yourPath' | transloco"
+    [description]="'learning.student.yourPathDescription' | transloco"
     [hasActions]="true"
   >
     <app-button
@@ -88,7 +93,7 @@
       trailingIcon="arrow-right"
       (pressed)="openPath()"
     >
-      Tümünü gör
+      {{ 'learning.common.viewAll' | transloco }}
     </app-button>
 
     @if (dashboard.currentPath; as path) {
@@ -96,15 +101,15 @@
     } @else {
       <app-empty-state
         icon="workflow"
-        title="Öğrenme yolu oluşmadı"
-        description="Kayıtlı olduğun derslerde yayınlanmış içerik bulunmuyor."
+        [title]="'learning.student.noPathTitle' | transloco"
+        [description]="'learning.student.noPathDescription' | transloco"
       />
     }
   </app-card>
 
   <app-card
-    title="Sana özel öneriler"
-    description="Her öneri hangi kurala dayandığını açıklar"
+    [title]="'learning.student.forYou' | transloco"
+    [description]="'learning.student.forYouDescription' | transloco"
     padding="compact"
     [hasActions]="true"
   >
@@ -116,15 +121,15 @@
         trailingIcon="arrow-right"
         (pressed)="openPath()"
       >
-        Tümünü gör
+        {{ 'learning.common.viewAll' | transloco }}
       </app-button>
     }
 
     @if (dashboard.recommendations.length === 0) {
       <app-empty-state
         icon="sparkles"
-        title="Öneri yok"
-        description="Yeterli çalışma verisi biriktiğinde kişisel öneriler burada görünecek."
+        [title]="'learning.student.noRecommendationsTitle' | transloco"
+        [description]="'learning.student.noRecommendationsDescription' | transloco"
       />
     } @else {
       <div class="recommendations">
@@ -139,7 +144,10 @@
 
       @if (hasMoreRecommendations()) {
         <p class="recommendations__more text-xs">
-          {{ hiddenRecommendationCount() }} öneri daha var.
+          {{
+            'learning.student.moreRecommendations'
+              | transloco: { hiddenRecommendationCount: hiddenRecommendationCount() }
+          }}
         </p>
       }
     }
@@ -147,30 +155,32 @@
 </section>
 
 <!-- 4. Haftalık ilerleme -->
-<section class="grid grid-2-1" aria-label="Haftalık ilerleme">
+<section class="grid grid-2-1" [attr.aria-label]="'learning.student.weekly' | transloco">
   <app-chart-card
-    title="Haftalık ilerleme"
-    description="Son 7 gündeki çalışma süren ve tamamladığın içerikler"
+    [title]="'learning.student.weekly' | transloco"
+    [description]="'learning.student.weeklyDescription' | transloco"
     type="bar"
     [series]="weeklySeries()"
     [categories]="weeklyCategories()"
     [height]="290"
-    emptyMessage="Bu hafta henüz çalışma kaydın yok."
+    [emptyMessage]="'learning.student.weeklyEmpty' | transloco"
   />
 
-  <app-card title="Bu haftanın özeti" padding="compact">
+  <app-card [title]="'learning.student.weekSummary' | transloco" padding="compact">
     <dl class="week-summary">
       <div>
-        <dt>Toplam çalışma</dt>
-        <dd class="tabular">{{ dashboard.weeklyProgress.totalMinutes }} dk</dd>
+        <dt>{{ 'learning.student.totalStudy' | transloco }}</dt>
+        <dd class="tabular">
+          {{ 'common.minutes' | transloco: { n: dashboard.weeklyProgress.totalMinutes } }}
+        </dd>
       </div>
       <div>
-        <dt>Tamamlanan içerik</dt>
+        <dt>{{ 'learning.student.completedContent' | transloco }}</dt>
         <dd class="tabular">{{ dashboard.weeklyProgress.completedCount }}</dd>
       </div>
       <div>
-        <dt>Kısa sınav başarısı</dt>
-        <dd class="tabular">%{{ dashboard.weeklyProgress.quizSuccessPercent }}</dd>
+        <dt>{{ 'learning.student.quizSuccess' | transloco }}</dt>
+        <dd class="tabular">{{ dashboard.weeklyProgress.quizSuccessPercent | appPercent: 1 }}</dd>
       </div>
     </dl>
 
@@ -178,59 +188,59 @@
   </app-card>
 </section>
 
-<section aria-label="Kazanım ısı haritası">
+<section [attr.aria-label]="'learning.student.heatmap' | transloco">
   <app-chart-card
-    title="Kazanım ısı haritası"
-    description="Kazanım × hafta kırılımında doğru cevap oranın"
+    [title]="'learning.student.heatmap' | transloco"
+    [description]="'learning.student.heatmapDescription' | transloco"
     type="heatmap"
     [series]="heatmapSeries()"
     [height]="heatmapHeight()"
     [showGrid]="false"
-    emptyMessage="Isı haritası için yeterli cevap verisi bulunmuyor."
+    [emptyMessage]="'learning.student.heatmapEmpty' | transloco"
   />
 </section>
 
 <!-- 6. Zayıf / güçlü kazanımlar -->
-<section class="grid grid-2" aria-label="Kazanım kırılımı">
+<section class="grid grid-2" [attr.aria-label]="'learning.student.outcomeBreakdown' | transloco">
   <app-card
-    title="Öncelikli kazanımların"
-    description="En düşük ustalık skorları ve ne yapman gerektiği"
+    [title]="'learning.student.priorityOutcomes' | transloco"
+    [description]="'learning.student.priorityOutcomesDescription' | transloco"
     padding="compact"
   >
     <app-outcome-highlight-list
       [entries]="dashboard.weakOutcomes"
       tone="warning"
-      emptyTitle="Zayıf kazanım yok"
-      emptyDescription="Kazanım ölçümlerin oluştuğunda öncelikli konuların burada listelenir."
+      [emptyTitle]="'learning.student.noWeakTitle' | transloco"
+      [emptyDescription]="'learning.student.noWeakDescription' | transloco"
       (select)="openHighlight($event)"
     />
   </app-card>
 
   <app-card
-    title="Güçlü kazanımların"
-    description="İyi durumda olduğun konular ve sıradaki adımın"
+    [title]="'learning.student.strongOutcomes' | transloco"
+    [description]="'learning.student.strongOutcomesDescription' | transloco"
     padding="compact"
   >
     <app-outcome-highlight-list
       [entries]="dashboard.strongOutcomes"
       tone="success"
       emptyIcon="circle-check-big"
-      emptyTitle="Henüz güçlü kazanım yok"
-      emptyDescription="Kazanımlarda ustalaştıkça burada görünecekler."
+      [emptyTitle]="'learning.student.noStrongTitle' | transloco"
+      [emptyDescription]="'learning.student.noStrongDescription' | transloco"
       (select)="openHighlight($event)"
     />
   </app-card>
 </section>
 
 <!-- 7. Sınavlar + son içerikler -->
-<section class="grid grid-2" aria-label="Sınavlar ve son içerikler">
-  <app-card title="Yaklaşan sınavların" padding="compact">
+<section class="grid grid-2" [attr.aria-label]="'learning.student.examsAndRecent' | transloco">
+  <app-card [title]="'learning.student.yourUpcomingExams' | transloco" padding="compact">
     <app-upcoming-exams [exams]="dashboard.upcomingExams" (examSelect)="openExams()" />
   </app-card>
 
   <app-card
-    title="Son kullandığın içerikler"
-    description="Kaldığın yerden devam edebilirsin"
+    [title]="'learning.student.recentContent' | transloco"
+    [description]="'learning.student.recentContentDescription' | transloco"
     padding="compact"
   >
     <app-recent-content
@@ -241,13 +251,17 @@
 </section>
 
 <!-- 8. Başarılar -->
-<app-card title="Başarıların" description="Ölçülebilir kilometre taşları" padding="compact">
+<app-card
+  [title]="'learning.student.achievements' | transloco"
+  [description]="'learning.student.achievementsDescription' | transloco"
+  padding="compact"
+>
   <app-achievement-grid [achievements]="dashboard.achievements" />
 </app-card>
 
 <app-dashboard-common
-  activityTitle="Son etkinliğin"
-  activityDescription="İzlediğin, okuduğun ve tamamladığın içerikler"
+  [activityTitle]="'learning.student.recentActivity' | transloco"
+  [activityDescription]="'learning.student.recentActivityDescription' | transloco"
   [activity]="dashboard.recentActivity"
   [notifications]="dashboard.notifications"
   [statistics]="dashboard.statistics"

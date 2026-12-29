@@ -6,15 +6,19 @@
       <span class="text-sm text-body-strong">{{ conflict().questionTitle }}</span>
       <span class="text-xs">
         @if (isResolved()) {
-          Çakışma sonuçlandırıldı
+          {{ 'grading.conflict.resolved' | transloco }}
         } @else {
-          Değerlendiriciler arasında {{ conflict().spread }} puan fark var
+          {{ 'grading.conflict.spread' | transloco: { spread: conflict().spread } }}
         }
       </span>
     </div>
 
     <app-status-badge
-      [label]="isResolved() ? 'Karar verildi' : 'İnceleme gerekiyor'"
+      [label]="
+        isResolved()
+          ? ('grading.conflict.decided' | transloco)
+          : ('grading.conflict.needsReview' | transloco)
+      "
       [tone]="isResolved() ? 'success' : 'warning'"
     />
   </header>
@@ -31,19 +35,17 @@
   @if (isResolved()) {
     <div class="decision">
       <div class="decision__row">
-        <span class="text-xs text-subtle">Nihai puan</span>
+        <span class="text-xs text-subtle">{{ 'grading.conflict.finalScore' | transloco }}</span>
         <span class="decision__points tabular">
           {{ conflict().resolvedPoints }} / {{ maxPoints() }}
         </span>
       </div>
-      <p class="text-xs">
-        {{ conflict().resolvedBy }} — {{ conflict().resolvedReason }}
-      </p>
+      <p class="text-xs">{{ conflict().resolvedBy }} — {{ conflict().resolvedReason }}</p>
     </div>
   } @else if (canResolve()) {
     <div class="resolve">
       <div class="resolve__points">
-        <span class="text-xs text-subtle">Nihai puan</span>
+        <span class="text-xs text-subtle">{{ 'grading.conflict.finalScore' | transloco }}</span>
 
         <div class="resolve__row">
           @for (suggestion of suggestions(); track suggestion) {
@@ -62,7 +64,7 @@
             class="resolve__input tabular"
             type="text"
             inputmode="decimal"
-            aria-label="Nihai puan"
+            [attr.aria-label]="'grading.conflict.finalScore' | transloco"
             [value]="points()"
             [disabled]="busy()"
             (input)="setPointsFromInput($any($event.target).value)"
@@ -73,7 +75,7 @@
 
       <div class="resolve__reason">
         <label class="text-xs text-subtle" [attr.for]="'reason-' + conflict().questionId">
-          Karar gerekçesi (en az 10 karakter, zorunlu)
+          {{ 'grading.conflict.reasonLabel' | transloco }}
         </label>
         <textarea
           class="resolve__input-text"
@@ -97,7 +99,7 @@
         [loading]="busy()"
         (pressed)="submit()"
       >
-        Kararı kaydet
+        {{ 'grading.conflict.save' | transloco }}
       </app-button>
     </div>
   } @else {

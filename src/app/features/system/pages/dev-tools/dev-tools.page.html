@@ -1,26 +1,30 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Geliştirici paneli</h1>
+      <h1 class="text-h1">{{ 'nav.items.devTools' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Bu tarayıcıda ağ gecikmesi, sunucu hatası ve çevrimdışı senaryolarını simüle edin. Gerçek
-        sunucu ve diğer kullanıcılar etkilenmez; simülasyon varsayılan olarak kapalıdır.
+        {{ 'devtools.subtitle' | transloco }}
       </p>
     </div>
 
     <div class="row gap-2">
       <app-button variant="secondary" icon="refresh-cw" (pressed)="resetSettings()">
-        Simülasyonu kapat
+        {{ 'devtools.disable' | transloco }}
       </app-button>
     </div>
   </header>
 
   <div class="grid grid-2">
-    <app-card title="Ağ simülasyonu" description="İstek gecikmesi ve hata oranı">
+    <app-card
+      [title]="'devtools.network' | transloco"
+      [description]="'devtools.networkDescription' | transloco"
+    >
       <div class="dev__control">
         <div class="row-between">
-          <label class="text-sm" for="latency">Ek gecikme</label>
-          <span class="text-body-strong tabular">{{ settings().latencyMs }} ms</span>
+          <label class="text-sm" for="latency">{{ 'devtools.latency' | transloco }}</label>
+          <span class="text-body-strong tabular">{{
+            'devtools.ms' | transloco: { latencyMs: settings().latencyMs }
+          }}</span>
         </div>
         <input
           id="latency"
@@ -32,17 +36,16 @@
           (input)="setLatency($event)"
         />
         <p class="text-xs text-subtle">
-          Yükleme (skeleton) durumlarının gerçekten görülebilmesi için isteklere yapay gecikme
-          eklenir.
+          {{ 'devtools.latencyHint' | transloco }}
         </p>
       </div>
 
       <div class="dev__control">
         <div class="row-between">
-          <label class="text-sm" for="error-rate">Rastgele hata oranı</label>
-          <span class="text-body-strong tabular"
-            >%{{ (settings().errorRate * 100).toFixed(0) }}</span
-          >
+          <label class="text-sm" for="error-rate">{{ 'devtools.errorRate' | transloco }}</label>
+          <span class="text-body-strong tabular">{{
+            settings().errorRate * 100 | appPercent
+          }}</span>
         </div>
         <input
           id="error-rate"
@@ -54,16 +57,22 @@
           (input)="setErrorRate($event)"
         />
         <p class="text-xs text-subtle">
-          İsteklerin bu oranı 500 ile başarısız olur. GET istekleri exponential backoff ile otomatik
-          yeniden denenir.
+          {{ 'devtools.errorRateHint' | transloco }}
         </p>
       </div>
     </app-card>
 
-    <app-card title="Bağlantı durumu" description="Çevrimdışı ve senkronizasyon kuyruğu">
+    <app-card
+      [title]="'devtools.connection' | transloco"
+      [description]="'devtools.connectionDescription' | transloco"
+    >
       <div class="dev__status">
         <app-status-badge
-          [label]="simulation.isOffline() ? 'Çevrimdışı' : 'Çevrimiçi'"
+          [label]="
+            simulation.isOffline()
+              ? ('header.offline' | transloco)
+              : ('devtools.online' | transloco)
+          "
           [tone]="simulation.isOffline() ? 'danger' : 'success'"
           [icon]="simulation.isOffline() ? 'wifi-off' : 'circle-check-big'"
         />
@@ -72,20 +81,27 @@
           [icon]="settings().offline ? 'refresh-cw' : 'wifi-off'"
           (pressed)="toggleOffline()"
         >
-          {{ settings().offline ? 'Bağlantıyı geri getir' : 'Çevrimdışına al' }}
+          {{
+            settings().offline
+              ? ('devtools.goOnline' | transloco)
+              : ('devtools.goOffline' | transloco)
+          }}
         </app-button>
       </div>
 
       <dl class="dev__facts">
         <div>
-          <dt class="text-sm text-muted">Bekleyen senkronizasyon</dt>
-          <dd class="text-body-strong tabular">{{ outbox.pendingCount() }} kayıt</dd>
+          <dt class="text-sm text-muted">{{ 'devtools.pending' | transloco }}</dt>
+          <dd class="text-body-strong tabular">
+            {{ 'devtools.pendingCount' | transloco: { pendingCount: outbox.pendingCount() } }}
+          </dd>
         </div>
       </dl>
 
       <p class="text-xs text-subtle">
-        Çevrimdışı modda yazma istekleri sıraya alınır ve bağlantı geldiğinde
-        <strong>eklenme sırası korunarak</strong> gönderilir.
+        {{ 'devtools.offlineNote1' | transloco }}
+        <strong>{{ 'devtools.offlineNote2' | transloco }}</strong>
+        {{ 'devtools.offlineNote3' | transloco }}
       </p>
     </app-card>
   </div>

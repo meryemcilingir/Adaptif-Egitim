@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { createPageRequest } from '../../../../core/api/page-request';
 import { PermissionService } from '../../../../core/auth/permission.service';
@@ -30,20 +31,15 @@ import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { toPlainText } from '../../../../shared/utils/rich-text.util';
 import {
   COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
   DIFFICULTIES,
-  DIFFICULTY_LABELS,
   PUBLISH_STATES,
-  PUBLISH_STATE_LABELS,
   PublishState,
 } from '../../models/common.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import {
   QUESTION_LIMITS,
   QUESTION_REVIEW_STATUSES,
-  QUESTION_REVIEW_STATUS_LABELS,
   QUESTION_TYPES,
-  QUESTION_TYPE_LABELS,
   Question,
   QuestionBulkAction,
 } from '../../models/question.model';
@@ -58,6 +54,14 @@ import { QuestionBadgesComponent } from '../../components/question/question-badg
 import { QuestionPreviewDialogComponent } from '../../components/question/question-preview-dialog.component';
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { QuestionFacade } from '../../data-access/question.facade';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  DIFFICULTY_LABELS,
+  PUBLISH_STATE_LABELS,
+  QUESTION_REVIEW_STATUS_LABELS,
+  QUESTION_TYPE_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kolon görünürlüğü menüsündeki anahtarlanabilir kolonlar.
@@ -67,12 +71,12 @@ import { QuestionFacade } from '../../data-access/question.facade';
  * şey değişmez ve menü bozuk sanılır.
  */
 const TOGGLEABLE_COLUMNS = [
-  { key: 'badges', label: 'Rozetler', hideBelow: null },
-  { key: 'outcome', label: 'Kazanım', hideBelow: 'laptop' },
-  { key: 'points', label: 'Puan', hideBelow: 'tablet' },
-  { key: 'estimatedSolveTimeSeconds', label: 'Süre', hideBelow: 'tablet' },
-  { key: 'usageCount', label: 'Kullanım', hideBelow: 'laptop' },
-  { key: 'updatedAt', label: 'Güncelleme', hideBelow: 'laptop' },
+  { key: 'badges', label: 'questions.list.columns.badges', hideBelow: null },
+  { key: 'outcome', label: 'questions.list.columns.outcome', hideBelow: 'laptop' },
+  { key: 'points', label: 'questions.fields.points', hideBelow: 'tablet' },
+  { key: 'estimatedSolveTimeSeconds', label: 'questions.list.columns.time', hideBelow: 'tablet' },
+  { key: 'usageCount', label: 'questions.detail.usage', hideBelow: 'laptop' },
+  { key: 'updatedAt', label: 'questions.list.columns.updated', hideBelow: 'laptop' },
 ] as const;
 
 /**
@@ -85,7 +89,9 @@ const TOGGLEABLE_COLUMNS = [
 @Component({
   selector: 'app-question-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('questions')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -144,11 +150,11 @@ export class QuestionListPage implements OnInit {
    * derslerinin soruları — veri kapsamı zaten `course`). Ayrı bir sayfa/route
    * açmak yerine BAŞLIK role göre değişir; liste/filtre/tablo altyapısı ortaktır.
    */
-  readonly pageTitle = computed(() => (this.canReview() ? 'Soru bankası' : 'Sorularım'));
+  readonly pageTitle = computed(() =>
+    this.canReview() ? t('nav.items.questionBank') : t('nav.items.myQuestions'),
+  );
   readonly pageDescription = computed(() =>
-    this.canReview()
-      ? 'İncelemeye gönderilen soruları değerlendirin; onaylayın, revizyon isteyin veya yayına alın.'
-      : 'Derslerinizin sorularını yazın, incelemeye gönderin ve ölçme uzmanının yorumlarını görün.',
+    this.canReview() ? t('questions.list.subtitleReviewer') : t('questions.list.subtitleAuthor'),
   );
 
   /*
@@ -165,7 +171,9 @@ export class QuestionListPage implements OnInit {
   );
 
   readonly selectedCourseLabel = computed(
-    () => this.courseOptionsState().find((option) => option.value === this.activeCourseId())?.label ?? null,
+    () =>
+      this.courseOptionsState().find((option) => option.value === this.activeCourseId())?.label ??
+      null,
   );
 
   readonly toggleableColumns = TOGGLEABLE_COLUMNS;
@@ -196,7 +204,7 @@ export class QuestionListPage implements OnInit {
         id: `col:${column.key}`,
         label: column.label,
         checked: visible,
-        hint: visible && suppressed ? 'Ekran dar olduğu için şu an gizli' : undefined,
+        hint: visible && suppressed ? t('questions.list.hiddenOnNarrow') : undefined,
       };
     });
   });
@@ -211,17 +219,22 @@ export class QuestionListPage implements OnInit {
 
     all.push(
       { key: 'favorite', header: '', width: '44px', cell: this.favoriteCell() },
-      { key: 'title', header: 'Soru', sortable: true, cell: this.titleCell() },
+      {
+        key: 'title',
+        header: t('questions.detail.question'),
+        sortable: true,
+        cell: this.titleCell(),
+      },
       {
         key: 'badges',
-        header: 'Etiketler',
+        header: t('common.tags'),
         width: '260px',
         cell: this.badgesCell(),
         toggleKey: 'badges',
       },
       {
         key: 'outcome',
-        header: 'Kazanım',
+        header: t('questions.list.columns.outcome'),
         width: '150px',
         hideBelow: 'laptop',
         cell: this.outcomeCell(),
@@ -229,7 +242,7 @@ export class QuestionListPage implements OnInit {
       },
       {
         key: 'points',
-        header: 'Puan',
+        header: t('questions.fields.points'),
         sortable: true,
         align: 'end',
         numeric: true,
@@ -240,18 +253,18 @@ export class QuestionListPage implements OnInit {
       },
       {
         key: 'estimatedSolveTimeSeconds',
-        header: 'Süre',
+        header: t('questions.list.columns.time'),
         sortable: true,
         align: 'end',
         numeric: true,
         width: '90px',
         hideBelow: 'tablet',
-        value: (row) => `${Math.round(row.estimatedSolveTimeSeconds / 60)} dk`,
+        value: (row) => t('common.minutes', { n: Math.round(row.estimatedSolveTimeSeconds / 60) }),
         toggleKey: 'estimatedSolveTimeSeconds',
       },
       {
         key: 'usageCount',
-        header: 'Kullanım',
+        header: t('questions.detail.usage'),
         sortable: true,
         align: 'end',
         numeric: true,
@@ -262,11 +275,11 @@ export class QuestionListPage implements OnInit {
       },
       {
         key: 'updatedAt',
-        header: 'Güncelleme',
+        header: t('questions.list.columns.updated'),
         sortable: true,
         width: '130px',
         hideBelow: 'laptop',
-        value: (row) => new Date(row.updatedAt).toLocaleDateString('tr-TR'),
+        value: (row) => new Date(row.updatedAt).toLocaleDateString(activeLocale()),
         toggleKey: 'updatedAt',
       },
       { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
@@ -278,7 +291,7 @@ export class QuestionListPage implements OnInit {
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -287,7 +300,7 @@ export class QuestionListPage implements OnInit {
     },
     {
       key: 'reviewStatus',
-      label: 'İnceleme durumu',
+      label: t('questions.list.filters.reviewStatus'),
       kind: 'multi',
       options: QUESTION_REVIEW_STATUSES.filter((status) => status !== 'NONE').map((status) => ({
         value: status,
@@ -296,25 +309,25 @@ export class QuestionListPage implements OnInit {
     },
     {
       key: 'type',
-      label: 'Tür',
+      label: t('questions.fields.type'),
       kind: 'multi',
       options: QUESTION_TYPES.map((value) => ({ value, label: QUESTION_TYPE_LABELS[value] })),
     },
     {
       key: 'difficulty',
-      label: 'Zorluk',
+      label: t('common.difficulty'),
       kind: 'multi',
       options: DIFFICULTIES.map((value) => ({ value, label: DIFFICULTY_LABELS[value] })),
     },
     {
       key: 'level',
-      label: 'Bloom seviyesi',
+      label: t('questions.fields.bloom'),
       kind: 'multi',
       options: COGNITIVE_LEVELS.map((value) => ({ value, label: COGNITIVE_LEVEL_LABELS[value] })),
     },
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('questions.fields.course'),
       kind: 'single',
       options: this.courseOptionsState().map((option) => ({
         value: option.value,
@@ -323,7 +336,7 @@ export class QuestionListPage implements OnInit {
     },
     {
       key: 'outcomeId',
-      label: 'Kazanım',
+      label: t('questions.list.columns.outcome'),
       kind: 'single',
       options: this.outcomeListState().map((outcome) => ({
         value: outcome.id,
@@ -332,18 +345,18 @@ export class QuestionListPage implements OnInit {
     },
     {
       key: 'tags',
-      label: 'Etiket',
+      label: t('common.tag'),
       kind: 'multi',
       options: this.tagPool().map((tag) => ({ value: tag, label: tag })),
     },
     {
       key: 'favoriteOnly',
-      label: 'Yalnızca favorilerim',
+      label: t('questions.list.filters.favorites'),
       kind: 'boolean',
     },
     {
       key: 'flaggedOnly',
-      label: 'İnceleme bayrağı olanlar',
+      label: t('questions.list.filters.flagged'),
       kind: 'boolean',
     },
   ]);
@@ -403,23 +416,27 @@ export class QuestionListPage implements OnInit {
 
   rowActions(question: Question): readonly DropdownItem[] {
     const items: DropdownItem[] = [
-      { id: 'preview', label: 'Önizle', icon: 'eye' },
-      { id: 'detail', label: 'Detayı aç', icon: 'external-link' },
+      { id: 'preview', label: t('questions.editor.preview'), icon: 'eye' },
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
     ];
 
     if (this.canWrite()) {
       items.push(
         {
           id: 'edit',
-          label: 'Düzenle',
+          label: t('common.edit'),
           icon: 'square-pen',
           disabled: question.state === 'PUBLISHED' || question.state === 'ARCHIVED',
         },
-        { id: 'duplicate', label: 'Kopyala', icon: 'copy' },
+        { id: 'duplicate', label: t('questions.actions.duplicate'), icon: 'copy' },
       );
 
       if (canCreateNewVersion(question.state)) {
-        items.push({ id: 'version', label: 'Yeni versiyon oluştur', icon: 'history' });
+        items.push({
+          id: 'version',
+          label: t('questions.dialogs.newVersion.title'),
+          icon: 'history',
+        });
       }
 
       /*
@@ -430,7 +447,7 @@ export class QuestionListPage implements OnInit {
       if (canSubmitForReview(question.state)) {
         items.push({
           id: 'submit-review',
-          label: 'İncelemeye gönder',
+          label: t('questions.actions.submit'),
           icon: 'arrow-right',
           separatorBefore: true,
         });
@@ -438,7 +455,7 @@ export class QuestionListPage implements OnInit {
       if (canResubmitForReview(question.state, question.reviewStatus)) {
         items.push({
           id: 'resubmit-review',
-          label: 'Yeniden incelemeye gönder',
+          label: t('questions.actions.resubmit'),
           icon: 'arrow-right',
           separatorBefore: true,
         });
@@ -446,7 +463,7 @@ export class QuestionListPage implements OnInit {
 
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'trash-2',
         tone: 'danger',
         separatorBefore: true,
@@ -463,9 +480,18 @@ export class QuestionListPage implements OnInit {
     if (this.canReview()) {
       if (canDecideReview(question.state, question.reviewStatus)) {
         items.push(
-          { id: 'approve', label: 'Onayla', icon: 'circle-check-big', separatorBefore: true },
-          { id: 'request-revision', label: 'Revizyon iste', icon: 'circle-alert' },
-          { id: 'reject', label: 'Reddet', icon: 'x', tone: 'danger' },
+          {
+            id: 'approve',
+            label: t('questions.actions.approve'),
+            icon: 'circle-check-big',
+            separatorBefore: true,
+          },
+          {
+            id: 'request-revision',
+            label: t('questions.actions.requestRevision'),
+            icon: 'circle-alert',
+          },
+          { id: 'reject', label: t('questions.actions.reject'), icon: 'x', tone: 'danger' },
         );
       }
 
@@ -520,33 +546,33 @@ export class QuestionListPage implements OnInit {
       >
     > = {
       submit: {
-        title: 'İncelemeye gönder',
-        message: `"${question.title}" ölçme uzmanının incelemesine sunulacak. Onaylanana kadar düzenlenemez.`,
-        confirmLabel: 'İncelemeye gönder',
+        title: t('questions.actions.submit'),
+        message: t('questions.dialogs.submit.message', { title: question.title }),
+        confirmLabel: t('questions.actions.submit'),
         requireReason: false,
       },
       resubmit: {
-        title: 'Yeniden incelemeye gönder',
-        message: `"${question.title}" düzeltmelerle birlikte tekrar incelemeye sunulacak.`,
-        confirmLabel: 'Yeniden gönder',
+        title: t('questions.actions.resubmit'),
+        message: t('questions.dialogs.resubmit.message', { title: question.title }),
+        confirmLabel: t('questions.dialogs.resubmit.confirm'),
         requireReason: false,
       },
       approve: {
-        title: 'Soruyu onayla',
-        message: `"${question.title}" onaylanacak ve yayına hazır hâle gelecek.`,
-        confirmLabel: 'Onayla',
+        title: t('questions.dialogs.approve.title'),
+        message: t('questions.dialogs.approve.message', { title: question.title }),
+        confirmLabel: t('questions.actions.approve'),
         requireReason: false,
       },
       'request-revision': {
-        title: 'Revizyon iste',
-        message: `"${question.title}" eğitmene geri gönderilecek. Ne düzeltilmesi gerektiğini açıklayın.`,
-        confirmLabel: 'Revizyon iste',
+        title: t('questions.actions.requestRevision'),
+        message: t('questions.dialogs.revision.message', { title: question.title }),
+        confirmLabel: t('questions.actions.requestRevision'),
         requireReason: true,
       },
       reject: {
-        title: 'Soruyu reddet',
-        message: `"${question.title}" reddedilecek. Eğitmen gerekçeyi görüp yeniden gönderebilir.`,
-        confirmLabel: 'Reddet',
+        title: t('questions.dialogs.reject.title'),
+        message: t('questions.dialogs.reject.message', { title: question.title }),
+        confirmLabel: t('questions.actions.reject'),
         requireReason: true,
       },
     };
@@ -559,9 +585,9 @@ export class QuestionListPage implements OnInit {
       confirmLabel,
       tone: kind === 'reject' ? 'danger' : kind === 'request-revision' ? 'warning' : 'primary',
       requireReason,
-      reasonLabel: requireReason ? 'Gerekçe' : 'Not (opsiyonel)',
+      reasonLabel: requireReason ? t('common.reason') : 'Not (opsiyonel)',
       reasonHint: requireReason
-        ? `Bu açıklama eğitmene gösterilir. En az ${QUESTION_LIMITS.commentMessage.min} karakter girin.`
+        ? t('questions.dialogs.reasonHint', { min: QUESTION_LIMITS.commentMessage.min })
         : undefined,
       minReasonLength: requireReason ? QUESTION_LIMITS.commentMessage.min : undefined,
       maxReasonLength: QUESTION_LIMITS.commentMessage.max,
@@ -605,11 +631,17 @@ export class QuestionListPage implements OnInit {
   /* ── Toplu işlemler ──────────────────────────────────────────────────── */
 
   readonly bulkActions: readonly DropdownItem[] = [
-    { id: 'publish', label: 'Yayına al', icon: 'circle-check-big' },
-    { id: 'archive', label: 'Arşivle', icon: 'archive' },
-    { id: 'restore', label: 'Taslağa al', icon: 'rotate-ccw' },
-    { id: 'export', label: 'Dışa aktar', icon: 'download', separatorBefore: true },
-    { id: 'delete', label: 'Sil', icon: 'trash-2', tone: 'danger', separatorBefore: true },
+    { id: 'publish', label: 'enums.questionBulkAction.publish', icon: 'circle-check-big' },
+    { id: 'archive', label: 'enums.questionBulkAction.archive', icon: 'archive' },
+    { id: 'restore', label: 'enums.questionBulkAction.restore', icon: 'rotate-ccw' },
+    { id: 'export', label: 'export.label', icon: 'download', separatorBefore: true },
+    {
+      id: 'delete',
+      label: 'common.delete',
+      icon: 'trash-2',
+      tone: 'danger',
+      separatorBefore: true,
+    },
   ];
 
   async onBulkAction(item: DropdownItem): Promise<void> {
@@ -619,12 +651,12 @@ export class QuestionListPage implements OnInit {
     const count = this.facade.selectedCount();
 
     const confirmed = await this.dialogs.confirm({
-      title: `${item.label} · ${count} soru`,
+      title: t('questions.dialogs.bulkTitle', { label: t(item.label), count }),
       message:
         action === 'delete'
-          ? `Seçili ${count} soru silinecek. Kayıtlar korunur ancak listelerden kaldırılır.`
-          : `Seçili ${count} soru için "${item.label}" işlemi uygulanacak. Uygun olmayanlar atlanır.`,
-      confirmLabel: item.label,
+          ? t('questions.dialogs.bulkDelete', { count: count })
+          : t('questions.dialogs.bulkAction', { count: count, label: t(item.label) }),
+      confirmLabel: t(item.label),
       tone: action === 'delete' ? 'danger' : 'primary',
     });
 
@@ -635,23 +667,22 @@ export class QuestionListPage implements OnInit {
 
   async openImport(): Promise<void> {
     await this.dialogs.confirm({
-      title: 'İçe aktarma',
-      message:
-        'İçe aktarma sözleşmesi hazır; dosya yükleme akışı sınav modülüyle birlikte açılacak. Şimdilik örnek satırlarla önizleme yapılır.',
-      confirmLabel: 'Örnek önizlemeyi çalıştır',
+      title: t('questions.dialogs.import.title'),
+      message: t('questions.dialogs.import.message'),
+      confirmLabel: t('questions.dialogs.import.confirm'),
       tone: 'primary',
     });
   }
 
   private async askNewVersion(question: Question): Promise<void> {
     const result = await this.dialogs.ask({
-      title: 'Yeni versiyon oluştur',
-      message: `"${question.title}" yayından çıkarılmadan yeni bir taslak versiyona alınır. Mevcut sürüm sınav geçmişi için korunur.`,
-      confirmLabel: 'Versiyon oluştur',
+      title: t('questions.dialogs.newVersion.title'),
+      message: t('questions.dialogs.newVersion.messagePublished', { title: question.title }),
+      confirmLabel: t('questions.dialogs.newVersion.confirm'),
       tone: 'primary',
       requireReason: true,
-      reasonLabel: 'Değişiklik notu',
-      reasonHint: `Bu not versiyon geçmişinde görünür. En az 10, en fazla ${QUESTION_LIMITS.changeNote.max} karakter.`,
+      reasonLabel: t('questions.dialogs.newVersion.reason'),
+      reasonHint: t('questions.dialogs.newVersion.hint', { max: QUESTION_LIMITS.changeNote.max }),
       maxReasonLength: QUESTION_LIMITS.changeNote.max,
     });
 
@@ -665,9 +696,12 @@ export class QuestionListPage implements OnInit {
 
   private async confirmDelete(question: Question): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Soruyu sil',
-      message: `"${question.code} · ${question.title}" listelerden kaldırılacak. Kayıt korunur ve gerekirse geri alınabilir.`,
-      confirmLabel: 'Sil',
+      title: t('questions.dialogs.delete.title'),
+      message: t('questions.dialogs.delete.message', {
+        code: question.code,
+        title: question.title,
+      }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -689,8 +723,8 @@ export class QuestionListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('questions.reasonHint'),
     });
 
     if (result.confirmed) {

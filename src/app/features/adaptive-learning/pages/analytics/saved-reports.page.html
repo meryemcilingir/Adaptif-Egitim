@@ -1,35 +1,45 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Kayıtlı raporlar</h1>
+      <h1 class="text-h1">{{ 'analytics.reports.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Raporlar kişiseldir; yalnızca sizin kayıtlarınız listelenir. Zamanlama
-        ayarları örnektir — gerçek bir gönderim yapılmaz.
+        {{ 'analytics.reports.subtitle' | transloco }}
       </p>
     </div>
 
     <app-button variant="primary" icon="plus" (pressed)="openBuilder(null)">
-      Yeni rapor
+      {{ 'analytics.reports.new' | transloco }}
     </app-button>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Raporlar yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.reports.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Raporlar yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.reports.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (isEmpty()) {
     <app-empty-state
       icon="file-text"
-      title="Kayıtlı raporunuz yok"
-      description="Sık kullandığınız filtre ve bileşenleri bir rapor olarak kaydedin; her seferinde yeniden kurmanız gerekmesin."
-      actionLabel="Yeni rapor oluştur"
+      [title]="'analytics.reports.emptyTitle' | transloco"
+      [description]="'analytics.reports.emptyDescription' | transloco"
+      [actionLabel]="'analytics.builder.newTitle' | transloco"
       actionIcon="plus"
       (action)="openBuilder(null)"
     />
   } @else {
     <p class="summary text-sm text-muted">
       <app-icon name="info" [size]="15" />
-      {{ reports().length }} rapor · {{ scheduledCount() }} tanesi zamanlanmış
+      {{
+        'analytics.reports.summary'
+          | transloco: { reportsCount: reports().length, scheduledCount: scheduledCount() }
+      }}
     </p>
 
     <ul class="reports">
@@ -44,7 +54,10 @@
                   @if (report.schedule) {
                     <app-status-badge [label]="scheduleLabel(report)" tone="info" />
                   } @else {
-                    <app-status-badge label="Zamanlama yok" tone="neutral" />
+                    <app-status-badge
+                      [label]="'analytics.reports.noSchedule' | transloco"
+                      tone="neutral"
+                    />
                   }
                 </div>
 
@@ -68,7 +81,9 @@
                   }
 
                   @if (report.widgets.length === 0) {
-                    <span class="chip chip--muted text-xs">Bileşen eklenmemiş</span>
+                    <span class="chip chip--muted text-xs">{{
+                      'analytics.reports.noWidgets' | transloco
+                    }}</span>
                   }
                 </div>
 
@@ -86,15 +101,26 @@
                 @if (report.schedule; as schedule) {
                   <p class="note text-xs">
                     <app-icon name="clock" [size]="13" />
-                    Sonraki çalışma {{ schedule.nextRunAt | date: 'dd MMM yyyy HH:mm' }} ·
-                    {{ schedule.recipients.length }} alıcı · gönderim yapılmaz (örnek)
+                    {{
+                      'analytics.reports.nextRun'
+                        | transloco
+                          : {
+                              date: (schedule.nextRunAt | appDate: 'dd MMM yyyy HH:mm'),
+                              count: schedule.recipients.length,
+                            }
+                    }}
                   </p>
                 }
               </div>
 
               <div class="report__actions">
-                <app-button variant="secondary" size="sm" icon="circle-play" (pressed)="run(report)">
-                  Çalıştır
+                <app-button
+                  variant="secondary"
+                  size="sm"
+                  icon="circle-play"
+                  (pressed)="run(report)"
+                >
+                  {{ 'analytics.reports.run' | transloco }}
                 </app-button>
                 <app-button
                   variant="ghost"
@@ -102,13 +128,13 @@
                   icon="pencil-line"
                   (pressed)="openBuilder(report)"
                 >
-                  Düzenle
+                  {{ 'common.edit' | transloco }}
                 </app-button>
                 <app-button
                   variant="ghost"
                   size="sm"
                   icon="trash-2"
-                  ariaLabel="Raporu sil"
+                  [ariaLabel]="'analytics.reports.delete' | transloco"
                   (pressed)="remove(report)"
                 />
               </div>

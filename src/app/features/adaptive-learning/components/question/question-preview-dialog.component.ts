@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppDialogComponent } from '../../../../shared/components/app-dialog/app-dialog.component';
@@ -17,6 +18,7 @@ import { QuestionPreviewComponent } from './question-preview.component';
   selector: 'app-question-preview-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     QuestionBadgesComponent,
@@ -26,8 +28,8 @@ import { QuestionPreviewComponent } from './question-preview.component';
     <app-dialog
       [open]="true"
       size="lg"
-      title="Soru önizleme"
-      description="Öğrencinin göreceği hâle yakın gösterim"
+      [title]="'questions.preview.title' | transloco"
+      [description]="'questions.preview.description' | transloco"
       (closed)="closed.emit()"
     >
       <div class="stack gap-4">
@@ -41,11 +43,17 @@ import { QuestionPreviewComponent } from './question-preview.component';
           [icon]="showAnswers() ? 'eye' : 'circle-check-big'"
           (pressed)="toggleAnswers()"
         >
-          {{ showAnswers() ? 'Öğrenci görünümü' : 'Cevapları göster' }}
+          {{
+            showAnswers()
+              ? ('questions.preview.studentView' | transloco)
+              : ('questions.preview.showAnswers' | transloco)
+          }}
         </app-button>
-        <app-button variant="secondary" (pressed)="closed.emit()">Kapat</app-button>
+        <app-button variant="secondary" (pressed)="closed.emit()">{{
+          'common.close' | transloco
+        }}</app-button>
         <app-button variant="primary" icon="external-link" (pressed)="openDetail.emit()">
-          Detayı aç
+          {{ 'common.openDetails' | transloco }}
         </app-button>
       </div>
     </app-dialog>

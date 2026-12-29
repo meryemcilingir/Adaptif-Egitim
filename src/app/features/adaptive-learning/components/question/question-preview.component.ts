@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
-import { QUESTION_TYPE_META, Question } from '../../models/question.model';
+import { Question } from '../../models/question.model';
+import { QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Soru önizlemesi — öğrencinin göreceği hâle yakın gösterim.
@@ -16,7 +18,7 @@ import { QUESTION_TYPE_META, Question } from '../../models/question.model';
 @Component({
   selector: 'app-question-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [TranslocoPipe, AppIconComponent],
   templateUrl: './question-preview.component.html',
   styleUrl: './question-preview.component.scss',
 })

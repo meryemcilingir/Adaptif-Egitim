@@ -4,6 +4,7 @@ import { merge } from 'rxjs';
 
 import { resolveValidationMessage } from '../../validators/validation-messages';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 /**
  * Form alanı sarmalayıcısı: etiket, yardımcı açıklama, zorunluluk işareti,
@@ -18,10 +19,10 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 @Component({
   selector: 'app-form-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppLabelPipe, AppIconComponent],
   template: `
     <label class="field__label" [attr.for]="fieldId()">
-      {{ label() }}
+      {{ label() | appLabel }}
       @if (required()) {
         <span class="field__required" aria-hidden="true">*</span>
       }
@@ -37,7 +38,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
       @if (errorMessage(); as message) {
         <p class="field__error text-xs" [id]="fieldId() + '-error'" role="alert">
           <app-icon name="circle-alert" [size]="12" />
-          {{ message }}
+          {{ message | appLabel }}
         </p>
       }
 

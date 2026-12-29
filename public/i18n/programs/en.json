@@ -1,0 +1,54 @@
+{
+  "detail": {
+    "loadFailed": "Could not load the program",
+    "summary": "Program summary",
+    "stats": {
+      "courses": "Courses",
+      "outcomes": "Learning outcomes",
+      "students": "Students",
+      "version": "Version"
+    },
+    "info": "Program information",
+    "noDescription": "No description has been entered for this program.",
+    "details": "Details",
+    "coordinator": "Coordinator",
+    "coursesSection": "Courses in this program",
+    "coursesTitle": "Courses",
+    "coursesEmptyTitle": "No courses in this program",
+    "coursesEmptyDescription": "Courses appear here once they are added to the program.",
+    "courseOutcomes": "{outcomeCount, plural, one {# learning outcome} other {# learning outcomes}}",
+    "courseStudents": "{enrolledCount, plural, one {# student} other {# students}}",
+    "coursesCount": "{count, plural, =0 {No courses linked to this program} one {# course linked to this program} other {# courses linked to this program}}"
+  },
+  "list": {
+    "title": "Programs",
+    "subtitle": "Create academic programs, manage their publishing status and track their scope.",
+    "searchPlaceholder": "Search program code, name or description…",
+    "emptyTitle": "No programs found",
+    "emptyDescription": "No programs have been created yet.",
+    "rowActions": "Program actions",
+    "columns": {
+      "program": "Program"
+    }
+  },
+  "confirmDelete": {
+    "title": "Delete program",
+    "message": "“{{name}}” will be permanently deleted. This cannot be undone."
+  },
+  "form": {
+    "description": "Program details. New programs are created as drafts.",
+    "code": "Program code",
+    "codeHint": "An abbreviation; must be unique.",
+    "codePlaceholder": "e.g. SWE",
+    "coordinator": "Coordinator",
+    "coordinatorPlaceholder": "Select a coordinator",
+    "name": "Program name",
+    "namePlaceholder": "e.g. Software Engineering",
+    "descriptionHint": "Briefly describe the scope of the program.",
+    "descriptionPlaceholder": "The aim and scope of the program…",
+    "create": "Create program",
+    "editTitle": "Edit program",
+    "newTitle": "New program"
+  },
+  "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+}

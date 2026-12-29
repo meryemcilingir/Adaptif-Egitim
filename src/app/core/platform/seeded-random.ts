@@ -36,7 +36,7 @@ export class SeededRandom implements RandomSource {
   }
 
   pick<T>(items: readonly T[]): T {
-    if (items.length === 0) throw new Error('SeededRandom.pick: boş dizi');
+    if (items.length === 0) throw new Error('SeededRandom.pick: empty array');
     return items[this.int(0, items.length - 1)]!;
   }
 

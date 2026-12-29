@@ -1,16 +1,15 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Ölçme planları</h1>
+      <h1 class="text-h1">{{ 'blueprints.list.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Blueprint, sınavın kazanım × zorluk dağılımını belirler. Ders geneli planların yanında
-        gruba özel planlar da burada listelenir.
+        {{ 'blueprints.list.subtitle' | transloco }}
       </p>
     </div>
 
     @if (canWrite() && !showCourseGrid()) {
       <app-button variant="primary" icon="plus" (pressed)="createBlueprint()">
-        Yeni plan
+        {{ 'blueprints.list.new' | transloco }}
       </app-button>
     }
   </header>
@@ -28,7 +27,7 @@
   } @else {
     <div class="course-context">
       <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="backToCourses()">
-        Derslere dön
+        {{ 'blueprints.list.backToCourses' | transloco }}
       </app-button>
       @if (selectedCourseLabel(); as label) {
         <span class="text-sm text-body-strong">{{ label }}</span>
@@ -38,7 +37,7 @@
     <app-filter-bar
       [query]="facade.query()"
       [filters]="filters()"
-      searchPlaceholder="Plan adı veya açıklamasında ara…"
+      [searchPlaceholder]="'blueprints.list.searchPlaceholder' | transloco"
       (searchChange)="facade.setSearch($event)"
       (filterChange)="facade.setFilter($event.key, $event.value)"
       (clearAll)="facade.clearFilters()"
@@ -54,8 +53,8 @@
       [filtered]="facade.isFiltered()"
       [rowClickable]="true"
       [mutatingIds]="facade.mutatingIds()"
-      emptyTitle="Plan bulunamadı"
-      emptyDescription="Bu kapsamda görüntülenecek ölçme planı yok."
+      [emptyTitle]="'blueprints.list.emptyTitle' | transloco"
+      [emptyDescription]="'blueprints.list.emptyDescription' | transloco"
       (sortChange)="facade.toggleSort($event)"
       (pageChange)="facade.goToPage($event)"
       (sizeChange)="facade.setPageSize($event)"
@@ -70,7 +69,11 @@
   <div class="cell-stack">
     <span class="text-body-strong truncate">{{ blueprint.name }}</span>
     <span class="text-xs text-subtle truncate">
-      {{ courseLabel(blueprint) }} · {{ questionCount(blueprint) }} soru
+      {{
+        'blueprints.list.cardMeta'
+          | transloco
+            : { courseLabel: courseLabel(blueprint), questionCount: questionCount(blueprint) }
+      }}
     </span>
   </div>
 </ng-template>
@@ -94,7 +97,7 @@
 <ng-template #actionsCell let-blueprint>
   <app-dropdown
     [items]="rowActions(blueprint)"
-    triggerLabel="Plan işlemleri"
+    [triggerLabel]="'blueprints.list.rowActions' | transloco"
     (itemSelect)="onRowAction(blueprint, $event)"
   />
 </ng-template>

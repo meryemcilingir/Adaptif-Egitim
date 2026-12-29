@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Zorluk analizi</h1>
+      <h1 class="text-h1">{{ 'analytics.difficulty.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Soruların beyan edilen ve ölçülen zorlukları. Aradaki fark, soru yazarına geri
-        bildirimdir.
+        {{ 'analytics.difficulty.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -19,34 +18,42 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Zorluk analizi hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.difficulty.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Analiz yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.analysisFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="chart-pie"
-        title="Soru verisi yok"
-        description="Bu kapsamda analiz edilecek soru bulunmuyor."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.difficulty.noDataTitle' | transloco"
+        [description]="'analytics.difficulty.noDataDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
       <div class="charts">
         <app-chart-card
-          title="Beyan edilen zorluk dağılımı"
-          description="Soru yazarlarının işaretlediği zorluk"
+          [title]="'analytics.difficulty.declared' | transloco"
+          [description]="'analytics.difficulty.declaredDescription' | transloco"
           type="donut"
           [series]="distributionSeries()"
           [labels]="distributionLabels()"
         />
 
         <app-chart-card
-          title="Ölçülen zorluk eğilimi"
-          description="Doğru cevaplama oranının zaman içindeki seyri"
+          [title]="'analytics.difficulty.measuredTrend' | transloco"
+          [description]="'analytics.difficulty.measuredTrendDescription' | transloco"
           type="line"
           [series]="trendSeries()"
           [categories]="trendCategories()"
@@ -54,8 +61,8 @@
       </div>
 
       <app-chart-card
-        title="Ders bazında zorluk dağılımı"
-        description="Her dersin soru havuzundaki kolay / orta / zor dengesi"
+        [title]="'analytics.difficulty.byCourse' | transloco"
+        [description]="'analytics.difficulty.byCourseDescription' | transloco"
         type="bar"
         [series]="courseSeries()"
         [categories]="courseCategories()"
@@ -63,8 +70,8 @@
       />
 
       <app-chart-card
-        title="Kazanım bazında ölçülen zorluk"
-        description="En düşük doğru cevap oranından başlayarak"
+        [title]="'analytics.difficulty.byOutcome' | transloco"
+        [description]="'analytics.difficulty.byOutcomeDescription' | transloco"
         type="bar"
         [series]="outcomeSeries()"
         [categories]="outcomeCategories()"
@@ -73,8 +80,8 @@
 
       <div class="quality-map">
         <app-chart-card
-          title="Madde kalitesi haritası"
-          description="Yatay: ölçülen zorluk (%) · Dikey: ayırt edicilik (%) — sol alt köşe gözden geçirilmeli"
+          [title]="'analytics.difficulty.qualityMap' | transloco"
+          [description]="'analytics.difficulty.qualityMapDescription' | transloco"
           type="scatter"
           [series]="scatterSeries()"
           [height]="360"
@@ -85,7 +92,7 @@
           klavyeyle erişilemez. Açık bir eylem hem net hem erişilebilir.
         -->
         <app-button variant="secondary" icon="external-link" (pressed)="openItems()">
-          Madde listesine git
+          {{ 'analytics.difficulty.goToItems' | transloco }}
         </app-button>
       </div>
     }

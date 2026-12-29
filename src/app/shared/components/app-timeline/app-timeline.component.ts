@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AppIconName } from '../../icons/app-icons';
 import { RelativeTimePipe } from '../../pipes/relative-time.pipe';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export type TimelineTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'primary';
 
@@ -21,7 +22,7 @@ export interface TimelineItem {
 @Component({
   selector: 'app-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RelativeTimePipe, TranslocoPipe],
+  imports: [AppLabelPipe, AppIconComponent, RelativeTimePipe, TranslocoPipe],
   template: `
     <ol class="timeline">
       @for (item of items(); track item.id) {
@@ -32,17 +33,17 @@ export interface TimelineItem {
 
           <div class="timeline__content">
             <div class="timeline__head">
-              <span class="text-body-strong truncate">{{ item.title }}</span>
+              <span class="text-body-strong truncate">{{ item.title | appLabel }}</span>
               <time class="text-xs text-subtle" [attr.datetime]="item.at">
                 {{ item.at | appRelativeTime }}
               </time>
             </div>
 
             @if (item.description) {
-              <p class="text-sm text-muted">{{ item.description }}</p>
+              <p class="text-sm text-muted">{{ item.description | appLabel }}</p>
             }
             @if (item.actor) {
-              <p class="text-xs text-subtle">{{ item.actor }}</p>
+              <p class="text-xs text-subtle">{{ item.actor | appLabel }}</p>
             }
           </div>
         </li>

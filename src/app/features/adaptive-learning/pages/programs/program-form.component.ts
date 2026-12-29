@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -22,6 +23,7 @@ import {
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
 import { PROGRAM_LIMITS, Program, ProgramCreateRequest } from '../../models/program.model';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Program oluşturma/düzenleme formu.
@@ -36,7 +38,9 @@ import { PROGRAM_LIMITS, Program, ProgramCreateRequest } from '../../models/prog
 @Component({
   selector: 'app-program-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('programs')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppFormFieldComponent,
@@ -85,7 +89,9 @@ export class ProgramFormComponent implements OnInit {
   readonly submitted = this.submittedState.asReadonly();
 
   readonly isEditMode = computed(() => this.program() !== null);
-  readonly title = computed(() => (this.isEditMode() ? 'Programı düzenle' : 'Yeni program'));
+  readonly title = computed(() =>
+    this.isEditMode() ? t('programs.form.editTitle') : t('programs.form.newTitle'),
+  );
 
   ngOnInit(): void {
     const program = this.program();

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
 import {
@@ -19,7 +20,9 @@ import { StatisticsListComponent } from './statistics-list.component';
 @Component({
   selector: 'app-dashboard-common',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppCardComponent,
     AppTimelineComponent,
     NotificationListComponent,
@@ -28,17 +31,24 @@ import { StatisticsListComponent } from './statistics-list.component';
   template: `
     <div class="grid grid-3">
       <app-card [title]="activityTitle()" [description]="activityDescription()" padding="compact">
-        <app-timeline [items]="timelineItems()" emptyMessage="Görüntülenecek işlem kaydı yok." />
+        <app-timeline
+          [items]="timelineItems()"
+          [emptyMessage]="'learning.common.activityEmpty' | transloco"
+        />
       </app-card>
 
-      <app-card title="Bildirimler" description="Okunmamışlar öne çıkarılır" padding="compact">
+      <app-card
+        [title]="'learning.common.notifications' | transloco"
+        [description]="'learning.common.notificationsDescription' | transloco"
+        padding="compact"
+      >
         <app-notification-list
           [notifications]="notifications()"
           (markRead)="notificationRead.emit($event)"
         />
       </app-card>
 
-      <app-card title="Özet istatistikler" padding="compact">
+      <app-card [title]="'learning.common.summaryStats' | transloco" padding="compact">
         <app-statistics-list [entries]="statistics()" />
       </app-card>
     </div>
@@ -58,8 +68,8 @@ export class DashboardCommonComponent {
    * Akışın kaynağı role göre değişir: yönetsel rollerde denetim kaydı, öğrencide
    * kendi çalışma hareketleri. Başlık metni bu yüzden dışarıdan verilebilir.
    */
-  readonly activityTitle = input('Son işlemler');
-  readonly activityDescription = input('Denetim kaydına yazılan son hareketler');
+  readonly activityTitle = input('learning.common.recentActivity');
+  readonly activityDescription = input('learning.common.recentActivityDescription');
 
   readonly notificationRead = output<Notification>();
 

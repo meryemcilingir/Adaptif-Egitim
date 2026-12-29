@@ -5,19 +5,27 @@
     <app-icon name="triangle-alert" [size]="18" />
     <div class="grading-alert__body">
       <p class="text-body-strong">
-        {{ pendingGradingCount() }} deneme değerlendirme bekliyor
+        {{
+          'learning.instructor.pending' | transloco: { pendingGradingCount: pendingGradingCount() }
+        }}
       </p>
       <p class="text-sm text-muted">
         @if (overdueGradingCount() > 0) {
-          {{ overdueGradingCount() }} tanesi {{ overdueThresholdDays }} günden uzun süredir
-          bekliyor — öğrenciler sonuçlarını göremiyor.
+          {{
+            'learning.instructor.overdue'
+              | transloco
+                : {
+                    overdueGradingCount: overdueGradingCount(),
+                    overdueThresholdDays: overdueThresholdDays,
+                  }
+          }}
         } @else {
-          En uzun bekleyen deneme {{ maxWaitingDays() }} gündür sırada.
+          {{ 'learning.instructor.longest' | transloco: { maxWaitingDays: maxWaitingDays() } }}
         }
       </p>
     </div>
     <app-button variant="secondary" size="sm" trailingIcon="arrow-right" (pressed)="openGrading()">
-      Değerlendirmeye git
+      {{ 'learning.instructor.goToGrading' | transloco }}
     </app-button>
   </div>
 }
@@ -28,16 +36,19 @@
 
 <app-progress-group [cards]="dashboard.progress" />
 
-<section class="grid grid-2-1" aria-label="Değerlendirme ve sınavlar">
+<section
+  class="grid grid-2-1"
+  [attr.aria-label]="'learning.instructor.gradingAndExams' | transloco"
+>
   <app-card
-    title="Değerlendirme kuyruğu"
-    description="En uzun bekleyen denemeler önce listelenir"
+    [title]="'learning.instructor.queue' | transloco"
+    [description]="'learning.instructor.queueDescription' | transloco"
     padding="compact"
   >
     <app-grading-queue [entries]="dashboard.gradingQueue" (gradeSelect)="openGrading($event)" />
   </app-card>
 
-  <app-card title="Yaklaşan sınavlar" padding="compact">
+  <app-card [title]="'learning.common.upcomingExams' | transloco" padding="compact">
     <app-upcoming-exams
       [exams]="dashboard.upcomingExams"
       [showCohorts]="true"
@@ -46,21 +57,24 @@
   </app-card>
 </section>
 
-<section class="grid grid-2-1" aria-label="Sınıf performansı">
+<section
+  class="grid grid-2-1"
+  [attr.aria-label]="'learning.instructor.classPerformance' | transloco"
+>
   <app-chart-card
-    title="Ders bazlı başarı trendi"
-    description="Her ders için ortalama sınav başarısı"
+    [title]="'learning.instructor.courseTrend' | transloco"
+    [description]="'learning.instructor.courseTrendDescription' | transloco"
     type="line"
     [series]="performanceSeries()"
     [categories]="performanceCategories()"
     valueSuffix="%"
     [height]="300"
-    emptyMessage="Trend için yeterli sınav sonucu bulunmuyor."
+    [emptyMessage]="'learning.instructor.trendEmpty' | transloco"
   />
 
   <app-chart-card
-    title="Soru bankası durumu"
-    description="Sorularının yayın durumu dağılımı"
+    [title]="'learning.instructor.bankStatus' | transloco"
+    [description]="'learning.instructor.bankStatusDescription' | transloco"
     type="bar"
     [series]="questionStateSeries()"
     [categories]="questionStateCategories()"
@@ -70,34 +84,38 @@
   />
 </section>
 
-<section class="grid grid-2" aria-label="Kazanım ve öğrenci riski">
+<section class="grid grid-2" [attr.aria-label]="'learning.instructor.outcomeRisk' | transloco">
   <app-card
-    title="En zayıf kazanımlar"
-    description="Sınıf ortalaması en düşük kazanımlar"
+    [title]="'learning.instructor.weakestOutcomes' | transloco"
+    [description]="'learning.instructor.weakestOutcomesDescription' | transloco"
     padding="compact"
   >
     <app-ranked-list
       [entries]="dashboard.outcomeCoverage"
-      emptyTitle="Kazanım verisi yok"
-      emptyDescription="Sınav sonuçları işlendiğinde burada görünecek."
+      [emptyTitle]="'learning.instructor.noOutcomeDataTitle' | transloco"
+      [emptyDescription]="'learning.instructor.noOutcomeDataDescription' | transloco"
     />
   </app-card>
 
   <app-card
-    title="Risk altındaki öğrenciler"
-    description="Ustalık ortalaması kritik eşiğin altında"
+    [title]="'learning.instructor.atRisk' | transloco"
+    [description]="'learning.instructor.atRiskDescription' | transloco"
     padding="compact"
   >
     <app-ranked-list
       [entries]="dashboard.atRiskStudents"
-      emptyTitle="Risk altında öğrenci yok"
-      emptyDescription="Tüm öğrencilerin ustalık ortalaması eşiğin üzerinde."
+      [emptyTitle]="'learning.instructor.noAtRiskTitle' | transloco"
+      [emptyDescription]="'learning.instructor.noAtRiskDescription' | transloco"
     />
   </app-card>
 </section>
 
-<section aria-label="Ders ilerlemesi">
-  <app-card title="Ders ilerlemesi" description="Ders bazlı özet" padding="none">
+<section [attr.aria-label]="'learning.instructor.courseProgress' | transloco">
+  <app-card
+    [title]="'learning.instructor.courseProgress' | transloco"
+    [description]="'learning.instructor.courseProgressDescription' | transloco"
+    padding="none"
+  >
     <div class="courses">
       @for (course of dashboard.courseProgress; track course.courseId) {
         <article class="courses__row">
@@ -107,18 +125,24 @@
           </div>
 
           <div class="courses__metric">
-            <span class="text-xs text-muted">Öğrenci</span>
+            <span class="text-xs text-muted">{{ 'learning.fields.students' | transloco }}</span>
             <span class="text-body-strong tabular">{{ course.studentCount }}</span>
           </div>
 
           <div class="courses__metric">
-            <span class="text-xs text-muted">Yayında soru</span>
+            <span class="text-xs text-muted">{{
+              'learning.instructor.publishedQuestions' | transloco
+            }}</span>
             <span class="text-body-strong tabular">{{ course.publishedQuestionCount }}</span>
           </div>
 
           <div class="courses__metric">
-            <span class="text-xs text-muted">Ortalama ustalık</span>
-            <span class="text-body-strong tabular">%{{ course.averageMastery }}</span>
+            <span class="text-xs text-muted">{{
+              'learning.fields.averageMastery' | transloco
+            }}</span>
+            <span class="text-body-strong tabular">{{
+              course.averageMastery | appPercent: 1
+            }}</span>
           </div>
 
           <div class="courses__progress">
@@ -126,7 +150,7 @@
               [value]="course.completionPercent"
               [max]="100"
               [tone]="course.completionPercent >= 60 ? 'success' : 'warning'"
-              [label]="course.courseCode + ' içerik tamamlama'"
+              [label]="'learning.instructor.completionFor' | transloco: { code: course.courseCode }"
               [showLabel]="true"
             />
           </div>

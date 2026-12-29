@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import {
   RANGE_PRESETS,
-  RANGE_PRESET_LABELS,
   RangePreset,
   RangeSelection,
   formatRange,
   resolveRange,
   validateRange,
 } from '../../domain/analytics-range';
+import { RANGE_PRESET_LABELS } from '../../../../shared/i18n/enum-labels';
+import { activeLocale } from '../../../../core/i18n/active-lang';
 
 /** Filtre çubuğunda gösterilecek bir açılır liste. */
 export interface AnalyticsFilterOption {
@@ -45,7 +47,8 @@ export interface AnalyticsFilterValue {
 @Component({
   selector: 'app-analytics-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  providers: [provideTranslocoScope('analytics')],
+  imports: [TranslocoPipe, AppButtonComponent, AppIconComponent],
   templateUrl: './analytics-filter-bar.component.html',
   styleUrl: './analytics-filter-bar.component.scss',
 })
@@ -77,7 +80,7 @@ export class AnalyticsFilterBarComponent {
   /** Geçerli aralığın okunabilir hâli — "Hangi dönemi görüyorum?" sorusu. */
   readonly rangeLabel = computed(() => {
     if (this.hasIssues()) return '—';
-    return formatRange(resolveRange(this.value().range, Date.now()));
+    return formatRange(resolveRange(this.value().range, Date.now()), activeLocale());
   });
 
   readonly isCustom = computed(() => this.value().range.preset === 'custom');

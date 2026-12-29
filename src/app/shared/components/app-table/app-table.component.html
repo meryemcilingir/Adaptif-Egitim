@@ -40,7 +40,7 @@
       >
         @for (column of columns(); track column.key) {
           <div class="table__card-row">
-            <span class="table__card-label text-xs text-muted">{{ column.header }}</span>
+            <span class="table__card-label text-xs text-muted">{{ column.header | appLabel }}</span>
             <span class="table__card-value">
               @if (column.cell) {
                 <ng-container
@@ -71,11 +71,11 @@
             >
               @if (column.sortable) {
                 <button type="button" class="table__sort" (click)="sortChange.emit(column.key)">
-                  <span>{{ column.header }}</span>
+                  <span>{{ column.header | appLabel }}</span>
                   <app-icon [name]="sortIcon(column)" [size]="13" />
                 </button>
               } @else {
-                {{ column.header }}
+                {{ column.header | appLabel }}
               }
             </th>
           }

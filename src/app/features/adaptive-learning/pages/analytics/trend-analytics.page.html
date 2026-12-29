@@ -1,9 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Trend analizleri</h1>
+      <h1 class="text-h1">{{ 'analytics.trends.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Çalışma, başarı, tamamlama, öneri ve ustalık eğilimlerinin zaman içindeki seyri.
+        {{ 'analytics.trends.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -18,50 +18,58 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Trendler hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'analytics.trends.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Trendler yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.trends.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="chart-line"
-        title="Seçili dönemde veri yok"
-        description="Bu tarih aralığında çizilecek eğilim bulunmuyor."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.common.noDataTitle' | transloco"
+        [description]="'analytics.trends.noDataDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
       <div class="charts">
         <app-chart-card
-          title="Çalışma süresi"
-          description="Günlük toplam dakika"
+          [title]="'analytics.trends.studyTime' | transloco"
+          [description]="'analytics.trends.studyTimeDescription' | transloco"
           type="area"
           [series]="studySeries()"
           [categories]="categories()"
         />
 
         <app-chart-card
-          title="Sınav puanı"
-          description="Günlük ortalama yüzde"
+          [title]="'analytics.trends.examScore' | transloco"
+          [description]="'analytics.trends.examScoreDescription' | transloco"
           type="line"
           [series]="scoreSeries()"
           [categories]="categories()"
         />
 
         <app-chart-card
-          title="İçerik tamamlama"
-          description="Günlük tamamlanan içerik sayısı"
+          [title]="'analytics.trends.completion' | transloco"
+          [description]="'analytics.trends.completionDescription' | transloco"
           type="bar"
           [series]="completionSeries()"
           [categories]="categories()"
         />
 
         <app-chart-card
-          title="Öneri üretimi"
-          description="Günlük üretilen öneri sayısı"
+          [title]="'analytics.recommendations.production' | transloco"
+          [description]="'analytics.recommendations.productionDescription' | transloco"
           type="bar"
           [series]="recommendationSeries()"
           [categories]="categories()"
@@ -69,8 +77,8 @@
       </div>
 
       <app-chart-card
-        title="Ustalık eğilimi"
-        description="O güne kadar hesaplanmış skorların ortalaması — ustalık anlık hesaplandığı için geriye dönük saklanmaz"
+        [title]="'analytics.overview.masteryTrend' | transloco"
+        [description]="'analytics.trends.masteryDescription' | transloco"
         type="line"
         [series]="masterySeries()"
         [categories]="categories()"

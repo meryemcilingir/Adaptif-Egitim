@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -24,13 +25,13 @@ import { AppTextareaComponent } from '../../../../shared/components/app-textarea
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
 import {
   COURSE_CATEGORIES,
-  COURSE_CATEGORY_LABELS,
   COURSE_LEVELS,
-  COURSE_LEVEL_LABELS,
   COURSE_LIMITS,
   Course,
   CourseCreateRequest,
 } from '../../models/course.model';
+import { COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Ders oluşturma/düzenleme formu.
@@ -39,7 +40,9 @@ import {
 @Component({
   selector: 'app-course-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('courses')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppFormFieldComponent,
@@ -114,7 +117,9 @@ export class CourseFormComponent implements OnInit {
   readonly submitted = this.submittedState.asReadonly();
 
   readonly isEditMode = computed(() => this.course() !== null);
-  readonly title = computed(() => (this.isEditMode() ? 'Dersi düzenle' : 'Yeni ders'));
+  readonly title = computed(() =>
+    this.isEditMode() ? t('courses.form.editTitle') : t('courses.form.newTitle'),
+  );
 
   ngOnInit(): void {
     const course = this.course();

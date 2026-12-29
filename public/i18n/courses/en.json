@@ -1,0 +1,62 @@
+{
+  "detail": {
+    "loadFailed": "Could not load the course",
+    "summary": "Course summary",
+    "stats": {
+      "outcomes": "Learning outcomes",
+      "contents": "Content",
+      "students": "Students",
+      "duration": "Estimated duration"
+    },
+    "manageContents": "Manage content",
+    "hours": "{{estimatedDurationHours}} h",
+    "info": "Course information",
+    "noDescription": "No description has been entered for this course.",
+    "details": "Details",
+    "outcomesSection": "Learning outcomes in this course",
+    "outcomesTitle": "Learning outcomes",
+    "viewOnMap": "View on map",
+    "manageAll": "Manage all",
+    "outcomesEmptyTitle": "No learning outcomes in this course",
+    "outcomesEmptyDescription": "Learning outcomes appear here once they are added to the course.",
+    "addOutcome": "Add learning outcome",
+    "prerequisiteCount": "{prerequisiteIdsCount, plural, =0 {No prerequisites} one {# prerequisite} other {# prerequisites}}",
+    "outcomesCount": "{count, plural, =0 {No learning outcomes linked to this course} one {# learning outcome linked to this course} other {# learning outcomes linked to this course}}"
+  },
+  "list": {
+    "title": "Courses",
+    "subtitle": "Manage the course catalog and track instructors, categories, levels and publishing status.",
+    "searchPlaceholder": "Search course code, name or instructor…",
+    "emptyTitle": "No courses found",
+    "emptyDescription": "There are no courses to show in this scope.",
+    "rowActions": "Course actions",
+    "columns": {
+      "course": "Course",
+      "duration": "Duration"
+    }
+  },
+  "confirmDelete": {
+    "title": "Delete course",
+    "message": "“{{name}}” will be permanently deleted. This cannot be undone."
+  },
+  "form": {
+    "description": "Course details. New courses are created as drafts.",
+    "code": "Course code",
+    "codeHint": "Must be unique.",
+    "codePlaceholder": "e.g. CS203",
+    "program": "Program",
+    "programPlaceholder": "Select a program",
+    "name": "Course name",
+    "namePlaceholder": "e.g. Data Structures and Algorithms",
+    "descriptionHint": "Briefly describe the scope of the course.",
+    "descriptionPlaceholder": "The aim and content of the course…",
+    "instructorPlaceholder": "Select an instructor",
+    "term": "Term",
+    "termPlaceholder": "Select a term",
+    "create": "Create course",
+    "editTitle": "Edit course",
+    "newTitle": "New course",
+    "durationHint": "{{min}}–{{max}} hours"
+  },
+  "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+}

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -25,20 +26,20 @@ import { AppTagInputComponent } from '../../../../shared/components/app-tag-inpu
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { httpUrl, tagList } from '../../../../shared/validators/domain.validators';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES } from '../../models/common.model';
 import {
   CONTENT_LIMITS,
   CONTENT_TYPES,
-  CONTENT_TYPE_LABELS,
   ContentCreateRequest,
   ContentItem,
 } from '../../models/content-item.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  CONTENT_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * İçerik oluşturma/düzenleme formu.
@@ -50,7 +51,9 @@ import { LearningOutcome } from '../../models/learning-outcome.model';
 @Component({
   selector: 'app-content-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('contents')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppFormFieldComponent,
@@ -131,7 +134,9 @@ export class ContentFormComponent implements OnInit {
 
   readonly submitted = this.submittedState.asReadonly();
   readonly isEditMode = computed(() => this.content() !== null);
-  readonly dialogTitle = computed(() => (this.isEditMode() ? 'İçeriği düzenle' : 'Yeni içerik'));
+  readonly dialogTitle = computed(() =>
+    this.isEditMode() ? t('contents.form.editTitle') : t('contents.form.newTitle'),
+  );
 
   /** Seçili dersin kazanımları — başka dersin kazanımı seçilemez. */
   readonly outcomeOptions = computed<readonly SelectOption[]>(() =>

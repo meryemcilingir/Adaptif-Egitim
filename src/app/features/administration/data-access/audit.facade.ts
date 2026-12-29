@@ -3,10 +3,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiError } from '../../../core/api/api-error';
 import { FilterValue } from '../../../core/api/page-request';
 import { EntityStore } from '../../../core/state/entity-store';
-import { AUDIT_ACTION_LABELS, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
+import { AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
 import { AuditRow } from '../models/admin.model';
 import { AdminRepository } from './admin.repository';
 import { LoadState } from './user-admin.facade';
+import { AUDIT_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
 
 /** Zaman çizelgesindeki bir gün. */
 export interface TimelineDay {

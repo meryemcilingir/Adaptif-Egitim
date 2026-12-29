@@ -4,21 +4,20 @@
       inputId="prerequisite-editor"
       [options]="options()"
       [maxSelected]="maxPrerequisites()"
-      placeholder="Önkoşul seçin"
-      searchPlaceholder="Kazanım kodu veya adı ara…"
-      emptyMessage="Seçilebilecek başka kazanım yok."
+      [placeholder]="'outcomes.form.prerequisitePlaceholder' | transloco"
+      [searchPlaceholder]="'outcomes.form.prerequisiteSearch' | transloco"
+      [emptyMessage]="'outcomes.form.prerequisiteEmpty' | transloco"
       [ngModel]="draft()"
       (ngModelChange)="onDraftChange($event)"
     />
 
     <p class="text-xs text-subtle">
-      Döngü oluşturacak kazanımlar listede devre dışıdır. En fazla
-      {{ maxPrerequisites() }} önkoşul seçilebilir.
+      {{ 'outcomes.editor.hint' | transloco: { maxPrerequisites: maxPrerequisites() } }}
     </p>
 
     <div class="editor__actions">
       <app-button variant="ghost" size="sm" [disabled]="saving()" (pressed)="cancelEditing()">
-        Vazgeç
+        {{ 'common.cancel' | transloco }}
       </app-button>
       <app-button
         variant="primary"
@@ -27,7 +26,7 @@
         [disabled]="!hasChanges()"
         (pressed)="commit()"
       >
-        Kaydet
+        {{ 'common.save' | transloco }}
       </app-button>
     </div>
   </div>
@@ -35,9 +34,9 @@
   @if (prerequisites().length === 0) {
     <app-empty-state
       icon="workflow"
-      title="Önkoşul tanımlı değil"
-      description="Bu kazanım doğrudan çalışılabilir."
-      [actionLabel]="editable() ? 'Önkoşul ekle' : null"
+      [title]="'outcomes.editor.emptyTitle' | transloco"
+      [description]="'outcomes.editor.emptyDescription' | transloco"
+      [actionLabel]="editable() ? ('outcomes.editor.add' | transloco) : null"
       actionIcon="plus"
       (action)="startEditing()"
     />
@@ -63,7 +62,7 @@
                 variant="ghost"
                 size="sm"
                 icon="x"
-                ariaLabel="Önkoşulu kaldır"
+                [ariaLabel]="'outcomes.editor.remove' | transloco"
                 [disabled]="saving()"
                 (pressed)="removeOne(outcome)"
               />
@@ -76,7 +75,7 @@
     @if (editable()) {
       <div class="editor__actions">
         <app-button variant="secondary" size="sm" icon="plus" (pressed)="startEditing()">
-          Önkoşulları düzenle
+          {{ 'outcomes.editor.edit' | transloco }}
         </app-button>
       </div>
     }
@@ -85,7 +84,7 @@
 
 @if (dependents().length > 0) {
   <div class="dependents">
-    <p class="text-overline text-muted">Bu kazanımı önkoşul gösterenler</p>
+    <p class="text-overline text-muted">{{ 'outcomes.editor.dependents' | transloco }}</p>
     <ul class="dependents__list">
       @for (outcome of dependents(); track outcome.id) {
         <li>

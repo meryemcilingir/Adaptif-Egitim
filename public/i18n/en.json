@@ -21,7 +21,40 @@
     "none": "—",
     "actions": "Actions",
     "select": "Select",
-    "search": "Search…"
+    "search": "Search…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "description": "Description",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "publishedAt": "Published on",
+    "saveChanges": "Save changes",
+    "code": "Code",
+    "status": "Status",
+    "openDetails": "Open details",
+    "reason": "Reason",
+    "instructor": "Instructor",
+    "category": "Category",
+    "level": "Level",
+    "minutes": "{{n}} min",
+    "durationMinutesHint": "{{min}}–{{max}} minutes",
+    "tagsHint": "Each tag up to {{max}} characters, at most {{count}} tags.",
+    "difficulty": "Difficulty",
+    "tag": "Tag",
+    "categoryLevel": "Category / Level",
+    "levelDifficulty": "Level / Difficulty",
+    "tags": "Tags",
+    "seconds": "{{n}} s",
+    "unit": {
+      "minutes": "min",
+      "seconds": "s",
+      "hours": "h",
+      "characters": "characters",
+      "months": "months",
+      "rows": "rows"
+    },
+    "minChars": "At least {{min}} characters.",
+    "minChars3": "At least 3 characters."
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -199,7 +232,7 @@
     "switchRole": "Switch role",
     "themeLight": "Switch to light theme",
     "themeDark": "Switch to dark theme",
-    "unreadNotifications": "{{count}} unread notifications",
+    "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}",
     "notifications": "Notifications",
     "markAllRead": "Mark all as read",
     "userMenu": "User menu"
@@ -218,7 +251,7 @@
     "tooShort": "Type at least two characters to search.",
     "searching": "Searching…",
     "noResults": "No results for “{{term}}”.",
-    "more": "and {{count}} more",
+    "more": "and {count, plural, one {# more result} other {# more results}}",
     "categories": {
       "user": "Users",
       "program": "Programs",
@@ -231,7 +264,12 @@
   "notifications": {
     "emptyTitle": "No notifications",
     "emptyDescription": "You'll see new updates here.",
-    "unread": "Unread"
+    "unread": "Unread",
+    "toast": {
+      "loadFailed": "Could not load notifications",
+      "allRead": "All notifications marked as read",
+      "updateFailed": "Could not update notifications"
+    }
   },
   "status": {
     "DRAFT": "Draft",
@@ -319,7 +357,7 @@
     "sampleOnly": "{{format}} is a preview in this version.",
     "useCsv": "You can download the same data as CSV.",
     "done": "Report downloaded.",
-    "doneMessage": "{{count}} rows exported."
+    "doneMessage": "{count, plural, one {# row} other {# rows}} exported."
   },
   "multiSelect": {
     "remove": "Remove {{label}}",
@@ -373,7 +411,7 @@
     "reasonHint": "This action is written to the audit log. Enter at least {{min}} characters."
   },
   "filters": {
-    "activeCount": "{{count}} filters",
+    "activeCount": "{count, plural, one {# filter} other {# filters}}",
     "clear": "Clear"
   },
   "time": {
@@ -455,5 +493,835 @@
     "message": "If you leave this page, your changes will be lost. Continue?",
     "leave": "Leave",
     "stay": "Stay on page"
+  },
+  "enums": {
+    "outcomeStatus": {
+      "strong": "Strong",
+      "average": "Average",
+      "needs_improvement": "Needs improvement"
+    },
+    "compareKind": {
+      "student": "Student",
+      "cohort": "Cohort",
+      "course": "Course",
+      "exam": "Exam"
+    },
+    "reportWidget": {
+      "kpi": "KPI card",
+      "chart": "Chart",
+      "table": "Table",
+      "heatmap": "Heatmap",
+      "trend": "Trend"
+    },
+    "reportFrequency": {
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "attemptState": {
+      "SUBMITTED": "Submitted",
+      "AUTO_GRADED": "Auto-graded",
+      "PENDING_MANUAL": "Awaiting grading",
+      "GRADED": "Graded",
+      "RELEASED": "Results released",
+      "UNDER_REVIEW": "Appeal under review"
+    },
+    "regradeState": {
+      "REQUESTED": "Requested",
+      "IN_REVIEW": "In review",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Rejected"
+    },
+    "cognitiveLevel": {
+      "remember": "Remember",
+      "understand": "Understand",
+      "apply": "Apply",
+      "analyze": "Analyze",
+      "evaluate": "Evaluate"
+    },
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "publishState": {
+      "DRAFT": "Draft",
+      "REVIEW": "In review",
+      "PUBLISHED": "Published",
+      "ARCHIVED": "Archived"
+    },
+    "contentType": {
+      "video": "Video",
+      "pdf": "PDF",
+      "presentation": "Presentation",
+      "quiz": "Quiz",
+      "assignment": "Assignment",
+      "external_link": "External link"
+    },
+    "contentProgress": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "locked": "Locked",
+      "recommended": "Recommended"
+    },
+    "contentBulkAction": {
+      "publish": "Publish",
+      "archive": "Archive",
+      "draft": "Move to draft",
+      "delete": "Delete"
+    },
+    "courseCategory": {
+      "core": "Required",
+      "elective": "Elective",
+      "laboratory": "Laboratory",
+      "seminar": "Seminar",
+      "project": "Project"
+    },
+    "courseLevel": {
+      "introductory": "Introductory",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "sessionState": {
+      "NOT_STARTED": "Not started",
+      "IN_PROGRESS": "In progress",
+      "PAUSED": "Waiting for connection",
+      "SUBMITTED": "Submitted",
+      "EXPIRED": "Time expired",
+      "TERMINATED": "Terminated"
+    },
+    "timeline": {
+      "started": "Exam started",
+      "answered": "Question answered",
+      "updated": "Answer updated",
+      "flagged": "Question flagged",
+      "unflagged": "Flag removed",
+      "autosave": "Autosaved",
+      "offline": "Connection lost",
+      "reconnected": "Reconnected",
+      "warning": "Warning shown",
+      "submitted": "Exam submitted",
+      "expired": "Time expired"
+    },
+    "examRuntime": {
+      "not_ready": "Not published",
+      "scheduled": "Scheduled",
+      "active": "In progress",
+      "closed": "Closed"
+    },
+    "examWizardStep": {
+      "information": "Exam details",
+      "blueprint": "Blueprint",
+      "constraints": "Constraints",
+      "questions": "Question selection",
+      "validation": "Validation",
+      "preview": "Preview",
+      "publish": "Publish"
+    },
+    "itemFlag": {
+      "too_easy": "Too easy",
+      "too_hard": "Too hard",
+      "low_discrimination": "Low discrimination",
+      "weak_distractor": "Ineffective distractor"
+    },
+    "masteryBand": {
+      "critical": "Critical",
+      "weak": "Weak",
+      "developing": "Developing",
+      "proficient": "Proficient",
+      "mastered": "Mastered"
+    },
+    "notification": {
+      "exam_scheduled": {
+        "label": "Exam scheduled"
+      },
+      "exam_reminder": {
+        "label": "Exam reminder"
+      },
+      "grading_pending": {
+        "label": "Awaiting grading"
+      },
+      "result_released": {
+        "label": "Results released"
+      },
+      "recommendation_ready": {
+        "label": "New recommendation"
+      },
+      "item_flagged": {
+        "label": "Item review"
+      },
+      "outcome_published": {
+        "label": "Learning outcome published"
+      },
+      "session_terminated": {
+        "label": "Session terminated"
+      }
+    },
+    "questionReviewStatus": {
+      "NONE": "—",
+      "UNDER_REVIEW": "In review",
+      "REVISION_REQUESTED": "Revision requested",
+      "APPROVED": "Approved"
+    },
+    "attachmentKind": {
+      "image": "Image",
+      "link": "Link"
+    },
+    "questionBulkAction": {
+      "publish": "Publish",
+      "archive": "Archive",
+      "restore": "Move to draft",
+      "delete": "Delete"
+    },
+    "recommendationRule": {
+      "low_mastery_watch": "Foundation gap",
+      "mid_mastery_practice": "Reinforcement",
+      "high_mastery_advance": "Next step",
+      "next_in_sequence": "Next in sequence",
+      "prerequisite_gap": "Prerequisite gap",
+      "spaced_repetition": "Spaced repetition",
+      "failed_assessment": "Failed assessment",
+      "exam_upcoming": "Upcoming exam",
+      "incomplete_content": "Unfinished content"
+    },
+    "userState": {
+      "ACTIVE": "Active",
+      "INVITED": "Invited",
+      "SUSPENDED": "Suspended",
+      "ARCHIVED": "Archived"
+    },
+    "semester": {
+      "FALL": "Fall",
+      "SPRING": "Spring",
+      "SUMMER": "Summer"
+    },
+    "termStatus": {
+      "UPCOMING": "Upcoming",
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "rangePreset": {
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "custom": "Custom range"
+    },
+    "timerThreshold": {
+      "600000": "10 minutes left in the exam.",
+      "300000": "5 minutes left in the exam.",
+      "60000": "1 minute left. The exam is submitted automatically when time runs out."
+    },
+    "notificationAudience": {
+      "all": "All users",
+      "role": "By role",
+      "program": "By program",
+      "course": "By course",
+      "cohort": "By cohort",
+      "user": "Single user"
+    },
+    "navigator": {
+      "not_visited": "Not visited",
+      "visited": "Visited, unanswered",
+      "answered": "Answered",
+      "flagged": "Flagged",
+      "current": "Current question"
+    },
+    "language": {
+      "tr": "Turkish",
+      "en": "English"
+    },
+    "healthState": {
+      "healthy": "Healthy",
+      "degraded": "Slow",
+      "down": "Down"
+    },
+    "campaignKind": {
+      "system": "System notification",
+      "course": "Course notification",
+      "exam": "Exam notification",
+      "announcement": "Announcement",
+      "warning": "Warning",
+      "success": "Information"
+    },
+    "campaignState": {
+      "DRAFT": "Draft",
+      "SCHEDULED": "Scheduled",
+      "SENT": "Sent"
+    },
+    "questionType": {
+      "single_choice": {
+        "label": "Single choice",
+        "description": "A classic multiple-choice question with one correct answer.",
+        "shortLabel": "SC"
+      },
+      "multiple_choice": {
+        "label": "Multiple response",
+        "description": "A question where more than one correct answer is selected.",
+        "shortLabel": "MR"
+      },
+      "true_false": {
+        "label": "True / False",
+        "description": "A two-option true-or-false judgement.",
+        "shortLabel": "T/F"
+      },
+      "numeric": {
+        "label": "Numeric",
+        "description": "A numeric answer graded within a tolerance range.",
+        "shortLabel": "NUM"
+      },
+      "short_answer": {
+        "label": "Short answer",
+        "description": "A one-sentence free answer, graded manually.",
+        "shortLabel": "SA"
+      },
+      "open_ended": {
+        "label": "Open-ended",
+        "description": "A long-answer question scored with a rubric.",
+        "shortLabel": "OE"
+      },
+      "matching": {
+        "label": "Matching",
+        "description": "Match the items in the left and right columns.",
+        "shortLabel": "MAT"
+      },
+      "ordering": {
+        "label": "Ordering",
+        "description": "Put the items in the correct order.",
+        "shortLabel": "ORD"
+      }
+    },
+    "auditAction": {
+      "program": {
+        "created": "Program created",
+        "updated": "Program updated",
+        "deleted": "Program deleted",
+        "published": "Program published",
+        "archived": "Program archived",
+        "restored": "Program restored from archive"
+      },
+      "course": {
+        "created": "Course created",
+        "updated": "Course updated",
+        "deleted": "Course deleted",
+        "published": "Course published",
+        "archived": "Course archived",
+        "restored": "Course restored from archive"
+      },
+      "outcome": {
+        "created": "Learning outcome created",
+        "deleted": "Learning outcome deleted",
+        "published": "Learning outcome published",
+        "archived": "Learning outcome archived",
+        "restored": "Learning outcome restored from archive",
+        "prerequisites": {
+          "updated": "Prerequisites updated"
+        },
+        "updated": "Learning outcome updated",
+        "graph": {
+          "updated": "Learning outcome map updated"
+        }
+      },
+      "content": {
+        "created": "Content created",
+        "updated": "Content updated",
+        "deleted": "Content deleted",
+        "published": "Content published",
+        "archived": "Content archived",
+        "restored": "Content restored from archive"
+      },
+      "question": {
+        "created": "Question created",
+        "updated": "Question updated",
+        "deleted": "Question deleted",
+        "restored": "Question restored",
+        "archived": "Question archived",
+        "duplicated": "Question duplicated",
+        "published": "Question published",
+        "versioned": "New question version created",
+        "submitted_review": "Question submitted for review",
+        "resubmitted": "Question resubmitted for review",
+        "approved": "Question approved",
+        "revision_requested": "Revision requested for question",
+        "rejected": "Question rejected"
+      },
+      "blueprint": {
+        "created": "Exam blueprint created",
+        "updated": "Exam blueprint updated",
+        "deleted": "Exam blueprint deleted",
+        "published": "Exam blueprint published",
+        "archived": "Exam blueprint archived",
+        "restored": "Exam blueprint restored from archive"
+      },
+      "exam": {
+        "created": "Exam created",
+        "updated": "Exam updated",
+        "deleted": "Exam deleted",
+        "duplicated": "Exam duplicated",
+        "review_requested": "Exam submitted for review",
+        "published": "Exam published",
+        "archived": "Exam archived",
+        "restored": "Exam moved back to draft",
+        "closed": "Exam closed"
+      },
+      "session": {
+        "started": "Exam session started",
+        "terminated": "Exam session terminated",
+        "submitted": "Exam submitted"
+      },
+      "attempt": {
+        "graded": "Response graded",
+        "score": {
+          "overridden": "Score overridden"
+        },
+        "released": "Results released"
+      },
+      "permission": {
+        "denied": "Unauthorized access attempt"
+      },
+      "auth": {
+        "login": "Signed in",
+        "login_failed": "Failed sign-in attempt",
+        "logout": "Signed out"
+      },
+      "user": {
+        "created": "User created",
+        "updated": "User updated",
+        "disabled": "User suspended",
+        "enabled": "User reactivated",
+        "archived": "User archived",
+        "restored": "User restored from archive",
+        "deleted": "User deleted",
+        "password_reset": "Password reset",
+        "unlocked": "Account unlocked",
+        "roles_changed": "User roles changed"
+      },
+      "role": {
+        "created": "Role created",
+        "updated": "Role updated",
+        "duplicated": "Role duplicated",
+        "archived": "Role archived",
+        "restored": "Role restored from archive"
+      },
+      "term": {
+        "created": "Term created",
+        "updated": "Term updated",
+        "archived": "Term archived"
+      },
+      "settings": {
+        "updated": "System settings updated"
+      },
+      "notification": {
+        "created": "Notification draft created",
+        "updated": "Notification updated",
+        "sent": "Notification sent",
+        "deleted": "Notification deleted"
+      }
+    },
+    "auditModule": {
+      "program": "Programs",
+      "course": "Courses",
+      "outcome": "Learning outcomes",
+      "content": "Content",
+      "question": "Question bank",
+      "blueprint": "Exam blueprints",
+      "exam": "Exams",
+      "session": "Exam sessions",
+      "attempt": "Grading",
+      "permission": "Authorization",
+      "auth": "Authentication",
+      "user": "Users",
+      "role": "Roles",
+      "term": "Academic terms",
+      "settings": "System settings",
+      "notification": "Notifications"
+    },
+    "examWizardStepHint": {
+      "information": "Title, course, duration, date range and instructions.",
+      "blueprint": "Select the exam blueprint; questions are selected according to it.",
+      "constraints": "Scoring and session rules.",
+      "questions": "Run automatic selection or edit the questions by hand.",
+      "validation": "Resolve the rule violations.",
+      "preview": "Check what the student will see.",
+      "publish": "Publish the exam."
+    },
+    "waitingPhase": {
+      "too_early": "The exam has not started yet. This page updates automatically at the start time.",
+      "ready": "The exam has started. You can begin whenever you are ready.",
+      "in_progress": "You have a session in progress. You can continue where you left off.",
+      "closed": "The exam period is over; this exam can no longer be entered.",
+      "used": "You have used all your attempts for this exam."
+    }
+  },
+  "publish": {
+    "DRAFT_REVIEW": {
+      "label": "Submit for review",
+      "description": "The record is sent for review before publishing."
+    },
+    "REVIEW_DRAFT": {
+      "label": "Move back to draft",
+      "description": "The record leaves review and can be edited again."
+    },
+    "REVIEW_PUBLISHED": {
+      "label": "Publish",
+      "description": "The record is published and becomes available to the relevant roles."
+    },
+    "PUBLISHED_ARCHIVED": {
+      "label": "Archive",
+      "description": "The record is unpublished; historical data is kept."
+    },
+    "ARCHIVED_DRAFT": {
+      "label": "Restore from archive",
+      "description": "The record returns to draft and can be edited again."
+    },
+    "confirm": "{{description}} Do you want to continue?",
+    "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+  },
+  "outcomes": {
+    "form": {
+      "cycleReason": "Would create a cycle: {{path}}"
+    },
+    "toast": {
+      "prerequisitesLoadFailed": "Could not load prerequisites",
+      "prerequisitesUpdated": "Prerequisites updated",
+      "prerequisitesUpdatedMessage": "“{{title}}” now has {count, plural, =0 {no prerequisites} one {# prerequisite} other {# prerequisites}}.",
+      "prerequisitesSaveFailed": "Could not save prerequisites"
+    }
+  },
+  "contents": {
+    "toast": {
+      "bulkDone": "{{label}} complete",
+      "bulkDoneMessage": "{succeededCount, plural, one {# item updated.} other {# items updated.}}",
+      "bulkPartial": "{{label}}: {failedCount, plural, one {# item skipped} other {# items skipped}}",
+      "bulkFailed": "The bulk action could not be completed",
+      "completed": "Content completed",
+      "progressSaved": "Your progress has been saved.",
+      "progressFailed": "Could not save progress"
+    }
+  },
+  "questions": {
+    "badges": {
+      "bloom": "Bloom: {{levelLabel}}",
+      "outcome": "Outcome: {{code}}"
+    },
+    "preview": {
+      "points": "{points, plural, one {# point} other {# points}}",
+      "numericAnswer": "Numeric answer",
+      "shortAnswer": "Short answer",
+      "openAnswerArea": "Open-ended answer area",
+      "openAnswerHint": "The student's answer is graded with a rubric.",
+      "explanation": "Explanation",
+      "title": "Question preview",
+      "description": "Close to what the student will see",
+      "studentView": "Student view",
+      "showAnswers": "Show answers"
+    },
+    "versions": {
+      "compareTitle": "Compare versions",
+      "noDiffTitle": "No differences found",
+      "noDiffDescription": "The compared fields are the same in the two selected versions.",
+      "emptyTitle": "No versions yet",
+      "emptyDescription": "A snapshot appears in this list when the question is first published.",
+      "selected": "{{selectionCount}} / 2 versions selected",
+      "compare": "Compare",
+      "addToCompare": "Add v{{version}} to the comparison"
+    },
+    "toast": {
+      "versionCreated": "New version created",
+      "versionCreatedMessage": "“{{title}}” v{{versionNumber}} can now be edited as a draft.",
+      "versionFailed": "Could not create a version",
+      "compareFailed": "Could not compare versions",
+      "favoriteFailed": "Could not update favorites",
+      "duplicated": "Question duplicated",
+      "duplicatedMessage": "“{{code}}” was created as a draft.",
+      "duplicateFailed": "Could not duplicate the question",
+      "deleted": "Question deleted",
+      "deletedMessage": "“{{code}}” was removed from the list.",
+      "deleteFailed": "Could not delete the question",
+      "bulkDone": "{{label}} complete",
+      "bulkDoneMessage": "{succeededCount, plural, one {# question updated.} other {# questions updated.}}",
+      "bulkPartial": "{{label}}: {failedCount, plural, one {# question skipped} other {# questions skipped}}",
+      "bulkFailed": "The bulk action could not be completed",
+      "submitted": "Submitted for review",
+      "submittedMessage": "“{{title}}” was sent to the assessment specialist for review.",
+      "submitFailed": "Could not submit the question for review",
+      "resubmitted": "Resubmitted for review",
+      "resubmittedMessage": "“{{title}}” was sent for review again with the corrections.",
+      "resubmitFailed": "Could not resubmit the question",
+      "approved": "Question approved",
+      "approvedMessage": "“{{title}}” is ready to publish.",
+      "approveFailed": "Could not approve the question",
+      "revisionRequested": "Revision requested",
+      "revisionRequestedMessage": "The instructor was asked to revise “{{title}}”.",
+      "revisionFailed": "Could not request a revision",
+      "rejected": "Question rejected",
+      "rejectedMessage": "“{{title}}” was rejected; the instructor can revise and resubmit it.",
+      "rejectFailed": "Could not reject the question",
+      "commentFailed": "Could not add the comment",
+      "exported": "Exported",
+      "exportFailed": "Export failed",
+      "exportedMessage": "{count, plural, one {# question} other {# questions}} downloaded."
+    },
+    "rules": {
+      "minOptions": "This question type needs at least {{min}} options.",
+      "maxOptions": "This question type allows at most {{max}} options.",
+      "duplicateOptions": "Options must be different; two options have the same text.",
+      "noCorrectOption": "Mark at least one option as correct.",
+      "singleCorrectOnly": "Only one option can be correct for this question type.",
+      "allCorrect": "Not every option can be correct; there must be at least one distractor.",
+      "numericExpected": "The expected answer must be a number.",
+      "sampleAnswerRequired": "Short-answer questions need a sample answer.",
+      "minPairs": "A matching question needs at least {{min}} pairs.",
+      "maxPairs": "You can define at most {{max}} pairs.",
+      "duplicateLeft": "Items in the left column must be different.",
+      "duplicateRight": "Items in the right column must be different.",
+      "minSequence": "An ordering question needs at least {{min}} items.",
+      "maxSequence": "You can define at most {{max}} items.",
+      "duplicateSequence": "Items to be ordered must be different.",
+      "sequenceOrder": "Order numbers must start at 1, increase by one and not repeat."
+    },
+    "compare": {
+      "title": "Title",
+      "stem": "Question stem",
+      "explanation": "Explanation",
+      "type": "Question type",
+      "difficulty": "Difficulty",
+      "level": "Bloom level",
+      "points": "Points",
+      "estimatedSolveTimeSeconds": "Estimated solve time",
+      "options": "Options",
+      "matchPairs": "Pairs",
+      "sequenceItems": "Ordering",
+      "expectedAnswer": "Expected answer",
+      "tags": "Tags",
+      "outcomeIds": "Number of learning outcomes",
+      "attachments": "Number of attachments",
+      "state": "Status"
+    },
+    "export": {
+      "fileName": "question-bank"
+    }
+  },
+  "blueprints": {
+    "editor": {
+      "summary": "Blueprint summary",
+      "totalQuestions": "Total questions",
+      "totalPoints": "Total points",
+      "duration": "Duration",
+      "coverage": "Learning outcome coverage",
+      "difficultyMix": "Difficulty distribution",
+      "questionCount": "{count, plural, one {# question} other {# questions}}",
+      "perOutcome": "Difficulty distribution per learning outcome",
+      "outcome": "Learning outcome",
+      "total": "Total",
+      "emptyOutcomes": "{emptyOutcomeIdsCount, plural, one {# learning outcome has} other {# learning outcomes have}} no questions requested. They will not be measured in this exam.",
+      "cellLabel": "Number of {{level}} questions for {{code}}"
+    }
+  },
+  "exams": {
+    "panel": {
+      "label": "Constraint panel",
+      "title": "Constraints",
+      "ready": "Ready to publish",
+      "notReady": "Not ready to publish",
+      "estimated": "estimated {{estimatedMinutes}} min",
+      "duplicates": "Duplicate questions",
+      "results": "Validation results",
+      "validation": "Validation",
+      "allGood": "All rules are satisfied.",
+      "difficultyCount": "Number of {{level}} questions"
+    },
+    "preview": {
+      "untitled": "No exam title entered",
+      "sampleTimer": "Sample timer; the real one runs in the exam session",
+      "questionCount": "{questionsCount, plural, one {# question} other {# questions}}",
+      "instructions": "Exam instructions",
+      "empty": "The exam has no questions yet. Select questions first to preview it.",
+      "navigation": "Question navigation",
+      "questions": "Questions",
+      "position": "Question {{index}} of {{questionsCount}}",
+      "answerPlaceholder": "The answer area becomes active in the exam session.",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "picker": {
+      "inExam": "Questions in the exam",
+      "summary": "{selectedCount, plural, one {# question} other {# questions}} · {totalPoints, plural, one {# point} other {# points}}",
+      "emptyTitle": "No questions yet",
+      "emptyDescription": "Run automatic selection or add questions from the bank on the right.",
+      "itemMeta": "{{code}} · {{difficultyLabel}} · {points, plural, one {# point} other {# points}}",
+      "notPublished": "This question is not published",
+      "staleVersion": "Linked to an older version (v{{versionNumber}})",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove from exam",
+      "candidates": "{candidatesCount, plural, one {# candidate} other {# candidates}}",
+      "searchPlaceholder": "Search question code or title…",
+      "searchLabel": "Search the question bank",
+      "noCandidatesTitle": "No candidate questions",
+      "noCandidatesDescription": "No published questions that are not already added match your search.",
+      "candidateMeta": "{{code}} · {{typeLabel}} · {{difficultyLabel}} · {points, plural, one {# point} other {# points}}",
+      "add": "Add to exam"
+    },
+    "wizard": {
+      "stepsLabel": "Exam creation steps",
+      "completePrevious": "Complete the previous steps"
+    },
+    "toast": {
+      "selected": "Questions selected",
+      "selectedMessage": "{response, plural, one {# question added} other {# questions added}}; the blueprint is satisfied.",
+      "partial": "Questions partly selected",
+      "partialMessage": "The bank does not have enough published questions for {shortfallsCount, plural, one {# cell} other {# cells}}.",
+      "autoSelectFailed": "Automatic selection failed",
+      "saveQuestionsFailed": "Could not save the question list",
+      "cloned": "Exam cloned",
+      "copied": "Exam copied",
+      "copiedMessage": "“{{title}}” was created as a draft.",
+      "copyFailed": "Could not copy the exam"
+    },
+    "defaultInstructions": "Do not switch tabs during the exam. Press “Submit” after answering all the questions.",
+    "rules": {
+      "emptyExam": "The exam has no questions. Run automatic selection or add questions by hand.",
+      "blueprintRequired": "The exam must be linked to an exam blueprint. Select a published blueprint.",
+      "blueprintNotPublished": "The linked exam blueprint is not published yet. An exam can only be published with a published blueprint.",
+      "totalPoints": "Total points are {{actual}}; the blueprint target is {{target}}. Adjust the question points or the target.",
+      "questionCount": "The exam has {actual, plural, one {# question} other {# questions}}; the blueprint asks for {{target}}.",
+      "difficultyCount": "{{difficulty}} questions: {{actual}}; target {{target}}.",
+      "outcomeCoverage": "The blueprint asks for questions on {count, plural, one {# learning outcome} other {# learning outcomes}} that have no questions in the exam.",
+      "duplicateQuestion": "{count, plural, one {# question was} other {# questions were}} added to the exam more than once.",
+      "unpublishedQuestion": "{count, plural, one {# question is} other {# questions are}} not published. Only published questions can be added to an exam.",
+      "staleVersion": "{count, plural, one {# question is} other {# questions are}} linked to an older version. Select the question again to use the current version.",
+      "durationRange": "The exam duration must be between {{min}} and {{max}} minutes.",
+      "durationTooShort": "The estimated solve time of the questions is {{estimated}} min; the exam duration is {{duration}} min.",
+      "titleRequired": "An exam title is required.",
+      "titleTaken": "Another exam in this course has the same title.",
+      "cohortRequired": "The exam must be assigned to at least one cohort.",
+      "scheduleInvalid": "The exam dates are invalid.",
+      "scheduleOrder": "The closing date must be after the opening date.",
+      "scheduleWindow": "The exam window is shorter than the exam duration. Students may not be able to finish."
+    }
+  },
+  "session": {
+    "toast": {
+      "conflict": "This question was updated in another tab.",
+      "conflictMessage": "The answer on screen was replaced with the most recently saved version.",
+      "offline": "Connection lost. Your answers are stored on your device.",
+      "online": "Connection restored. Pending answers are being sent."
+    },
+    "results": {
+      "passed": "Passed",
+      "failed": "Failed"
+    }
+  },
+  "grading": {
+    "toast": {
+      "graded": "Grading saved.",
+      "regraded": "Appeal recorded; the attempt is now under review.",
+      "resolved": "Conflict resolved.",
+      "released": "The result was released to the student."
+    },
+    "rules": {
+      "notNumber": "The score must be a number.",
+      "negative": "The score cannot be negative.",
+      "aboveMax": "The score cannot exceed the question's maximum ({{max}}).",
+      "released": "An attempt whose result has been released cannot be graded directly; open an appeal review first.",
+      "feedbackTooLong": "Feedback can be at most {{max}} characters.",
+      "reasonRequired": "A reason of at least 10 characters is required when changing an existing score.",
+      "reasonTooLong": "The reason can be at most {{max}} characters."
+    },
+    "waiting": {
+      "lessThanHour": "less than an hour",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "days": "{count, plural, one {# day} other {# days}}"
+    }
+  },
+  "analytics": {
+    "filters": {
+      "program": "Program",
+      "allPrograms": "All programs",
+      "course": "Course",
+      "allCourses": "All courses",
+      "cohort": "Cohort",
+      "allCohorts": "All cohorts",
+      "student": "Student",
+      "allStudents": "All students",
+      "exam": "Exam",
+      "allExams": "All exams"
+    },
+    "toast": {
+      "reportUpdated": "Report updated.",
+      "reportCreated": "Report created.",
+      "reportDeleted": "Report deleted."
+    }
+  },
+  "admin": {
+    "toast": {
+      "roleCreated": "Role created.",
+      "roleUpdated": "Role updated. The change takes effect at the users' next sign-in.",
+      "roleDuplicated": "Role duplicated.",
+      "roleArchived": "Role archived.",
+      "roleRestored": "Role restored from archive.",
+      "termCreated": "Term created.",
+      "termUpdated": "Term updated.",
+      "termArchived": "Term archived.",
+      "termRestored": "Term restored from archive.",
+      "settingsSaved": "System settings saved.",
+      "notificationDraftSaved": "Notification draft saved.",
+      "notificationUpdated": "Notification updated.",
+      "notificationSent": "Notification delivered to {recipientCount, plural, one {# user} other {# users}}.",
+      "notificationDeleted": "Notification deleted.",
+      "userSuspended": "User suspended.",
+      "userEnabled": "User reactivated.",
+      "userArchived": "User archived.",
+      "userRestored": "User restored from archive.",
+      "userUnlocked": "Account unlocked.",
+      "userCreated": "User created. The account starts as invited.",
+      "userUpdated": "User updated.",
+      "userDeleted": "User deleted.",
+      "passwordReset": "Password reset."
+    }
+  },
+  "learning": {
+    "dashboard": {
+      "refresh": "Refresh"
+    }
+  },
+  "devtools": {
+    "subtitle": "Simulate network latency, server errors and offline scenarios in this browser. The real server and other users are not affected; the simulation is off by default.",
+    "disable": "Turn off simulation",
+    "network": "Network simulation",
+    "networkDescription": "Request latency and error rate",
+    "latency": "Extra latency",
+    "ms": "{{latencyMs}} ms",
+    "latencyHint": "Artificial latency is added to requests so that loading (skeleton) states can actually be seen.",
+    "errorRate": "Random error rate",
+    "errorRateHint": "This share of requests fails with a 500. GET requests are retried automatically with exponential backoff.",
+    "connection": "Connection status",
+    "connectionDescription": "Offline mode and sync queue",
+    "online": "Online",
+    "goOnline": "Restore the connection",
+    "goOffline": "Go offline",
+    "pending": "Pending sync",
+    "pendingCount": "{pendingCount, plural, one {# record} other {# records}}",
+    "offlineNote1": "In offline mode, write requests are queued and, once the connection returns,",
+    "offlineNote2": "sent in the order they were added",
+    "offlineNote3": ".",
+    "toast": {
+      "offline": "Switched to offline mode",
+      "online": "Connection restored",
+      "offlineMessage": "All requests will fail with a network error; write actions are queued in the outbox.",
+      "onlineMessage": "Requests reach the server again.",
+      "disabled": "Simulation turned off",
+      "disabledMessage": "Requests go straight to the server."
+    }
+  },
+  "permissionGroups": {
+    "catalog": "Programs and courses",
+    "assessment": "Questions and exams",
+    "session": "Exam sessions",
+    "grading": "Grading",
+    "analytics": "Analytics and reporting",
+    "administration": "Administration",
+    "other": "Other"
   }
 }

@@ -8,7 +8,10 @@
           <span>{{ subline }}</span>
         }
         @if (facade.generatedAt(); as generatedAt) {
-          <span>· Son güncelleme {{ generatedAt | appRelativeTime }}</span>
+          <span>{{
+            'learning.dashboard.updated'
+              | transloco: { generatedAt: (generatedAt | appRelativeTime) }
+          }}</span>
         }
       </p>
     </div>
@@ -16,7 +19,7 @@
     <div class="row gap-2">
       @if (canOpenDevTools()) {
         <app-button variant="ghost" icon="database" (pressed)="openDevTools()">
-          Geliştirici paneli
+          {{ 'nav.items.devTools' | transloco }}
         </app-button>
       }
       <app-button
@@ -25,7 +28,7 @@
         [loading]="facade.isRefreshing()"
         (pressed)="refresh()"
       >
-        Yenile
+        {{ 'learning.dashboard.refresh' | transloco }}
       </app-button>
     </div>
   </header>
@@ -36,7 +39,7 @@
   } @else if (facade.hasError()) {
     <app-error-state
       [error]="facade.error()"
-      title="Panel verileri yüklenemedi"
+      [title]="'learning.dashboard.loadFailed' | transloco"
       (retry)="refresh()"
     />
   } @else if (facade.snapshot(); as snapshot) {

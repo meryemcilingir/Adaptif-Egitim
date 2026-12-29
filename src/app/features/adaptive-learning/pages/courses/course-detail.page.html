@@ -4,14 +4,14 @@
   } @else if (facade.hasDetailError()) {
     <app-error-state
       [error]="facade.detailError()"
-      title="Ders yüklenemedi"
+      [title]="'courses.detail.loadFailed' | transloco"
       (retry)="facade.loadDetail(id())"
     />
   } @else if (facade.detail(); as course) {
     <header class="page-header">
       <div class="detail__intro">
         <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="goBack()">
-          Dersler
+          {{ 'courses.list.title' | transloco }}
         </app-button>
 
         <div class="detail__title">
@@ -38,25 +38,31 @@
 
         @if (canEdit()) {
           <app-button variant="secondary" icon="pencil-line" (pressed)="openForm()">
-            Düzenle
+            {{ 'common.edit' | transloco }}
           </app-button>
         }
         @if (canWrite() && course.state === 'DRAFT') {
-          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">Sil</app-button>
+          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">{{
+            'common.delete' | transloco
+          }}</app-button>
         }
       </div>
     </header>
 
-    <section class="grid grid-4" aria-label="Ders özeti">
+    <section class="grid grid-4" [attr.aria-label]="'courses.detail.summary' | transloco">
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Kazanım</span>
+          <span class="text-overline text-muted">{{
+            'courses.detail.stats.outcomes' | transloco
+          }}</span>
           <span class="text-metric">{{ course.outcomeCount }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">İçerik</span>
+          <span class="text-overline text-muted">{{
+            'courses.detail.stats.contents' | transloco
+          }}</span>
           <span class="text-metric">{{ course.contentCount }}</span>
           <app-button
             variant="ghost"
@@ -64,65 +70,72 @@
             trailingIcon="arrow-right"
             (pressed)="openContentList(course)"
           >
-            İçerikleri yönet
+            {{ 'courses.detail.manageContents' | transloco }}
           </app-button>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Öğrenci</span>
+          <span class="text-overline text-muted">{{
+            'courses.detail.stats.students' | transloco
+          }}</span>
           <span class="text-metric">{{ course.enrolledCount }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Tahmini süre</span>
-          <span class="text-metric">{{ course.estimatedDurationHours }} sa</span>
+          <span class="text-overline text-muted">{{
+            'courses.detail.stats.duration' | transloco
+          }}</span>
+          <span class="text-metric">{{
+            'courses.detail.hours'
+              | transloco: { estimatedDurationHours: course.estimatedDurationHours }
+          }}</span>
         </div>
       </app-card>
     </section>
 
-    <section class="grid grid-2-1" aria-label="Ders bilgileri">
-      <app-card title="Açıklama" padding="default">
+    <section class="grid grid-2-1" [attr.aria-label]="'courses.detail.info' | transloco">
+      <app-card [title]="'common.description' | transloco" padding="default">
         @if (course.description) {
           <p class="text-body">{{ course.description }}</p>
         } @else {
-          <p class="text-sm text-muted">Bu ders için açıklama girilmemiş.</p>
+          <p class="text-sm text-muted">{{ 'courses.detail.noDescription' | transloco }}</p>
         }
       </app-card>
 
-      <app-card title="Künye" padding="default">
+      <app-card [title]="'courses.detail.details' | transloco" padding="default">
         <dl class="meta">
           <div class="meta__row">
-            <dt class="text-sm text-muted">Eğitmen</dt>
+            <dt class="text-sm text-muted">{{ 'common.instructor' | transloco }}</dt>
             <dd class="text-body-strong">{{ course.instructorName || '—' }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Kategori</dt>
+            <dt class="text-sm text-muted">{{ 'common.category' | transloco }}</dt>
             <dd class="text-body-strong">{{ labels.category[course.category] }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Seviye</dt>
+            <dt class="text-sm text-muted">{{ 'common.level' | transloco }}</dt>
             <dd class="text-body-strong">{{ labels.level[course.level] }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Son güncelleme</dt>
+            <dt class="text-sm text-muted">{{ 'common.updatedAt' | transloco }}</dt>
             <dd class="text-body-strong">{{ course.updatedAt | appRelativeTime }}</dd>
           </div>
         </dl>
       </app-card>
     </section>
 
-    <section aria-label="Derse bağlı kazanımlar">
+    <section [attr.aria-label]="'courses.detail.outcomesSection' | transloco">
       <app-card
-        title="Kazanımlar"
-        [description]="course.outcomeCount + ' kazanım bu derse bağlı'"
+        [title]="'courses.detail.outcomesTitle' | transloco"
+        [description]="'courses.detail.outcomesCount' | transloco: { count: course.outcomeCount }"
         [hasActions]="true"
         padding="none"
       >
         <div card-actions class="row gap-2">
           <app-button variant="ghost" size="sm" icon="workflow" (pressed)="openGraph(course)">
-            Haritada gör
+            {{ 'courses.detail.viewOnMap' | transloco }}
           </app-button>
           <app-button
             variant="secondary"
@@ -130,7 +143,7 @@
             icon="external-link"
             (pressed)="openOutcomeList(course)"
           >
-            Tümünü yönet
+            {{ 'courses.detail.manageAll' | transloco }}
           </app-button>
         </div>
 
@@ -139,9 +152,9 @@
         } @else if (courseOutcomes().length === 0) {
           <app-empty-state
             icon="target"
-            title="Bu derste kazanım yok"
-            description="Derse kazanım eklendiğinde burada listelenir."
-            actionLabel="Kazanım ekle"
+            [title]="'courses.detail.outcomesEmptyTitle' | transloco"
+            [description]="'courses.detail.outcomesEmptyDescription' | transloco"
+            [actionLabel]="'courses.detail.addOutcome' | transloco"
             (action)="openOutcomeList(course)"
           />
         } @else {
@@ -158,7 +171,10 @@
                   <span class="text-sm text-muted">{{
                     labels.difficulty[outcome.difficulty]
                   }}</span>
-                  <span class="text-sm tabular">{{ outcome.prerequisiteIds.length }} önkoşul</span>
+                  <span class="text-sm tabular">{{
+                    'courses.detail.prerequisiteCount'
+                      | transloco: { prerequisiteIdsCount: outcome.prerequisiteIds.length }
+                  }}</span>
 
                   <app-status-badge
                     [label]="toneFor(outcome.state).label"

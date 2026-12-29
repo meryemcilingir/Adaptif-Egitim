@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
-import { QUESTION_TYPE_META, Question } from '../../models/question.model';
+import { Question } from '../../models/question.model';
 import { questionStatusPresentation } from '../../domain/question.rules';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  DIFFICULTY_LABELS,
+  QUESTION_TYPE_META,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Soru bilgi rozetleri: tür · zorluk · durum · Bloom · kazanım · versiyon.
@@ -14,7 +20,7 @@ import { questionStatusPresentation } from '../../domain/question.rules';
 @Component({
   selector: 'app-question-badges',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppStatusBadgeComponent],
+  imports: [TranslocoPipe, AppStatusBadgeComponent],
   template: `
     <div class="badges">
       <span class="badge badge--type" [title]="typeLabel()">{{ typeShort() }}</span>
@@ -28,9 +34,11 @@ import { questionStatusPresentation } from '../../domain/question.rules';
       />
 
       @if (showDetails()) {
-        <span class="badge">Bloom: {{ levelLabel() }}</span>
+        <span class="badge">{{
+          'questions.badges.bloom' | transloco: { levelLabel: levelLabel() }
+        }}</span>
         @if (outcomeCode(); as code) {
-          <span class="badge">Kazanım: {{ code }}</span>
+          <span class="badge">{{ 'questions.badges.outcome' | transloco: { code: code } }}</span>
         }
       }
 
@@ -50,7 +58,18 @@ export class QuestionBadgesComponent {
   readonly typeShort = computed(() => QUESTION_TYPE_META[this.question().type].shortLabel);
   readonly difficultyLabel = computed(() => DIFFICULTY_LABELS[this.question().difficulty]);
   readonly levelLabel = computed(() => COGNITIVE_LEVEL_LABELS[this.question().level]);
-  readonly status = computed(() =>
-    questionStatusPresentation(this.question().state, this.question().reviewStatus),
-  );
+  /** Görünüm (renk/ikon) ortak kuraldan; etiket etkin dilden. */
+  readonly status = computed(() => {
+    const { state, reviewStatus } = this.question();
+    const presentation = questionStatusPresentation(state, reviewStatus);
+    const review =
+      reviewStatus === 'APPROVED' || reviewStatus === 'REVISION_REQUESTED'
+        ? reviewStatus
+        : 'UNDER_REVIEW';
+    const label =
+      state === 'REVIEW'
+        ? t(`enums.questionReviewStatus.${review}`)
+        : t(`enums.publishState.${state}`);
+    return { ...presentation, label };
+  });
 }

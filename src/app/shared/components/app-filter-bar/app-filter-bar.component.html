@@ -27,7 +27,7 @@
             <app-icon name="check" [size]="11" [strokeWidth]="2.5" />
           }
         </span>
-        <span class="truncate">{{ definition.label }}</span>
+        <span class="truncate">{{ definition.label | appLabel }}</span>
       </button>
     } @else {
       <button
@@ -48,7 +48,7 @@
       <div
         class="filter__menu"
         role="listbox"
-        [attr.aria-label]="definition.label"
+        [attr.aria-label]="definition.label | appLabel"
         [class.is-flipped]="placement()?.flipped"
         [style.top.px]="placement()?.top"
         [style.left.px]="placement()?.left"
@@ -67,7 +67,7 @@
                 <app-icon name="check" [size]="11" [strokeWidth]="2.5" />
               }
             </span>
-            <span class="grow truncate">{{ option.label }}</span>
+            <span class="grow truncate">{{ option.label | appLabel }}</span>
             @if (option.count !== undefined) {
               <span class="text-xs text-subtle tabular">{{ option.count }}</span>
             }

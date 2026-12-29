@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppFilterBarComponent } from '../../../../shared/components/app-filter-bar/app-filter-bar.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
@@ -15,6 +16,8 @@ import { AppTableComponent } from '../../../../shared/components/app-table/app-t
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { GradingQueueItem } from '../../models/attempt.model';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Çakışma listesi — değerlendirici anlaşmazlıklarının hakemlik kuyruğu.
@@ -31,7 +34,8 @@ import { GradingFacade } from '../../data-access/grading.facade';
 @Component({
   selector: 'app-conflict-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [TranslocoPipe, AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
   templateUrl: './conflict-list.page.html',
   styleUrl: './grading-queue.page.scss',
 })
@@ -57,26 +61,36 @@ export class ConflictListPage implements OnInit {
   }
 
   readonly columns = computed<readonly ColumnDef<GradingQueueItem>[]>(() => [
-    { key: 'studentName', header: 'Öğrenci', sortable: true, cell: this.studentCell() },
+    {
+      key: 'studentName',
+      header: t('grading.fields.student'),
+      sortable: true,
+      cell: this.studentCell(),
+    },
     {
       key: 'examTitle',
-      header: 'Sınav',
+      header: t('grading.fields.exam'),
       sortable: true,
       value: (row) => `${row.courseCode} · ${row.examTitle}`,
     },
-    { key: 'conflictCount', header: 'Çakışma', width: '130px', cell: this.conflictCell() },
-    { key: 'state', header: 'Durum', width: '170px', cell: this.stateCell() },
+    {
+      key: 'conflictCount',
+      header: t('grading.conflicts.conflict'),
+      width: '130px',
+      cell: this.conflictCell(),
+    },
+    { key: 'state', header: t('common.status'), width: '170px', cell: this.stateCell() },
     {
       key: 'submittedAt',
-      header: 'Gönderim',
+      header: t('grading.fields.submitted'),
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
-      value: (row) => new Date(row.submittedAt).toLocaleDateString('tr-TR'),
+      value: (row) => new Date(row.submittedAt).toLocaleDateString(activeLocale()),
     },
     {
       key: 'waitingHours',
-      header: 'Bekleme',
+      header: t('grading.fields.waiting'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -100,9 +114,9 @@ export class ConflictListPage implements OnInit {
   }
 
   formatWaiting(hours: number): string {
-    if (hours < 1) return '1 saatten az';
-    if (hours < 24) return `${hours} saat`;
-    return `${Math.floor(hours / 24)} gün`;
+    if (hours < 1) return t('grading.waiting.lessThanHour');
+    if (hours < 24) return t('grading.waiting.hours', { count: hours });
+    return t('grading.waiting.days', { count: Math.floor(hours / 24) });
   }
 
   open(item: GradingQueueItem): void {

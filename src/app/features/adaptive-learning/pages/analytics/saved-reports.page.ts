@@ -6,8 +6,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { ToastStore } from '../../../../core/observability/toast.store';
@@ -23,17 +23,16 @@ import {
   ReportBuilderComponent,
   ReportDraft,
 } from '../../components/analytics/report-builder.component';
+import { SavedReport } from '../../models/analytics.model';
+import { RANGE_PRESETS, RangePreset } from '../../domain/analytics-range';
+import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import {
+  RANGE_PRESET_LABELS,
   REPORT_FREQUENCY_LABELS,
   REPORT_WIDGET_LABELS,
-  SavedReport,
-} from '../../models/analytics.model';
-import {
-  RANGE_PRESETS,
-  RANGE_PRESET_LABELS,
-  RangePreset,
-} from '../../domain/analytics-range';
-import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+} from '../../../../shared/i18n/enum-labels';
+import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /** Tarih aralığı, boyut filtrelerinden AYRI saklanır; ikisi karışmamalı. */
 const RANGE_KEYS = ['preset', 'from', 'to'] as const;
@@ -60,7 +59,10 @@ const SOURCE_ROUTES: Readonly<Record<string, string>> = {
 @Component({
   selector: 'app-saved-reports-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
+    AppDatePipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -68,7 +70,6 @@ const SOURCE_ROUTES: Readonly<Record<string, string>> = {
     AppIconComponent,
     AppLoadingStateComponent,
     AppStatusBadgeComponent,
-    DatePipe,
     ReportBuilderComponent,
   ],
   templateUrl: './saved-reports.page.html',
@@ -157,7 +158,9 @@ export class SavedReportsPage implements OnInit {
       next: () => {
         this.savingState.set(false);
         this.closeBuilder();
-        this.toast.success(editing ? 'Rapor güncellendi.' : 'Rapor oluşturuldu.');
+        this.toast.success(
+          editing ? t('analytics.toast.reportUpdated') : t('analytics.toast.reportCreated'),
+        );
         this.load();
       },
       error: (error: ApiError) => {
@@ -169,9 +172,9 @@ export class SavedReportsPage implements OnInit {
 
   async remove(report: SavedReport): Promise<void> {
     const confirmed = await this.dialog.confirm({
-      title: 'Rapor silinsin mi?',
-      message: `“${report.name}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('analytics.reports.deleteTitle'),
+      message: t('analytics.reports.deleteMessage', { name: report.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -179,7 +182,7 @@ export class SavedReportsPage implements OnInit {
 
     this.facade.reports.deleteReport(report.id).subscribe({
       next: () => {
-        this.toast.success('Rapor silindi.');
+        this.toast.success(t('analytics.toast.reportDeleted'));
         this.load();
       },
       error: (error: ApiError) => this.toast.error(error.message),
@@ -205,13 +208,14 @@ export class SavedReportsPage implements OnInit {
 
   scheduleLabel(report: SavedReport): string {
     const schedule = report.schedule;
-    if (!schedule) return 'Zamanlama yok';
+    if (!schedule) return t('analytics.reports.noSchedule');
 
     const frequency = REPORT_FREQUENCY_LABELS[schedule.frequency];
     const day =
       schedule.frequency === 'weekly'
-        ? WEEKDAYS[schedule.dayOfPeriod - 1] ?? `${schedule.dayOfPeriod}. gün`
-        : `ayın ${schedule.dayOfPeriod}. günü`;
+        ? (weekdayName(schedule.dayOfPeriod) ??
+          t('analytics.reports.dayN', { day: schedule.dayOfPeriod }))
+        : t('analytics.reports.dayOfMonth', { dayOfPeriod: schedule.dayOfPeriod });
 
     return `${frequency} · ${day} · ${String(schedule.hour).padStart(2, '0')}:00`;
   }
@@ -251,15 +255,15 @@ export class SavedReportsPage implements OnInit {
   }
 }
 
-const WEEKDAYS = [
-  'Pazartesi',
-  'Salı',
-  'Çarşamba',
-  'Perşembe',
-  'Cuma',
-  'Cumartesi',
-  'Pazar',
-] as const;
+/** Haftanın günü adı (1 = pazartesi) — etkin dilde. */
+function weekdayName(day: number): string | null {
+  if (day < 1 || day > 7) return null;
+  // 1 Ocak 2024 bir pazartesidir; yalnızca gün adını üretmek için kullanılır.
+  return new Date(Date.UTC(2024, 0, day)).toLocaleDateString(activeLocale(), {
+    weekday: 'long',
+    timeZone: 'UTC',
+  });
+}
 
 function isRangePreset(value: string | undefined): value is RangePreset {
   return value !== undefined && RANGE_PRESETS.includes(value as RangePreset);

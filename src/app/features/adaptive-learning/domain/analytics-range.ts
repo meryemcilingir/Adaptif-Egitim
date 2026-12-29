@@ -141,10 +141,10 @@ export function previousRange(range: DateRange): DateRange {
   };
 }
 
-export function formatRange(range: DateRange): string {
+export function formatRange(range: DateRange, locale = 'tr-TR'): string {
   const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' };
-  const from = new Date(range.from).toLocaleDateString('tr-TR', options);
-  const to = new Date(range.to).toLocaleDateString('tr-TR', options);
+  const from = new Date(range.from).toLocaleDateString(locale, options);
+  const to = new Date(range.to).toLocaleDateString(locale, options);
 
   return `${from} – ${to}`;
 }

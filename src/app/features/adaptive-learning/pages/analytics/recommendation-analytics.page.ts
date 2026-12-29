@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -28,9 +29,11 @@ import {
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
-import { RECOMMENDATION_RULE_LABELS } from '../../models/recommendation.model';
 import { RecommendationAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öneri motoru analitiği (§9).
@@ -42,7 +45,10 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-recommendation-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -81,17 +87,20 @@ export class RecommendationAnalyticsPage implements OnInit {
   /** Kural kodları okunabilir etiketlere çevrilir. */
   readonly reasonValues = computed(() =>
     (this.data()?.byReason ?? []).map((item) => ({
-      label: RECOMMENDATION_RULE_LABELS[item.label as keyof typeof RECOMMENDATION_RULE_LABELS]
-        ?? item.label,
+      label:
+        RECOMMENDATION_RULE_LABELS[item.label as keyof typeof RECOMMENDATION_RULE_LABELS] ??
+        item.label,
       value: item.value,
     })),
   );
 
-  readonly reasonSeries = computed(() => toBarSeries('Öneri sayısı', this.reasonValues()));
+  readonly reasonSeries = computed(() =>
+    toBarSeries(t('analytics.recommendations.count'), this.reasonValues()),
+  );
   readonly reasonCategories = computed(() => toBarCategories(this.reasonValues()));
 
   readonly trendSeries = computed(() =>
-    toTimeSeries('Üretilen öneri', this.data()?.trend ?? []),
+    toTimeSeries(t('analytics.recommendations.generated'), this.data()?.trend ?? []),
   );
   readonly trendCategories = computed(() => toTimeCategories(this.data()?.trend ?? []));
 
@@ -101,7 +110,11 @@ export class RecommendationAnalyticsPage implements OnInit {
 
     return {
       fileName: 'oneri-analizi',
-      columns: ['İçerik', 'Öneri sayısı', 'Açılma durumu'],
+      columns: [
+        t('analytics.export.content'),
+        t('analytics.recommendations.count'),
+        t('analytics.export.openState'),
+      ],
       rows: report.mostRecommended.map((entry) => [entry.label, entry.value, entry.sublabel]),
     };
   });

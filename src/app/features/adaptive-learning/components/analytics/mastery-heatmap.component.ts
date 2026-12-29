@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { MatrixCell, MatrixData } from '../../models/analytics.model';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
+import { formatPercentIn } from '../../../../shared/utils/locale-format';
 
 /** Isı haritası hücresine tıklandığında yayılan bilgi (drill-down, §15). */
 export interface HeatmapSelection {
@@ -24,6 +27,8 @@ export interface HeatmapSelection {
 @Component({
   selector: 'app-mastery-heatmap',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
+  imports: [TranslocoPipe],
   templateUrl: './mastery-heatmap.component.html',
   styleUrl: './mastery-heatmap.component.scss',
 })
@@ -44,9 +49,7 @@ export class MasteryHeatmapComponent {
     return map;
   });
 
-  readonly hasData = computed(() =>
-    this.matrix().cells.some((cell) => cell.value !== null),
-  );
+  readonly hasData = computed(() => this.matrix().cells.some((cell) => cell.value !== null));
 
   cellAt(rowId: string, column: string): MatrixCell | null {
     return this.index().get(rowId)?.get(column) ?? null;
@@ -68,8 +71,14 @@ export class MasteryHeatmapComponent {
   }
 
   labelOf(cell: MatrixCell | null, rowLabel: string, column: string): string {
-    if (!cell || cell.value === null) return `${rowLabel} · ${column}: ölçüm yok`;
-    return `${rowLabel} · ${column}: %${cell.value} (${cell.sampleSize} kayıt)`;
+    if (!cell || cell.value === null)
+      return t('analytics.heatmap.cellEmpty', { rowLabel: rowLabel, column: column });
+    return t('analytics.heatmap.cell', {
+      rowLabel,
+      column,
+      value: formatPercentIn(cell.value, activeLocale(), 1),
+      sampleSize: cell.sampleSize,
+    });
   }
 
   onSelect(cell: MatrixCell | null): void {

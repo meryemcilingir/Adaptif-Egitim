@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Çakışmalar</h1>
+      <h1 class="text-h1">{{ 'grading.conflicts.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        İki değerlendiricinin aynı cevaba farklı puan verdiği denemeler. Nihai puana siz karar
-        verirsiniz; karar gerekçesiyle birlikte puan geçmişine ve denetim kaydına yazılır.
+        {{ 'grading.conflicts.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -12,7 +11,7 @@
   <app-filter-bar
     [query]="facade.conflictsQuery()"
     [filters]="[]"
-    searchPlaceholder="Öğrenci, sınav veya ders kodunda ara…"
+    [searchPlaceholder]="'grading.queue.searchPlaceholder' | transloco"
     (searchChange)="facade.setConflictsSearch($event)"
   />
 
@@ -25,8 +24,8 @@
     [error]="facade.conflictsError()"
     [filtered]="facade.conflictsFiltered()"
     [rowClickable]="true"
-    emptyTitle="Bekleyen çakışma yok"
-    emptyDescription="Değerlendiriciler arasında karara bağlanmamış bir puan farkı bulunmuyor."
+    [emptyTitle]="'grading.conflicts.emptyTitle' | transloco"
+    [emptyDescription]="'grading.conflicts.emptyDescription' | transloco"
     (sortChange)="facade.toggleConflictsSort($event)"
     (pageChange)="facade.goToConflictsPage($event)"
     (sizeChange)="facade.setConflictsPageSize($event)"
@@ -44,7 +43,7 @@
 
 <ng-template #conflictCell let-item>
   <app-status-badge
-    [label]="item.conflictCount + ' soru'"
+    [label]="'grading.conflicts.questionCount' | transloco: { count: item.conflictCount }"
     tone="danger"
     icon="triangle-alert"
   />
@@ -52,9 +51,13 @@
 
 <ng-template #stateCell let-item>
   @if (isLocked(item)) {
-    <app-status-badge label="Kilitli · sonuç açıklandı" tone="neutral" icon="lock" />
+    <app-status-badge [label]="'grading.conflicts.locked' | transloco" tone="neutral" icon="lock" />
   } @else {
-    <app-status-badge label="Karar bekliyor" tone="warning" icon="clipboard-list" />
+    <app-status-badge
+      [label]="'grading.conflicts.awaiting' | transloco"
+      tone="warning"
+      icon="clipboard-list"
+    />
   }
 </ng-template>
 

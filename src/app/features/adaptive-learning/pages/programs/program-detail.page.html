@@ -4,14 +4,14 @@
   } @else if (facade.hasDetailError()) {
     <app-error-state
       [error]="facade.detailError()"
-      title="Program yüklenemedi"
+      [title]="'programs.detail.loadFailed' | transloco"
       (retry)="facade.loadDetail(id())"
     />
   } @else if (facade.detail(); as program) {
     <header class="page-header">
       <div class="detail__intro">
         <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="goBack()">
-          Programlar
+          {{ 'programs.list.title' | transloco }}
         </app-button>
 
         <div class="detail__title">
@@ -38,67 +38,77 @@
 
         @if (canEdit()) {
           <app-button variant="secondary" icon="pencil-line" (pressed)="openForm()">
-            Düzenle
+            {{ 'common.edit' | transloco }}
           </app-button>
         }
         @if (canWrite() && program.state === 'DRAFT') {
-          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">Sil</app-button>
+          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">{{
+            'common.delete' | transloco
+          }}</app-button>
         }
       </div>
     </header>
 
-    <section class="grid grid-4" aria-label="Program özeti">
+    <section class="grid grid-4" [attr.aria-label]="'programs.detail.summary' | transloco">
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Ders</span>
+          <span class="text-overline text-muted">{{
+            'programs.detail.stats.courses' | transloco
+          }}</span>
           <span class="text-metric">{{ program.courseCount }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Kazanım</span>
+          <span class="text-overline text-muted">{{
+            'programs.detail.stats.outcomes' | transloco
+          }}</span>
           <span class="text-metric">{{ program.outcomeCount }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Öğrenci</span>
+          <span class="text-overline text-muted">{{
+            'programs.detail.stats.students' | transloco
+          }}</span>
           <span class="text-metric">{{ program.studentCount }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Sürüm</span>
+          <span class="text-overline text-muted">{{
+            'programs.detail.stats.version' | transloco
+          }}</span>
           <span class="text-metric">v{{ program.version }}</span>
         </div>
       </app-card>
     </section>
 
-    <section class="grid grid-2-1" aria-label="Program bilgileri">
-      <app-card title="Açıklama" padding="default">
+    <section class="grid grid-2-1" [attr.aria-label]="'programs.detail.info' | transloco">
+      <app-card [title]="'common.description' | transloco" padding="default">
         @if (program.description) {
           <p class="text-body">{{ program.description }}</p>
         } @else {
-          <p class="text-sm text-muted">Bu program için açıklama girilmemiş.</p>
+          <p class="text-sm text-muted">{{ 'programs.detail.noDescription' | transloco }}</p>
         }
       </app-card>
 
-      <app-card title="Künye" padding="default">
+      <app-card [title]="'programs.detail.details' | transloco" padding="default">
         <dl class="meta">
           <div class="meta__row">
-            <dt class="text-sm text-muted">Koordinatör</dt>
+            <dt class="text-sm text-muted">{{ 'programs.detail.coordinator' | transloco }}</dt>
             <dd class="text-body-strong">{{ program.coordinatorName || '—' }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Oluşturulma</dt>
+            <dt class="text-sm text-muted">{{ 'common.createdAt' | transloco }}</dt>
             <dd class="text-body-strong">{{ program.createdAt | appRelativeTime }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Son güncelleme</dt>
+            <dt class="text-sm text-muted">{{ 'common.updatedAt' | transloco }}</dt>
             <dd class="text-body-strong">{{ program.updatedAt | appRelativeTime }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Yayın tarihi</dt>
+            <dt class="text-sm text-muted">{{ 'common.publishedAt' | transloco }}</dt>
             <dd class="text-body-strong">
               {{ program.publishedAt ? (program.publishedAt | appRelativeTime) : '—' }}
             </dd>
@@ -107,10 +117,10 @@
       </app-card>
     </section>
 
-    <section aria-label="Programa bağlı dersler">
+    <section [attr.aria-label]="'programs.detail.coursesSection' | transloco">
       <app-card
-        title="Dersler"
-        [description]="program.courseCount + ' ders bu programa bağlı'"
+        [title]="'programs.detail.coursesTitle' | transloco"
+        [description]="'programs.detail.coursesCount' | transloco: { count: program.courseCount }"
         padding="none"
       >
         @if (isCoursesLoading()) {
@@ -118,8 +128,8 @@
         } @else if (programCourses().length === 0) {
           <app-empty-state
             icon="library"
-            title="Bu programda ders yok"
-            description="Programa ders eklendiğinde burada listelenir."
+            [title]="'programs.detail.coursesEmptyTitle' | transloco"
+            [description]="'programs.detail.coursesEmptyDescription' | transloco"
           />
         } @else {
           <ul class="courses">
@@ -132,8 +142,14 @@
                   </span>
 
                   <span class="text-sm text-muted truncate">{{ course.instructorName }}</span>
-                  <span class="text-sm tabular">{{ course.outcomeCount }} kazanım</span>
-                  <span class="text-sm tabular">{{ course.enrolledCount }} öğrenci</span>
+                  <span class="text-sm tabular">{{
+                    'programs.detail.courseOutcomes'
+                      | transloco: { outcomeCount: course.outcomeCount }
+                  }}</span>
+                  <span class="text-sm tabular">{{
+                    'programs.detail.courseStudents'
+                      | transloco: { enrolledCount: course.enrolledCount }
+                  }}</span>
 
                   <app-status-badge
                     [label]="toneFor(course.state).label"

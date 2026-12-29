@@ -1,12 +1,16 @@
 @if (facade.isLoading()) {
   <div class="session-shell">
-    <app-loading-state variant="skeleton-card" [rows]="5" message="Sınav yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="5"
+      [message]="'session.session.loading' | transloco"
+    />
   </div>
 } @else if (facade.hasError()) {
   <div class="session-shell">
     <app-error-state
       [error]="facade.error()"
-      title="Sınav açılamadı"
+      [title]="'session.session.openFailed' | transloco"
       (retry)="facade.load(token())"
     />
   </div>
@@ -30,15 +34,12 @@
       </div>
 
       <div class="player__tools">
-        <app-button
-          variant="ghost"
-          size="sm"
-          icon="eye"
-          (pressed)="toggleFullscreen()"
-        >
-          Tam ekran
+        <app-button variant="ghost" size="sm" icon="eye" (pressed)="toggleFullscreen()">
+          {{ 'session.integrity.fullscreen' | transloco }}
         </app-button>
-        <app-button variant="ghost" size="sm" (pressed)="exit()">Çık</app-button>
+        <app-button variant="ghost" size="sm" (pressed)="exit()">{{
+          'session.session.exit' | transloco
+        }}</app-button>
       </div>
     </header>
 
@@ -50,10 +51,24 @@
             <header class="question__head">
               <div class="question__meta">
                 <span class="question__number tabular">
-                  Soru {{ facade.currentIndex() + 1 }} / {{ facade.questions().length }}
+                  {{
+                    'session.session.position'
+                      | transloco
+                        : {
+                            facade: facade.currentIndex() + 1,
+                            questionsCount: facade.questions().length,
+                          }
+                  }}
                 </span>
                 <span class="text-xs text-subtle">
-                  {{ question.typeLabel }} · {{ question.points }} puan
+                  {{
+                    'session.session.questionMeta'
+                      | transloco
+                        : {
+                            typeLabel: (question.type | appEnum: 'questionType'),
+                            points: question.points,
+                          }
+                  }}
                 </span>
               </div>
 
@@ -63,7 +78,11 @@
                 icon="flag"
                 (pressed)="toggleFlag()"
               >
-                {{ currentFlagged() ? 'İşareti kaldır' : 'İşaretle' }}
+                {{
+                  currentFlagged()
+                    ? ('session.session.unflag' | transloco)
+                    : ('session.session.flag' | transloco)
+                }}
               </app-button>
             </header>
 
@@ -102,20 +121,16 @@
               [disabled]="isFirst()"
               (pressed)="facade.previous()"
             >
-              Önceki
+              {{ 'session.session.previous' | transloco }}
             </app-button>
 
             @if (isLast()) {
               <app-button variant="primary" icon="send" (pressed)="openSummary()">
-                Sınavı bitir
+                {{ 'session.session.finish' | transloco }}
               </app-button>
             } @else {
-              <app-button
-                variant="primary"
-                trailingIcon="chevron-right"
-                (pressed)="facade.next()"
-              >
-                Sonraki
+              <app-button variant="primary" trailingIcon="chevron-right" (pressed)="facade.next()">
+                {{ 'session.session.next' | transloco }}
               </app-button>
             }
           </footer>
@@ -124,7 +139,7 @@
 
       <!-- ── Navigatör ───────────────────────────────────────────────── -->
       <aside class="player__side">
-        <app-card title="Sorular">
+        <app-card [title]="'session.session.questions' | transloco">
           <app-question-navigator
             [entries]="facade.navigator()"
             [answeredCount]="facade.summary().answered"
@@ -140,7 +155,7 @@
             [fullWidth]="true"
             (pressed)="openSummary()"
           >
-            Sınavı bitir
+            {{ 'session.session.finish' | transloco }}
           </app-button>
         </app-card>
       </aside>
@@ -157,7 +172,7 @@
       (click)="closeSummary()"
     >
       <div class="overlay__panel" (click)="$event.stopPropagation()">
-        <h2 id="submit-title" class="text-h3">Sınavı teslim et</h2>
+        <h2 id="submit-title" class="text-h3">{{ 'session.summary.submit' | transloco }}</h2>
 
         <app-submit-summary
           [summary]="facade.summary()"

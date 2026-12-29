@@ -1,18 +1,21 @@
 <div class="picker">
   <!-- Seçili sorular -->
-  <section class="column" aria-label="Sınavdaki sorular">
+  <section class="column" [attr.aria-label]="'exams.picker.inExam' | transloco">
     <header class="column__head">
-      <h4 class="text-h3">Sınavdaki sorular</h4>
+      <h4 class="text-h3">{{ 'exams.picker.inExam' | transloco }}</h4>
       <span class="text-xs text-subtle tabular">
-        {{ selected().length }} soru · {{ totalPoints() }} puan
+        {{
+          'exams.picker.summary'
+            | transloco: { selectedCount: selected().length, totalPoints: totalPoints() }
+        }}
       </span>
     </header>
 
     @if (selected().length === 0) {
       <app-empty-state
         icon="file-text"
-        title="Henüz soru yok"
-        description="Otomatik seçim yapın veya sağdaki bankadan soru ekleyin."
+        [title]="'exams.picker.emptyTitle' | transloco"
+        [description]="'exams.picker.emptyDescription' | transloco"
       />
     } @else {
       <ol class="list">
@@ -23,7 +26,15 @@
             <div class="row__body">
               <span class="text-sm text-body-strong truncate">{{ question.title }}</span>
               <span class="row__meta text-xs text-subtle">
-                {{ question.code }} · {{ question.difficultyLabel }} · {{ question.points }} puan
+                {{
+                  'exams.picker.itemMeta'
+                    | transloco
+                      : {
+                          code: question.code,
+                          difficultyLabel: (question.difficulty | appEnum: 'difficulty'),
+                          points: question.points,
+                        }
+                }}
                 @if (question.outcomeCodes.length > 0) {
                   · {{ question.outcomeCodes.join(', ') }}
                 }
@@ -32,12 +43,15 @@
               @if (!question.isPublished) {
                 <span class="row__flag is-error">
                   <app-icon name="circle-alert" [size]="12" />
-                  Bu soru yayında değil
+                  {{ 'exams.picker.notPublished' | transloco }}
                 </span>
               } @else if (!question.isLatestVersion) {
                 <span class="row__flag is-warning">
                   <app-icon name="triangle-alert" [size]="12" />
-                  Eski versiyona bağlı (v{{ question.versionNumber }})
+                  {{
+                    'exams.picker.staleVersion'
+                      | transloco: { versionNumber: question.versionNumber }
+                  }}
                 </span>
               }
             </div>
@@ -47,7 +61,7 @@
                 variant="ghost"
                 size="sm"
                 icon="arrow-up"
-                ariaLabel="Yukarı taşı"
+                [ariaLabel]="'exams.picker.moveUp' | transloco"
                 [disabled]="i === 0 || busy()"
                 (pressed)="move.emit({ questionId: question.questionId, direction: -1 })"
               />
@@ -55,7 +69,7 @@
                 variant="ghost"
                 size="sm"
                 icon="arrow-down"
-                ariaLabel="Aşağı taşı"
+                [ariaLabel]="'exams.picker.moveDown' | transloco"
                 [disabled]="i === selected().length - 1 || busy()"
                 (pressed)="move.emit({ questionId: question.questionId, direction: 1 })"
               />
@@ -63,7 +77,7 @@
                 variant="ghost"
                 size="sm"
                 icon="x"
-                ariaLabel="Sınavdan çıkar"
+                [ariaLabel]="'exams.picker.remove' | transloco"
                 [disabled]="busy()"
                 (pressed)="remove.emit(question.questionId)"
               />
@@ -75,10 +89,12 @@
   </section>
 
   <!-- Aday sorular -->
-  <section class="column" aria-label="Soru bankası">
+  <section class="column" [attr.aria-label]="'nav.items.questionBank' | transloco">
     <header class="column__head">
-      <h4 class="text-h3">Soru bankası</h4>
-      <span class="text-xs text-subtle">{{ candidates().length }} aday</span>
+      <h4 class="text-h3">{{ 'nav.items.questionBank' | transloco }}</h4>
+      <span class="text-xs text-subtle">{{
+        'exams.picker.candidates' | transloco: { candidatesCount: candidates().length }
+      }}</span>
     </header>
 
     <div class="search">
@@ -86,8 +102,8 @@
       <input
         type="search"
         class="search__input"
-        placeholder="Soru kodu veya başlığında ara…"
-        aria-label="Soru bankasında ara"
+        [placeholder]="'exams.picker.searchPlaceholder' | transloco"
+        [attr.aria-label]="'exams.picker.searchLabel' | transloco"
         [value]="search()"
         (input)="onSearch($any($event.target).value)"
       />
@@ -96,8 +112,8 @@
     @if (candidates().length === 0) {
       <app-empty-state
         icon="circle-help"
-        title="Aday soru yok"
-        description="Aramanıza uyan, henüz eklenmemiş yayında soru bulunmuyor."
+        [title]="'exams.picker.noCandidatesTitle' | transloco"
+        [description]="'exams.picker.noCandidatesDescription' | transloco"
       />
     } @else {
       <ul class="list">
@@ -106,8 +122,16 @@
             <div class="row__body">
               <span class="text-sm text-body-strong truncate">{{ question.title }}</span>
               <span class="row__meta text-xs text-subtle">
-                {{ question.code }} · {{ typeLabel(question) }} ·
-                {{ difficultyLabel(question) }} · {{ question.points }} puan
+                {{
+                  'exams.picker.candidateMeta'
+                    | transloco
+                      : {
+                          code: question.code,
+                          typeLabel: typeLabel(question),
+                          difficultyLabel: difficultyLabel(question),
+                          points: question.points,
+                        }
+                }}
               </span>
             </div>
 
@@ -115,7 +139,7 @@
               variant="secondary"
               size="sm"
               icon="plus"
-              ariaLabel="Sınava ekle"
+              [ariaLabel]="'exams.picker.add' | transloco"
               [disabled]="busy()"
               (pressed)="add.emit(question.id)"
             />

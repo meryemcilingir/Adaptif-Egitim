@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
@@ -21,9 +29,7 @@ import { AppStatusBadgeComponent } from '../../../shared/components/app-status-b
 import { PermissionService } from '../../../core/auth/permission.service';
 import {
   SEMESTERS,
-  SEMESTER_LABELS,
   Semester,
-  TERM_STATUS_LABELS,
   TermRecord,
   TermStatus,
   isEditable,
@@ -32,6 +38,8 @@ import {
 } from '../../adaptive-learning/domain/academic-term.rules';
 import { Term } from '../../adaptive-learning/models/common.model';
 import { AdminFacade } from '../data-access/admin.facade';
+import { SEMESTER_LABELS, TERM_STATUS_LABELS } from '../../../shared/i18n/enum-labels';
+import { t } from '../../../core/i18n/active-lang';
 
 const STATUS_TONES: Readonly<Record<TermStatus, 'success' | 'warning' | 'neutral' | 'danger'>> = {
   ACTIVE: 'success',
@@ -54,7 +62,9 @@ const STATUS_TONES: Readonly<Record<TermStatus, 'success' | 'warning' | 'neutral
 @Component({
   selector: 'app-term-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppDialogComponent,
@@ -105,7 +115,7 @@ export class TermListPage implements OnInit {
   readonly isDialogOpen = this.dialogOpenState.asReadonly();
   readonly editing = this.editingState.asReadonly();
   readonly dialogTitle = computed(() =>
-    this.editingState() ? 'Dönemi düzenle' : 'Yeni akademik dönem',
+    this.editingState() ? t('admin.terms.editTitle') : t('admin.terms.newTitle'),
   );
 
   readonly semesterOptions = SEMESTERS.map((semester) => ({
@@ -113,8 +123,8 @@ export class TermListPage implements OnInit {
     label: SEMESTER_LABELS[semester],
   }));
 
-  readonly activeTerm = computed(() =>
-    this.terms().find((term) => this.statusOf(term) === 'ACTIVE') ?? null,
+  readonly activeTerm = computed(
+    () => this.terms().find((term) => this.statusOf(term) === 'ACTIVE') ?? null,
   );
 
   readonly form = new FormGroup({
@@ -170,7 +180,14 @@ export class TermListPage implements OnInit {
 
     return {
       fileName: 'akademik-donemler',
-      columns: ['Dönem', 'Akademik yıl', 'Yarıyıl', 'Başlangıç', 'Bitiş', 'Durum'],
+      columns: [
+        t('admin.terms.term'),
+        t('admin.terms.academicYear'),
+        t('admin.terms.semester'),
+        t('admin.terms.start'),
+        t('admin.terms.end'),
+        t('common.status'),
+      ],
       rows: rows.map((term) => [
         term.name,
         term.academicYear,
@@ -245,9 +262,9 @@ export class TermListPage implements OnInit {
 
     if (!term.archivedAt) {
       const confirmed = await this.dialog.confirm({
-        title: 'Dönem arşivlensin mi?',
-        message: `“${term.name}” arşivlenecek. Bu döneme bağlı ders varsa işlem reddedilir.`,
-        confirmLabel: 'Arşivle',
+        title: t('admin.terms.archiveTitle'),
+        message: t('admin.terms.archiveMessage', { name: term.name }),
+        confirmLabel: t('publish.PUBLISHED_ARCHIVED.label'),
         tone: 'danger',
       });
 

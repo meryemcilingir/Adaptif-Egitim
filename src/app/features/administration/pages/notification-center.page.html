@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Bildirim merkezi</h1>
+      <h1 class="text-h1">{{ 'nav.items.notificationCenter' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Uygulama içi bildirim gönderin. Alıcılar gönderim anında hedeften
-        çözülür; e-posta gönderimi bu projede yapılmaz.
+        {{ 'admin.notifications.subtitle' | transloco }}
       </p>
     </div>
 
@@ -16,27 +15,35 @@
   <div class="layout">
     <section class="composer">
       <app-card
-        [title]="editing() ? 'Bildirimi düzenle' : 'Yeni bildirim'"
-        description="Taslak olarak kaydedin, hazır olunca gönderin."
+        [title]="
+          editing()
+            ? ('admin.notifications.editTitle' | transloco)
+            : ('admin.notifications.newTitle' | transloco)
+        "
+        [description]="'admin.notifications.formDescription' | transloco"
       >
         <form class="form" [formGroup]="form" (ngSubmit)="submit()">
           <app-form-field
             fieldId="ntf-title"
-            label="Başlık"
+            [label]="'admin.notifications.title' | transloco"
             [required]="true"
             [control]="form.controls.title"
             [maxLength]="limits.title.max"
           >
-            <app-input inputId="ntf-title" formControlName="title" placeholder="Kısa ve net bir başlık" />
+            <app-input
+              inputId="ntf-title"
+              formControlName="title"
+              [placeholder]="'admin.notifications.titlePlaceholder' | transloco"
+            />
           </app-form-field>
 
           <app-form-field
             fieldId="ntf-body"
-            label="İçerik"
+            [label]="'admin.notifications.body' | transloco"
             [required]="true"
             [control]="form.controls.body"
             [maxLength]="limits.body.max"
-            hint="Ne olduğunu ve kullanıcının ne yapması gerektiğini yazın."
+            [hint]="'admin.notifications.bodyHint' | transloco"
           >
             <app-textarea
               inputId="ntf-body"
@@ -47,7 +54,7 @@
           </app-form-field>
 
           <div class="grid">
-            <app-form-field fieldId="ntf-kind" label="Tür">
+            <app-form-field fieldId="ntf-kind" [label]="'admin.notifications.kind' | transloco">
               <app-select
                 selectId="ntf-kind"
                 [options]="kindOptions"
@@ -56,7 +63,10 @@
               />
             </app-form-field>
 
-            <app-form-field fieldId="ntf-audience" label="Hedef kitle">
+            <app-form-field
+              fieldId="ntf-audience"
+              [label]="'admin.notifications.audience' | transloco"
+            >
               <app-select
                 selectId="ntf-audience"
                 [options]="audienceOptions"
@@ -69,14 +79,14 @@
           @if (needsTarget()) {
             <app-form-field
               fieldId="ntf-target"
-              label="Hedef"
+              [label]="'admin.notifications.target' | transloco"
               [required]="true"
-              hint="Bildirimin gideceği kayıt."
+              [hint]="'admin.notifications.targetHint' | transloco"
             >
               <app-select
                 selectId="ntf-target"
                 [options]="targetOptions()"
-                placeholder="Seçiniz"
+                [placeholder]="'common.select' | transloco"
                 formControlName="audienceValue"
               />
             </app-form-field>
@@ -84,8 +94,8 @@
 
           <app-form-field
             fieldId="ntf-schedule"
-            label="Zamanlama (isteğe bağlı)"
-            hint="Bu projede zamanlayıcı yoktur; tarih yalnızca kayıt için saklanır ve gönderim elle yapılır."
+            [label]="'admin.notifications.schedule' | transloco"
+            [hint]="'admin.notifications.scheduleHint' | transloco"
           >
             <app-input inputId="ntf-schedule" type="date" formControlName="scheduledFor" />
           </app-form-field>
@@ -97,17 +107,22 @@
                 [size]="15"
               />
               @if (audience.recipientCount === 0) {
-                Bu hedefe uyan aktif kullanıcı yok. Bildirim kimseye ulaşmaz.
+                {{ 'admin.notifications.noRecipients' | transloco }}
               } @else {
-                {{ audience.label }} · <strong>{{ audience.recipientCount }}</strong> kullanıcıya
-                gidecek.
+                {{ audience.label }} ·
+                <strong>{{
+                  'admin.notifications.recipientCount'
+                    | transloco: { count: audience.recipientCount }
+                }}</strong>
               }
             </p>
           }
 
           <div class="form__actions">
             @if (editing()) {
-              <app-button variant="ghost" (pressed)="resetForm()">Vazgeç</app-button>
+              <app-button variant="ghost" (pressed)="resetForm()">{{
+                'common.cancel' | transloco
+              }}</app-button>
             }
 
             <app-button
@@ -117,7 +132,11 @@
               [loading]="saving()"
               [disabled]="!canSubmit()"
             >
-              {{ editing() ? 'Değişiklikleri kaydet' : 'Taslak olarak kaydet' }}
+              {{
+                editing()
+                  ? ('common.saveChanges' | transloco)
+                  : ('admin.notifications.saveDraft' | transloco)
+              }}
             </app-button>
           </div>
         </form>
@@ -125,20 +144,27 @@
     </section>
 
     <section class="history">
-      <app-card title="Gönderim geçmişi" [description]="total() + ' kayıt'">
+      <app-card
+        [title]="'admin.notifications.history' | transloco"
+        [description]="'admin.notifications.recordCount' | transloco: { count: total() }"
+      >
         @if (isLoading()) {
-          <app-loading-state variant="skeleton-card" [rows]="4" message="Bildirimler yükleniyor…" />
+          <app-loading-state
+            variant="skeleton-card"
+            [rows]="4"
+            [message]="'admin.notifications.loading' | transloco"
+          />
         } @else if (hasError()) {
           <app-error-state
             [error]="error()"
-            title="Bildirimler yüklenemedi"
+            [title]="'admin.notifications.loadFailed' | transloco"
             (retry)="facade.load()"
           />
         } @else if (isEmpty()) {
           <app-empty-state
             icon="bell"
-            title="Henüz bildirim yok"
-            description="Soldaki formdan ilk bildiriminizi oluşturun."
+            [title]="'admin.notifications.emptyTitle' | transloco"
+            [description]="'admin.notifications.emptyDescription' | transloco"
           />
         } @else {
           <ul class="campaigns">
@@ -161,19 +187,31 @@
                   <span class="dot">·</span>
                   {{ campaign.createdByName }}
                   <span class="dot">·</span>
-                  {{ campaign.createdAt | date: 'dd MMM' }}
+                  {{ campaign.createdAt | appDate: 'dd MMM' }}
                 </p>
 
                 @if (campaign.state === 'SENT') {
                   <p class="campaign__delivery text-xs">
                     <app-icon name="check" [size]="12" />
-                    {{ campaign.recipientCount }} alıcı ·
-                    {{ campaign.sentAt | date: 'dd MMM HH:mm' }} · {{ campaign.deliveryNote }}
+                    {{
+                      'admin.notifications.sentMeta'
+                        | transloco
+                          : {
+                              recipientCount: campaign.recipientCount,
+                              sentAt: (campaign.sentAt | appDate: 'dd MMM HH:mm'),
+                              deliveryNote: campaign.deliveryNote,
+                            }
+                    }}
                   </p>
                 } @else {
                   <div class="campaign__actions">
-                    <app-button variant="secondary" size="sm" icon="send" (pressed)="send(campaign)">
-                      Gönder
+                    <app-button
+                      variant="secondary"
+                      size="sm"
+                      icon="send"
+                      (pressed)="send(campaign)"
+                    >
+                      {{ 'admin.notifications.send' | transloco }}
                     </app-button>
                     <app-button
                       variant="ghost"
@@ -181,13 +219,13 @@
                       icon="pencil-line"
                       (pressed)="edit(campaign)"
                     >
-                      Düzenle
+                      {{ 'common.edit' | transloco }}
                     </app-button>
                     <app-button
                       variant="ghost"
                       size="sm"
                       icon="trash-2"
-                      ariaLabel="Bildirimi sil"
+                      [ariaLabel]="'admin.notifications.delete' | transloco"
                       (pressed)="remove(campaign)"
                     />
                   </div>

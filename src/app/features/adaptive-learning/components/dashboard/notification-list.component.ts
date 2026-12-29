@@ -5,7 +5,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
-import { NOTIFICATION_PRESENTATION, Notification } from '../../models/notification.model';
+import { Notification } from '../../models/notification.model';
+import { NOTIFICATION_PRESENTATION } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Bildirim listesi.

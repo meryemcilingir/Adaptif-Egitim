@@ -1,9 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Kazanım haritası</h1>
+      <h1 class="text-h1">{{ 'outcomes.map.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Önkoşul ilişkileri soldan sağa akar. Bir düğüme tıklayarak komşularına odaklanın.
+        {{ 'outcomes.map.subtitle' | transloco }}
       </p>
     </div>
 
@@ -16,7 +16,7 @@
         (ngModelChange)="onCourseChange($event)"
       />
       <app-button variant="secondary" icon="target" (pressed)="openList()">
-        Kazanım listesi
+        {{ 'outcomes.map.outcomeList' | transloco }}
       </app-button>
     </div>
   </header>
@@ -25,10 +25,9 @@
     <div class="map__alert" role="alert">
       <app-icon name="triangle-alert" [size]="18" />
       <div>
-        <p class="text-body-strong">Önkoşul döngüsü tespit edildi</p>
+        <p class="text-body-strong">{{ 'outcomes.map.cycleTitle' | transloco }}</p>
         <p class="text-sm">
-          Aşağıdaki zincirler kendi üzerine kapanıyor. Bu kazanımlar sırayla edinilemez; önkoşul
-          bağlantılarından birini kaldırın.
+          {{ 'outcomes.map.cycleDescription' | transloco }}
         </p>
         <ul class="map__cycles">
           @for (cycle of cycleCodes(); track cycle) {
@@ -39,10 +38,12 @@
     </div>
   }
 
-  <section class="grid grid-2-1" aria-label="Harita ve seçim">
+  <section class="grid grid-2-1" [attr.aria-label]="'outcomes.map.mapAndSelection' | transloco">
     <app-card
-      title="Önkoşul grafiği"
-      [description]="nodeCount() + ' kazanım · ' + edgeCount() + ' bağlantı'"
+      [title]="'outcomes.map.graphTitle' | transloco"
+      [description]="
+        'outcomes.map.graphStats' | transloco: { nodes: nodeCount(), edges: edgeCount() }
+      "
       padding="compact"
     >
       @if (facade.isGraphLoading()) {
@@ -50,15 +51,15 @@
       } @else if (facade.hasGraphError()) {
         <app-error-state
           [error]="facade.graphError()"
-          title="Harita yüklenemedi"
+          [title]="'outcomes.map.loadFailed' | transloco"
           (retry)="reload()"
         />
       } @else if (facade.isGraphEmpty()) {
         <app-empty-state
           icon="workflow"
-          title="Gösterilecek kazanım yok"
-          description="Seçili derste tanımlı kazanım bulunmuyor."
-          actionLabel="Kazanım listesine git"
+          [title]="'outcomes.map.emptyTitle' | transloco"
+          [description]="'outcomes.map.emptyDescription' | transloco"
+          [actionLabel]="'outcomes.map.goToList' | transloco"
           actionIcon="target"
           (action)="openList()"
         />
@@ -71,7 +72,7 @@
       }
     </app-card>
 
-    <app-card title="Seçili kazanım" padding="default">
+    <app-card [title]="'outcomes.map.selected' | transloco" padding="default">
       @if (selectedNode(); as node) {
         <div class="map__node">
           <span class="text-overline text-muted">{{ node.courseCode }}</span>
@@ -80,15 +81,15 @@
 
           <dl class="map__meta">
             <div>
-              <dt class="text-xs text-muted">Önkoşul</dt>
+              <dt class="text-xs text-muted">{{ 'outcomes.map.prerequisite' | transloco }}</dt>
               <dd class="text-body-strong tabular">{{ node.prerequisiteCount }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-muted">Bağımlı</dt>
+              <dt class="text-xs text-muted">{{ 'outcomes.map.dependent' | transloco }}</dt>
               <dd class="text-body-strong tabular">{{ node.dependentCount }}</dd>
             </div>
             <div>
-              <dt class="text-xs text-muted">Katman</dt>
+              <dt class="text-xs text-muted">{{ 'outcomes.map.layer' | transloco }}</dt>
               <dd class="text-body-strong tabular">{{ node.depth + 1 }}</dd>
             </div>
           </dl>
@@ -99,25 +100,32 @@
             [fullWidth]="true"
             (pressed)="openOutcome(node)"
           >
-            Kazanım detayını aç
+            {{ 'outcomes.map.openDetail' | transloco }}
           </app-button>
         </div>
       } @else {
         <app-empty-state
           icon="workflow"
-          title="Bir düğüm seçin"
-          description="Haritadaki bir kazanıma tıklayarak ayrıntılarını burada görebilirsiniz."
+          [title]="'outcomes.map.pickNodeTitle' | transloco"
+          [description]="'outcomes.map.pickNodeDescription' | transloco"
         />
       }
 
       <div class="map__legend">
-        <p class="text-overline text-muted">Gösterim</p>
+        <p class="text-overline text-muted">{{ 'outcomes.map.legend' | transloco }}</p>
         <ul>
-          <li><span class="dot dot--PUBLISHED"></span> Yayında</li>
-          <li><span class="dot dot--REVIEW"></span> İncelemede</li>
-          <li><span class="dot dot--DRAFT"></span> Taslak</li>
-          <li><span class="dot dot--ARCHIVED"></span> Arşiv</li>
-          <li><span class="line line--cycle"></span> Döngüye dâhil bağlantı</li>
+          <li>
+            <span class="dot dot--PUBLISHED"></span>
+            {{ 'enums.publishState.PUBLISHED' | transloco }}
+          </li>
+          <li>
+            <span class="dot dot--REVIEW"></span> {{ 'enums.publishState.REVIEW' | transloco }}
+          </li>
+          <li><span class="dot dot--DRAFT"></span> {{ 'enums.publishState.DRAFT' | transloco }}</li>
+          <li>
+            <span class="dot dot--ARCHIVED"></span> {{ 'enums.publishState.ARCHIVED' | transloco }}
+          </li>
+          <li><span class="line line--cycle"></span> {{ 'outcomes.map.cycleEdge' | transloco }}</li>
         </ul>
       </div>
     </app-card>

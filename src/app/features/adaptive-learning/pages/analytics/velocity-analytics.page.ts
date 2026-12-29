@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -24,6 +25,8 @@ import { ExportTable } from '../../../../shared/components/app-export-menu/app-e
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
 import { VelocityAnalytics, VelocityRow } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrenme hızı (§10).
@@ -36,7 +39,10 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-velocity-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -70,18 +76,14 @@ export class VelocityAnalyticsPage implements OnInit {
   readonly isEmpty = computed(() => (this.data()?.meta.sampleSize ?? 0) === 0);
 
   readonly weeklySeries = computed(() =>
-    toTimeSeries('Tamamlanan içerik', this.data()?.weeklyProgress ?? []),
+    toTimeSeries(t('analytics.trends.completedContent'), this.data()?.weeklyProgress ?? []),
   );
-  readonly weeklyCategories = computed(() =>
-    toTimeCategories(this.data()?.weeklyProgress ?? []),
-  );
+  readonly weeklyCategories = computed(() => toTimeCategories(this.data()?.weeklyProgress ?? []));
 
   readonly monthlySeries = computed(() =>
-    toTimeSeries('Tamamlanan içerik', this.data()?.monthlyProgress ?? []),
+    toTimeSeries(t('analytics.trends.completedContent'), this.data()?.monthlyProgress ?? []),
   );
-  readonly monthlyCategories = computed(() =>
-    toTimeCategories(this.data()?.monthlyProgress ?? []),
-  );
+  readonly monthlyCategories = computed(() => toTimeCategories(this.data()?.monthlyProgress ?? []));
 
   readonly exportTable = computed<ExportTable | null>(() => {
     const report = this.data();
@@ -90,11 +92,11 @@ export class VelocityAnalyticsPage implements OnInit {
     return {
       fileName: 'ogrenme-hizi',
       columns: [
-        'Öğrenci',
-        'Haftalık içerik',
-        'İçerik başına dakika',
+        t('analytics.common.student'),
+        t('analytics.export.weeklyItems'),
+        t('analytics.export.minutesPerItem'),
         'Tamamlama %',
-        'Ustalık %',
+        t('analytics.export.masteryPercent'),
       ],
       rows: report.entries.map((row) => [
         row.studentName,

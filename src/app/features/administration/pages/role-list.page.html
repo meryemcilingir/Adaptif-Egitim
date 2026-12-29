@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Roller ve izinler</h1>
+      <h1 class="text-h1">{{ 'nav.items.rolesPermissions' | transloco }}</h1>
       <p class="text-sm text-muted">
-        İzinler modül bazında yönetilir. Değişiklikler kullanıcıların bir sonraki
-        oturumunda geçerli olur; sistem rolleri silinemez.
+        {{ 'admin.roles.subtitle' | transloco }}
       </p>
     </div>
 
@@ -13,19 +12,29 @@
         <app-export-menu [table]="table" />
       }
 
-      <app-button variant="primary" icon="plus" (pressed)="openCreate()">Yeni rol</app-button>
+      <app-button variant="primary" icon="plus" (pressed)="openCreate()">{{
+        'admin.roles.new' | transloco
+      }}</app-button>
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Roller yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'admin.roles.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Roller yüklenemedi" (retry)="facade.loadRoles()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'admin.roles.loadFailed' | transloco"
+      (retry)="facade.loadRoles()"
+    />
   } @else if (roles().length === 0) {
     <app-empty-state
       icon="shield-check"
-      title="Tanımlı rol yok"
-      description="Sistem rolleri tohumlanmamış görünüyor. Geliştirici panelinden demo veriyi sıfırlayabilirsiniz."
+      [title]="'admin.roles.emptyTitle' | transloco"
+      [description]="'admin.roles.emptyDescription' | transloco"
     />
   } @else {
     <div class="layout">
@@ -36,24 +45,28 @@
               <div class="role" [class.is-active]="selected()?.id === role.id">
                 <button type="button" class="role__main" (click)="select(role)">
                   <span class="role__title">
-                    <span class="text-sm text-body-strong truncate">{{ role.name }}</span>
+                    <span class="text-sm text-body-strong truncate">{{ displayName(role) }}</span>
                     @if (role.system) {
-                      <app-status-badge label="Sistem" tone="neutral" />
+                      <app-status-badge [label]="'admin.roles.system' | transloco" tone="neutral" />
                     }
                     @if (role.archivedAt) {
-                      <app-status-badge label="Arşiv" tone="danger" />
+                      <app-status-badge
+                        [label]="'admin.roles.archived' | transloco"
+                        tone="danger"
+                      />
                     }
                   </span>
 
                   <span class="role__meta text-xs">
-                    {{ role.permissions.length }} izin · {{ role.userCount }} kullanıcı
+                    {{
+                      'admin.roles.meta'
+                        | transloco
+                          : { permissionsCount: role.permissions.length, userCount: role.userCount }
+                    }}
                   </span>
                 </button>
 
-                <app-dropdown
-                  [items]="actionsFor(role)"
-                  (itemSelect)="onAction($event, role)"
-                />
+                <app-dropdown [items]="actionsFor(role)" (itemSelect)="onAction($event, role)" />
               </div>
             </li>
           }
@@ -62,25 +75,30 @@
 
       @if (selected(); as role) {
         <section class="detail">
-          <app-card [title]="role.name" [description]="role.description || 'Açıklama girilmemiş.'">
+          <app-card
+            [title]="displayName(role)"
+            [description]="displayDescription(role) || ('admin.roles.noDescription' | transloco)"
+          >
             <form class="meta" [formGroup]="form">
               <app-form-field
                 fieldId="role-name"
-                label="Rol adı"
+                [label]="'admin.roles.name' | transloco"
                 [required]="true"
                 [control]="form.controls.name"
                 [maxLength]="nameLimits.max"
-                [hint]="role.system ? 'Sistem rolünün adı değiştirilemez.' : 'En az 3 karakter.'"
+                [hint]="
+                  role.system ? ('admin.roles.systemNameLocked' | transloco) : 'En az 3 karakter.'
+                "
               >
                 <app-input inputId="role-name" formControlName="name" />
               </app-form-field>
 
               <app-form-field
                 fieldId="role-description"
-                label="Açıklama"
+                [label]="'common.description' | transloco"
                 [control]="form.controls.description"
                 [maxLength]="descriptionMax"
-                hint="Bu rolün ne işe yaradığını bir cümleyle yazın."
+                [hint]="'admin.roles.descriptionHint' | transloco"
               >
                 <app-textarea
                   inputId="role-description"
@@ -93,13 +111,14 @@
 
             <p class="hint text-xs">
               <app-icon name="info" [size]="13" />
-              Anahtar: <code>{{ role.key }}</code> · Bu rolü {{ role.userCount }} kullanıcı taşıyor.
+              {{ 'admin.roles.key' | transloco }} <code>{{ role.key }}</code>
+              {{ 'admin.roles.usersWithRole' | transloco: { userCount: role.userCount } }}
             </p>
           </app-card>
 
           <app-card
-            title="İzinler"
-            description="Modül bazında seçin. Kilitli izinler bu rolden kaldırılamaz."
+            [title]="'admin.roles.permissions' | transloco"
+            [description]="'admin.roles.permissionsDescription' | transloco"
           >
             <app-permission-matrix
               [selected]="draftPermissions()"
@@ -114,12 +133,12 @@
             @if (hasChanges()) {
               <span class="actions__note text-xs">
                 <app-icon name="circle-alert" [size]="13" />
-                Kaydedilmemiş izin değişikliği var.
+                {{ 'admin.roles.unsaved' | transloco }}
               </span>
             }
 
             <app-button variant="ghost" [disabled]="!hasChanges()" (pressed)="reset()">
-              Geri al
+              {{ 'admin.roles.undo' | transloco }}
             </app-button>
 
             <app-button
@@ -129,7 +148,7 @@
               [disabled]="role.archivedAt !== null"
               (pressed)="save()"
             >
-              Kaydet
+              {{ 'common.save' | transloco }}
             </app-button>
           </div>
         </section>
@@ -141,25 +160,29 @@
 @if (isCreating()) {
   <app-dialog
     [open]="true"
-    title="Yeni rol"
-    description="Rol oluşturulduktan sonra izinlerini matristen genişletebilirsiniz."
+    [title]="'admin.roles.new' | transloco"
+    [description]="'admin.roles.newDescription' | transloco"
     (closed)="closeCreate()"
   >
     <form class="create" [formGroup]="createForm" (ngSubmit)="submitCreate()">
       <app-form-field
         fieldId="new-role-name"
-        label="Rol adı"
+        [label]="'admin.roles.name' | transloco"
         [required]="true"
         [control]="createForm.controls.name"
         [maxLength]="nameLimits.max"
-        hint="En az 3 karakter. Var olan bir rolle aynı olamaz."
+        [hint]="'admin.roles.nameHint' | transloco"
       >
-        <app-input inputId="new-role-name" formControlName="name" placeholder="Örn. Bölüm Koordinatörü" />
+        <app-input
+          inputId="new-role-name"
+          formControlName="name"
+          [placeholder]="'admin.roles.namePlaceholder' | transloco"
+        />
       </app-form-field>
 
       <app-form-field
         fieldId="new-role-description"
-        label="Açıklama"
+        [label]="'common.description' | transloco"
         [control]="createForm.controls.description"
         [maxLength]="descriptionMax"
       >
@@ -168,18 +191,20 @@
           formControlName="description"
           [rows]="3"
           [maxLength]="descriptionMax"
-          placeholder="Bu rol ne yapar?"
+          [placeholder]="'admin.roles.descriptionPlaceholder' | transloco"
         />
       </app-form-field>
 
       <p class="create__note text-xs">
         <app-icon name="info" [size]="13" />
-        Yeni rol yalnızca “Ders görüntüleme” izniyle başlar; kalanını matristen eklersiniz.
+        {{ 'admin.roles.newNote' | transloco }}
       </p>
     </form>
 
     <div dialog-footer class="dialog-footer">
-      <app-button variant="ghost" (pressed)="closeCreate()">Vazgeç</app-button>
+      <app-button variant="ghost" (pressed)="closeCreate()">{{
+        'common.cancel' | transloco
+      }}</app-button>
       <app-button
         variant="primary"
         icon="plus"
@@ -187,7 +212,7 @@
         [disabled]="createForm.invalid"
         (pressed)="submitCreate()"
       >
-        Oluştur
+        {{ 'admin.roles.create' | transloco }}
       </app-button>
     </div>
   </app-dialog>

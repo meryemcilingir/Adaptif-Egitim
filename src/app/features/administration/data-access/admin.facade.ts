@@ -15,6 +15,7 @@ import {
 } from '../models/admin.model';
 import { AdminRepository } from './admin.repository';
 import { LoadState } from './user-admin.facade';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Pano, rol, dönem, ayar ve arama orkestrasyonu.
@@ -72,7 +73,9 @@ export class AdminFacade {
   readonly saving = this.savingState.asReadonly();
 
   /** Aktif rollerin izin sayısı — pano ve seçicilerde kullanılır. */
-  readonly activeRoles = computed(() => this.rolesState().filter((role) => role.archivedAt === null));
+  readonly activeRoles = computed(() =>
+    this.rolesState().filter((role) => role.archivedAt === null),
+  );
 
   loadRoles(): void {
     this.rolesStatusState.set('loading');
@@ -91,7 +94,7 @@ export class AdminFacade {
   }
 
   createRole(draft: RoleDraft): Observable<RoleRow> {
-    return this.writeRole(this.repository.createRole(draft), 'Rol oluşturuldu.');
+    return this.writeRole(this.repository.createRole(draft), t('admin.toast.roleCreated'));
   }
 
   updateRole(id: string, draft: RoleDraft, expectedVersion: number): Observable<RoleRow> {
@@ -104,14 +107,14 @@ export class AdminFacade {
        * girişinde ya da rol değiştirdiğinde yeni izinleri alır. Bunu söylememek,
        * yöneticinin "kaydettim ama hiçbir şey değişmedi" diye düşünmesine yol açardı.
        */
-      'Rol güncellendi. Değişiklik, kullanıcıların bir sonraki oturumunda geçerli olur.',
+      t('admin.toast.roleUpdated'),
     );
   }
 
   duplicateRole(id: string): void {
     this.repository.duplicateRole(id).subscribe({
       next: () => {
-        this.toast.success('Rol kopyalandı.');
+        this.toast.success(t('admin.toast.roleDuplicated'));
         this.loadRoles();
       },
       error: (error: ApiError) => this.toast.error(error.message),
@@ -121,7 +124,9 @@ export class AdminFacade {
   toggleRoleArchive(id: string): void {
     this.repository.toggleRoleArchive(id).subscribe({
       next: (role) => {
-        this.toast.success(role.archivedAt ? 'Rol arşivlendi.' : 'Rol arşivden çıkarıldı.');
+        this.toast.success(
+          role.archivedAt ? t('admin.toast.roleArchived') : t('admin.toast.roleRestored'),
+        );
         this.loadRoles();
       },
       error: (error: ApiError) => this.toast.error(error.message),
@@ -174,20 +179,22 @@ export class AdminFacade {
   }
 
   createTerm(draft: Partial<Term>): Observable<Term> {
-    return this.writeTerm(this.repository.createTerm(draft), 'Dönem oluşturuldu.');
+    return this.writeTerm(this.repository.createTerm(draft), t('admin.toast.termCreated'));
   }
 
   updateTerm(id: string, draft: Partial<Term>, expectedVersion: number): Observable<Term> {
     return this.writeTerm(
       this.repository.updateTerm(id, { ...draft, expectedVersion }),
-      'Dönem güncellendi.',
+      t('admin.toast.termUpdated'),
     );
   }
 
   toggleTermArchive(id: string): void {
     this.repository.toggleTermArchive(id).subscribe({
       next: (term) => {
-        this.toast.success(term.archivedAt ? 'Dönem arşivlendi.' : 'Dönem arşivden çıkarıldı.');
+        this.toast.success(
+          term.archivedAt ? t('admin.toast.termArchived') : t('admin.toast.termRestored'),
+        );
         this.loadTerms();
       },
       error: (error: ApiError) => this.toast.error(error.message),
@@ -250,7 +257,7 @@ export class AdminFacade {
           next: (settings) => {
             this.savingState.set(false);
             this.settingsState.set(settings);
-            this.toast.success('Sistem ayarları kaydedildi.');
+            this.toast.success(t('admin.toast.settingsSaved'));
           },
           error: () => this.savingState.set(false),
         }),

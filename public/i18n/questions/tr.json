@@ -1,0 +1,194 @@
+{
+  "detail": {
+    "loading": "Soru yükleniyor…",
+    "loadFailed": "Soru yüklenemedi",
+    "revisionNotice": "Ölçme uzmanı bu soru için revizyon istedi. Yorumlar bölümünden gerekçeyi inceleyip düzelttikten sonra yeniden incelemeye gönderin.",
+    "lockedNotice": "Bu soru \"{{label}}\" durumunda ve kilitli — ölçme uzmanı karar verene kadar düzenlenemez.",
+    "question": "Soru",
+    "reviewHistory": "İnceleme geçmişi",
+    "reviewHistoryDescription": "Ölçme uzmanının yorumları ve durum geçişleri — en yeniden en eskiye.",
+    "reviewHistoryEmpty": "Bu soru için henüz inceleme kaydı yok.",
+    "versionHistory": "Versiyon geçmişi",
+    "versionHistoryDescription": "İki versiyon seçip aralarındaki farkı görebilirsiniz.",
+    "usage": "Kullanım",
+    "usageDescription": "Sorunun geçtiği sınavlar",
+    "usageEmptyTitle": "Henüz sınavda kullanılmadı",
+    "usageEmptyDescription": "Soru bir sınava eklendiğinde burada listelenir.",
+    "statistics": "İstatistikler",
+    "statisticsDescription": "Madde analizi sonuçları",
+    "statisticsEmptyTitle": "Yeterli veri yok",
+    "statisticsEmptyDescription": "Soru yeterli sayıda denemede kullanıldığında istatistikler burada oluşur.",
+    "pValue": "Doğru cevaplama",
+    "avgTime": "Ortalama süre",
+    "discrimination": "Ayırt edicilik",
+    "sample": "Örneklem",
+    "outcomes": "Kazanımlar",
+    "noOutcomes": "Bu soru bir kazanıma bağlı değil.",
+    "details": "Künye",
+    "createdBy": "Oluşturan",
+    "updatedBy": "Güncelleyen",
+    "notFoundTitle": "Soru bulunamadı",
+    "notFoundDescription": "Aradığınız soru silinmiş veya kapsamınız dışında olabilir.",
+    "publishedNotice": "Bu soru \"{{label}}\" durumunda ve doğrudan düzenlenemez. Değişiklik için yeni bir versiyon oluşturun; mevcut sürüm sınav geçmişi için korunur."
+  },
+  "actions": {
+    "unfavorite": "Favoriden çıkar",
+    "favorite": "Favorilere ekle",
+    "submit": "İncelemeye gönder",
+    "resubmit": "Yeniden incelemeye gönder",
+    "approve": "Onayla",
+    "requestRevision": "Revizyon iste",
+    "reject": "Reddet",
+    "newVersion": "Yeni versiyon",
+    "duplicate": "Kopyala",
+    "comment": "Yorum ekle",
+    "inFavorites": "Favoride",
+    "addFavorite": "Favorile"
+  },
+  "fields": {
+    "points": "Puan",
+    "solveTime": "Tahmini çözüm süresi",
+    "course": "Ders",
+    "bloom": "Bloom seviyesi",
+    "type": "Tür"
+  },
+  "dialogs": {
+    "newVersion": {
+      "title": "Yeni versiyon oluştur",
+      "message": "\"{{title}}\" yeni bir taslak versiyona alınır. Mevcut sürüm sınav geçmişi için korunur.",
+      "confirm": "Versiyon oluştur",
+      "reason": "Değişiklik notu",
+      "hint": "Bu not versiyon geçmişinde görünür. En az 10, en fazla {{max}} karakter.",
+      "messagePublished": "\"{{title}}\" yayından çıkarılmadan yeni bir taslak versiyona alınır. Mevcut sürüm sınav geçmişi için korunur."
+    },
+    "delete": {
+      "title": "Soruyu sil",
+      "message": "\"{{code}} · {{title}}\" listelerden kaldırılacak. Kayıt korunur ve gerekirse geri alınabilir."
+    },
+    "submit": {
+      "message": "\"{{title}}\" ölçme uzmanının incelemesine sunulacak. Onaylanana kadar düzenlenemez."
+    },
+    "resubmit": {
+      "message": "\"{{title}}\" düzeltmelerle birlikte tekrar incelemeye sunulacak.",
+      "confirm": "Yeniden gönder"
+    },
+    "approve": {
+      "title": "Soruyu onayla",
+      "message": "\"{{title}}\" onaylanacak ve yayına hazır hâle gelecek."
+    },
+    "revision": {
+      "message": "\"{{title}}\" eğitmene geri gönderilecek. Ne düzeltilmesi gerektiğini açıklayın."
+    },
+    "reasonHint": "Bu açıklama eğitmene gösterilir. En az {{min}} karakter girin.",
+    "reject": {
+      "title": "Soruyu reddet",
+      "message": "\"{{title}}\" reddedilecek. Eğitmen gerekçeyi görüp yeniden gönderebilir."
+    },
+    "comment": {
+      "message": "\"{{title}}\" için bir not bırakın.",
+      "label": "Yorum",
+      "hint": "En az {{min}} karakter girin."
+    },
+    "bulkDelete": "Seçili {{count}} soru silinecek. Kayıtlar korunur ancak listelerden kaldırılır.",
+    "bulkAction": "Seçili {{count}} soru için \"{{label}}\" işlemi uygulanacak. Uygun olmayanlar atlanır.",
+    "import": {
+      "title": "İçe aktarma",
+      "message": "İçe aktarma sözleşmesi hazır; dosya yükleme akışı sınav modülüyle birlikte açılacak. Şimdilik örnek satırlarla önizleme yapılır.",
+      "confirm": "Örnek önizlemeyi çalıştır"
+    },
+    "bulkTitle": "{{label}} · {{count}} soru"
+  },
+  "timeline": {
+    "submitted": "İncelemeye gönderildi",
+    "resubmitted": "Yeniden incelemeye gönderildi",
+    "rejected": "Reddedildi"
+  },
+  "editor": {
+    "backToEdit": "Düzenlemeye dön",
+    "preview": "Önizle",
+    "create": "Soruyu oluştur",
+    "code": "Soru kodu",
+    "codeHint": "Benzersiz olmalıdır. Örn. MAT101.K1-S3",
+    "codePlaceholder": "Örn. MAT101.K1-S3",
+    "type": "Soru türü",
+    "title": "Soru başlığı",
+    "titlePlaceholder": "Örn. Türev kuralları — kavram kontrolü",
+    "stem": "Soru gövdesi",
+    "stemPlaceholder": "Soruyu buraya yazın; biçimlendirme ve görsel ekleyebilirsiniz…",
+    "correct": "Doğru",
+    "optionPlaceholder": "Seçenek metni",
+    "distractorPlaceholder": "Çeldirici gerekçesi (isteğe bağlı)",
+    "removeOption": "Seçeneği kaldır",
+    "addOption": "Seçenek ekle",
+    "partialCredit": "Kısmi puan verilsin",
+    "expectedAnswer": "Beklenen cevap",
+    "expectedPlaceholder": "Örn. 42",
+    "tolerance": "Tolerans",
+    "toleranceHint": "Kabul edilebilir sapma miktarı.",
+    "sampleAnswer": "Örnek cevap",
+    "sampleAnswerHint": "Değerlendiriciye referans olur; öğrenciye gösterilmez.",
+    "sampleAnswerPlaceholder": "Beklenen kısa cevap",
+    "leftItem": "Sol öğe",
+    "rightItem": "Doğru karşılığı",
+    "removePair": "Eşleşmeyi kaldır",
+    "addPair": "Eşleşme ekle",
+    "stepPlaceholder": "Adım metni",
+    "removeStep": "Adımı kaldır",
+    "addStep": "Adım ekle",
+    "openEndedNotice": "Açık uçlu sorular rubrikle değerlendirilir; cevap anahtarı girilmez. Değerlendiriciye yol göstermesi için aşağıdaki açıklama alanını doldurun.",
+    "explanationSection": "Açıklama ve ekler",
+    "explanationHint": "Doğru cevabın gerekçesi. Sonuç ekranında öğrenciye gösterilir.",
+    "explanationPlaceholder": "Çözüm yolu ve gerekçe…",
+    "attachmentName": "Görünen ad",
+    "removeAttachment": "Eki kaldır",
+    "addAttachment": "Ek ekle",
+    "classification": "Sınıflandırma",
+    "coursePlaceholder": "Ders seçin",
+    "outcomePlaceholder": "Kazanım seçin",
+    "outcomeSearch": "Kazanım kodu veya adı ara…",
+    "outcomeEmpty": "Bu derste kazanım tanımlı değil.",
+    "bloomHint": "Sorunun ölçtüğü bilişsel düzey.",
+    "scoring": "Puanlama",
+    "editTitle": "Soruyu düzenle",
+    "newTitle": "Yeni soru",
+    "discardTitle": "Değişiklikleri bırak",
+    "discardMessage": "Kaydedilmemiş değişiklikleriniz var. Sayfadan çıkmak istiyor musunuz?",
+    "discardConfirm": "Çık",
+    "true": "Doğru",
+    "false": "Yanlış",
+    "previewTitle": "Önizleme",
+    "titleHint": "Listede görünen kısa ad. En az {{min}} karakter.",
+    "stemHint": "Zengin metin. {{length}} / {{max}} karakter.",
+    "outcomesHint": "Soru en az bir kazanıma bağlanmalıdır (en fazla {{max}}).",
+    "optionCorrect": "{{n}}. seçenek doğru"
+  },
+  "list": {
+    "columnsMenu": "Kolonlar",
+    "import": "İçe aktar",
+    "backToCourses": "Derslere dön",
+    "searchPlaceholder": "Soru kodu, başlığı, gövdesi veya etiketinde ara…",
+    "bulkActions": "Toplu işlemler",
+    "selectedCount": "{{selectedCount}} soru seçildi",
+    "bulkAction": "Toplu işlem",
+    "clearSelection": "Seçimi temizle",
+    "emptyTitle": "Soru bulunamadı",
+    "emptyDescription": "Bu kapsamda görüntülenecek soru yok.",
+    "rowActions": "Soru işlemleri",
+    "columns": {
+      "badges": "Rozetler",
+      "outcome": "Kazanım",
+      "time": "Süre",
+      "updated": "Güncelleme"
+    },
+    "subtitleReviewer": "İncelemeye gönderilen soruları değerlendirin; onaylayın, revizyon isteyin veya yayına alın.",
+    "subtitleAuthor": "Derslerinizin sorularını yazın, incelemeye gönderin ve ölçme uzmanının yorumlarını görün.",
+    "hiddenOnNarrow": "Ekran dar olduğu için şu an gizli",
+    "filters": {
+      "reviewStatus": "İnceleme durumu",
+      "favorites": "Yalnızca favorilerim",
+      "flagged": "İnceleme bayrağı olanlar"
+    },
+    "selectItem": "{{title}} seç"
+  },
+  "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
+}

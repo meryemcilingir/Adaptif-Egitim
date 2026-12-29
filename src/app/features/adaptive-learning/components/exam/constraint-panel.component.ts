@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
 import { ConstraintSnapshot, ExamWizardStep, ValidationIssue } from '../../models/exam.model';
+import { examIssueText } from '../../../../shared/i18n/rule-text';
 
 /**
  * Canlı kısıt paneli — wizard boyunca sağda sabit durur.
@@ -14,11 +16,12 @@ import { ConstraintSnapshot, ExamWizardStep, ValidationIssue } from '../../model
 @Component({
   selector: 'app-constraint-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent],
+  imports: [TranslocoPipe, AppIconComponent, AppProgressBarComponent],
   templateUrl: './constraint-panel.component.html',
   styleUrl: './constraint-panel.component.scss',
 })
 export class ConstraintPanelComponent {
+  protected readonly issueText = examIssueText;
   readonly snapshot = input.required<ConstraintSnapshot>();
   /** İhlale tıklanınca ilgili adıma gidilir. */
   readonly issueSelect = output<ExamWizardStep>();

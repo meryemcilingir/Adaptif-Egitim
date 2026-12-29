@@ -16,6 +16,7 @@ import {
 import { buildConstraintSnapshot } from '../domain/exam-validation';
 import { CatalogFacade } from './catalog.facade';
 import { BlueprintRepository, ExamRepository } from './exam.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /** Wizard'ın düzenlediği, henüz kaydedilmemiş sınav bilgisi. */
 export interface ExamDraft {
@@ -264,16 +265,14 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
 
   /** Ad benzersizliği kontrolü için aynı dersin diğer sınav adları. */
   private loadSiblingTitles(courseId: string): void {
-    this.repository
-      .list(createPageRequest({ size: 200, filters: { courseId } }))
-      .subscribe({
-        next: (page) => {
-          const currentId = this.examIdState();
-          this.siblingTitlesState.set(
-            page.items.filter((exam) => exam.id !== currentId).map((exam) => exam.title),
-          );
-        },
-      });
+    this.repository.list(createPageRequest({ size: 200, filters: { courseId } })).subscribe({
+      next: (page) => {
+        const currentId = this.examIdState();
+        this.siblingTitlesState.set(
+          page.items.filter((exam) => exam.id !== currentId).map((exam) => exam.title),
+        );
+      },
+    });
   }
 
   /* ── Otomatik kayıt ──────────────────────────────────────────────────── */
@@ -304,13 +303,11 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
      * beklemek için aynı observable'a abone olur. Paylaşılmasaydı ikinci abone
      * ikinci bir PUT tetikler ve sürüm çakışırdı.
      */
-    const request = this
-      .update({ id, version: this.detailState()?.exam.version ?? 1 } as Exam, {
-        ...draft,
-        questions: [],
-        rules: this.detailState()?.exam.rules ?? DEFAULT_RULES,
-      })
-      .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+    const request = this.update({ id, version: this.detailState()?.exam.version ?? 1 } as Exam, {
+      ...draft,
+      questions: [],
+      rules: this.detailState()?.exam.rules ?? DEFAULT_RULES,
+    }).pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
     request.subscribe({
       next: (saved) => {
@@ -342,19 +339,19 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
         const shortfalls = response.shortfalls ?? [];
         if (shortfalls.length === 0) {
           this.toastStore.success(
-            'Sorular seçildi',
-            `${response.addedCount ?? 0} soru eklendi; blueprint karşılandı.`,
+            t('exams.toast.selected'),
+            t('exams.toast.selectedMessage', { response: response.addedCount ?? 0 }),
           );
         } else {
           this.toastStore.warning(
-            'Sorular kısmen seçildi',
-            `${shortfalls.length} hücre için bankada yeterli yayında soru yok.`,
+            t('exams.toast.partial'),
+            t('exams.toast.partialMessage', { shortfallsCount: shortfalls.length }),
           );
         }
       },
       error: (error: ApiError) => {
         this.busyState.set(false);
-        this.toastStore.fromApiError(error, 'Otomatik seçim yapılamadı');
+        this.toastStore.fromApiError(error, t('exams.toast.autoSelectFailed'));
       },
     });
   }
@@ -372,7 +369,7 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
       },
       error: (error: ApiError) => {
         this.busyState.set(false);
-        this.toastStore.fromApiError(error, 'Soru listesi kaydedilemedi');
+        this.toastStore.fromApiError(error, t('exams.toast.saveQuestionsFailed'));
       },
     });
   }
@@ -413,11 +410,12 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
         next: (copy) => {
           this.load();
           this.toastStore.success(
-            mode === 'clone' ? 'Sınav klonlandı' : 'Sınav kopyalandı',
-            `"${copy.title}" taslak olarak oluşturuldu.`,
+            mode === 'clone' ? t('exams.toast.cloned') : t('exams.toast.copied'),
+            t('exams.toast.copiedMessage', { title: copy.title }),
           );
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Sınav kopyalanamadı'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('exams.toast.copyFailed')),
       }),
     );
   }
@@ -460,8 +458,7 @@ function emptyDraft(): ExamDraft {
   return {
     title: '',
     description: '',
-    instructions:
-      'Sınav süresince sekme değiştirmeyiniz. Tüm soruları yanıtladıktan sonra "Gönder" butonuna basınız.',
+    instructions: t('exams.defaultInstructions'),
     courseId: '',
     blueprintId: null,
     cohortIds: [],

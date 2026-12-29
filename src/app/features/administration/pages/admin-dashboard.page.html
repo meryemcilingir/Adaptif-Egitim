@@ -1,24 +1,27 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Yönetim panosu</h1>
+      <h1 class="text-h1">{{ 'admin.dashboard.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Platformun anlık durumu. Tüm sayımlar istek anında gerçek kayıtlardan
-        yapılır; hiçbir sayaç ayrıca saklanmaz.
+        {{ 'admin.dashboard.subtitle' | transloco }}
       </p>
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Pano hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'admin.dashboard.loading' | transloco"
+    />
   } @else if (hasError()) {
     <app-error-state
       [error]="error()"
-      title="Pano yüklenemedi"
+      [title]="'admin.dashboard.loadFailed' | transloco"
       (retry)="facade.loadOverview()"
     />
   } @else if (overview(); as data) {
-    <section class="metrics" aria-label="Platform göstergeleri">
+    <section class="metrics" [attr.aria-label]="'admin.dashboard.kpis' | transloco">
       @for (metric of data.metrics; track metric.key) {
         @if (metric.link) {
           <button type="button" class="metric metric--link" (click)="open(metric.link)">
@@ -44,7 +47,10 @@
     </section>
 
     <div class="split">
-      <app-card title="Hızlı işlemler" description="Sık yapılan yönetim adımları">
+      <app-card
+        [title]="'admin.dashboard.quickActions' | transloco"
+        [description]="'admin.dashboard.quickActionsDescription' | transloco"
+      >
         <ul class="actions">
           @for (action of quickActions; track action.link) {
             <li>
@@ -53,8 +59,8 @@
                   <app-icon [name]="action.icon" [size]="16" />
                 </span>
                 <span class="action__body">
-                  <span class="text-sm text-body-strong">{{ action.label }}</span>
-                  <span class="text-xs text-subtle">{{ action.description }}</span>
+                  <span class="text-sm text-body-strong">{{ action.label | appLabel }}</span>
+                  <span class="text-xs text-subtle">{{ action.description | appLabel }}</span>
                 </span>
                 <app-icon name="chevron-right" [size]="15" />
               </button>
@@ -68,40 +74,40 @@
 
     <div class="charts">
       <app-chart-card
-        title="Kullanıcı büyümesi"
-        description="Toplam kayıtlı kullanıcı — son 30 gün"
+        [title]="'admin.dashboard.userGrowth' | transloco"
+        [description]="'admin.dashboard.userGrowthDescription' | transloco"
         type="area"
         [series]="userGrowthSeries()"
         [categories]="categories()"
       />
 
       <app-chart-card
-        title="Giriş etkinliği"
-        description="Günlük başarılı giriş sayısı"
+        [title]="'admin.dashboard.logins' | transloco"
+        [description]="'admin.dashboard.loginsDescription' | transloco"
         type="bar"
         [series]="loginSeries()"
         [categories]="categories()"
       />
 
       <app-chart-card
-        title="Sınav etkinliği"
-        description="Günlük teslim edilen sınav"
+        [title]="'admin.dashboard.exams' | transloco"
+        [description]="'admin.dashboard.examsDescription' | transloco"
         type="area"
         [series]="examSeries()"
         [categories]="categories()"
       />
 
       <app-chart-card
-        title="Ders etkinliği"
-        description="Günlük içerik erişimi"
+        [title]="'admin.dashboard.courses' | transloco"
+        [description]="'admin.dashboard.coursesDescription' | transloco"
         type="area"
         [series]="courseSeries()"
         [categories]="categories()"
       />
 
       <app-chart-card
-        title="Soru bankası büyümesi"
-        description="Toplam soru sayısı"
+        [title]="'admin.dashboard.questions' | transloco"
+        [description]="'admin.dashboard.questionsDescription' | transloco"
         type="line"
         [series]="questionSeries()"
         [categories]="categories()"
@@ -110,9 +116,12 @@
 
     <p class="footnote text-xs">
       <app-icon name="clock" [size]="13" />
-      Pano {{ data.generatedAt | date: 'HH:mm' }} itibarıyla üretildi.
+      {{
+        'admin.dashboard.generatedAt'
+          | transloco: { generatedAt: (data.generatedAt | appDate: 'HH:mm') }
+      }}
       <app-button variant="ghost" size="sm" icon="refresh-cw" (pressed)="facade.loadOverview()">
-        Yenile
+        {{ 'learning.dashboard.refresh' | transloco }}
       </app-button>
     </p>
   }

@@ -2,7 +2,9 @@
 
 <header class="reason__header">
   <div class="reason__titles">
-    <span class="text-overline text-muted">{{ item.outcomeCode || 'Öneri' }}</span>
+    <span class="text-overline text-muted">{{
+      item.outcomeCode || ('learning.recommendation.badge' | transloco)
+    }}</span>
     <h4 class="text-h3 clamp-2">{{ item.targetTitle }}</h4>
   </div>
   <app-status-badge [label]="priorityLabel()" [tone]="priorityTone()" [dot]="true" />
@@ -34,7 +36,10 @@
 
   @if (hiddenReasonCount() > 0) {
     <li class="reason__more text-xs">
-      +{{ hiddenReasonCount() }} gerekçe daha
+      {{
+        'learning.recommendation.moreReasons'
+          | transloco: { hiddenReasonCount: hiddenReasonCount() }
+      }}
     </li>
   }
 </ul>
@@ -42,9 +47,12 @@
 <footer class="reason__footer">
   <span class="text-xs text-subtle">
     <app-icon name="clock" [size]="12" />
-    Tahmini süre {{ item.estimatedMinutes | appDuration }}
+    {{
+      'learning.recommendation.estimated'
+        | transloco: { estimatedMinutes: (item.estimatedMinutes | appDuration) }
+    }}
   </span>
   <app-button variant="secondary" size="sm" trailingIcon="arrow-right" (pressed)="start.emit(item)">
-    Çalışmaya başla
+    {{ 'learning.continue.start' | transloco }}
   </app-button>
 </footer>

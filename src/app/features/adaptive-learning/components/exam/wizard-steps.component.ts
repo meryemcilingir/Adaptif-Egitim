@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
-import {
-  EXAM_WIZARD_STEPS,
-  EXAM_WIZARD_STEP_HINTS,
-  EXAM_WIZARD_STEP_LABELS,
-  ExamWizardStep,
-} from '../../models/exam.model';
+import { EXAM_WIZARD_STEPS, ExamWizardStep } from '../../models/exam.model';
+import { EXAM_WIZARD_STEP_LABELS } from '../../../../shared/i18n/enum-labels';
+import { EXAM_WIZARD_STEP_HINTS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Wizard adım göstergesi.
@@ -18,7 +16,7 @@ import {
 @Component({
   selector: 'app-wizard-steps',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [TranslocoPipe, AppIconComponent],
   templateUrl: './wizard-steps.component.html',
   styleUrl: './wizard-steps.component.scss',
 })

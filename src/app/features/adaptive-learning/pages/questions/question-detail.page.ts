@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -20,7 +21,10 @@ import { AppErrorStateComponent } from '../../../../shared/components/app-error-
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppLoadingStateComponent } from '../../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { AppTimelineComponent, TimelineItem } from '../../../../shared/components/app-timeline/app-timeline.component';
+import {
+  AppTimelineComponent,
+  TimelineItem,
+} from '../../../../shared/components/app-timeline/app-timeline.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PublishState } from '../../models/common.model';
@@ -46,6 +50,8 @@ import {
 } from '../../components/question/version-history.component';
 import { VersionCompareComponent } from '../../components/question/version-compare.component';
 import { QuestionFacade } from '../../data-access/question.facade';
+import { t } from '../../../../core/i18n/active-lang';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Soru detayı.
@@ -58,7 +64,10 @@ import { QuestionFacade } from '../../data-access/question.facade';
 @Component({
   selector: 'app-question-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('questions')],
   imports: [
+    AppPercentPipe,
+    TranslocoPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -109,7 +118,9 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
   );
   readonly canResubmit = computed(() => {
     const question = this.question();
-    return this.canWrite() && !!question && canResubmitForReview(question.state, question.reviewStatus);
+    return (
+      this.canWrite() && !!question && canResubmitForReview(question.state, question.reviewStatus)
+    );
   });
   readonly canDecide = computed(() => {
     const question = this.question();
@@ -130,8 +141,8 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
   );
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Soru bankası', link: '/question-bank' },
-    { label: this.question()?.code ?? 'Soru' },
+    { label: 'nav.items.questionBank', link: '/question-bank' },
+    { label: this.question()?.code ?? 'questions.detail.question' },
   ]);
 
   ngOnInit(): void {
@@ -184,13 +195,13 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Yeni versiyon oluştur',
-      message: `"${question.title}" yeni bir taslak versiyona alınır. Mevcut sürüm sınav geçmişi için korunur.`,
-      confirmLabel: 'Versiyon oluştur',
+      title: t('questions.dialogs.newVersion.title'),
+      message: t('questions.dialogs.newVersion.message', { title: question.title }),
+      confirmLabel: t('questions.dialogs.newVersion.confirm'),
       tone: 'primary',
       requireReason: true,
-      reasonLabel: 'Değişiklik notu',
-      reasonHint: `Bu not versiyon geçmişinde görünür. En az 10, en fazla ${QUESTION_LIMITS.changeNote.max} karakter.`,
+      reasonLabel: t('questions.dialogs.newVersion.reason'),
+      reasonHint: t('questions.dialogs.newVersion.hint', { max: QUESTION_LIMITS.changeNote.max }),
       maxReasonLength: QUESTION_LIMITS.changeNote.max,
     });
 
@@ -207,9 +218,12 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Soruyu sil',
-      message: `"${question.code} · ${question.title}" listelerden kaldırılacak. Kayıt korunur ve gerekirse geri alınabilir.`,
-      confirmLabel: 'Sil',
+      title: t('questions.dialogs.delete.title'),
+      message: t('questions.dialogs.delete.message', {
+        code: question.code,
+        title: question.title,
+      }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -251,9 +265,9 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'İncelemeye gönder',
-      message: `"${question.title}" ölçme uzmanının incelemesine sunulacak. Onaylanana kadar düzenlenemez.`,
-      confirmLabel: 'İncelemeye gönder',
+      title: t('questions.actions.submit'),
+      message: t('questions.dialogs.submit.message', { title: question.title }),
+      confirmLabel: t('questions.actions.submit'),
       tone: 'primary',
       requireReason: false,
     });
@@ -268,9 +282,9 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Yeniden incelemeye gönder',
-      message: `"${question.title}" düzeltmelerle birlikte tekrar incelemeye sunulacak.`,
-      confirmLabel: 'Yeniden gönder',
+      title: t('questions.actions.resubmit'),
+      message: t('questions.dialogs.resubmit.message', { title: question.title }),
+      confirmLabel: t('questions.dialogs.resubmit.confirm'),
       tone: 'primary',
       requireReason: false,
     });
@@ -285,9 +299,9 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Soruyu onayla',
-      message: `"${question.title}" onaylanacak ve yayına hazır hâle gelecek.`,
-      confirmLabel: 'Onayla',
+      title: t('questions.dialogs.approve.title'),
+      message: t('questions.dialogs.approve.message', { title: question.title }),
+      confirmLabel: t('questions.actions.approve'),
       tone: 'primary',
       requireReason: false,
     });
@@ -302,13 +316,13 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Revizyon iste',
-      message: `"${question.title}" eğitmene geri gönderilecek. Ne düzeltilmesi gerektiğini açıklayın.`,
-      confirmLabel: 'Revizyon iste',
+      title: t('questions.actions.requestRevision'),
+      message: t('questions.dialogs.revision.message', { title: question.title }),
+      confirmLabel: t('questions.actions.requestRevision'),
       tone: 'warning',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: `Bu açıklama eğitmene gösterilir. En az ${QUESTION_LIMITS.commentMessage.min} karakter girin.`,
+      reasonLabel: t('common.reason'),
+      reasonHint: t('questions.dialogs.reasonHint', { min: QUESTION_LIMITS.commentMessage.min }),
       minReasonLength: QUESTION_LIMITS.commentMessage.min,
       maxReasonLength: QUESTION_LIMITS.commentMessage.max,
     });
@@ -323,13 +337,13 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Soruyu reddet',
-      message: `"${question.title}" reddedilecek. Eğitmen gerekçeyi görüp yeniden gönderebilir.`,
-      confirmLabel: 'Reddet',
+      title: t('questions.dialogs.reject.title'),
+      message: t('questions.dialogs.reject.message', { title: question.title }),
+      confirmLabel: t('questions.actions.reject'),
       tone: 'danger',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: `Bu açıklama eğitmene gösterilir. En az ${QUESTION_LIMITS.commentMessage.min} karakter girin.`,
+      reasonLabel: t('common.reason'),
+      reasonHint: t('questions.dialogs.reasonHint', { min: QUESTION_LIMITS.commentMessage.min }),
       minReasonLength: QUESTION_LIMITS.commentMessage.min,
       maxReasonLength: QUESTION_LIMITS.commentMessage.max,
     });
@@ -344,13 +358,13 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
     if (!question) return;
 
     const result = await this.dialogs.ask({
-      title: 'Yorum ekle',
-      message: `"${question.title}" için bir not bırakın.`,
-      confirmLabel: 'Yorum ekle',
+      title: t('questions.actions.comment'),
+      message: t('questions.dialogs.comment.message', { title: question.title }),
+      confirmLabel: t('questions.actions.comment'),
       tone: 'primary',
       requireReason: true,
-      reasonLabel: 'Yorum',
-      reasonHint: `En az ${QUESTION_LIMITS.commentMessage.min} karakter girin.`,
+      reasonLabel: t('questions.dialogs.comment.label'),
+      reasonHint: t('questions.dialogs.comment.hint', { min: QUESTION_LIMITS.commentMessage.min }),
       minReasonLength: QUESTION_LIMITS.commentMessage.min,
       maxReasonLength: QUESTION_LIMITS.commentMessage.max,
     });
@@ -377,14 +391,29 @@ export class QuestionDetailPage implements OnInit, OnDestroy {
 }
 
 const COMMENT_TIMELINE_META: Readonly<
-  Record<QuestionComment['action'], { readonly title: string; readonly icon: TimelineItem['icon']; readonly tone: TimelineItem['tone'] }>
+  Record<
+    QuestionComment['action'],
+    {
+      readonly title: string;
+      readonly icon: TimelineItem['icon'];
+      readonly tone: TimelineItem['tone'];
+    }
+  >
 > = {
-  comment: { title: 'Yorum', icon: 'send', tone: 'neutral' },
-  submitted: { title: 'İncelemeye gönderildi', icon: 'arrow-right', tone: 'info' },
-  resubmitted: { title: 'Yeniden incelemeye gönderildi', icon: 'arrow-right', tone: 'info' },
-  approved: { title: 'Onaylandı', icon: 'circle-check-big', tone: 'primary' },
-  revision_requested: { title: 'Revizyon istendi', icon: 'circle-alert', tone: 'warning' },
-  rejected: { title: 'Reddedildi', icon: 'x', tone: 'danger' },
+  comment: { title: 'questions.dialogs.comment.label', icon: 'send', tone: 'neutral' },
+  submitted: { title: 'questions.timeline.submitted', icon: 'arrow-right', tone: 'info' },
+  resubmitted: { title: 'questions.timeline.resubmitted', icon: 'arrow-right', tone: 'info' },
+  approved: {
+    title: 'enums.questionReviewStatus.APPROVED',
+    icon: 'circle-check-big',
+    tone: 'primary',
+  },
+  revision_requested: {
+    title: 'enums.questionReviewStatus.REVISION_REQUESTED',
+    icon: 'circle-alert',
+    tone: 'warning',
+  },
+  rejected: { title: 'questions.timeline.rejected', icon: 'x', tone: 'danger' },
 };
 
 /** Sunucudaki yorum/eylem kaydı, zaman çizelgesi bileşeninin beklediği şekle çevrilir. */

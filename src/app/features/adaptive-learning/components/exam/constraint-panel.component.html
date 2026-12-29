@@ -1,8 +1,8 @@
 @let data = snapshot();
 
-<aside class="panel" aria-label="Kısıt paneli">
+<aside class="panel" [attr.aria-label]="'exams.panel.label' | transloco">
   <header class="panel__head">
-    <h3 class="text-h3">Kısıtlar</h3>
+    <h3 class="text-h3">{{ 'exams.panel.title' | transloco }}</h3>
     <span
       class="panel__status"
       [class.is-ready]="validation().publishReady"
@@ -12,14 +12,18 @@
         [name]="validation().publishReady ? 'circle-check-big' : 'circle-alert'"
         [size]="13"
       />
-      {{ validation().publishReady ? 'Yayına hazır' : 'Yayına hazır değil' }}
+      {{
+        validation().publishReady
+          ? ('exams.panel.ready' | transloco)
+          : ('exams.panel.notReady' | transloco)
+      }}
     </span>
   </header>
 
   <!-- Sayısal hedefler -->
   <dl class="metrics">
     <div class="metric" [class]="'is-' + toneFor(data.totalQuestions, data.targetQuestions)">
-      <dt>Toplam soru</dt>
+      <dt>{{ 'blueprints.editor.totalQuestions' | transloco }}</dt>
       <dd>
         <app-icon [name]="iconFor(data.totalQuestions, data.targetQuestions)" [size]="13" />
         <span class="tabular">{{ data.totalQuestions }} / {{ data.targetQuestions }}</span>
@@ -27,7 +31,7 @@
     </div>
 
     <div class="metric" [class]="'is-' + toneFor(data.totalPoints, data.targetPoints)">
-      <dt>Toplam puan</dt>
+      <dt>{{ 'blueprints.editor.totalPoints' | transloco }}</dt>
       <dd>
         <app-icon [name]="iconFor(data.totalPoints, data.targetPoints)" [size]="13" />
         <span class="tabular">{{ data.totalPoints }} / {{ data.targetPoints }}</span>
@@ -35,15 +39,17 @@
     </div>
 
     <div class="metric">
-      <dt>Süre</dt>
+      <dt>{{ 'blueprints.editor.duration' | transloco }}</dt>
       <dd>
-        <span class="tabular">{{ data.durationMinutes }} dk</span>
-        <span class="metric__hint">tahmini {{ data.estimatedMinutes }} dk</span>
+        <span class="tabular">{{ 'common.minutes' | transloco: { n: data.durationMinutes } }}</span>
+        <span class="metric__hint">{{
+          'exams.panel.estimated' | transloco: { estimatedMinutes: data.estimatedMinutes }
+        }}</span>
       </dd>
     </div>
 
     <div class="metric" [class]="'is-' + toneFor(data.coveredOutcomes, data.targetOutcomes)">
-      <dt>Kazanım kapsaması</dt>
+      <dt>{{ 'blueprints.editor.coverage' | transloco }}</dt>
       <dd>
         <app-icon [name]="iconFor(data.coveredOutcomes, data.targetOutcomes)" [size]="13" />
         <span class="tabular">{{ data.coveredOutcomes }} / {{ data.targetOutcomes }}</span>
@@ -51,7 +57,7 @@
     </div>
 
     <div class="metric" [class.is-over]="data.duplicateCount > 0">
-      <dt>Yinelenen soru</dt>
+      <dt>{{ 'exams.panel.duplicates' | transloco }}</dt>
       <dd>
         <app-icon
           [name]="data.duplicateCount > 0 ? 'triangle-alert' : 'circle-check-big'"
@@ -63,18 +69,23 @@
   </dl>
 
   <!-- Zorluk dağılımı -->
-  <section class="difficulty" aria-label="Zorluk dağılımı">
-    <h4 class="text-overline text-muted">Zorluk dağılımı</h4>
+  <section class="difficulty" [attr.aria-label]="'blueprints.editor.difficultyMix' | transloco">
+    <h4 class="text-overline text-muted">{{ 'blueprints.editor.difficultyMix' | transloco }}</h4>
 
     @for (entry of data.difficulty; track entry.difficulty) {
       <div class="difficulty__row">
-        <span class="difficulty__label text-xs">{{ entry.label }}</span>
+        <span class="difficulty__label text-xs">{{
+          'enums.difficulty.' + entry.difficulty | transloco
+        }}</span>
         <app-progress-bar
           class="difficulty__bar"
           [value]="entry.count"
           [max]="entry.target || entry.count || 1"
           [tone]="entry.count === entry.target ? 'success' : 'warning'"
-          [label]="entry.label + ' soru sayısı'"
+          [label]="
+            'exams.panel.difficultyCount'
+              | transloco: { level: ('enums.difficulty.' + entry.difficulty | transloco) }
+          "
         />
         <span class="difficulty__count tabular text-xs">{{ entry.count }}/{{ entry.target }}</span>
       </div>
@@ -82,9 +93,9 @@
   </section>
 
   <!-- Kural ihlalleri -->
-  <section class="issues" aria-label="Doğrulama sonuçları">
+  <section class="issues" [attr.aria-label]="'exams.panel.results' | transloco">
     <h4 class="text-overline text-muted">
-      Doğrulama
+      {{ 'exams.panel.validation' | transloco }}
       @if (validation().issues.length > 0) {
         <span class="issues__count">{{ validation().issues.length }}</span>
       }
@@ -93,7 +104,7 @@
     @if (validation().issues.length === 0) {
       <p class="issues__empty text-xs">
         <app-icon name="circle-check-big" [size]="13" />
-        Tüm kurallar sağlanıyor.
+        {{ 'exams.panel.allGood' | transloco }}
       </p>
     } @else {
       <ul class="issues__list">
@@ -101,7 +112,7 @@
           <li>
             <button type="button" class="issue is-error" (click)="issueSelect.emit(issue.step)">
               <app-icon name="circle-alert" [size]="13" />
-              <span class="text-xs">{{ issue.message }}</span>
+              <span class="text-xs">{{ issueText(issue) }}</span>
             </button>
           </li>
         }
@@ -109,7 +120,7 @@
           <li>
             <button type="button" class="issue is-warning" (click)="issueSelect.emit(issue.step)">
               <app-icon name="triangle-alert" [size]="13" />
-              <span class="text-xs">{{ issue.message }}</span>
+              <span class="text-xs">{{ issueText(issue) }}</span>
             </button>
           </li>
         }

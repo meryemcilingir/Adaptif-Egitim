@@ -1,7 +1,7 @@
 <div class="matrix">
   <p class="matrix__summary text-xs">
     <app-icon name="shield-check" [size]="13" />
-    {{ totalSelected() }} izin seçili
+    {{ 'admin.permissions.selected' | transloco: { totalSelected: totalSelected() } }}
   </p>
 
   @for (group of groups(); track group.key) {
@@ -36,7 +36,7 @@
               <code class="cell__key text-xs">{{ cell.permission }}</code>
 
               @if (cell.locked) {
-                <span class="cell__lock" title="Bu izin bu rolden kaldırılamaz">
+                <span class="cell__lock" [title]="'admin.permissions.locked' | transloco">
                   <app-icon name="lock" [size]="12" />
                 </span>
               }

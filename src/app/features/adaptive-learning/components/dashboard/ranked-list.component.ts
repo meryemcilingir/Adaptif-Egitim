@@ -57,7 +57,7 @@ import { RankedEntry } from '../../models/analytics.model';
 export class RankedListComponent {
   readonly entries = input.required<readonly RankedEntry[]>();
   readonly selectable = input(false);
-  readonly emptyTitle = input('Veri yok');
-  readonly emptyDescription = input('Bu liste için yeterli veri bulunmuyor.');
+  readonly emptyTitle = input('learning.ranked.emptyTitle');
+  readonly emptyDescription = input('learning.ranked.emptyDescription');
   readonly entrySelect = output<RankedEntry>();
 }

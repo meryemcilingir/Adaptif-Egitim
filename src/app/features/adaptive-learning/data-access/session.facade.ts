@@ -17,7 +17,6 @@ import {
 } from '../models/exam-session.model';
 import {
   ClockReading,
-  TIMER_THRESHOLD_LABELS,
   crossedThreshold,
   readClock,
   serverOffset,
@@ -30,6 +29,8 @@ import {
   sameAnswer,
 } from '../domain/session.rules';
 import { SessionRepository } from './session.repository';
+import { TIMER_THRESHOLD_LABELS } from '../../../shared/i18n/enum-labels';
+import { t } from '../../../core/i18n/active-lang';
 
 /** Autosave gecikmesi — her tuş vuruşunda istek atılmaz. */
 const AUTOSAVE_DEBOUNCE_MS = 900;
@@ -161,11 +162,7 @@ export class SessionFacade {
     const session = this.viewState()?.session;
     if (!session) return null;
 
-    return readClock(
-      session.startedAt,
-      session.expiresAt,
-      serverTime(this.nowMs(), this.offsetMs),
-    );
+    return readClock(session.startedAt, session.expiresAt, serverTime(this.nowMs(), this.offsetMs));
   });
 
   readonly summary = computed(() => {
@@ -395,12 +392,7 @@ export class SessionFacade {
    *   ezilmez, yerel duruma alınır ve kullanıcı bilgilendirilir.
    * · Diğer iş kuralı hataları KALICIDIR (örn. süre doldu) → tekrar denenmez.
    */
-  private handleSaveError(
-    token: string,
-    questionId: string,
-    body: unknown,
-    error: ApiError,
-  ): void {
+  private handleSaveError(token: string, questionId: string, body: unknown, error: ApiError): void {
     if (error.code === 'VERSION_CONFLICT') {
       this.resolveConflict(error);
       return;
@@ -444,9 +436,7 @@ export class SessionFacade {
     }
 
     this.answerState.update((map) => new Map(map).set(questionId, serverValue));
-    this.versionState.update((map) =>
-      new Map(map).set(questionId, details?.serverVersion ?? 0),
-    );
+    this.versionState.update((map) => new Map(map).set(questionId, details?.serverVersion ?? 0));
     this.dirtyState.update((set) => {
       const next = new Set(set);
       next.delete(questionId);
@@ -454,10 +444,7 @@ export class SessionFacade {
     });
 
     this.saveStatusState.set('saved');
-    this.toast.warning(
-      'Bu soru başka bir sekmede güncellenmiş.',
-      'Ekrandaki cevap, en son kaydedilen hâliyle değiştirildi.',
-    );
+    this.toast.warning(t('session.toast.conflict'), t('session.toast.conflictMessage'));
   }
 
   /* ── Bağlantı ──────────────────────────────────────────────────────────── */
@@ -471,11 +458,11 @@ export class SessionFacade {
 
     if (connection === 'offline') {
       this.saveStatusState.set('offline');
-      this.toast.warning('Bağlantı kesildi. Cevaplarınız cihazınızda saklanıyor.');
+      this.toast.warning(t('session.toast.offline'));
       return;
     }
 
-    this.toast.success('Bağlantı geri geldi. Bekleyen cevaplar gönderiliyor.');
+    this.toast.success(t('session.toast.online'));
     this.syncOutbox();
   }
 
@@ -494,9 +481,7 @@ export class SessionFacade {
     this.saveStatusState.set('saving');
 
     this.outbox
-      .flush((item) =>
-        this.repository.saveAnswer(view.session.token, item.body as never).pipe(),
-      )
+      .flush((item) => this.repository.saveAnswer(view.session.token, item.body as never).pipe())
       .subscribe({
         complete: () => {
           this.saveStatusState.set(this.outbox.pendingCount() === 0 ? 'saved' : 'error');
@@ -605,9 +590,7 @@ export class SessionFacade {
 
   goToFirstUnanswered(): void {
     const answered = this.answeredIds();
-    const index = this.questions().findIndex(
-      (question) => !answered.has(question.questionId),
-    );
+    const index = this.questions().findIndex((question) => !answered.has(question.questionId));
     if (index >= 0) this.goTo(index);
   }
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppDialogComponent } from '../../../../shared/components/app-dialog/app-dialog.component';
@@ -6,12 +7,12 @@ import { AppIconComponent } from '../../../../shared/components/app-icon/app-ico
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
+import { CONTENT_TYPE_ICONS, ContentItem } from '../../models/content-item.model';
 import {
-  CONTENT_TYPE_ICONS,
+  COGNITIVE_LEVEL_LABELS,
   CONTENT_TYPE_LABELS,
-  ContentItem,
-} from '../../models/content-item.model';
+  DIFFICULTY_LABELS,
+} from '../../../../shared/i18n/enum-labels';
 
 /**
  * Hızlı önizleme.
@@ -22,13 +23,20 @@ import {
 @Component({
   selector: 'app-content-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppDialogComponent, AppIconComponent, AppStatusBadgeComponent],
+  providers: [provideTranslocoScope('contents')],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppDialogComponent,
+    AppIconComponent,
+    AppStatusBadgeComponent,
+  ],
   template: `
     <app-dialog
       [open]="true"
       size="lg"
       [title]="content().title"
-      description="Hızlı önizleme"
+      [description]="'contents.list.quickPreview' | transloco"
       (closed)="closed.emit()"
     >
       <div class="preview">
@@ -51,31 +59,33 @@ import {
             <app-icon [name]="typeIcon()" [size]="13" />
             {{ typeLabel() }}
           </span>
-          <span class="preview__chip">{{ content().estimatedDurationMinutes }} dk</span>
+          <span class="preview__chip">{{
+            'common.minutes' | transloco: { n: content().estimatedDurationMinutes }
+          }}</span>
           <span class="preview__chip">{{ difficultyLabel() }}</span>
         </div>
 
         @if (content().description) {
           <p class="text-sm text-muted">{{ content().description }}</p>
         } @else {
-          <p class="text-sm text-subtle">Bu içerik için açıklama girilmemiş.</p>
+          <p class="text-sm text-subtle">{{ 'contents.detail.noDescription' | transloco }}</p>
         }
 
         <dl class="preview__meta">
           <div>
-            <dt>Ders</dt>
+            <dt>{{ 'contents.fields.course' | transloco }}</dt>
             <dd>{{ courseLabel() || '—' }}</dd>
           </div>
           <div>
-            <dt>Kazanım</dt>
+            <dt>{{ 'contents.fields.outcome' | transloco }}</dt>
             <dd>{{ outcomeCode() }}</dd>
           </div>
           <div>
-            <dt>Bilişsel seviye</dt>
+            <dt>{{ 'contents.fields.cognitiveLevel' | transloco }}</dt>
             <dd>{{ levelLabel() }}</dd>
           </div>
           <div>
-            <dt>Yazar</dt>
+            <dt>{{ 'contents.fields.author' | transloco }}</dt>
             <dd>{{ content().authorName }}</dd>
           </div>
         </dl>
@@ -91,15 +101,17 @@ import {
         @if (content().resourceUrl; as url) {
           <a class="preview__link text-sm" [href]="url" target="_blank" rel="noopener noreferrer">
             <app-icon name="link" [size]="14" />
-            Kaynağı yeni sekmede aç
+            {{ 'contents.detail.openSource' | transloco }}
           </a>
         }
       </div>
 
       <div dialog-footer>
-        <app-button variant="ghost" (pressed)="closed.emit()">Kapat</app-button>
+        <app-button variant="ghost" (pressed)="closed.emit()">{{
+          'common.close' | transloco
+        }}</app-button>
         <app-button variant="primary" icon="external-link" (pressed)="openDetail.emit()">
-          Detayı aç
+          {{ 'common.openDetails' | transloco }}
         </app-button>
       </div>
     </app-dialog>

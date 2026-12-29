@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { BadgeTone } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
-import {
-  CONTENT_PROGRESS_LABELS,
-  CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
-  ContentProgressState,
-} from '../../models/content-item.model';
+import { CONTENT_TYPE_ICONS, ContentProgressState } from '../../models/content-item.model';
 import { LearningPath, LearningPathStep } from '../../models/learning-path.model';
+import { CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrenme yolu zaman çizelgesi (stepper).
@@ -23,7 +22,14 @@ import { LearningPath, LearningPathStep } from '../../models/learning-path.model
 @Component({
   selector: 'app-learning-path-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent, AppStatusBadgeComponent],
+  providers: [provideTranslocoScope('learning')],
+  imports: [
+    TranslocoPipe,
+    AppPercentPipe,
+    AppIconComponent,
+    AppProgressBarComponent,
+    AppStatusBadgeComponent,
+  ],
   templateUrl: './learning-path-timeline.component.html',
   styleUrl: './learning-path-timeline.component.scss',
 })
@@ -95,7 +101,7 @@ export class LearningPathTimelineComponent {
 
   /** Adım rozetindeki metin — "sıradaki" etiketi durum etiketinin önüne geçer. */
   stepStateLabel(step: LearningPathStep): string {
-    if (this.isCurrent(step)) return 'Sıradaki';
+    if (this.isCurrent(step)) return t('learning.path.next');
     return CONTENT_PROGRESS_LABELS[step.state];
   }
 
