@@ -2,7 +2,7 @@
   [open]="true"
   size="lg"
   [title]="title()"
-  description="Program bilgileri. Yeni programlar taslak olarak oluşturulur."
+  [description]="'programs.form.description' | transloco"
   [closeOnBackdrop]="false"
   (closed)="onCancel()"
 >
@@ -10,8 +10,8 @@
     <div class="form__row">
       <app-form-field
         fieldId="program-code"
-        label="Program kodu"
-        hint="Kısaltma, benzersiz olmalıdır."
+        [label]="'programs.form.code' | transloco"
+        [hint]="'programs.form.codeHint' | transloco"
         [required]="true"
         [control]="codeControl"
         [maxLength]="limits.code.max"
@@ -19,7 +19,7 @@
       >
         <app-input
           inputId="program-code"
-          placeholder="Örn. YZM"
+          [placeholder]="'programs.form.codePlaceholder' | transloco"
           formControlName="code"
           [invalid]="codeControl.invalid && (codeControl.touched || submitted())"
         />
@@ -27,7 +27,7 @@
 
       <app-form-field
         fieldId="program-coordinator"
-        label="Koordinatör"
+        [label]="'programs.form.coordinator' | transloco"
         [required]="true"
         [control]="coordinatorControl"
         [forceShowError]="submitted()"
@@ -35,7 +35,7 @@
         <app-select
           selectId="program-coordinator"
           [options]="coordinators()"
-          placeholder="Koordinatör seçin"
+          [placeholder]="'programs.form.coordinatorPlaceholder' | transloco"
           formControlName="coordinatorId"
           [invalid]="coordinatorControl.invalid && (coordinatorControl.touched || submitted())"
         />
@@ -44,7 +44,7 @@
 
     <app-form-field
       fieldId="program-name"
-      label="Program adı"
+      [label]="'programs.form.name' | transloco"
       [required]="true"
       [control]="nameControl"
       [maxLength]="limits.name.max"
@@ -52,7 +52,7 @@
     >
       <app-input
         inputId="program-name"
-        placeholder="Örn. Yazılım Mühendisliği"
+        [placeholder]="'programs.form.namePlaceholder' | transloco"
         formControlName="name"
         [invalid]="nameControl.invalid && (nameControl.touched || submitted())"
       />
@@ -60,15 +60,15 @@
 
     <app-form-field
       fieldId="program-description"
-      label="Açıklama"
-      hint="Programın kapsamını kısaca anlatın."
+      [label]="'common.description' | transloco"
+      [hint]="'programs.form.descriptionHint' | transloco"
       [control]="descriptionControl"
       [maxLength]="limits.description.max"
       [forceShowError]="submitted()"
     >
       <app-textarea
         inputId="program-description"
-        placeholder="Programın amacı ve kapsamı…"
+        [placeholder]="'programs.form.descriptionPlaceholder' | transloco"
         [rows]="4"
         [maxLength]="limits.description.max"
         formControlName="description"
@@ -78,9 +78,11 @@
   </form>
 
   <div dialog-footer>
-    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">Vazgeç</app-button>
+    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">{{
+      'common.cancel' | transloco
+    }}</app-button>
     <app-button variant="primary" [loading]="saving()" (pressed)="submit()">
-      {{ isEditMode() ? 'Değişiklikleri kaydet' : 'Programı oluştur' }}
+      {{ isEditMode() ? ('common.saveChanges' | transloco) : ('programs.form.create' | transloco) }}
     </app-button>
   </div>
 </app-dialog>

@@ -1,15 +1,15 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Programlar</h1>
+      <h1 class="text-h1">{{ 'programs.list.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Akademik programları oluşturun, yayın durumlarını yönetin ve kapsamlarını izleyin.
+        {{ 'programs.list.subtitle' | transloco }}
       </p>
     </div>
 
     @if (canWrite()) {
       <app-button variant="primary" icon="plus" (pressed)="openForm(null)">
-        Yeni program
+        {{ 'programs.form.newTitle' | transloco }}
       </app-button>
     }
   </header>
@@ -17,7 +17,7 @@
   <app-filter-bar
     [query]="facade.query()"
     [filters]="filters()"
-    searchPlaceholder="Program kodu, adı veya açıklamasında ara…"
+    [searchPlaceholder]="'programs.list.searchPlaceholder' | transloco"
     (searchChange)="facade.setSearch($event)"
     (filterChange)="facade.setFilter($event.key, $event.value)"
     (clearAll)="facade.clearFilters()"
@@ -33,8 +33,8 @@
     [filtered]="facade.isFiltered()"
     [rowClickable]="true"
     [mutatingIds]="facade.mutatingIds()"
-    emptyTitle="Program bulunamadı"
-    emptyDescription="Henüz bir program oluşturulmamış."
+    [emptyTitle]="'programs.list.emptyTitle' | transloco"
+    [emptyDescription]="'programs.list.emptyDescription' | transloco"
     (sortChange)="facade.toggleSort($event)"
     (pageChange)="facade.goToPage($event)"
     (sizeChange)="facade.setPageSize($event)"
@@ -65,7 +65,7 @@
 <ng-template #actionsCell let-program>
   <app-dropdown
     [items]="rowActions(program)"
-    triggerLabel="Program işlemleri"
+    [triggerLabel]="'programs.list.rowActions' | transloco"
     (itemSelect)="onRowAction(program, $event)"
   />
 </ng-template>

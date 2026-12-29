@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TemplateRef } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { PublishState } from '../../models/common.model';
@@ -33,6 +34,7 @@ import { ProgramFacade } from '../../data-access/program.facade';
 import { ReferenceRepository } from '../../data-access/catalog.repository';
 import { ProgramFormComponent } from './program-form.component';
 import { PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Program listesi.
@@ -44,7 +46,9 @@ import { PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 @Component({
   selector: 'app-program-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('programs')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -79,18 +83,29 @@ export class ProgramListPage implements OnInit {
   readonly canPublish = computed(() => this.permissions.can('course:publish'));
 
   readonly columns = computed<readonly ColumnDef<Program>[]>(() => [
-    { key: 'code', header: 'Kod', sortable: true, width: '110px', value: (row) => row.code },
-    { key: 'name', header: 'Program', sortable: true, cell: this.nameCell() },
+    {
+      key: 'code',
+      header: t('common.code'),
+      sortable: true,
+      width: '110px',
+      value: (row) => row.code,
+    },
+    {
+      key: 'name',
+      header: t('programs.list.columns.program'),
+      sortable: true,
+      cell: this.nameCell(),
+    },
     {
       key: 'coordinatorName',
-      header: 'Koordinatör',
+      header: t('programs.detail.coordinator'),
       sortable: true,
       hideBelow: 'laptop',
       value: (row) => row.coordinatorName,
     },
     {
       key: 'courseCount',
-      header: 'Ders',
+      header: t('programs.detail.stats.courses'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -99,7 +114,7 @@ export class ProgramListPage implements OnInit {
     },
     {
       key: 'outcomeCount',
-      header: 'Kazanım',
+      header: t('programs.detail.stats.outcomes'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -109,7 +124,7 @@ export class ProgramListPage implements OnInit {
     },
     {
       key: 'studentCount',
-      header: 'Öğrenci',
+      header: t('programs.detail.stats.students'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -117,14 +132,20 @@ export class ProgramListPage implements OnInit {
       hideBelow: 'laptop',
       value: (row) => row.studentCount,
     },
-    { key: 'state', header: 'Durum', sortable: true, width: '150px', cell: this.stateCell() },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '150px',
+      cell: this.stateCell(),
+    },
     { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
   ]);
 
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -133,7 +154,7 @@ export class ProgramListPage implements OnInit {
     },
     {
       key: 'coordinatorId',
-      label: 'Koordinatör',
+      label: t('programs.detail.coordinator'),
       kind: 'single',
       options: this.coordinatorState().map((option) => ({
         value: option.value,
@@ -155,12 +176,14 @@ export class ProgramListPage implements OnInit {
   }
 
   rowActions(program: Program): readonly DropdownItem[] {
-    const items: DropdownItem[] = [{ id: 'detail', label: 'Detayı aç', icon: 'external-link' }];
+    const items: DropdownItem[] = [
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
+    ];
 
     if (this.canWrite()) {
       items.push({
         id: 'edit',
-        label: 'Düzenle',
+        label: t('common.edit'),
         icon: 'pencil-line',
         disabled: program.state === 'PUBLISHED' || program.state === 'ARCHIVED',
       });
@@ -175,7 +198,7 @@ export class ProgramListPage implements OnInit {
     if (this.canWrite()) {
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'x',
         tone: 'danger',
         separatorBefore: true,
@@ -234,9 +257,9 @@ export class ProgramListPage implements OnInit {
 
   private async confirmDelete(program: Program): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Programı sil',
-      message: `"${program.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('programs.confirmDelete.title'),
+      message: t('programs.confirmDelete.message', { name: program.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -254,8 +277,8 @@ export class ProgramListPage implements OnInit {
         confirmLabel: action.label,
         tone: action.tone === 'warning' ? 'warning' : 'primary',
         requireReason: true,
-        reasonLabel: 'Gerekçe',
-        reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+        reasonLabel: t('common.reason'),
+        reasonHint: t('programs.reasonHint'),
       });
 
       if (!result.confirmed) return;

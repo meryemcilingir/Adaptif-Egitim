@@ -6,6 +6,7 @@ import { DialogService } from '../../../../shared/components/app-dialog/dialog.s
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PublishState } from '../../models/common.model';
 import { PublishAction, availableActions } from '../../domain/publish-workflow';
+import { t } from '../../../../core/i18n/active-lang';
 
 export interface TransitionRequest {
   readonly state: PublishState;
@@ -72,8 +73,14 @@ export class PublishActionsComponent {
     return statusPresentation(this.state());
   }
 
+  /** Eylem tablosu backend ile ortaktır (Türkçe kalır); etiketler `publish.<durum>_<hedef>` anahtarından gelir. */
   actions(): readonly PublishAction[] {
-    return availableActions(this.state());
+    const from = this.state();
+    return availableActions(from).map((action) => ({
+      ...action,
+      label: t(`publish.${from}_${action.target}.label`),
+      description: t(`publish.${from}_${action.target}.description`),
+    }));
   }
 
   async run(action: PublishAction): Promise<void> {
@@ -84,13 +91,13 @@ export class PublishActionsComponent {
 
     const result = await this.dialogs.ask({
       title: action.label,
-      message: `${action.description} Devam etmek istiyor musunuz?`,
+      message: t('publish.confirm', { description: action.description }),
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       // Yayın ve arşivleme denetim kaydına yazılır; gerekçe istenir.
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('publish.reasonHint'),
     });
 
     if (result.confirmed) {

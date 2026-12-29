@@ -21,7 +21,18 @@
     "none": "—",
     "actions": "İşlemler",
     "select": "Seçiniz",
-    "search": "Ara…"
+    "search": "Ara…",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "description": "Açıklama",
+    "createdAt": "Oluşturulma",
+    "updatedAt": "Son güncelleme",
+    "publishedAt": "Yayın tarihi",
+    "saveChanges": "Değişiklikleri kaydet",
+    "code": "Kod",
+    "status": "Durum",
+    "openDetails": "Detayı aç",
+    "reason": "Gerekçe"
   },
   "nav": {
     "ariaLabel": "Ana gezinme",
@@ -898,5 +909,29 @@
         "shortLabel": "SIR"
       }
     }
+  },
+  "publish": {
+    "DRAFT_REVIEW": {
+      "label": "İncelemeye gönder",
+      "description": "Kayıt yayın onayı için incelemeye alınır."
+    },
+    "REVIEW_DRAFT": {
+      "label": "Taslağa geri al",
+      "description": "Kayıt incelemeden çıkarılır ve yeniden düzenlenebilir hâle gelir."
+    },
+    "REVIEW_PUBLISHED": {
+      "label": "Yayınla",
+      "description": "Kayıt yayına alınır ve ilgili rollerin erişimine açılır."
+    },
+    "PUBLISHED_ARCHIVED": {
+      "label": "Arşivle",
+      "description": "Kayıt yayından kaldırılır; geçmiş veriler korunur."
+    },
+    "ARCHIVED_DRAFT": {
+      "label": "Arşivden çıkar",
+      "description": "Kayıt taslak durumuna döner ve yeniden düzenlenebilir."
+    },
+    "confirm": "{{description}} Devam etmek istiyor musunuz?",
+    "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
   }
 }

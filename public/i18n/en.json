@@ -21,7 +21,18 @@
     "none": "—",
     "actions": "Actions",
     "select": "Select",
-    "search": "Search…"
+    "search": "Search…",
+    "edit": "Edit",
+    "delete": "Delete",
+    "description": "Description",
+    "createdAt": "Created",
+    "updatedAt": "Last updated",
+    "publishedAt": "Published on",
+    "saveChanges": "Save changes",
+    "code": "Code",
+    "status": "Status",
+    "openDetails": "Open details",
+    "reason": "Reason"
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -199,7 +210,7 @@
     "switchRole": "Switch role",
     "themeLight": "Switch to light theme",
     "themeDark": "Switch to dark theme",
-    "unreadNotifications": "{{count}} unread notifications",
+    "unreadNotifications": "{count, plural, one {# unread notification} other {# unread notifications}}",
     "notifications": "Notifications",
     "markAllRead": "Mark all as read",
     "userMenu": "User menu"
@@ -218,7 +229,7 @@
     "tooShort": "Type at least two characters to search.",
     "searching": "Searching…",
     "noResults": "No results for “{{term}}”.",
-    "more": "and {{count}} more",
+    "more": "and {count, plural, one {# more result} other {# more results}}",
     "categories": {
       "user": "Users",
       "program": "Programs",
@@ -319,7 +330,7 @@
     "sampleOnly": "{{format}} is a preview in this version.",
     "useCsv": "You can download the same data as CSV.",
     "done": "Report downloaded.",
-    "doneMessage": "{{count}} rows exported."
+    "doneMessage": "{count, plural, one {# row} other {# rows}} exported."
   },
   "multiSelect": {
     "remove": "Remove {{label}}",
@@ -373,7 +384,7 @@
     "reasonHint": "This action is written to the audit log. Enter at least {{min}} characters."
   },
   "filters": {
-    "activeCount": "{{count}} filters",
+    "activeCount": "{count, plural, one {# filter} other {# filters}}",
     "clear": "Clear"
   },
   "time": {
@@ -898,5 +909,29 @@
       "settings": "System settings",
       "notification": "Notifications"
     }
+  },
+  "publish": {
+    "DRAFT_REVIEW": {
+      "label": "Submit for review",
+      "description": "The record is sent for review before publishing."
+    },
+    "REVIEW_DRAFT": {
+      "label": "Move back to draft",
+      "description": "The record leaves review and can be edited again."
+    },
+    "REVIEW_PUBLISHED": {
+      "label": "Publish",
+      "description": "The record is published and becomes available to the relevant roles."
+    },
+    "PUBLISHED_ARCHIVED": {
+      "label": "Archive",
+      "description": "The record is unpublished; historical data is kept."
+    },
+    "ARCHIVED_DRAFT": {
+      "label": "Restore from archive",
+      "description": "The record returns to draft and can be edited again."
+    },
+    "confirm": "{{description}} Do you want to continue?",
+    "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
   }
 }

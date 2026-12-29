@@ -35,11 +35,13 @@ function flatten(value, prefix, out, file) {
   return out;
 }
 
+/** `{{name}}` yer tutucuları ve çoğul blokları (`{name, plural, …}`) aynı değişkeni sayar. */
 function placeholders(text) {
-  return [...text.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)]
-    .map((match) => match[1])
-    .sort()
-    .join(',');
+  const names = [
+    ...[...text.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((match) => match[1]),
+    ...[...text.matchAll(/\{\s*(\w+)\s*,\s*plural\s*,/g)].map((match) => match[1]),
+  ];
+  return [...new Set(names)].sort().join(',');
 }
 
 function directories(dir) {

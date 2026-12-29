@@ -1,0 +1,54 @@
+{
+  "detail": {
+    "loadFailed": "Program yüklenemedi",
+    "summary": "Program özeti",
+    "stats": {
+      "courses": "Ders",
+      "outcomes": "Kazanım",
+      "students": "Öğrenci",
+      "version": "Sürüm"
+    },
+    "info": "Program bilgileri",
+    "noDescription": "Bu program için açıklama girilmemiş.",
+    "details": "Künye",
+    "coordinator": "Koordinatör",
+    "coursesSection": "Programa bağlı dersler",
+    "coursesTitle": "Dersler",
+    "coursesEmptyTitle": "Bu programda ders yok",
+    "coursesEmptyDescription": "Programa ders eklendiğinde burada listelenir.",
+    "courseOutcomes": "{{outcomeCount}} kazanım",
+    "courseStudents": "{{enrolledCount}} öğrenci",
+    "coursesCount": "{{count}} ders bu programa bağlı"
+  },
+  "list": {
+    "title": "Programlar",
+    "subtitle": "Akademik programları oluşturun, yayın durumlarını yönetin ve kapsamlarını izleyin.",
+    "searchPlaceholder": "Program kodu, adı veya açıklamasında ara…",
+    "emptyTitle": "Program bulunamadı",
+    "emptyDescription": "Henüz bir program oluşturulmamış.",
+    "rowActions": "Program işlemleri",
+    "columns": {
+      "program": "Program"
+    }
+  },
+  "confirmDelete": {
+    "title": "Programı sil",
+    "message": "\"{{name}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz."
+  },
+  "form": {
+    "description": "Program bilgileri. Yeni programlar taslak olarak oluşturulur.",
+    "code": "Program kodu",
+    "codeHint": "Kısaltma, benzersiz olmalıdır.",
+    "codePlaceholder": "Örn. YZM",
+    "coordinator": "Koordinatör",
+    "coordinatorPlaceholder": "Koordinatör seçin",
+    "name": "Program adı",
+    "namePlaceholder": "Örn. Yazılım Mühendisliği",
+    "descriptionHint": "Programın kapsamını kısaca anlatın.",
+    "descriptionPlaceholder": "Programın amacı ve kapsamı…",
+    "create": "Programı oluştur",
+    "editTitle": "Programı düzenle",
+    "newTitle": "Yeni program"
+  },
+  "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
+}

@@ -15,7 +15,7 @@ import {
   withRouterConfig,
 } from '@angular/router';
 import { provideLucideIcons } from '@lucide/angular';
-import { provideTransloco } from '@jsverse/transloco';
+import { provideTransloco, provideTranslocoTranspiler } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { authInterceptor } from './core/api/interceptors/auth.interceptor';
@@ -36,6 +36,7 @@ import { APP_ICONS } from './shared/icons/app-icons';
 // Yan etki: `tr-TR` yerel verisini kaydeder (bkz. locale-format.ts).
 import './shared/utils/locale-format';
 import { routes } from './app.routes';
+import { PluralTranspiler } from './core/i18n/plural-transpiler';
 
 /**
  * Uygulama sağlayıcıları.
@@ -72,6 +73,8 @@ export const appConfig: ApplicationConfig = {
       },
       loader: AppTranslocoLoader,
     }),
+    // İngilizce çoğul biçimleri (`{count, plural, one {…} other {…}}`) — bkz. plural-transpiler.ts
+    provideTranslocoTranspiler(PluralTranspiler),
 
     /*
      * `LOCALE_ID` açılıştaki dilden alınır. Çalışma zamanında DEĞİŞMEZ; dil
