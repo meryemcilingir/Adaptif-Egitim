@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { Permission } from '../../../core/auth/permission.model';
 import { ROLE_DESCRIPTION_MAX, ROLE_NAME_LIMITS } from '../../../core/auth/role-definition';
@@ -35,6 +36,8 @@ import { AppTextareaComponent } from '../../../shared/components/app-textarea/ap
 import { PermissionMatrixComponent } from '../components/permission-matrix.component';
 import { RoleRow } from '../models/admin.model';
 import { AdminFacade } from '../data-access/admin.facade';
+import { t } from '../../../core/i18n/active-lang';
+import { ROLES } from '../../../core/auth/permission.model';
 
 /**
  * Rol ve izin yönetimi (Sprint 9 §4).
@@ -50,7 +53,9 @@ import { AdminFacade } from '../data-access/admin.facade';
 @Component({
   selector: 'app-role-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppDialogComponent,
@@ -71,6 +76,24 @@ import { AdminFacade } from '../data-access/admin.facade';
   styleUrl: './role-list.page.scss',
 })
 export class RoleListPage implements OnInit {
+  /**
+   * Sistem rollerinin adı ve açıklaması veritabanında tohum dilinde saklanır;
+   * arayüz bunları rol anahtarından etkin dilde gösterir. Özel roller girildiği gibi kalır.
+   */
+  protected displayName(role: { system: boolean; key: string; name: string }): string {
+    return role.system && isSystemRole(role.key) ? t(`roles.${role.key}`) : role.name;
+  }
+
+  protected displayDescription(role: {
+    system: boolean;
+    key: string;
+    description: string;
+  }): string {
+    return role.system && isSystemRole(role.key)
+      ? t(`roleDescriptions.${role.key}`)
+      : role.description;
+  }
+
   protected readonly facade = inject(AdminFacade);
   private readonly dialog = inject(DialogService);
 
@@ -144,15 +167,23 @@ export class RoleListPage implements OnInit {
 
     return {
       fileName: 'roller',
-      columns: ['Rol', 'Anahtar', 'Tür', 'İzin sayısı', 'Kullanıcı', 'Durum', 'Açıklama'],
+      columns: [
+        t('admin.roles.exportRole'),
+        t('admin.roles.exportKey'),
+        t('admin.export.type'),
+        t('admin.export.permissionCount'),
+        t('admin.audit.columns.user'),
+        t('common.status'),
+        t('common.description'),
+      ],
       rows: rows.map((role) => [
-        role.name,
+        this.displayName(role),
         role.key,
-        role.system ? 'Sistem rolü' : 'Özel rol',
+        role.system ? t('admin.roles.systemRole') : t('admin.roles.customRole'),
         role.permissions.length,
         role.userCount,
-        role.archivedAt ? 'Arşiv' : 'Etkin',
-        role.description,
+        role.archivedAt ? t('admin.roles.archived') : 'Etkin',
+        this.displayDescription(role),
       ]),
     };
   });
@@ -240,12 +271,16 @@ export class RoleListPage implements OnInit {
   }
 
   actionsFor(role: RoleRow): readonly DropdownItem[] {
-    const items: DropdownItem[] = [{ id: 'duplicate', label: 'Kopyala', icon: 'copy' }];
+    const items: DropdownItem[] = [
+      { id: 'duplicate', label: t('admin.roles.duplicate'), icon: 'copy' },
+    ];
 
     if (!role.system) {
       items.push({
         id: 'archive',
-        label: role.archivedAt ? 'Arşivden çıkar' : 'Arşivle',
+        label: role.archivedAt
+          ? t('publish.ARCHIVED_DRAFT.label')
+          : t('publish.PUBLISHED_ARCHIVED.label'),
         icon: role.archivedAt ? 'rotate-ccw' : 'archive',
         tone: role.archivedAt ? 'default' : 'danger',
       });
@@ -262,9 +297,9 @@ export class RoleListPage implements OnInit {
 
     if (!role.archivedAt) {
       const confirmed = await this.dialog.confirm({
-        title: 'Rol arşivlensin mi?',
-        message: `“${role.name}” arşivlenecek. Bu role atanmış kullanıcı varsa işlem reddedilir.`,
-        confirmLabel: 'Arşivle',
+        title: t('admin.roles.archiveTitle'),
+        message: t('admin.roles.archiveMessage', { name: this.displayName(role) }),
+        confirmLabel: t('publish.PUBLISHED_ARCHIVED.label'),
         tone: 'danger',
       });
 
@@ -319,4 +354,8 @@ export class RoleListPage implements OnInit {
     if (role.system) this.form.controls.name.disable();
     else this.form.controls.name.enable();
   }
+}
+
+function isSystemRole(key: string): boolean {
+  return (ROLES as readonly string[]).includes(key);
 }

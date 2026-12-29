@@ -8,16 +8,17 @@ import { EntityStore } from '../../../core/state/entity-store';
 import { User } from '../../adaptive-learning/models/user.model';
 import { UserDetail, UserDraft } from '../models/admin.model';
 import { AdminRepository } from './admin.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 export type LoadState = 'idle' | 'loading' | 'success' | 'error';
 
 /** Yaşam döngüsü işlemleri ve kullanıcıya gösterilecek başarı mesajları. */
 const LIFECYCLE_MESSAGES = {
-  disable: 'Kullanıcı askıya alındı.',
-  enable: 'Kullanıcı yeniden etkinleştirildi.',
-  archive: 'Kullanıcı arşivlendi.',
-  restore: 'Kullanıcı arşivden çıkarıldı.',
-  unlock: 'Hesap kilidi açıldı.',
+  disable: 'admin.toast.userSuspended',
+  enable: 'admin.toast.userEnabled',
+  archive: 'admin.toast.userArchived',
+  restore: 'admin.toast.userRestored',
+  unlock: 'admin.toast.userUnlocked',
 } as const;
 
 export type LifecycleAction = keyof typeof LIFECYCLE_MESSAGES;
@@ -136,7 +137,7 @@ export class UserAdminFacade {
       tap({
         next: () => {
           this.savingState.set(false);
-          this.toast.success('Kullanıcı oluşturuldu. Davet durumunda başlar.');
+          this.toast.success(t('admin.toast.userCreated'));
           this.load();
         },
         error: () => this.savingState.set(false),
@@ -155,7 +156,7 @@ export class UserAdminFacade {
       tap({
         next: () => {
           this.savingState.set(false);
-          this.toast.success('Kullanıcı güncellendi.');
+          this.toast.success(t('admin.toast.userUpdated'));
           this.load();
           this.loadDetail(id);
         },
@@ -190,7 +191,7 @@ export class UserAdminFacade {
     const request = this.repository.deleteUser(id).pipe(
       tap({
         next: () => {
-          this.toast.success('Kullanıcı silindi.');
+          this.toast.success(t('admin.toast.userDeleted'));
           this.load();
           if (this.detailState()?.user.id === id) this.detailState.set(null);
         },
@@ -213,7 +214,7 @@ export class UserAdminFacade {
     const request = this.repository.resetPassword(id).pipe(
       tap({
         next: () => {
-          this.toast.success('Parola sıfırlandı.');
+          this.toast.success(t('admin.toast.passwordReset'));
           if (this.detailState()?.user.id === id) this.loadDetail(id);
         },
         error: (error: ApiError) => this.toast.error(error.message),

@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Akademik dönemler</h1>
+      <h1 class="text-h1">{{ 'nav.items.academicTerms' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Dönem durumu takvimden hesaplanır: bugünü kapsayan dönem aktiftir.
-        Tarihler çakışamaz, bu yüzden aynı anda yalnızca bir dönem aktif olabilir.
+        {{ 'admin.terms.subtitle' | transloco }}
       </p>
     </div>
 
@@ -14,21 +13,31 @@
       }
 
       @if (canWrite()) {
-        <app-button variant="primary" icon="plus" (pressed)="openCreate()">Yeni dönem</app-button>
+        <app-button variant="primary" icon="plus" (pressed)="openCreate()">{{
+          'admin.terms.new' | transloco
+        }}</app-button>
       }
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Dönemler yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'admin.terms.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Dönemler yüklenemedi" (retry)="facade.loadTerms()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'admin.terms.loadFailed' | transloco"
+      (retry)="facade.loadTerms()"
+    />
   } @else if (isEmpty()) {
     <app-empty-state
       icon="calendar"
-      title="Tanımlı dönem yok"
-      description="Ders ve sınav takvimleri döneme bağlıdır. İlk akademik dönemi oluşturun."
-      [actionLabel]="canWrite() ? 'Yeni dönem' : null"
+      [title]="'admin.terms.emptyTitle' | transloco"
+      [description]="'admin.terms.emptyDescription' | transloco"
+      [actionLabel]="canWrite() ? ('admin.terms.new' | transloco) : null"
       actionIcon="plus"
       (action)="openCreate()"
     />
@@ -36,13 +45,15 @@
     @if (activeTerm(); as active) {
       <p class="active-note text-sm">
         <app-icon name="circle-check" [size]="15" />
-        Aktif dönem: <strong>{{ active.name }}</strong>
-        ({{ active.startDate.slice(0, 10) }} – {{ active.endDate.slice(0, 10) }})
+        {{ 'admin.terms.active' | transloco }} <strong>{{ active.name }}</strong> ({{
+          active.startDate.slice(0, 10)
+        }}
+        – {{ active.endDate.slice(0, 10) }})
       </p>
     } @else {
       <p class="active-note active-note--warn text-sm">
         <app-icon name="triangle-alert" [size]="15" />
-        Şu anda aktif bir dönem yok. Bugünü kapsayan bir dönem tanımlanmamış.
+        {{ 'admin.terms.noActive' | transloco }}
       </p>
     }
 
@@ -66,8 +77,8 @@
                     <app-icon name="lock" [size]="12" />
                     {{
                       term.archivedAt
-                        ? 'Arşivlenmiş dönem düzenlenemez.'
-                        : 'Tamamlanmış dönem düzenlenemez; geçmiş takvim değiştirilmez.'
+                        ? ('admin.terms.archivedLocked' | transloco)
+                        : ('admin.terms.completedLocked' | transloco)
                     }}
                   </p>
                 }
@@ -82,7 +93,7 @@
                     [disabled]="!canEdit(term)"
                     (pressed)="openEdit(term)"
                   >
-                    Düzenle
+                    {{ 'common.edit' | transloco }}
                   </app-button>
 
                   <app-button
@@ -91,7 +102,11 @@
                     [icon]="term.archivedAt ? 'rotate-ccw' : 'archive'"
                     (pressed)="toggleArchive(term)"
                   >
-                    {{ term.archivedAt ? 'Arşivden çıkar' : 'Arşivle' }}
+                    {{
+                      term.archivedAt
+                        ? ('publish.ARCHIVED_DRAFT.label' | transloco)
+                        : ('publish.PUBLISHED_ARCHIVED.label' | transloco)
+                    }}
                   </app-button>
                 </div>
               }
@@ -107,22 +122,26 @@
   <app-dialog
     [open]="true"
     [title]="dialogTitle()"
-    description="Tarihler diğer dönemlerle çakışamaz ve dönem en az bir hafta sürmelidir."
+    [description]="'admin.terms.formDescription' | transloco"
     (closed)="close()"
   >
     <form class="form" [formGroup]="form" (ngSubmit)="submit()">
       <div class="grid">
         <app-form-field
           fieldId="term-year"
-          label="Akademik yıl"
+          [label]="'admin.terms.academicYear' | transloco"
           [required]="true"
           [control]="form.controls.academicYear"
-          hint="`2025-2026` biçiminde, ardışık iki yıl."
+          [hint]="'admin.terms.academicYearHint' | transloco"
         >
           <app-input inputId="term-year" formControlName="academicYear" placeholder="2026-2027" />
         </app-form-field>
 
-        <app-form-field fieldId="term-semester" label="Yarıyıl" [required]="true">
+        <app-form-field
+          fieldId="term-semester"
+          [label]="'admin.terms.semester' | transloco"
+          [required]="true"
+        >
           <app-select
             selectId="term-semester"
             [options]="semesterOptions"
@@ -133,7 +152,7 @@
 
         <app-form-field
           fieldId="term-start"
-          label="Başlangıç"
+          [label]="'admin.terms.start' | transloco"
           [required]="true"
           [control]="form.controls.startDate"
         >
@@ -142,7 +161,7 @@
 
         <app-form-field
           fieldId="term-end"
-          label="Bitiş"
+          [label]="'admin.terms.end' | transloco"
           [required]="true"
           [control]="form.controls.endDate"
         >
@@ -163,7 +182,7 @@
     </form>
 
     <div dialog-footer class="dialog-footer">
-      <app-button variant="ghost" (pressed)="close()">Vazgeç</app-button>
+      <app-button variant="ghost" (pressed)="close()">{{ 'common.cancel' | transloco }}</app-button>
       <app-button
         variant="primary"
         icon="save"
@@ -171,7 +190,7 @@
         [disabled]="!canSave()"
         (pressed)="submit()"
       >
-        Kaydet
+        {{ 'common.save' | transloco }}
       </app-button>
     </div>
   </app-dialog>

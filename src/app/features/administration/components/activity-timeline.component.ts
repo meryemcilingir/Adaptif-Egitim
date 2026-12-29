@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AuditAction, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
@@ -60,7 +61,8 @@ interface TimelineGroup {
 @Component({
   selector: 'app-activity-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppDatePipe, AppIconComponent, NgTemplateOutlet],
+  providers: [provideTranslocoScope('admin')],
+  imports: [TranslocoPipe, AppDatePipe, AppIconComponent, NgTemplateOutlet],
   templateUrl: './activity-timeline.component.html',
   styleUrl: './activity-timeline.component.scss',
 })

@@ -48,7 +48,10 @@
     "unit": {
       "minutes": "min",
       "seconds": "s",
-      "hours": "h"
+      "hours": "h",
+      "characters": "characters",
+      "months": "months",
+      "rows": "rows"
     },
     "minChars": "At least {{min}} characters.",
     "minChars3": "At least 3 characters."
@@ -1246,5 +1249,75 @@
       "reportCreated": "Report created.",
       "reportDeleted": "Report deleted."
     }
+  },
+  "admin": {
+    "toast": {
+      "roleCreated": "Role created.",
+      "roleUpdated": "Role updated. The change takes effect at the users' next sign-in.",
+      "roleDuplicated": "Role duplicated.",
+      "roleArchived": "Role archived.",
+      "roleRestored": "Role restored from archive.",
+      "termCreated": "Term created.",
+      "termUpdated": "Term updated.",
+      "termArchived": "Term archived.",
+      "termRestored": "Term restored from archive.",
+      "settingsSaved": "System settings saved.",
+      "notificationDraftSaved": "Notification draft saved.",
+      "notificationUpdated": "Notification updated.",
+      "notificationSent": "Notification delivered to {recipientCount, plural, one {# user} other {# users}}.",
+      "notificationDeleted": "Notification deleted.",
+      "userSuspended": "User suspended.",
+      "userEnabled": "User reactivated.",
+      "userArchived": "User archived.",
+      "userRestored": "User restored from archive.",
+      "userUnlocked": "Account unlocked.",
+      "userCreated": "User created. The account starts as invited.",
+      "userUpdated": "User updated.",
+      "userDeleted": "User deleted.",
+      "passwordReset": "Password reset."
+    }
+  },
+  "learning": {
+    "dashboard": {
+      "refresh": "Refresh"
+    }
+  },
+  "devtools": {
+    "subtitle": "Simulate network latency, server errors and offline scenarios in this browser. The real server and other users are not affected; the simulation is off by default.",
+    "disable": "Turn off simulation",
+    "network": "Network simulation",
+    "networkDescription": "Request latency and error rate",
+    "latency": "Extra latency",
+    "ms": "{{latencyMs}} ms",
+    "latencyHint": "Artificial latency is added to requests so that loading (skeleton) states can actually be seen.",
+    "errorRate": "Random error rate",
+    "errorRateHint": "This share of requests fails with a 500. GET requests are retried automatically with exponential backoff.",
+    "connection": "Connection status",
+    "connectionDescription": "Offline mode and sync queue",
+    "online": "Online",
+    "goOnline": "Restore the connection",
+    "goOffline": "Go offline",
+    "pending": "Pending sync",
+    "pendingCount": "{pendingCount, plural, one {# record} other {# records}}",
+    "offlineNote1": "In offline mode, write requests are queued and, once the connection returns,",
+    "offlineNote2": "sent in the order they were added",
+    "offlineNote3": ".",
+    "toast": {
+      "offline": "Switched to offline mode",
+      "online": "Connection restored",
+      "offlineMessage": "All requests will fail with a network error; write actions are queued in the outbox.",
+      "onlineMessage": "Requests reach the server again.",
+      "disabled": "Simulation turned off",
+      "disabledMessage": "Requests go straight to the server."
+    }
+  },
+  "permissionGroups": {
+    "catalog": "Programs and courses",
+    "assessment": "Questions and exams",
+    "session": "Exam sessions",
+    "grading": "Grading",
+    "analytics": "Analytics and reporting",
+    "administration": "Administration",
+    "other": "Other"
   }
 }

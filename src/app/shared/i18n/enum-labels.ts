@@ -11,6 +11,11 @@
  */
 import { t } from '../../core/i18n/active-lang';
 import {
+  PERMISSION_LABELS as PERMISSION_LABELS_SOURCE,
+  ROLE_DESCRIPTIONS as ROLE_DESCRIPTIONS_SOURCE,
+  ROLE_LABELS as ROLE_LABELS_SOURCE,
+} from '../../core/auth/permission.model';
+import {
   AUDIT_ACTION_LABELS as AUDIT_ACTION_LABELS_SOURCE,
   AUDIT_MODULE_LABELS as AUDIT_MODULE_LABELS_SOURCE,
 } from '../../core/observability/audit.model';
@@ -203,3 +208,12 @@ export function questionTypeLabelFromServer(label: string): string {
   const entry = Object.entries(QUESTION_TYPE_META_SOURCE).find(([, meta]) => meta.label === label);
   return entry ? t(`enums.questionType.${entry[0]}.label`) : label;
 }
+
+/** Sistem rolleri ve izinleri: anahtarlar `roles.*`, `roleDescriptions.*`, `permissions.*` (kök çeviri). */
+export const ROLE_LABELS = translatedFrom(ROLE_LABELS_SOURCE, (role) => t(`roles.${role}`));
+export const ROLE_DESCRIPTIONS = translatedFrom(ROLE_DESCRIPTIONS_SOURCE, (role) =>
+  t(`roleDescriptions.${role}`),
+);
+export const PERMISSION_LABELS = translatedFrom(PERMISSION_LABELS_SOURCE, (permission) =>
+  t(`permissions.${permission}`),
+);

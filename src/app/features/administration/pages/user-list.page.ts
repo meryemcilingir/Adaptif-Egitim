@@ -8,10 +8,11 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { TemplateRef } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../core/api/api-error';
 import { FilterValue } from '../../../core/api/page-request';
-import { ROLES, ROLE_LABELS, Role } from '../../../core/auth/permission.model';
+import { ROLES, Role } from '../../../core/auth/permission.model';
 import { DialogService } from '../../../shared/components/app-dialog/dialog.service';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import {
@@ -30,8 +31,9 @@ import { ColumnDef } from '../../../shared/components/app-table/column-def';
 import { USER_STATES, User, UserState } from '../../adaptive-learning/models/user.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { LifecycleAction, UserAdminFacade } from '../data-access/user-admin.facade';
-import { USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
+import { ROLE_LABELS, USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
 import { activeLocale } from '../../../core/i18n/active-lang';
+import { t } from '../../../core/i18n/active-lang';
 
 /** Durum → rozet tonu. Tek yerde tanımlanır, üç ekran aynı renkleri kullanır. */
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {
@@ -54,7 +56,9 @@ const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' |
 @Component({
   selector: 'app-user-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -86,19 +90,24 @@ export class UserListPage implements OnInit {
   readonly isFiltered = this.facade.isFiltered;
 
   readonly columns = computed<readonly ColumnDef<User>[]>(() => [
-    { key: 'fullName', header: 'Kullanıcı', sortable: true, cell: this.identityCell() },
+    {
+      key: 'fullName',
+      header: t('admin.audit.columns.user'),
+      sortable: true,
+      cell: this.identityCell(),
+    },
     {
       key: 'department',
-      header: 'Birim',
+      header: t('admin.users.department'),
       sortable: true,
       width: '180px',
       hideBelow: 'laptop',
       value: (row) => row.department || '—',
     },
-    { key: 'roles', header: 'Roller', width: '210px', cell: this.rolesCell() },
+    { key: 'roles', header: t('admin.users.roles'), width: '210px', cell: this.rolesCell() },
     {
       key: 'lastLoginAt',
-      header: 'Son giriş',
+      header: t('admin.users.lastLogin'),
       sortable: true,
       width: '140px',
       hideBelow: 'tablet',
@@ -106,13 +115,13 @@ export class UserListPage implements OnInit {
     },
     {
       key: 'createdAt',
-      header: 'Oluşturma',
+      header: t('admin.users.created'),
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
       value: (row) => formatDate(row.createdAt),
     },
-    { key: 'state', header: 'Durum', width: '120px', cell: this.stateCell() },
+    { key: 'state', header: t('common.status'), width: '120px', cell: this.stateCell() },
     { key: 'actions', header: '', width: '52px', align: 'end', cell: this.actionsCell() },
   ]);
 
@@ -120,13 +129,13 @@ export class UserListPage implements OnInit {
   readonly filters: readonly FilterDefinition[] = [
     {
       key: 'role',
-      label: 'Rol',
+      label: 'admin.users.role',
       kind: 'multi',
       options: ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] })),
     },
     {
       key: 'state',
-      label: 'Durum',
+      label: 'common.status',
       kind: 'multi',
       options: USER_STATES.map((state) => ({ value: state, label: USER_STATE_LABELS[state] })),
     },
@@ -141,15 +150,15 @@ export class UserListPage implements OnInit {
     return {
       fileName: 'kullanicilar',
       columns: [
-        'Ad soyad',
+        t('admin.users.fullName'),
         'E-posta',
-        'Kullanıcı adı',
+        t('admin.users.username'),
         'Birim',
-        'Ünvan',
+        t('admin.users.title'),
         'Roller',
-        'Durum',
-        'Son giriş',
-        'Oluşturma',
+        t('common.status'),
+        t('admin.users.lastLogin'),
+        t('admin.users.created'),
       ],
       rows: rows.map((user) => [
         user.fullName,
@@ -176,25 +185,40 @@ export class UserListPage implements OnInit {
   /** Satır menüsü duruma göre değişir: askıdaki bir hesaba "askıya al" gösterilmez. */
   actionsFor(user: User): readonly DropdownItem[] {
     const items: DropdownItem[] = [
-      { id: 'view', label: 'Detayı aç', icon: 'eye' },
-      { id: 'edit', label: 'Düzenle', icon: 'pencil-line' },
+      { id: 'view', label: t('common.openDetails'), icon: 'eye' },
+      { id: 'edit', label: t('common.edit'), icon: 'pencil-line' },
     ];
 
     if (!this.canManage()) return [items[0]!];
 
     if (user.state === 'ACTIVE' || user.state === 'INVITED') {
-      items.push({ id: 'disable', label: 'Askıya al', icon: 'lock', separatorBefore: true });
+      items.push({
+        id: 'disable',
+        label: t('admin.users.suspend'),
+        icon: 'lock',
+        separatorBefore: true,
+      });
     } else if (user.state === 'SUSPENDED') {
-      items.push({ id: 'enable', label: 'Etkinleştir', icon: 'lock-open', separatorBefore: true });
+      items.push({
+        id: 'enable',
+        label: t('admin.users.enable'),
+        icon: 'lock-open',
+        separatorBefore: true,
+      });
     }
 
     if (user.state === 'ARCHIVED') {
-      items.push({ id: 'restore', label: 'Arşivden çıkar', icon: 'rotate-ccw' });
+      items.push({ id: 'restore', label: t('publish.ARCHIVED_DRAFT.label'), icon: 'rotate-ccw' });
     } else {
-      items.push({ id: 'archive', label: 'Arşivle', icon: 'archive', tone: 'danger' });
+      items.push({
+        id: 'archive',
+        label: t('publish.PUBLISHED_ARCHIVED.label'),
+        icon: 'archive',
+        tone: 'danger',
+      });
     }
 
-    items.push({ id: 'delete', label: 'Sil', icon: 'trash-2', tone: 'danger' });
+    items.push({ id: 'delete', label: t('common.delete'), icon: 'trash-2', tone: 'danger' });
 
     return items;
   }
@@ -212,9 +236,9 @@ export class UserListPage implements OnInit {
 
     if (item.id === 'delete') {
       const confirmed = await this.dialog.confirm({
-        title: 'Kullanıcı kalıcı olarak silinsin mi?',
-        message: `“${user.fullName}” kalıcı olarak silinecek. Bu işlem GERİ ALINAMAZ — kayıt geri getirilemez. Geri alınabilir bir devre dışı bırakma istiyorsanız bunun yerine "Arşivle"yi kullanın.`,
-        confirmLabel: 'Kalıcı olarak sil',
+        title: t('admin.users.deleteTitle'),
+        message: t('admin.users.deleteMessage', { fullName: user.fullName }),
+        confirmLabel: t('admin.users.deleteConfirm'),
         tone: 'danger',
       });
 
@@ -234,12 +258,13 @@ export class UserListPage implements OnInit {
      */
     if (action === 'disable' || action === 'archive') {
       const confirmed = await this.dialog.confirm({
-        title: action === 'archive' ? 'Kullanıcı arşivlensin mi?' : 'Hesap askıya alınsın mı?',
+        title: action === 'archive' ? t('admin.users.archiveTitle') : t('admin.users.suspendTitle'),
         message:
           action === 'archive'
-            ? `“${user.fullName}” arşivlenecek ve giriş yapamayacak. Kayıtları korunur, arşivden çıkarılabilir.`
-            : `“${user.fullName}” geçici olarak giriş yapamayacak.`,
-        confirmLabel: action === 'archive' ? 'Arşivle' : 'Askıya al',
+            ? t('admin.users.archiveMessage', { fullName: user.fullName })
+            : t('admin.users.suspendMessage', { fullName: user.fullName }),
+        confirmLabel:
+          action === 'archive' ? t('publish.PUBLISHED_ARCHIVED.label') : t('admin.users.suspend'),
         tone: action === 'archive' ? 'danger' : 'warning',
       });
 

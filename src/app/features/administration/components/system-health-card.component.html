@@ -1,9 +1,12 @@
-<app-card title="Sistem durumu">
+<app-card [title]="'admin.health.title' | transloco">
   <div class="health">
     <header class="health__head">
       <app-status-badge [label]="labels[health().overall]" [tone]="overallTone()" />
       <span class="text-xs text-subtle">
-        {{ health().checkedAt | appDate: 'dd MMM HH:mm' }} itibarıyla
+        {{
+          'admin.health.asOf'
+            | transloco: { checkedAt: (health().checkedAt | appDate: 'dd MMM HH:mm') }
+        }}
       </span>
     </header>
 
@@ -28,7 +31,7 @@
                 [value]="component.usagePercent"
                 [max]="100"
                 [tone]="usageTone(component.usagePercent)"
-                [label]="component.label + ' kullanımı'"
+                [label]="'admin.health.usage' | transloco: { label: component.label }"
               />
             }
           </span>

@@ -48,7 +48,10 @@
     "unit": {
       "minutes": "dk",
       "seconds": "sn",
-      "hours": "saat"
+      "hours": "saat",
+      "characters": "karakter",
+      "months": "ay",
+      "rows": "satır"
     },
     "minChars": "En az {{min}} karakter.",
     "minChars3": "En az 3 karakter."
@@ -1246,5 +1249,75 @@
       "reportCreated": "Rapor oluşturuldu.",
       "reportDeleted": "Rapor silindi."
     }
+  },
+  "admin": {
+    "toast": {
+      "roleCreated": "Rol oluşturuldu.",
+      "roleUpdated": "Rol güncellendi. Değişiklik, kullanıcıların bir sonraki oturumunda geçerli olur.",
+      "roleDuplicated": "Rol kopyalandı.",
+      "roleArchived": "Rol arşivlendi.",
+      "roleRestored": "Rol arşivden çıkarıldı.",
+      "termCreated": "Dönem oluşturuldu.",
+      "termUpdated": "Dönem güncellendi.",
+      "termArchived": "Dönem arşivlendi.",
+      "termRestored": "Dönem arşivden çıkarıldı.",
+      "settingsSaved": "Sistem ayarları kaydedildi.",
+      "notificationDraftSaved": "Bildirim taslağı kaydedildi.",
+      "notificationUpdated": "Bildirim güncellendi.",
+      "notificationSent": "Bildirim {{recipientCount}} kullanıcıya iletildi.",
+      "notificationDeleted": "Bildirim silindi.",
+      "userSuspended": "Kullanıcı askıya alındı.",
+      "userEnabled": "Kullanıcı yeniden etkinleştirildi.",
+      "userArchived": "Kullanıcı arşivlendi.",
+      "userRestored": "Kullanıcı arşivden çıkarıldı.",
+      "userUnlocked": "Hesap kilidi açıldı.",
+      "userCreated": "Kullanıcı oluşturuldu. Davet durumunda başlar.",
+      "userUpdated": "Kullanıcı güncellendi.",
+      "userDeleted": "Kullanıcı silindi.",
+      "passwordReset": "Parola sıfırlandı."
+    }
+  },
+  "learning": {
+    "dashboard": {
+      "refresh": "Yenile"
+    }
+  },
+  "devtools": {
+    "subtitle": "Bu tarayıcıda ağ gecikmesi, sunucu hatası ve çevrimdışı senaryolarını simüle edin. Gerçek sunucu ve diğer kullanıcılar etkilenmez; simülasyon varsayılan olarak kapalıdır.",
+    "disable": "Simülasyonu kapat",
+    "network": "Ağ simülasyonu",
+    "networkDescription": "İstek gecikmesi ve hata oranı",
+    "latency": "Ek gecikme",
+    "ms": "{{latencyMs}} ms",
+    "latencyHint": "Yükleme (skeleton) durumlarının gerçekten görülebilmesi için isteklere yapay gecikme eklenir.",
+    "errorRate": "Rastgele hata oranı",
+    "errorRateHint": "İsteklerin bu oranı 500 ile başarısız olur. GET istekleri exponential backoff ile otomatik yeniden denenir.",
+    "connection": "Bağlantı durumu",
+    "connectionDescription": "Çevrimdışı ve senkronizasyon kuyruğu",
+    "online": "Çevrimiçi",
+    "goOnline": "Bağlantıyı geri getir",
+    "goOffline": "Çevrimdışına al",
+    "pending": "Bekleyen senkronizasyon",
+    "pendingCount": "{{pendingCount}} kayıt",
+    "offlineNote1": "Çevrimdışı modda yazma istekleri sıraya alınır ve bağlantı geldiğinde",
+    "offlineNote2": "eklenme sırası korunarak",
+    "offlineNote3": "gönderilir.",
+    "toast": {
+      "offline": "Çevrimdışı moda geçildi",
+      "online": "Bağlantı geri geldi",
+      "offlineMessage": "Tüm istekler ağ hatası verecek; yazma işlemleri outbox kuyruğuna alınır.",
+      "onlineMessage": "İstekler yeniden sunucuya ulaşıyor.",
+      "disabled": "Simülasyon kapatıldı",
+      "disabledMessage": "İstekler doğrudan sunucuya gidiyor."
+    }
+  },
+  "permissionGroups": {
+    "catalog": "Program ve dersler",
+    "assessment": "Soru ve sınav",
+    "session": "Sınav oturumu",
+    "grading": "Değerlendirme",
+    "analytics": "Analitik ve raporlama",
+    "administration": "Yönetim",
+    "other": "Diğer"
   }
 }

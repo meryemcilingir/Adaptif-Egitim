@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { Permission } from '../../../core/auth/permission.model';
-import {
-  PERMISSION_GROUPS,
-  isPermissionLocked,
-  permissionLabel,
-} from '../../../core/auth/role-definition';
+import { PERMISSION_GROUPS, isPermissionLocked } from '../../../core/auth/role-definition';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
+import { t } from '../../../core/i18n/active-lang';
 
 /** Bir izin satırının gösterim durumu. */
 interface PermissionCell {
@@ -44,7 +42,8 @@ interface GroupView {
 @Component({
   selector: 'app-permission-matrix',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('admin')],
+  imports: [TranslocoPipe, AppIconComponent],
   templateUrl: './permission-matrix.component.html',
   styleUrl: './permission-matrix.component.scss',
 })
@@ -66,7 +65,7 @@ export class PermissionMatrixComponent {
     return PERMISSION_GROUPS.map((group) => {
       const cells = group.permissions.map<PermissionCell>((permission) => ({
         permission,
-        label: permissionLabel(permission),
+        label: t(`permissions.${permission}`),
         checked: selected.has(permission),
         locked: isPermissionLocked(key, permission),
       }));
@@ -75,7 +74,7 @@ export class PermissionMatrixComponent {
 
       return {
         key: group.key,
-        label: group.label,
+        label: t(`permissionGroups.${group.key}`),
         cells,
         selectedCount,
         total: cells.length,
@@ -95,9 +94,7 @@ export class PermissionMatrixComponent {
     if (this.disabled()) return;
 
     // Kilitli izinler toplu işlemden muaftır; aksi hâlde "tümünü kaldır" onları da silerdi.
-    const permissions = group.cells
-      .filter((cell) => !cell.locked)
-      .map((cell) => cell.permission);
+    const permissions = group.cells.filter((cell) => !cell.locked).map((cell) => cell.permission);
 
     this.toggleGroup.emit({ permissions, checked: !group.allSelected });
   }

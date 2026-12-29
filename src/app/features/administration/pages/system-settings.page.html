@@ -1,25 +1,35 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Sistem ayarları</h1>
+      <h1 class="text-h1">{{ 'nav.items.systemSettings' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Ayarlar birbirine bağlıdır ve tek seferde kaydedilir. Her bölümde hangi
-        ayarın gerçekten etkili olduğu yazılıdır.
+        {{ 'admin.settings.subtitle' | transloco }}
       </p>
     </div>
   </header>
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Ayarlar yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'admin.settings.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Ayarlar yüklenemedi" (retry)="facade.loadSettings()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'admin.settings.loadFailed' | transloco"
+      (retry)="facade.loadSettings()"
+    />
   } @else if (settings(); as current) {
     <form class="settings" [formGroup]="form" (ngSubmit)="save()">
-      <app-card title="Genel" description="Platformun kimliği ve yerelleştirmesi">
+      <app-card
+        [title]="'admin.settings.general' | transloco"
+        [description]="'admin.settings.generalDescription' | transloco"
+      >
         <div class="grid">
           <app-form-field
             fieldId="set-name"
-            label="Platform adı"
+            [label]="'admin.settings.platformName' | transloco"
             [required]="true"
             [maxLength]="limits.platformName.max"
             [hint]="violationFor('platformName')"
@@ -33,9 +43,9 @@
 
           <app-form-field
             fieldId="set-logo"
-            label="Logo baş harfleri"
+            [label]="'admin.settings.logoInitials' | transloco"
             [maxLength]="limits.logoInitials.max"
-            hint="En fazla üç harf; kabuktaki logoda görünür."
+            [hint]="'admin.settings.logoInitialsHint' | transloco"
           >
             <app-input
               inputId="set-logo"
@@ -44,7 +54,7 @@
             />
           </app-form-field>
 
-          <app-form-field fieldId="set-tz" label="Saat dilimi">
+          <app-form-field fieldId="set-tz" [label]="'admin.settings.timezone' | transloco">
             <app-select
               selectId="set-tz"
               [options]="timeZoneOptions"
@@ -55,8 +65,8 @@
 
           <app-form-field
             fieldId="set-lang"
-            label="Dil"
-            hint="Arayüz dili bu sürümde Türkçedir; seçim örnek olarak saklanır."
+            [label]="'admin.settings.language' | transloco"
+            [hint]="'admin.settings.languageHint' | transloco"
           >
             <app-select
               selectId="set-lang"
@@ -68,34 +78,40 @@
         </div>
       </app-card>
 
-      <app-card title="Sınav" description="Sınav oturumlarının varsayılan davranışı">
+      <app-card
+        [title]="'admin.settings.exam' | transloco"
+        [description]="'admin.settings.examDescription' | transloco"
+      >
         <div class="grid">
           <app-form-field
             fieldId="set-duration"
-            label="Varsayılan süre"
-            [hint]="violationFor('examDurationMinutes') ?? 'Yeni sınavlarda önerilen süre.'"
+            [label]="'admin.settings.defaultDuration' | transloco"
+            [hint]="
+              violationFor('examDurationMinutes') ??
+              ('admin.settings.defaultDurationHint' | transloco)
+            "
           >
             <app-number-input
               inputId="set-duration"
               formControlName="examDurationMinutes"
               [min]="limits.examDurationMinutes.min"
               [max]="limits.examDurationMinutes.max"
-              suffix="dk"
+              [suffix]="'common.unit.minutes' | transloco"
               [invalid]="violationFor('examDurationMinutes') !== null"
             />
           </app-form-field>
 
           <app-form-field
             fieldId="set-autosave"
-            label="Otomatik kayıt aralığı"
-            [hint]="violationFor('autosaveSeconds') ?? 'Sınav sırasında cevaplar bu aralıkla kaydedilir.'"
+            [label]="'admin.settings.autosave' | transloco"
+            [hint]="violationFor('autosaveSeconds') ?? ('admin.settings.autosaveHint' | transloco)"
           >
             <app-number-input
               inputId="set-autosave"
               formControlName="autosaveSeconds"
               [min]="limits.autosaveSeconds.min"
               [max]="limits.autosaveSeconds.max"
-              suffix="sn"
+              [suffix]="'common.unit.seconds' | transloco"
               [invalid]="violationFor('autosaveSeconds') !== null"
             />
           </app-form-field>
@@ -104,55 +120,66 @@
         <label class="switch">
           <input type="checkbox" formControlName="regradeEnabled" />
           <span class="switch__body">
-            <span class="text-sm">Yeniden değerlendirmeye izin ver</span>
+            <span class="text-sm">{{ 'admin.settings.allowRegrade' | transloco }}</span>
             <span class="text-xs text-subtle">
-              Kapalıyken açıklanmış sonuçlar için itiraz incelemesi başlatılamaz.
+              {{ 'admin.settings.allowRegradeHint' | transloco }}
             </span>
           </span>
         </label>
       </app-card>
 
-      <app-card title="Bildirimler" description="Bildirim kanalları">
+      <app-card
+        [title]="'admin.settings.notifications' | transloco"
+        [description]="'admin.settings.notificationsDescription' | transloco"
+      >
         <label class="switch">
           <input type="checkbox" formControlName="systemNotificationsEnabled" />
           <span class="switch__body">
-            <span class="text-sm">Uygulama içi sistem bildirimleri</span>
-            <span class="text-xs text-subtle">Gerçekten çalışır: zil menüsünde görünür.</span>
+            <span class="text-sm">{{ 'admin.settings.inApp' | transloco }}</span>
+            <span class="text-xs text-subtle">{{ 'admin.settings.inAppHint' | transloco }}</span>
           </span>
         </label>
 
         <label class="switch">
           <input type="checkbox" formControlName="emailEnabled" />
           <span class="switch__body">
-            <span class="text-sm">E-posta gönderimi</span>
+            <span class="text-sm">{{ 'admin.settings.email' | transloco }}</span>
             <span class="text-xs text-subtle">
-              Örnektir: bu projede posta sunucusu yoktur, ayar yalnızca saklanır.
+              {{ 'admin.settings.emailHint' | transloco }}
             </span>
           </span>
         </label>
       </app-card>
 
-      <app-card title="Güvenlik" description="Oturum ve parola politikası">
+      <app-card
+        [title]="'admin.settings.security' | transloco"
+        [description]="'admin.settings.securityDescription' | transloco"
+      >
         <div class="grid">
           <app-form-field
             fieldId="set-timeout"
-            label="Oturum zaman aşımı"
-            [hint]="violationFor('sessionTimeoutMinutes') ?? 'Hareketsizlik sonrası oturum düşer.'"
+            [label]="'admin.settings.sessionTimeout' | transloco"
+            [hint]="
+              violationFor('sessionTimeoutMinutes') ??
+              ('admin.settings.sessionTimeoutHint' | transloco)
+            "
           >
             <app-number-input
               inputId="set-timeout"
               formControlName="sessionTimeoutMinutes"
               [min]="limits.sessionTimeoutMinutes.min"
               [max]="limits.sessionTimeoutMinutes.max"
-              suffix="dk"
+              [suffix]="'common.unit.minutes' | transloco"
               [invalid]="violationFor('sessionTimeoutMinutes') !== null"
             />
           </app-form-field>
 
           <app-form-field
             fieldId="set-attempts"
-            label="Giriş denemesi sınırı"
-            [hint]="violationFor('loginAttempts') ?? 'Bu sayıya ulaşan hesap kilitlenir.'"
+            [label]="'admin.settings.loginAttempts' | transloco"
+            [hint]="
+              violationFor('loginAttempts') ?? ('admin.settings.loginAttemptsHint' | transloco)
+            "
           >
             <app-number-input
               inputId="set-attempts"
@@ -165,7 +192,7 @@
 
           <app-form-field
             fieldId="set-pwlen"
-            label="En az parola uzunluğu"
+            [label]="'admin.settings.passwordLength' | transloco"
             [hint]="violationFor('passwordMinLength')"
           >
             <app-number-input
@@ -173,7 +200,7 @@
               formControlName="passwordMinLength"
               [min]="limits.passwordMinLength.min"
               [max]="limits.passwordMinLength.max"
-              suffix="karakter"
+              [suffix]="'common.unit.characters' | transloco"
               [invalid]="violationFor('passwordMinLength') !== null"
             />
           </app-form-field>
@@ -182,17 +209,17 @@
         <div class="switches">
           <label class="switch">
             <input type="checkbox" formControlName="passwordRequireUppercase" />
-            <span class="text-sm">Büyük harf zorunlu</span>
+            <span class="text-sm">{{ 'admin.settings.uppercase' | transloco }}</span>
           </label>
 
           <label class="switch">
             <input type="checkbox" formControlName="passwordRequireNumber" />
-            <span class="text-sm">Rakam zorunlu</span>
+            <span class="text-sm">{{ 'admin.settings.digit' | transloco }}</span>
           </label>
 
           <label class="switch">
             <input type="checkbox" formControlName="passwordRequireSymbol" />
-            <span class="text-sm">Sembol zorunlu</span>
+            <span class="text-sm">{{ 'admin.settings.symbol' | transloco }}</span>
           </label>
         </div>
 
@@ -202,34 +229,41 @@
         </p>
       </app-card>
 
-      <app-card title="Analitik" description="Veri saklama ve dışa aktarım sınırları">
+      <app-card
+        [title]="'admin.settings.analytics' | transloco"
+        [description]="'admin.settings.analyticsDescription' | transloco"
+      >
         <div class="grid">
           <app-form-field
             fieldId="set-retention"
-            label="Veri saklama süresi"
-            [hint]="violationFor('dataRetentionMonths') ?? 'Analitik kayıtlarının saklanma süresi (örnek).'"
+            [label]="'admin.settings.retention' | transloco"
+            [hint]="
+              violationFor('dataRetentionMonths') ?? ('admin.settings.retentionHint' | transloco)
+            "
           >
             <app-number-input
               inputId="set-retention"
               formControlName="dataRetentionMonths"
               [min]="limits.dataRetentionMonths.min"
               [max]="limits.dataRetentionMonths.max"
-              suffix="ay"
+              [suffix]="'common.unit.months' | transloco"
               [invalid]="violationFor('dataRetentionMonths') !== null"
             />
           </app-form-field>
 
           <app-form-field
             fieldId="set-export"
-            label="Dışa aktarım satır sınırı"
-            [hint]="violationFor('exportRowLimit') ?? 'Tek seferde dışa aktarılabilecek en fazla satır.'"
+            [label]="'admin.settings.exportLimit' | transloco"
+            [hint]="
+              violationFor('exportRowLimit') ?? ('admin.settings.exportLimitHint' | transloco)
+            "
           >
             <app-number-input
               inputId="set-export"
               formControlName="exportRowLimit"
               [min]="limits.exportRowLimit.min"
               [max]="limits.exportRowLimit.max"
-              suffix="satır"
+              [suffix]="'common.unit.rows' | transloco"
               [invalid]="violationFor('exportRowLimit') !== null"
             />
           </app-form-field>
@@ -249,11 +283,14 @@
 
       <div class="actions">
         <span class="actions__meta text-xs">
-          Son güncelleme {{ current.updatedAt.slice(0, 10) }} · sürüm {{ current.version }}
+          {{
+            'admin.settings.lastUpdated'
+              | transloco: { current: current.updatedAt.slice(0, 10), version: current.version }
+          }}
         </span>
 
         <app-button variant="ghost" [disabled]="!isDirty()" (pressed)="reset()">
-          Geri al
+          {{ 'admin.roles.undo' | transloco }}
         </app-button>
 
         <app-button
@@ -263,7 +300,7 @@
           [loading]="saving()"
           [disabled]="!canSave() || !isDirty()"
         >
-          Ayarları kaydet
+          {{ 'admin.settings.save' | transloco }}
         </app-button>
       </div>
     </form>

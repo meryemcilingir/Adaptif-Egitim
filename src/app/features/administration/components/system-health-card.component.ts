@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
@@ -18,7 +19,9 @@ import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-system-health-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('admin')],
   imports: [
+    TranslocoPipe,
     AppDatePipe,
     AppCardComponent,
     AppIconComponent,

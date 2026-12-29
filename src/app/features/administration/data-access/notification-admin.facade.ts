@@ -8,6 +8,7 @@ import { EntityStore } from '../../../core/state/entity-store';
 import { NotificationTarget } from '../../adaptive-learning/domain/notification-targeting';
 import { AudiencePreview, CampaignDraft, NotificationCampaign } from '../models/admin.model';
 import { AdminRepository } from './admin.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Bildirim merkezi orkestrasyonu (Sprint 9 §7, §8).
@@ -104,7 +105,10 @@ export class NotificationAdminFacade {
   /* ── Yazma işlemleri ───────────────────────────────────────────────────── */
 
   create(draft: CampaignDraft): Observable<NotificationCampaign> {
-    return this.write(this.repository.createCampaign(draft), 'Bildirim taslağı kaydedildi.');
+    return this.write(
+      this.repository.createCampaign(draft),
+      t('admin.toast.notificationDraftSaved'),
+    );
   }
 
   update(
@@ -114,14 +118,16 @@ export class NotificationAdminFacade {
   ): Observable<NotificationCampaign> {
     return this.write(
       this.repository.updateCampaign(id, { ...draft, expectedVersion }),
-      'Bildirim güncellendi.',
+      t('admin.toast.notificationUpdated'),
     );
   }
 
   send(id: string): void {
     this.repository.sendCampaign(id).subscribe({
       next: (campaign) => {
-        this.toast.success(`Bildirim ${campaign.recipientCount} kullanıcıya iletildi.`);
+        this.toast.success(
+          t('admin.toast.notificationSent', { recipientCount: campaign.recipientCount }),
+        );
         this.load();
       },
       error: (error: ApiError) => this.toast.error(error.message),
@@ -131,7 +137,7 @@ export class NotificationAdminFacade {
   remove(id: string): void {
     this.repository.deleteCampaign(id).subscribe({
       next: () => {
-        this.toast.success('Bildirim silindi.');
+        this.toast.success(t('admin.toast.notificationDeleted'));
         this.load();
       },
       error: (error: ApiError) => this.toast.error(error.message),

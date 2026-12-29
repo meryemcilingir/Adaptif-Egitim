@@ -1,17 +1,21 @@
 <div class="page">
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Kullanıcı yükleniyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'admin.users.loading' | transloco"
+    />
   } @else if (hasError()) {
     <app-error-state
       [error]="error()"
-      title="Kullanıcı yüklenemedi"
+      [title]="'admin.users.loadFailed' | transloco"
       (retry)="facade.loadDetail(id())"
     />
   } @else if (detail(); as data) {
     <header class="page-header">
       <div class="identity">
         <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="back()">
-          Kullanıcılar
+          {{ 'nav.items.users' | transloco }}
         </app-button>
 
         <h1 class="text-h1">{{ data.user.fullName }}</h1>
@@ -23,7 +27,7 @@
           />
 
           @if (data.locked) {
-            <app-status-badge label="Hesap kilitli" tone="danger" />
+            <app-status-badge [label]="'admin.users.locked' | transloco" tone="danger" />
           }
 
           <span class="text-sm text-muted">{{ data.user.email }}</span>
@@ -33,17 +37,17 @@
       @if (canManage()) {
         <div class="page-header__actions">
           <app-button variant="secondary" icon="pencil-line" (pressed)="edit()">
-            Düzenle
+            {{ 'common.edit' | transloco }}
           </app-button>
 
           @if (data.locked) {
             <app-button variant="secondary" icon="lock-open" (pressed)="unlock()">
-              Kilidi aç
+              {{ 'admin.users.unlock' | transloco }}
             </app-button>
           }
 
           <app-button variant="secondary" icon="refresh-cw" (pressed)="resetPassword()">
-            Parola sıfırla
+            {{ 'admin.users.resetPassword' | transloco }}
           </app-button>
 
           <app-button
@@ -51,10 +55,16 @@
             [icon]="data.user.state === 'SUSPENDED' ? 'lock-open' : 'lock'"
             (pressed)="toggleState()"
           >
-            {{ data.user.state === 'SUSPENDED' ? 'Etkinleştir' : 'Askıya al' }}
+            {{
+              data.user.state === 'SUSPENDED'
+                ? ('admin.users.enable' | transloco)
+                : ('admin.users.suspend' | transloco)
+            }}
           </app-button>
 
-          <app-button variant="danger" icon="trash-2" (pressed)="delete()"> Sil </app-button>
+          <app-button variant="danger" icon="trash-2" (pressed)="delete()">
+            {{ 'common.delete' | transloco }}
+          </app-button>
         </div>
       }
     </header>
@@ -64,18 +74,17 @@
         <app-icon name="triangle-alert" [size]="16" />
         <div class="password-note__body">
           <p class="text-sm text-body-strong">
-            Geçici parola: <code>{{ password }}</code>
+            {{ 'admin.users.tempPassword' | transloco }} <code>{{ password }}</code>
           </p>
           <p class="text-xs">
-            Bu projede e-posta gönderimi yoktur. Parolayı kullanıcıya siz iletmelisiniz; sayfadan
-            ayrıldığınızda bir daha görüntülenemez.
+            {{ 'admin.users.tempPasswordNote' | transloco }}
           </p>
         </div>
         <app-button
           variant="ghost"
           size="sm"
           icon="x"
-          ariaLabel="Kapat"
+          [ariaLabel]="'common.close' | transloco"
           (pressed)="dismissPassword()"
         />
       </div>
@@ -86,31 +95,31 @@
     @switch (activeTab()) {
       @case ('overview') {
         <div class="split">
-          <app-card title="Kişisel bilgiler">
+          <app-card [title]="'admin.users.personal' | transloco">
             <dl class="facts">
               <div>
-                <dt>Ad soyad</dt>
+                <dt>{{ 'admin.users.fullName' | transloco }}</dt>
                 <dd>{{ data.user.fullName }}</dd>
               </div>
               <div>
-                <dt>E-posta</dt>
+                <dt>{{ 'admin.users.email' | transloco }}</dt>
                 <dd>{{ data.user.email }}</dd>
               </div>
               <div>
-                <dt>Kullanıcı adı</dt>
+                <dt>{{ 'admin.users.username' | transloco }}</dt>
                 <dd>{{ data.user.username }}</dd>
               </div>
               <div>
-                <dt>Birim</dt>
+                <dt>{{ 'admin.users.department' | transloco }}</dt>
                 <dd>{{ data.user.department || '—' }}</dd>
               </div>
               <div>
-                <dt>Ünvan</dt>
+                <dt>{{ 'admin.users.title' | transloco }}</dt>
                 <dd>{{ data.user.title || '—' }}</dd>
               </div>
 
               <div>
-                <dt>Roller</dt>
+                <dt>{{ 'admin.users.roles' | transloco }}</dt>
                 <dd class="chips">
                   @for (name of roleNames(); track name) {
                     <span class="chip text-xs">{{ name }}</span>
@@ -119,63 +128,71 @@
               </div>
 
               <div>
-                <dt>Son giriş</dt>
+                <dt>{{ 'admin.users.lastLogin' | transloco }}</dt>
                 <dd>
                   {{
                     data.user.lastLoginAt
                       ? (data.user.lastLoginAt | appDate: 'dd MMM yyyy HH:mm')
-                      : 'Hiç giriş yapmadı'
+                      : ('admin.users.neverLoggedIn' | transloco)
                   }}
                 </dd>
               </div>
 
               <div>
-                <dt>Oluşturma</dt>
+                <dt>{{ 'admin.users.created' | transloco }}</dt>
                 <dd>{{ data.user.createdAt | appDate: 'dd MMM yyyy' }}</dd>
               </div>
 
               <div>
-                <dt>Başarısız giriş</dt>
+                <dt>{{ 'admin.users.failedLogins' | transloco }}</dt>
                 <dd>{{ data.user.failedLoginCount }}</dd>
               </div>
             </dl>
           </app-card>
 
-          <app-card title="Etkinlik özeti">
+          <app-card [title]="'admin.users.activity' | transloco">
             @if (!hasActivity()) {
               <app-empty-state
                 icon="activity"
-                title="Henüz etkinlik yok"
-                description="Bu kullanıcı platformda ölçülebilir bir etkinlik üretmemiş."
+                [title]="'admin.users.noActivityTitle' | transloco"
+                [description]="'admin.users.noActivityDescription' | transloco"
               />
             } @else {
               <div class="stats">
                 <div class="stat">
-                  <span class="stat__label text-xs">Sınav denemesi</span>
+                  <span class="stat__label text-xs">{{ 'admin.users.attempts' | transloco }}</span>
                   <span class="stat__value tabular">{{ data.activity.examAttempts }}</span>
                 </div>
 
                 <div class="stat">
-                  <span class="stat__label text-xs">Tamamlanan içerik</span>
+                  <span class="stat__label text-xs">{{
+                    'admin.users.completedContent' | transloco
+                  }}</span>
                   <span class="stat__value tabular">{{ data.activity.completedContents }}</span>
                 </div>
 
                 <div class="stat">
-                  <span class="stat__label text-xs">Çalışma süresi</span>
-                  <span class="stat__value tabular">{{ data.activity.studyMinutes }} dk</span>
+                  <span class="stat__label text-xs">{{ 'admin.users.studyTime' | transloco }}</span>
+                  <span class="stat__value tabular">{{
+                    'common.minutes' | transloco: { n: data.activity.studyMinutes }
+                  }}</span>
                 </div>
 
                 <div class="stat">
-                  <span class="stat__label text-xs">Sınav ortalaması</span>
+                  <span class="stat__label text-xs">{{
+                    'admin.users.examAverage' | transloco
+                  }}</span>
                   <span class="stat__value tabular">
                     {{
                       data.activity.averageScorePercent === null
                         ? '—'
-                        : '%' + data.activity.averageScorePercent
+                        : (data.activity.averageScorePercent | appPercent: 1)
                     }}
                   </span>
                   @if (data.activity.averageScorePercent === null) {
-                    <span class="stat__hint text-xs">deneme yok</span>
+                    <span class="stat__hint text-xs">{{
+                      'admin.users.noAttempts' | transloco
+                    }}</span>
                   }
                 </div>
               </div>
@@ -183,7 +200,14 @@
               @if (data.activity.lastActivityAt) {
                 <p class="note text-xs">
                   <app-icon name="clock" [size]="13" />
-                  Son etkinlik {{ data.activity.lastActivityAt | appDate: 'dd MMM yyyy HH:mm' }}
+                  {{
+                    'admin.users.lastActivity'
+                      | transloco
+                        : {
+                            lastActivityAt:
+                              (data.activity.lastActivityAt | appDate: 'dd MMM yyyy HH:mm'),
+                          }
+                  }}
                 </p>
               }
             }
@@ -193,19 +217,21 @@
 
       @case ('assignments') {
         <div class="split">
-          <app-card title="Program ve dersler">
+          <app-card [title]="'admin.users.programsAndCourses' | transloco">
             <dl class="facts">
               <div>
-                <dt>Program</dt>
-                <dd>{{ data.assignments.programName ?? 'Atanmamış' }}</dd>
+                <dt>{{ 'admin.users.program' | transloco }}</dt>
+                <dd>
+                  {{ data.assignments.programName ?? ('admin.users.unassigned' | transloco) }}
+                </dd>
               </div>
             </dl>
 
             @if (data.assignments.courses.length === 0) {
               <app-empty-state
                 icon="book-open"
-                title="Ders ataması yok"
-                description="Bu kullanıcı herhangi bir derse atanmamış."
+                [title]="'admin.users.noCoursesTitle' | transloco"
+                [description]="'admin.users.noCoursesDescription' | transloco"
               />
             } @else {
               <ul class="list">
@@ -216,12 +242,12 @@
             }
           </app-card>
 
-          <app-card title="Gruplar">
+          <app-card [title]="'admin.users.cohorts' | transloco">
             @if (data.assignments.cohorts.length === 0) {
               <app-empty-state
                 icon="users"
-                title="Grup ataması yok"
-                description="Bu kullanıcı bir öğrenci grubuna dâhil değil."
+                [title]="'admin.users.noCohortsTitle' | transloco"
+                [description]="'admin.users.noCohortsDescription' | transloco"
               />
             } @else {
               <ul class="list">
@@ -236,14 +262,14 @@
 
       @case ('logins') {
         <app-card
-          title="Giriş geçmişi"
-          description="Başarısız denemeler de listelenir. IP adresleri bu projede örnektir."
+          [title]="'admin.users.loginHistory' | transloco"
+          [description]="'admin.users.loginHistoryDescription' | transloco"
         >
           @if (data.logins.length === 0) {
             <app-empty-state
               icon="lock"
-              title="Giriş kaydı yok"
-              description="Bu hesapla henüz giriş denemesi yapılmamış."
+              [title]="'admin.users.noLoginsTitle' | transloco"
+              [description]="'admin.users.noLoginsDescription' | transloco"
             />
           } @else {
             <ul class="rows">
@@ -270,12 +296,15 @@
       }
 
       @case ('notifications') {
-        <app-card title="Bildirim geçmişi" description="Bu kullanıcıya iletilen son bildirimler">
+        <app-card
+          [title]="'admin.users.notificationHistory' | transloco"
+          [description]="'admin.users.notificationHistoryDescription' | transloco"
+        >
           @if (data.notifications.length === 0) {
             <app-empty-state
               icon="bell"
-              title="Bildirim yok"
-              description="Bu kullanıcıya henüz bildirim gönderilmemiş."
+              [title]="'admin.users.noNotificationsTitle' | transloco"
+              [description]="'admin.users.noNotificationsDescription' | transloco"
             />
           } @else {
             <ul class="rows">
@@ -289,7 +318,7 @@
                     <span class="text-sm">{{ item.title }}</span>
                     <span class="text-xs text-subtle">
                       {{ item.createdAt | appDate: 'dd MMM yyyy HH:mm' }} ·
-                      {{ item.read ? 'okundu' : 'okunmadı' }}
+                      {{ item.read ? 'okundu' : ('admin.users.unread' | transloco) }}
                     </span>
                   </span>
                 </li>
@@ -301,14 +330,14 @@
 
       @case ('audit') {
         <app-card
-          title="Denetim izi"
-          description="Bu kullanıcının yaptığı ve bu kullanıcı üzerinde yapılan işlemler"
+          [title]="'admin.users.auditTrail' | transloco"
+          [description]="'admin.users.auditTrailDescription' | transloco"
         >
           @if (data.audit.length === 0) {
             <app-empty-state
               icon="scroll-text"
-              title="Denetim kaydı yok"
-              description="Bu hesapla ilgili kayıtlı bir işlem bulunmuyor."
+              [title]="'admin.users.noAuditTitle' | transloco"
+              [description]="'admin.users.noAuditDescription' | transloco"
             />
           } @else {
             <ul class="rows">

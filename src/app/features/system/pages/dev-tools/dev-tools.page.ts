@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { NetworkSimulation } from '../../../../core/api/network-simulation';
 import { ToastStore } from '../../../../core/observability/toast.store';
@@ -7,6 +8,7 @@ import { AppButtonComponent } from '../../../../shared/components/app-button/app
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Geliştirici / demo paneli.
@@ -23,7 +25,13 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-dev-tools-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppPercentPipe, AppButtonComponent, AppCardComponent, AppStatusBadgeComponent],
+  imports: [
+    TranslocoPipe,
+    AppPercentPipe,
+    AppButtonComponent,
+    AppCardComponent,
+    AppStatusBadgeComponent,
+  ],
   templateUrl: './dev-tools.page.html',
   styleUrl: './dev-tools.page.scss',
 })
@@ -39,10 +47,8 @@ export class DevToolsPage {
     const next = !this.settings().offline;
     this.simulation.patch({ offline: next });
     this.toast.info(
-      next ? 'Çevrimdışı moda geçildi' : 'Bağlantı geri geldi',
-      next
-        ? 'Tüm istekler ağ hatası verecek; yazma işlemleri outbox kuyruğuna alınır.'
-        : 'İstekler yeniden sunucuya ulaşıyor.',
+      next ? t('devtools.toast.offline') : t('devtools.toast.online'),
+      next ? t('devtools.toast.offlineMessage') : t('devtools.toast.onlineMessage'),
     );
   }
 
@@ -56,6 +62,6 @@ export class DevToolsPage {
 
   resetSettings(): void {
     this.simulation.reset();
-    this.toast.success('Simülasyon kapatıldı', 'İstekler doğrudan sunucuya gidiyor.');
+    this.toast.success(t('devtools.toast.disabled'), t('devtools.toast.disabledMessage'));
   }
 }
