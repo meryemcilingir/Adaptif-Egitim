@@ -179,9 +179,9 @@ describe('navigatorStateOf', () => {
   });
 
   it('görülmüş ama boş soruyu ayırt eder', () => {
-    expect(
-      navigatorStateOf({ ...base, questionId: 'q4', visited: new Set(['q4']) }),
-    ).toBe('visited');
+    expect(navigatorStateOf({ ...base, questionId: 'q4', visited: new Set(['q4']) })).toBe(
+      'visited',
+    );
   });
 
   it('hiç açılmamış soruyu tanır', () => {
@@ -219,7 +219,10 @@ describe('answeredIdsOf ve buildSubmitSummary', () => {
 describe('sameAnswer', () => {
   it('seçim sırasını önemsemez', () => {
     expect(
-      sameAnswer({ kind: 'choice', optionIds: ['a', 'b'] }, { kind: 'choice', optionIds: ['b', 'a'] }),
+      sameAnswer(
+        { kind: 'choice', optionIds: ['a', 'b'] },
+        { kind: 'choice', optionIds: ['b', 'a'] },
+      ),
     ).toBe(true);
   });
 
@@ -236,8 +239,20 @@ describe('sameAnswer', () => {
   it('eşleştirmede sıra önemsizdir', () => {
     expect(
       sameAnswer(
-        { kind: 'pairs', pairs: [{ leftId: 'a', rightId: '1' }, { leftId: 'b', rightId: '2' }] },
-        { kind: 'pairs', pairs: [{ leftId: 'b', rightId: '2' }, { leftId: 'a', rightId: '1' }] },
+        {
+          kind: 'pairs',
+          pairs: [
+            { leftId: 'a', rightId: '1' },
+            { leftId: 'b', rightId: '2' },
+          ],
+        },
+        {
+          kind: 'pairs',
+          pairs: [
+            { leftId: 'b', rightId: '2' },
+            { leftId: 'a', rightId: '1' },
+          ],
+        },
       ),
     ).toBe(true);
   });
@@ -245,7 +260,10 @@ describe('sameAnswer', () => {
   /* Sıralama sorusunda sıra ANLAMIN kendisidir. */
   it('sıralamada sıra önemlidir', () => {
     expect(
-      sameAnswer({ kind: 'sequence', itemIds: ['a', 'b'] }, { kind: 'sequence', itemIds: ['b', 'a'] }),
+      sameAnswer(
+        { kind: 'sequence', itemIds: ['a', 'b'] },
+        { kind: 'sequence', itemIds: ['b', 'a'] },
+      ),
     ).toBe(false);
   });
 });

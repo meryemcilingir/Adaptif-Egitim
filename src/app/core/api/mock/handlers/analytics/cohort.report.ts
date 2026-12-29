@@ -22,10 +22,7 @@ import { outcomeStatusOf } from './student.report';
  * ortalaması 65 olabilir ama sapma 25 ise "orta seviye bir grup" değil, ikiye
  * ayrılmış bir gruptur ve müdahale bambaşkadır.
  */
-export function buildCohortAnalytics(
-  scope: ReportScope,
-  cohortId: string,
-): CohortAnalytics | null {
+export function buildCohortAnalytics(scope: ReportScope, cohortId: string): CohortAnalytics | null {
   if (!scope.cohortIds.has(cohortId)) return null;
 
   const cohort = scope.db.collection('cohorts').findById(cohortId);
@@ -42,10 +39,7 @@ export function buildCohortAnalytics(
   const completed = progress.filter((item) => item.state === 'completed').length;
   const passed = attempts.filter((attempt) => attempt.passed).length;
 
-  const board = performerRows(
-    { ...scope, studentIds: memberIds, attempts, progress, mastery },
-    10,
-  );
+  const board = performerRows({ ...scope, studentIds: memberIds, attempts, progress, mastery }, 10);
 
   return {
     meta: buildMeta(scope, attempts.length),
@@ -75,7 +69,10 @@ export function buildCohortAnalytics(
  * Günlük seri bir grup için çok gürültülüdür (bazı günler hiç sınav yok);
  * haftalık toplama eğilimi görünür kılar.
  */
-function weeklyScoreTrend(scope: ReportScope, attempts: readonly { submittedAt: string; scorePercent: number }[]) {
+function weeklyScoreTrend(
+  scope: ReportScope,
+  attempts: readonly { submittedAt: string; scorePercent: number }[],
+) {
   const daily = dailySeries(scope, (dayStart, dayEnd) => {
     const inDay = attempts.filter((attempt) => {
       const at = Date.parse(attempt.submittedAt);
@@ -147,9 +144,7 @@ export function buildOutcomeAnalytics(scope: ReportScope): OutcomeAnalytics[] {
     exams.flatMap((exam) => exam.questions.map((ref) => ref.questionId)),
   );
 
-  const masteryByOutcome = new Map(
-    groupMastery(scope).map((item) => [item.outcomeId, item]),
-  );
+  const masteryByOutcome = new Map(groupMastery(scope).map((item) => [item.outcomeId, item]));
 
   const recommendations = db
     .collection('recommendations')
@@ -165,9 +160,7 @@ export function buildOutcomeAnalytics(scope: ReportScope): OutcomeAnalytics[] {
         question.outcomeIds.includes(outcome.id),
       );
 
-      const usedInExams = outcomeQuestions.filter((question) =>
-        examQuestionIds.has(question.id),
-      );
+      const usedInExams = outcomeQuestions.filter((question) => examQuestionIds.has(question.id));
 
       const outcomeAnalyses = analyses.filter((analysis) => analysis.outcomeId === outcome.id);
       const mastery = masteryByOutcome.get(outcome.id);
@@ -197,8 +190,7 @@ export function buildOutcomeAnalytics(scope: ReportScope): OutcomeAnalytics[] {
         examAveragePercent: examAverage,
         relatedCourseCount: 1,
         questionCount: outcomeQuestions.length,
-        recommendationCount: recommendations.filter((item) => item.outcomeId === outcome.id)
-          .length,
+        recommendationCount: recommendations.filter((item) => item.outcomeId === outcome.id).length,
         status: outcomeStatusOf(masteryPercent),
       };
     })

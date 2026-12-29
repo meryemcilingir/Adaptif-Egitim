@@ -28,6 +28,7 @@ import {
   kpi,
   percent,
 } from './dashboard-context';
+import { tx, txEnum } from '../../../server-text';
 
 /** Gizlilik eşiği (BR-17) — bu sayının altındaki cohort'lar karşılaştırmada gizlenir. */
 export const MIN_COHORT_SIZE = 5;
@@ -47,40 +48,60 @@ export function buildProgramManagerDashboard(scope: DashboardScope): ProgramMana
   return {
     role: 'PROGRAM_MANAGER',
     generatedAt: scope.nowIso,
-    headline: 'Program sağlığı',
-    subline: `${totals.programs} program · ${totals.courses} ders · ${totals.outcomes} kazanım`,
+    headline: tx('server.dashboard.programManager.headline', 'Program sağlığı'),
+    subline: tx(
+      'server.dashboard.programManager.subline',
+      `${totals.programs} program · ${totals.courses} ders · ${totals.outcomes} kazanım`,
+      { programs: totals.programs, courses: totals.courses, outcomes: totals.outcomes },
+    ),
 
     kpis: [
       kpi({
         key: 'total-programs',
-        label: 'Toplam program',
+        label: tx('server.dashboard.programManager.kpi.programs', 'Toplam program'),
         value: totals.programs,
         icon: 'graduation-cap',
-        caption: `${totals.published} kayıt yayında`,
+        caption: tx(
+          'server.dashboard.programManager.kpi.programsCaption',
+          `${totals.published} kayıt yayında`,
+          { published: totals.published },
+        ),
         series: buildProgramDistribution(scope).map((entry) => entry.value),
       }),
       kpi({
         key: 'total-courses',
-        label: 'Toplam ders',
+        label: tx('server.dashboard.programManager.kpi.courses', 'Toplam ders'),
         value: totals.courses,
         icon: 'library',
-        caption: `${publishedCourses.length} ders yayında`,
+        caption: tx(
+          'server.dashboard.programManager.kpi.coursesCaption',
+          `${publishedCourses.length} ders yayında`,
+          { publishedCoursesCount: publishedCourses.length },
+        ),
         series: courseHealth.map((course) => course.averageMastery),
       }),
       kpi({
         key: 'total-outcomes',
-        label: 'Toplam kazanım',
+        label: tx('server.dashboard.programManager.kpi.outcomes', 'Toplam kazanım'),
         value: totals.outcomes,
         icon: 'target',
-        caption: `${totals.draft} kayıt taslak durumda`,
+        caption: tx(
+          'server.dashboard.programManager.kpi.outcomesCaption',
+          `${totals.draft} kayıt taslak durumda`,
+          { draft: totals.draft },
+        ),
         series: courseHealth.map((course) => course.outcomeCount),
       }),
       kpi({
         key: 'at-risk',
-        label: 'Risk altındaki öğrenci',
+        label: tx('server.dashboard.programManager.kpi.atRisk', 'Risk altındaki öğrenci'),
         value: atRiskCount,
         icon: 'triangle-alert',
-        caption: `Ustalık < ${AT_RISK_THRESHOLD}`,
+        caption: tx(
+          'server.dashboard.programManager.kpi.atRiskCaption',
+          `Ustalık < ${AT_RISK_THRESHOLD}`,
+          { threshold: AT_RISK_THRESHOLD },
+        ),
         series: courseHealth.map((course) => course.atRiskCount),
         higherIsBetter: false,
       }),
@@ -155,7 +176,11 @@ function buildOutcomeStatistics(scope: DashboardScope): DistributionBucket[] {
   return (Object.keys(DIFFICULTY_LABELS) as (keyof typeof DIFFICULTY_LABELS)[]).map(
     (difficulty) => {
       const count = outcomes.filter((outcome) => outcome.difficulty === difficulty).length;
-      return { label: DIFFICULTY_LABELS[difficulty], count, percent: percent(count, total) };
+      return {
+        label: txEnum('enums.difficulty', difficulty, DIFFICULTY_LABELS[difficulty]),
+        count,
+        percent: percent(count, total),
+      };
     },
   );
 }
@@ -169,8 +194,8 @@ function buildQuickActions(scope: DashboardScope): QuickAction[] {
   return [
     {
       id: 'programs',
-      label: 'Programlar',
-      description: 'Program oluştur ve yayınla',
+      label: tx('server.quickActions.programs.label', 'Programlar'),
+      description: tx('server.quickActions.programs.description', 'Program oluştur ve yayınla'),
       icon: 'graduation-cap',
       link: '/programs',
       badge: draftPrograms > 0 ? draftPrograms : null,
@@ -178,8 +203,8 @@ function buildQuickActions(scope: DashboardScope): QuickAction[] {
     },
     {
       id: 'course-review',
-      label: 'Yayın onayı bekleyenler',
-      description: 'İncelemedeki dersler',
+      label: tx('server.quickActions.publishApprovals.label', 'Yayın onayı bekleyenler'),
+      description: tx('server.quickActions.publishApprovals.description', 'İncelemedeki dersler'),
       icon: 'book-open-check',
       link: '/courses',
       badge: reviewCount > 0 ? reviewCount : null,
@@ -187,8 +212,11 @@ function buildQuickActions(scope: DashboardScope): QuickAction[] {
     },
     {
       id: 'outcome-map',
-      label: 'Kazanım haritası',
-      description: 'Önkoşul grafiği ve döngü kontrolü',
+      label: tx('server.quickActions.outcomeMap.label', 'Kazanım haritası'),
+      description: tx(
+        'server.quickActions.outcomeMap.description',
+        'Önkoşul grafiği ve döngü kontrolü',
+      ),
       icon: 'workflow',
       link: '/outcomes/map',
       badge: null,
@@ -196,8 +224,11 @@ function buildQuickActions(scope: DashboardScope): QuickAction[] {
     },
     {
       id: 'cohort-analytics',
-      label: 'Cohort analitiği',
-      description: 'Gruplar arası karşılaştırma',
+      label: tx('server.quickActions.cohortAnalytics.label', 'Cohort analitiği'),
+      description: tx(
+        'server.quickActions.cohortAnalytics.description',
+        'Gruplar arası karşılaştırma',
+      ),
       icon: 'users',
       link: '/cohort-analytics',
       badge: null,
@@ -225,27 +256,39 @@ function buildProgress(scope: DashboardScope, publishedCount: number): ProgressC
   return [
     {
       key: 'course-publish',
-      label: 'Ders yayın oranı',
+      label: tx('server.dashboard.programManager.progress.courses', 'Ders yayın oranı'),
       value: publishedCount,
       max: Math.max(1, scope.courses.length),
-      caption: `${scope.courses.length - publishedCount} ders hazırlık aşamasında`,
+      caption: tx(
+        'server.dashboard.programManager.progress.coursesCaption',
+        `${scope.courses.length - publishedCount} ders hazırlık aşamasında`,
+        { draftCount: scope.courses.length - publishedCount },
+      ),
       tone:
         percent(publishedCount, Math.max(1, scope.courses.length)) >= 80 ? 'success' : 'warning',
     },
     {
       key: 'outcome-publish',
-      label: 'Kazanım yayın oranı',
+      label: tx('server.dashboard.programManager.progress.outcomes', 'Kazanım yayın oranı'),
       value: publishedOutcomes,
       max: Math.max(1, totalOutcomes),
-      caption: `${totalOutcomes - publishedOutcomes} kazanım taslak durumda`,
+      caption: tx(
+        'server.dashboard.programManager.progress.outcomesCaption',
+        `${totalOutcomes - publishedOutcomes} kazanım taslak durumda`,
+        { draftCount: totalOutcomes - publishedOutcomes },
+      ),
       tone: 'primary',
     },
     {
       key: 'exam-planning',
-      label: 'Planlanmış sınavlar',
+      label: tx('server.dashboard.programManager.progress.exams', 'Planlanmış sınavlar'),
       value: scheduledExams,
       max: Math.max(1, scope.exams.length),
-      caption: `${scope.exams.length} sınav tanımlı`,
+      caption: tx(
+        'server.dashboard.programManager.progress.examsCaption',
+        `${scope.exams.length} sınav tanımlı`,
+        { examsCount: scope.exams.length },
+      ),
       tone: 'success',
     },
   ];
@@ -336,7 +379,11 @@ function buildPublishPipeline(scope: DashboardScope): DistributionBucket[] {
 
   return (Object.keys(PUBLISH_STATE_LABELS) as PublishState[]).map((state) => {
     const count = scope.courses.filter((course) => course.state === state).length;
-    return { label: PUBLISH_STATE_LABELS[state], count, percent: percent(count, total) };
+    return {
+      label: txEnum('enums.publishState', state, PUBLISH_STATE_LABELS[state]),
+      count,
+      percent: percent(count, total),
+    };
   });
 }
 
@@ -365,29 +412,52 @@ function buildStatistics(
 
   return [
     {
-      label: 'Yayında olan kayıt',
+      label: tx('server.dashboard.programManager.stats.published', 'Yayında olan kayıt'),
       value: String(totals.published),
-      hint: 'Program + ders + kazanım toplamı',
+      hint: tx(
+        'server.dashboard.programManager.stats.publishedHint',
+        'Program + ders + kazanım toplamı',
+      ),
     },
     {
-      label: 'Taslak kayıt',
+      label: tx('server.dashboard.programManager.stats.draft', 'Taslak kayıt'),
       value: String(totals.draft),
-      hint: 'Henüz yayına alınmamış kayıtlar',
+      hint: tx(
+        'server.dashboard.programManager.stats.draftHint',
+        'Henüz yayına alınmamış kayıtlar',
+      ),
     },
     {
-      label: 'Program geçme oranı',
-      value: `%${percent(passed, scope.attempts.length)}`,
-      hint: `${scope.attempts.length} deneme üzerinden`,
+      label: tx('server.dashboard.programManager.stats.passRate', 'Program geçme oranı'),
+      value: tx('server.format.percent', `%${percent(passed, scope.attempts.length)}`, {
+        value: percent(passed, scope.attempts.length),
+      }),
+      hint: tx(
+        'server.dashboard.programManager.stats.passRateHint',
+        `${scope.attempts.length} deneme üzerinden`,
+        { attemptsCount: scope.attempts.length },
+      ),
     },
     {
-      label: 'Risk altındaki öğrenci',
+      label: tx('server.dashboard.programManager.stats.atRisk', 'Risk altındaki öğrenci'),
       value: String(atRiskCount),
-      hint: `Ustalık ortalaması < ${AT_RISK_THRESHOLD}`,
+      hint: tx(
+        'server.dashboard.programManager.stats.atRiskHint',
+        `Ustalık ortalaması < ${AT_RISK_THRESHOLD}`,
+        { threshold: AT_RISK_THRESHOLD },
+      ),
     },
     {
-      label: 'Gizlilik eşiği altındaki cohort',
+      label: tx(
+        'server.dashboard.programManager.stats.hiddenCohorts',
+        'Gizlilik eşiği altındaki cohort',
+      ),
       value: String(suppressed),
-      hint: `Karşılaştırmada gizlenir (min. ${MIN_COHORT_SIZE} öğrenci)`,
+      hint: tx(
+        'server.dashboard.programManager.stats.hiddenCohortsHint',
+        `Karşılaştırmada gizlenir (min. ${MIN_COHORT_SIZE} öğrenci)`,
+        { minSize: MIN_COHORT_SIZE },
+      ),
     },
   ];
 }

@@ -15,7 +15,10 @@ import {
   nextAttemptState,
   validateGrading,
 } from '../../../../../features/adaptive-learning/domain/grading.rules';
-import { evaluateRubric, normalizeScores } from '../../../../../features/adaptive-learning/domain/rubric.calculator';
+import {
+  evaluateRubric,
+  normalizeScores,
+} from '../../../../../features/adaptive-learning/domain/rubric.calculator';
 import { filterValues } from '../../db/query-engine';
 import { assertWithinScope, isWithinScope, requirePermission } from '../../mock-auth';
 import { businessRule, conflict, notFound } from '../../mock-errors';
@@ -357,7 +360,13 @@ export const GRADING_HANDLERS: readonly MockHandler[] = [
         version: attempt.version + 1,
       })!;
 
-      writeAudit(context, caller, 'attempt.released', attemptTarget(updated), 'Sonuç öğrenciye açıldı');
+      writeAudit(
+        context,
+        caller,
+        'attempt.released',
+        attemptTarget(updated),
+        'Sonuç öğrenciye açıldı',
+      );
       return ok(updated);
     },
   },
@@ -515,9 +524,8 @@ function toQueueItem(context: MockContext, attempt: Attempt): GradingQueueItem {
     submittedAt: attempt.submittedAt,
     state: attempt.state,
     pendingManualCount: pendingCount(context, attempt),
-    conflictCount: conflictsOf(context.db, attempt).filter(
-      (item) => item.resolvedPoints === null,
-    ).length,
+    conflictCount: conflictsOf(context.db, attempt).filter((item) => item.resolvedPoints === null)
+      .length,
     openRegradeCount: attempt.state === 'UNDER_REVIEW' ? 1 : 0,
     totalScore: attempt.totalScore,
     maxScore: attempt.maxScore,

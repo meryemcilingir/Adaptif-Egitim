@@ -19,6 +19,7 @@ import {
   evaluateUnlock,
   masteryBand,
 } from './learning-rules';
+import { tx, txEnum } from '../../../core/api/server-text';
 
 /**
  * Kural tabanlı, AÇIKLANABİLİR öneri motoru (BR-15, BR-16).
@@ -160,8 +161,31 @@ function collectContentReasons(
       rule: 'low_mastery_watch',
       explanation:
         score === null
-          ? `"${outcome.code}" kazanımına henüz başlamadınız; bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')} ile başlayın.`
-          : `Bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')}, "${outcome.code}" kazanımındaki başarınız %${score} olduğu için önerildi.`,
+          ? tx(
+              'server.reasons.lowMasteryStart',
+              `"${outcome.code}" kazanımına henüz başlamadınız; bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')} ile başlayın.`,
+              {
+                code: outcome.code,
+                type: txEnum(
+                  'server.contentTypeLower',
+                  content.type,
+                  CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR'),
+                ),
+              },
+            )
+          : tx(
+              'server.reasons.lowMasteryWatch',
+              `Bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')}, "${outcome.code}" kazanımındaki başarınız %${score} olduğu için önerildi.`,
+              {
+                type: txEnum(
+                  'server.contentTypeLower',
+                  content.type,
+                  CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR'),
+                ),
+                code: outcome.code,
+                score,
+              },
+            ),
       contribution: RULE_WEIGHTS.low_mastery_watch,
       evidence: { masteryScore: score ?? 0, threshold: LEARNING_THRESHOLDS.lowMastery },
     });
@@ -171,7 +195,19 @@ function collectContentReasons(
   if (band === 'developing' && isAssessmentContent(content.type)) {
     reasons.push({
       rule: 'mid_mastery_practice',
-      explanation: `"${outcome.code}" kazanımında %${score} seviyesindesiniz; pekiştirmek için bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')} önerildi.`,
+      explanation: tx(
+        'server.reasons.mediumMastery',
+        `"${outcome.code}" kazanımında %${score} seviyesindesiniz; pekiştirmek için bu ${CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR')} önerildi.`,
+        {
+          code: outcome.code,
+          score: score ?? 0,
+          type: txEnum(
+            'server.contentTypeLower',
+            content.type,
+            CONTENT_TYPE_LABELS[content.type].toLocaleLowerCase('tr-TR'),
+          ),
+        },
+      ),
       contribution: RULE_WEIGHTS.mid_mastery_practice,
       evidence: {
         masteryScore: score ?? 0,
@@ -186,7 +222,11 @@ function collectContentReasons(
   if (failed && failed.outcomeId === outcome.id && content.difficulty === 'easy') {
     reasons.push({
       rule: 'failed_assessment',
-      explanation: `Son değerlendirmede %${failed.scorePercent} aldığınız için bu kolay seviye içerik önerildi.`,
+      explanation: tx(
+        'server.reasons.failedExam',
+        `Son değerlendirmede %${failed.scorePercent} aldığınız için bu kolay seviye içerik önerildi.`,
+        { scorePercent: failed.scorePercent },
+      ),
       contribution: RULE_WEIGHTS.failed_assessment,
       evidence: {
         scorePercent: failed.scorePercent,
@@ -199,7 +239,11 @@ function collectContentReasons(
   if (progress?.state === 'in_progress') {
     reasons.push({
       rule: 'incomplete_content',
-      explanation: `Bu içeriğin %${progress.completionPercent}'ini tamamladınız; kaldığınız yerden devam edebilirsiniz.`,
+      explanation: tx(
+        'server.reasons.inProgress',
+        `Bu içeriğin %${progress.completionPercent}'ini tamamladınız; kaldığınız yerden devam edebilirsiniz.`,
+        { completionPercent: progress.completionPercent },
+      ),
       contribution: RULE_WEIGHTS.incomplete_content,
       evidence: { completionPercent: progress.completionPercent },
     });
@@ -210,7 +254,10 @@ function collectContentReasons(
     if (isNextInSequence(content, context)) {
       reasons.push({
         rule: 'next_in_sequence',
-        explanation: 'Bu içerik öğrenme yolunuzdaki bir sonraki adımdır.',
+        explanation: tx(
+          'server.reasons.nextStep',
+          'Bu içerik öğrenme yolunuzdaki bir sonraki adımdır.',
+        ),
         contribution: RULE_WEIGHTS.next_in_sequence,
         evidence: { contentType: CONTENT_TYPE_LABELS[content.type] },
       });
@@ -222,7 +269,11 @@ function collectContentReasons(
   if (idleDays !== null && idleDays >= LEARNING_THRESHOLDS.staleDays && reasons.length > 0) {
     reasons.push({
       rule: 'spaced_repetition',
-      explanation: `Son çalışmanızın üzerinden ${idleDays} gün geçtiği için tekrar önerildi.`,
+      explanation: tx(
+        'server.reasons.idle',
+        `Son çalışmanızın üzerinden ${idleDays} gün geçtiği için tekrar önerildi.`,
+        { idleDays },
+      ),
       contribution: RULE_WEIGHTS.spaced_repetition,
       evidence: { daysSinceLastStudy: idleDays, threshold: LEARNING_THRESHOLDS.staleDays },
     });
@@ -236,7 +287,11 @@ function collectContentReasons(
   ) {
     reasons.push({
       rule: 'exam_upcoming',
-      explanation: `"${outcome.code}" kazanımı ${context.daysUntilExam} gün sonraki sınavın kapsamında.`,
+      explanation: tx(
+        'server.reasons.upcomingExam',
+        `"${outcome.code}" kazanımı ${context.daysUntilExam} gün sonraki sınavın kapsamında.`,
+        { code: outcome.code, daysUntilExam: context.daysUntilExam },
+      ),
       contribution:
         RULE_WEIGHTS.exam_upcoming * Math.min(1, 14 / Math.max(1, context.daysUntilExam)),
       evidence: { daysUntilExam: context.daysUntilExam },
@@ -284,7 +339,11 @@ function recommendNextOutcomes(context: RecommendationContext): Recommendation[]
       reasons: [
         {
           rule: 'high_mastery_advance',
-          explanation: `"${current.code}" kazanımını %${score} ile tamamladınız; sıradaki konu "${next.code}" açıldı.`,
+          explanation: tx(
+            'server.reasons.outcomeCompleted',
+            `"${current.code}" kazanımını %${score} ile tamamladınız; sıradaki konu "${next.code}" açıldı.`,
+            { code: current.code, score, code2: next.code },
+          ),
           contribution: RULE_WEIGHTS.high_mastery_advance,
           evidence: {
             completedOutcome: current.code,

@@ -9,6 +9,7 @@ import { FakeDb } from '../../db/fake-db';
 import { MockCaller } from '../../mock-router';
 import { requireCaller } from '../../mock-auth';
 import { MockHandler, ok } from '../../mock-router';
+import { tx } from '../../../server-text';
 
 /**
  * Genel arama (Sprint 9 §13).
@@ -36,7 +37,9 @@ const COLLECTORS: Readonly<Record<SearchCategory, Collector>> = {
     collect: (db, needle) =>
       db
         .collection('users')
-        .filter((user) => matches(needle, user.fullName, user.email, user.username, user.department))
+        .filter((user) =>
+          matches(needle, user.fullName, user.email, user.username, user.department),
+        )
         .map((user) => ({
           id: user.id,
           label: user.fullName,
@@ -82,7 +85,11 @@ const COLLECTORS: Readonly<Record<SearchCategory, Collector>> = {
         .map((cohort) => ({
           id: cohort.id,
           label: cohort.name,
-          sublabel: `${cohort.studentIds.length} öğrenci`,
+          sublabel: tx(
+            'server.admin.search.cohortSublabel',
+            `${cohort.studentIds.length} öğrenci`,
+            { studentIdsCount: cohort.studentIds.length },
+          ),
           link: '/cohort-analytics',
         })),
   },
@@ -167,5 +174,8 @@ function matches(needle: string, ...fields: readonly (string | null | undefined)
 
 /** Soru gövdesi zengin metindir; arama sonucunda etiketler gösterilmez. */
 function stripHtml(value: string): string {
-  return value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return value
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

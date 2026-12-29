@@ -416,10 +416,14 @@ function readDraft(context: MockContext): UserDraft {
     errors.push({ field: 'roles', message: 'En az bir rol seçilmelidir.' });
   }
 
-  const primaryRole = body.primaryRole && roles.includes(body.primaryRole) ? body.primaryRole : roles[0];
+  const primaryRole =
+    body.primaryRole && roles.includes(body.primaryRole) ? body.primaryRole : roles[0];
 
   if (!primaryRole) {
-    errors.push({ field: 'primaryRole', message: 'Birincil rol, seçili roller arasından olmalıdır.' });
+    errors.push({
+      field: 'primaryRole',
+      message: 'Birincil rol, seçili roller arasından olmalıdır.',
+    });
   }
 
   if (errors.length > 0) throw validation('Kullanıcı bilgileri geçersiz.', errors);
@@ -545,7 +549,8 @@ function buildDetail(context: MockContext, user: MockUser): UserDetail {
         attempts.length === 0
           ? null
           : Math.round(
-              attempts.reduce((total, attempt) => total + attempt.scorePercent, 0) / attempts.length,
+              attempts.reduce((total, attempt) => total + attempt.scorePercent, 0) /
+                attempts.length,
             ),
       lastActivityAt: lastActivity ?? null,
     },

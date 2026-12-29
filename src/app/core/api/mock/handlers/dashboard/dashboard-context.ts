@@ -18,6 +18,7 @@ import { examRuntimeStatus } from '../../../../../features/adaptive-learning/dom
 import { FakeDb } from '../../db/fake-db';
 import { MockCaller } from '../../mock-router';
 import { isWithinScope } from '../../mock-auth';
+import { tx } from '../../../server-text';
 
 /**
  * Rol dashboard'larının ortak zemini.
@@ -138,7 +139,8 @@ export function buildRecentActivity(
 function describeChanges(
   changes: readonly { label: string; oldValue: string | null; newValue: string | null }[],
 ): string {
-  if (changes.length === 0) return 'Değişiklik ayrıntısı yok.';
+  if (changes.length === 0)
+    return tx('server.activity.noChangeDetails', 'Değişiklik ayrıntısı yok.');
   return changes
     .map((change) => `${change.label}: ${change.oldValue ?? '—'} → ${change.newValue ?? '—'}`)
     .join(' · ');

@@ -293,7 +293,12 @@ function keyFrom(name: string, context: MockContext): string {
     .slice(0, 30);
 
   const prefix = `CUSTOM_${base || 'ROL'}`;
-  const taken = new Set(context.db.collection('roleDefinitions').all().map((role) => role.key));
+  const taken = new Set(
+    context.db
+      .collection('roleDefinitions')
+      .all()
+      .map((role) => role.key),
+  );
 
   if (!taken.has(prefix)) return prefix;
 

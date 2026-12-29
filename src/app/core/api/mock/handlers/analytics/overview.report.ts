@@ -6,15 +6,13 @@ import { computeDelta } from '../../../../../features/adaptive-learning/models/a
 import { examRuntimeStatus } from '../../../../../features/adaptive-learning/domain/exam-runtime';
 import { buildInsights } from '../../../../../features/adaptive-learning/domain/insights';
 import { mean, percentOf } from '../../../../../features/adaptive-learning/domain/statistics';
-import { isWithin, previousRange } from '../../../../../features/adaptive-learning/domain/analytics-range';
 import {
-  ReportScope,
-  buildMeta,
-  masteryTrend,
-  performerRows,
-  scoreTrend,
-} from './report-context';
+  isWithin,
+  previousRange,
+} from '../../../../../features/adaptive-learning/domain/analytics-range';
+import { ReportScope, buildMeta, masteryTrend, performerRows, scoreTrend } from './report-context';
 import { progressIndex, tallyRecommendations } from './recommendation.report';
+import { tx } from '../../../server-text';
 
 /**
  * Analitik genel bakış (§1).
@@ -89,7 +87,6 @@ export function buildOverview(scope: ReportScope): AnalyticsOverview {
 
   const previousCompletionRate = completionRateAsOf(scope.progress, Date.parse(previous.to));
 
-
   const previousAcceptance = tallyRecommendations(
     recommendations.filter((item) => isWithin(previous, item.generatedAt)),
     progressByKey,
@@ -111,16 +108,43 @@ export function buildOverview(scope: ReportScope): AnalyticsOverview {
   const peers = peerAverages(scope);
 
   const metrics: OverviewMetric[] = [
-    metric('courses', 'Ders', courses.length, '', 'library', 'Kapsamınızdaki dersler', null, '/courses'),
-    metric('exams', 'Sınav', exams.length, '', 'file-check', 'Tanımlı sınavlar', null, '/exams'),
-    metric('questions', 'Soru', questions.length, '', 'circle-help', 'Soru bankasındaki maddeler', null, '/question-bank'),
+    metric(
+      'courses',
+      tx('server.analytics.overview.courses', 'Ders'),
+      courses.length,
+      '',
+      'library',
+      tx('server.analytics.overview.coursesCaption', 'Kapsamınızdaki dersler'),
+      null,
+      '/courses',
+    ),
+    metric(
+      'exams',
+      tx('server.analytics.overview.exams', 'Sınav'),
+      exams.length,
+      '',
+      'file-check',
+      tx('server.analytics.overview.examsCaption', 'Tanımlı sınavlar'),
+      null,
+      '/exams',
+    ),
+    metric(
+      'questions',
+      tx('server.analytics.overview.questions', 'Soru'),
+      questions.length,
+      '',
+      'circle-help',
+      tx('server.analytics.overview.questionsCaption', 'Soru bankasındaki maddeler'),
+      null,
+      '/question-bank',
+    ),
     metric(
       'mastery',
-      'Ortalama ustalık',
+      tx('server.analytics.overview.mastery', 'Ortalama ustalık'),
       averageMastery,
       '%',
       'target',
-      'Kazanım bazlı ortalama',
+      tx('server.analytics.overview.masteryCaption', 'Kazanım bazlı ortalama'),
       null,
       /* Isı haritasının rotası `analytics/mastery`; `heatmap` diye bir rota yok. */
       '/analytics/mastery',
@@ -128,22 +152,22 @@ export function buildOverview(scope: ReportScope): AnalyticsOverview {
     ),
     metric(
       'exam-score',
-      'Ortalama sınav puanı',
+      tx('server.analytics.overview.examScore', 'Ortalama sınav puanı'),
       averageScore,
       '%',
       'chart-column',
-      'Seçili dönemdeki denemeler',
+      tx('server.analytics.overview.examScoreCaption', 'Seçili dönemdeki denemeler'),
       scoreDelta,
       '/analytics/trends',
       peers.examScore,
     ),
     metric(
       'completion',
-      'Tamamlama oranı',
+      tx('server.analytics.overview.completion', 'Tamamlama oranı'),
       completionRate,
       '%',
       'circle-check-big',
-      'Açılan içeriklerin tamamlanma oranı',
+      tx('server.analytics.overview.completionCaption', 'Açılan içeriklerin tamamlanma oranı'),
       completionDelta,
       '/analytics/velocity',
     ),
@@ -154,23 +178,27 @@ export function buildOverview(scope: ReportScope): AnalyticsOverview {
      */
     metric(
       'acceptance',
-      'Öneri kabul oranı',
+      tx('server.analytics.overview.acceptance', 'Öneri kabul oranı'),
       acceptanceRate,
       '%',
       'sparkles',
       tally.total === 0
-        ? 'Bu dönemde öneri üretilmedi'
-        : `${tally.total} öneriden ${tally.accepted + tally.completed} tanesi açıldı`,
+        ? tx('server.analytics.overview.acceptanceNone', 'Bu dönemde öneri üretilmedi')
+        : tx(
+            'server.analytics.overview.acceptanceCaption',
+            `${tally.total} öneriden ${tally.accepted + tally.completed} tanesi açıldı`,
+            { total: tally.total, completed: tally.accepted + tally.completed },
+          ),
       tally.total === 0 ? null : acceptanceDelta,
       '/analytics/recommendations',
     ),
     metric(
       'cohorts',
-      'Aktif grup',
+      tx('server.analytics.overview.cohorts', 'Aktif grup'),
       scope.cohortIds.size,
       '',
       'users',
-      'Kapsamınızdaki gruplar',
+      tx('server.analytics.overview.cohortsCaption', 'Kapsamınızdaki gruplar'),
       null,
       '/cohort-analytics',
     ),
@@ -227,7 +255,8 @@ export function buildOverview(scope: ReportScope): AnalyticsOverview {
       .filter((analysis) => analysis.averageTimeSeconds > 0)
       .map((analysis) => ({
         code: analysis.questionCode,
-        ratio: analysis.averageTimeSeconds / Math.max(1, expectedSeconds.get(analysis.questionId) ?? 60),
+        ratio:
+          analysis.averageTimeSeconds / Math.max(1, expectedSeconds.get(analysis.questionId) ?? 60),
       })),
   });
 

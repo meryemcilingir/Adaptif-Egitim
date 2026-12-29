@@ -123,7 +123,9 @@ export const TERM_ADMIN_HANDLERS: readonly MockHandler[] = [
        * bütünlük kontrolü silmede olduğu gibi burada da gereklidir.
        */
       if (!restoring) {
-        const inUse = context.db.collection('courses').filter((course) => course.termId === term.id);
+        const inUse = context.db
+          .collection('courses')
+          .filter((course) => course.termId === term.id);
 
         if (inUse.length > 0) {
           throw businessRule(

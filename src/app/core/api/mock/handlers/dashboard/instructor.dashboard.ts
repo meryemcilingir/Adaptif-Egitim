@@ -26,6 +26,7 @@ import {
   kpi,
   percent,
 } from './dashboard-context';
+import { tx, txEnum } from '../../../server-text';
 
 const AT_RISK_THRESHOLD = 45;
 
@@ -57,43 +58,55 @@ export function buildInstructorDashboard(scope: DashboardScope): InstructorDashb
   return {
     role: 'INSTRUCTOR',
     generatedAt: scope.nowIso,
-    headline: 'Sınıflarının durumu',
-    subline: `${scope.courses.length} ders · ${studentIds.size} öğrenci`,
+    headline: tx('server.dashboard.instructor.headline', 'Sınıflarının durumu'),
+    subline: tx(
+      'server.dashboard.instructor.subline',
+      `${scope.courses.length} ders · ${studentIds.size} öğrenci`,
+      { coursesCount: scope.courses.length, studentIdsCount: studentIds.size },
+    ),
 
     kpis: [
       kpi({
         key: 'pending-grading',
-        label: 'Bekleyen değerlendirme',
+        label: tx('server.dashboard.instructor.kpi.pendingGrading', 'Bekleyen değerlendirme'),
         value: pendingAttempts.length,
         icon: 'clipboard-list',
-        caption: 'Açık uçlu cevaplar',
+        caption: tx('server.dashboard.instructor.kpi.pendingGradingCaption', 'Açık uçlu cevaplar'),
         series: buildPendingSeries(scope),
         higherIsBetter: false,
       }),
       kpi({
         key: 'class-average',
-        label: 'Sınıf başarı ortalaması',
+        label: tx('server.dashboard.instructor.kpi.classScore', 'Sınıf başarı ortalaması'),
         value: average(scoreValues),
         unit: '%',
         icon: 'trending-up',
-        caption: `${scope.attempts.length} deneme`,
+        caption: tx(
+          'server.dashboard.instructor.kpi.classScoreCaption',
+          `${scope.attempts.length} deneme`,
+          { attemptsCount: scope.attempts.length },
+        ),
         series: scoreValues,
       }),
       kpi({
         key: 'class-mastery',
-        label: 'Ortalama ustalık',
+        label: tx('server.dashboard.instructor.kpi.mastery', 'Ortalama ustalık'),
         value: average(scope.mastery.map((score) => score.score)),
         unit: '%',
         icon: 'target',
-        caption: `${scope.mastery.length} kazanım ölçümü`,
+        caption: tx(
+          'server.dashboard.instructor.kpi.masteryCaption',
+          `${scope.mastery.length} kazanım ölçümü`,
+          { masteryCount: scope.mastery.length },
+        ),
         series: scope.mastery.map((score) => score.score),
       }),
       kpi({
         key: 'active-session',
-        label: 'Aktif oturum',
+        label: tx('server.dashboard.instructor.kpi.activeSessions', 'Aktif oturum'),
         value: activeSessions.length,
         icon: 'timer',
-        caption: 'Şu anda sınavda',
+        caption: tx('server.dashboard.instructor.kpi.activeSessionsCaption', 'Şu anda sınavda'),
         series: [activeSessions.length],
       }),
     ],
@@ -129,8 +142,8 @@ function buildQuickActions(scope: DashboardScope, pendingCount: number): QuickAc
   return [
     {
       id: 'grading',
-      label: 'Değerlendirme kuyruğu',
-      description: 'Açık uçlu cevapları puanla',
+      label: tx('server.quickActions.gradingQueue.label', 'Değerlendirme kuyruğu'),
+      description: tx('server.quickActions.gradingQueue.description', 'Açık uçlu cevapları puanla'),
       icon: 'clipboard-list',
       link: '/grading',
       badge: pendingCount > 0 ? pendingCount : null,
@@ -138,8 +151,8 @@ function buildQuickActions(scope: DashboardScope, pendingCount: number): QuickAc
     },
     {
       id: 'exams',
-      label: 'Sınav takvimi',
-      description: 'Derslerinin sınav programı',
+      label: tx('server.quickActions.examCalendar.label', 'Sınav takvimi'),
+      description: tx('server.quickActions.examCalendar.description', 'Derslerinin sınav programı'),
       icon: 'file-text',
       link: '/exams',
       badge: null,
@@ -147,8 +160,10 @@ function buildQuickActions(scope: DashboardScope, pendingCount: number): QuickAc
     },
     {
       id: 'courses',
-      label: 'Derslerim',
-      description: `${scope.courses.length} ders`,
+      label: tx('server.quickActions.myCourses.label', 'Derslerim'),
+      description: tx('server.quickActions.myCourses.description', `${scope.courses.length} ders`, {
+        coursesCount: scope.courses.length,
+      }),
       icon: 'library',
       link: '/courses',
       badge: null,
@@ -162,33 +177,45 @@ function buildProgress(scope: DashboardScope, pendingCount: number): ProgressCar
     (attempt) => attempt.state === 'GRADED' || attempt.state === 'RELEASED',
   ).length;
   const published = scope.courses.filter((course) => course.state === 'PUBLISHED').length;
-  const readyExams = scope.exams.filter(
-    (exam) => ['scheduled', 'active'].includes(examRuntimeStatus(exam, scope.now)),
+  const readyExams = scope.exams.filter((exam) =>
+    ['scheduled', 'active'].includes(examRuntimeStatus(exam, scope.now)),
   ).length;
 
   return [
     {
       key: 'grading-progress',
-      label: 'Değerlendirme ilerlemesi',
+      label: tx('server.dashboard.instructor.progress.grading', 'Değerlendirme ilerlemesi'),
       value: graded,
       max: Math.max(1, graded + pendingCount),
-      caption: `${pendingCount} deneme sırada bekliyor`,
+      caption: tx(
+        'server.dashboard.instructor.progress.gradingCaption',
+        `${pendingCount} deneme sırada bekliyor`,
+        { pendingCount },
+      ),
       tone: pendingCount === 0 ? 'success' : 'warning',
     },
     {
       key: 'course-publish',
-      label: 'Yayındaki dersler',
+      label: tx('server.dashboard.instructor.progress.published', 'Yayındaki dersler'),
       value: published,
       max: Math.max(1, scope.courses.length),
-      caption: `${scope.courses.length - published} ders hazırlık aşamasında`,
+      caption: tx(
+        'server.dashboard.instructor.progress.publishedCaption',
+        `${scope.courses.length - published} ders hazırlık aşamasında`,
+        { draftCount: scope.courses.length - published },
+      ),
       tone: 'primary',
     },
     {
       key: 'exam-readiness',
-      label: 'Planlanmış sınavlar',
+      label: tx('server.dashboard.instructor.progress.exams', 'Planlanmış sınavlar'),
       value: readyExams,
       max: Math.max(1, scope.exams.length),
-      caption: `${scope.exams.length} sınav tanımlı`,
+      caption: tx(
+        'server.dashboard.instructor.progress.examsCaption',
+        `${scope.exams.length} sınav tanımlı`,
+        { examsCount: scope.exams.length },
+      ),
       tone: 'success',
     },
   ];
@@ -295,7 +322,7 @@ function buildAtRiskStudents(scope: DashboardScope): RankedEntry[] {
   for (const score of scope.mastery) {
     const attempt = scope.attempts.find((item) => item.studentId === score.studentId);
     const entry = byStudent.get(score.studentId) ?? {
-      name: attempt?.studentName ?? 'Öğrenci',
+      name: attempt?.studentName ?? tx('server.entities.student', 'Öğrenci'),
       scores: [],
     };
     entry.scores.push(score.score);
@@ -306,7 +333,11 @@ function buildAtRiskStudents(scope: DashboardScope): RankedEntry[] {
     .map(([studentId, entry]) => ({
       id: studentId,
       label: entry.name,
-      sublabel: `${entry.scores.length} kazanım ölçümü`,
+      sublabel: tx(
+        'server.dashboard.instructor.atRiskSublabel',
+        `${entry.scores.length} kazanım ölçümü`,
+        { scoresCount: entry.scores.length },
+      ),
       value: average(entry.scores),
       unit: '%',
       ratio: average(entry.scores),
@@ -322,7 +353,11 @@ function buildQuestionStates(questions: readonly { state: QuestionState }[]): Di
 
   return (Object.keys(QUESTION_STATE_LABELS) as QuestionState[]).map((state) => {
     const count = questions.filter((question) => question.state === state).length;
-    return { label: QUESTION_STATE_LABELS[state], count, percent: percent(count, total) };
+    return {
+      label: txEnum('enums.publishState', state, QUESTION_STATE_LABELS[state]),
+      count,
+      percent: percent(count, total),
+    };
   });
 }
 
@@ -338,24 +373,33 @@ function buildStatistics(scope: DashboardScope, pendingCount: number): Statistic
 
   return [
     {
-      label: 'Geçme oranı',
-      value: `%${percent(passed, scope.attempts.length)}`,
-      hint: `${scope.attempts.length} deneme üzerinden`,
+      label: tx('server.dashboard.instructor.stats.passRate', 'Geçme oranı'),
+      value: tx('server.format.percent', `%${percent(passed, scope.attempts.length)}`, {
+        value: percent(passed, scope.attempts.length),
+      }),
+      hint: tx(
+        'server.dashboard.instructor.stats.passRateHint',
+        `${scope.attempts.length} deneme üzerinden`,
+        { attemptsCount: scope.attempts.length },
+      ),
     },
     {
-      label: 'Ortalama çözüm süresi',
-      value: `${averageDuration} dk`,
-      hint: 'Deneme başına',
+      label: tx('server.dashboard.instructor.stats.duration', 'Ortalama çözüm süresi'),
+      value: tx('server.units.minutesValue', `${averageDuration} dk`, { averageDuration }),
+      hint: tx('server.dashboard.instructor.stats.durationHint', 'Deneme başına'),
     },
     {
-      label: 'Bekleyen değerlendirme',
+      label: tx('server.dashboard.instructor.stats.pendingGrading', 'Bekleyen değerlendirme'),
       value: String(pendingCount),
-      hint: 'Rubrik puanlaması gerekiyor',
+      hint: tx(
+        'server.dashboard.instructor.stats.pendingGradingHint',
+        'Rubrik puanlaması gerekiyor',
+      ),
     },
     {
-      label: 'Kayıtlı öğrenci',
+      label: tx('server.dashboard.instructor.stats.students', 'Kayıtlı öğrenci'),
       value: String(scope.courses.reduce((sum, course) => sum + course.enrolledCount, 0)),
-      hint: 'Tüm derslerin toplamı',
+      hint: tx('server.dashboard.instructor.stats.studentsHint', 'Tüm derslerin toplamı'),
     },
   ];
 }

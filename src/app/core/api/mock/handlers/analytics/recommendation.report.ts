@@ -5,9 +5,13 @@ import {
   computeDelta,
 } from '../../../../../features/adaptive-learning/models/analytics.model';
 import { Recommendation } from '../../../../../features/adaptive-learning/models/recommendation.model';
-import { isWithin, previousRange } from '../../../../../features/adaptive-learning/domain/analytics-range';
+import {
+  isWithin,
+  previousRange,
+} from '../../../../../features/adaptive-learning/domain/analytics-range';
 import { percentOf } from '../../../../../features/adaptive-learning/domain/statistics';
 import { ReportScope, buildMeta, dailySeries } from './report-context';
+import { tx } from '../../../server-text';
 
 /**
  * Öneri motoru analitiği (§9).
@@ -29,9 +33,9 @@ export const RECOMMENDATION_OUTCOMES = ['accepted', 'completed', 'ignored'] as c
 export type RecommendationOutcome = (typeof RECOMMENDATION_OUTCOMES)[number];
 
 export const RECOMMENDATION_OUTCOME_LABELS: Readonly<Record<RecommendationOutcome, string>> = {
-  accepted: 'Açıldı',
-  completed: 'Tamamlandı',
-  ignored: 'Yok sayıldı',
+  accepted: tx('server.analytics.recommendations.outcome.accepted', 'Açıldı'),
+  completed: tx('server.analytics.recommendations.outcome.completed', 'Tamamlandı'),
+  ignored: tx('server.analytics.recommendations.outcome.ignored', 'Yok sayıldı'),
 };
 
 /**
@@ -48,7 +52,10 @@ export function outcomeOf(
   const progress = progressByKey.get(`${recommendation.studentId}:${recommendation.targetId}`);
   if (!progress || progress.state === 'not_started') return 'ignored';
 
-  if (progress.startedAt && Date.parse(progress.startedAt) < Date.parse(recommendation.generatedAt)) {
+  if (
+    progress.startedAt &&
+    Date.parse(progress.startedAt) < Date.parse(recommendation.generatedAt)
+  ) {
     return 'ignored';
   }
 
@@ -113,9 +120,7 @@ export function buildRecommendationAnalytics(scope: ReportScope): Recommendation
 
   const all = scope.db
     .collection('recommendations')
-    .filter(
-      (item) => scope.studentIds.has(item.studentId) && scope.courseIds.has(item.courseId),
-    );
+    .filter((item) => scope.studentIds.has(item.studentId) && scope.courseIds.has(item.courseId));
 
   const inRange = all.filter((item) => isWithin(scope.range, item.generatedAt));
   const tally = tallyRecommendations(inRange, progressByKey);
@@ -141,16 +146,18 @@ export function buildRecommendationAnalytics(scope: ReportScope): Recommendation
     byTarget.set(recommendation.targetId, entry);
   }
 
-  const ranked = [...byTarget.entries()]
-    .sort((a, b) => b[1].count - a[1].count)
-    .slice(0, 8);
+  const ranked = [...byTarget.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
 
   const maxCount = ranked[0]?.[1].count ?? 1;
 
   const mostRecommended: RankedEntry[] = ranked.map(([targetId, entry]) => ({
     id: targetId,
     label: entry.title,
-    sublabel: `${entry.count} öneri · %${percentOf(entry.accepted, entry.count)} açıldı`,
+    sublabel: tx(
+      'server.analytics.recommendations.ruleSublabel',
+      `${entry.count} öneri · %${percentOf(entry.accepted, entry.count)} açıldı`,
+      { count: entry.count, percentOf: percentOf(entry.accepted, entry.count) },
+    ),
     value: entry.count,
     unit: '',
     ratio: Math.round((entry.count / maxCount) * 100),

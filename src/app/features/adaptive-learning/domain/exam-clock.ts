@@ -13,11 +13,7 @@ import { ExamSession } from '../models/exam-session.model';
  */
 
 /** Kullanıcının bilgilendirileceği eşikler — büyükten küçüğe. */
-export const TIMER_THRESHOLDS_MS: readonly number[] = [
-  10 * 60_000,
-  5 * 60_000,
-  60_000,
-] as const;
+export const TIMER_THRESHOLDS_MS: readonly number[] = [10 * 60_000, 5 * 60_000, 60_000] as const;
 
 export const TIMER_THRESHOLD_LABELS: Readonly<Record<number, string>> = {
   [10 * 60_000]: 'Sınavın bitmesine 10 dakika kaldı.',

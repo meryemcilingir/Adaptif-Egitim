@@ -1,4 +1,5 @@
 import { percentOf, round1 } from './statistics';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Öğrenme hızı ve risk analizi (Sprint 8 §10, §11).
@@ -157,19 +158,35 @@ export function evaluatePerformance(input: PerformanceInput): PerformerEntry {
   const reasons: string[] = [];
 
   if (input.masteryCount > 0 && input.masteryPercent < RISK_THRESHOLDS.mastery) {
-    reasons.push(`Ustalık %${Math.round(input.masteryPercent)}`);
+    reasons.push(
+      tx('server.risk.mastery', `Ustalık %${Math.round(input.masteryPercent)}`, {
+        value: Math.round(input.masteryPercent),
+      }),
+    );
   }
   if (input.attemptCount > 0 && input.examAveragePercent < RISK_THRESHOLDS.examAverage) {
-    reasons.push(`Sınav ortalaması %${Math.round(input.examAveragePercent)}`);
+    reasons.push(
+      tx('server.risk.examAverage', `Sınav ortalaması %${Math.round(input.examAveragePercent)}`, {
+        value: Math.round(input.examAveragePercent),
+      }),
+    );
   }
   if (input.touchedContentCount > 0 && input.completionRate < RISK_THRESHOLDS.completion) {
     reasons.push(`Tamamlama %${Math.round(input.completionRate)}`);
   }
   if (isMeasured && input.attendancePercent < RISK_THRESHOLDS.attendance) {
-    reasons.push(`Katılım %${Math.round(input.attendancePercent)}`);
+    reasons.push(
+      tx('server.risk.attendance', `Katılım %${Math.round(input.attendancePercent)}`, {
+        value: Math.round(input.attendancePercent),
+      }),
+    );
   }
   if (input.failedExams >= RISK_THRESHOLDS.failedExams) {
-    reasons.push(`${input.failedExams} sınavda başarısız`);
+    reasons.push(
+      tx('server.risk.failedExams', `${input.failedExams} sınavda başarısız`, {
+        failedExams: input.failedExams,
+      }),
+    );
   }
 
   /*
@@ -211,9 +228,7 @@ export function buildPerformerBoard(
       .filter((entry) => entry.riskReasons.length === 0)
       .sort((a, b) => b.compositeScore - a.compositeScore)
       .slice(0, limit),
-    atRisk: [...atRisk]
-      .sort((a, b) => a.compositeScore - b.compositeScore)
-      .slice(0, limit),
+    atRisk: [...atRisk].sort((a, b) => a.compositeScore - b.compositeScore).slice(0, limit),
     atRiskCount: atRisk.length,
     measuredCount: measured.length,
     unmeasuredCount: entries.length - measured.length,

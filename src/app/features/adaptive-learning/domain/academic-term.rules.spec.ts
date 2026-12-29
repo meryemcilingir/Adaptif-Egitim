@@ -104,7 +104,12 @@ describe('validateTerm', () => {
 
   it('aynı yıl ve yarıyıl ikinci kez tanımlanamaz', () => {
     const violations = validateTerm(
-      input({ academicYear: '2025-2026', semester: 'SPRING', startDate: '2026-08-01', endDate: '2026-08-20' }),
+      input({
+        academicYear: '2025-2026',
+        semester: 'SPRING',
+        startDate: '2026-08-01',
+        endDate: '2026-08-20',
+      }),
       [record()],
       NOW,
     );
@@ -126,7 +131,14 @@ describe('validateTerm', () => {
 
   it('kendi kaydını çakışma sayması gerekmez', () => {
     const violations = validateTerm(
-      { ...input(), id: 'trm_1', academicYear: '2025-2026', semester: 'SPRING', startDate: '2026-02-01', endDate: '2026-06-20' },
+      {
+        ...input(),
+        id: 'trm_1',
+        academicYear: '2025-2026',
+        semester: 'SPRING',
+        startDate: '2026-02-01',
+        endDate: '2026-06-20',
+      },
       [record()],
       NOW,
     );
@@ -137,19 +149,17 @@ describe('validateTerm', () => {
 
 describe('findOverlap', () => {
   it('uçları paylaşan dönemleri çakışma sayar', () => {
-    const overlap = findOverlap(
-      input({ startDate: '2026-06-15', endDate: '2026-08-15' }),
-      [record()],
-    );
+    const overlap = findOverlap(input({ startDate: '2026-06-15', endDate: '2026-08-15' }), [
+      record(),
+    ]);
 
     expect(overlap?.id).toBe('trm_1');
   });
 
   it('bitişik ama ayrık dönemleri çakışma saymaz', () => {
-    const overlap = findOverlap(
-      input({ startDate: '2026-06-16', endDate: '2026-08-15' }),
-      [record()],
-    );
+    const overlap = findOverlap(input({ startDate: '2026-06-16', endDate: '2026-08-15' }), [
+      record(),
+    ]);
 
     expect(overlap).toBeNull();
   });
@@ -190,7 +200,9 @@ describe('activeTerm', () => {
   });
 
   it('aktif dönem yoksa null döner', () => {
-    expect(activeTerm([record({ startDate: '2026-09-01', endDate: '2027-01-15' })], NOW)).toBeNull();
+    expect(
+      activeTerm([record({ startDate: '2026-09-01', endDate: '2027-01-15' })], NOW),
+    ).toBeNull();
   });
 });
 

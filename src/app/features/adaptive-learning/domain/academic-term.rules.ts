@@ -183,10 +183,7 @@ export function validateTerm(
  * Arşivlenmiş dönemler sayılmaz: arşiv, kaydın takvimden çekildiği anlamına
  * gelir; aynı tarihlere yeni bir dönem tanımlanabilmelidir.
  */
-export function findOverlap(
-  input: TermInput,
-  existing: readonly TermRecord[],
-): TermRecord | null {
+export function findOverlap(input: TermInput, existing: readonly TermRecord[]): TermRecord | null {
   const start = Date.parse(input.startDate);
   const end = Date.parse(input.endDate);
 

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { RubricCriterionScore } from '../models/attempt.model';
 import { Rubric } from '../models/rubric.model';
-import { criterionMaxPoints, evaluateRubric, normalizeScores, rubricRawMax } from './rubric.calculator';
+import {
+  criterionMaxPoints,
+  evaluateRubric,
+  normalizeScores,
+  rubricRawMax,
+} from './rubric.calculator';
 
 const NOW = '2026-03-10T09:00:00.000Z';
 

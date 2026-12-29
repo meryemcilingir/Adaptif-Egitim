@@ -8,17 +8,32 @@
  *   2. Her değer boş olmayan bir metindir (dizi/sayı/null kabul edilmez).
  *   3. Aynı anahtarın yer tutucuları (`{{count}}`) her dilde aynıdır; biri
  *      eksikse ekranda değer yerine boşluk ya da ham `{{…}}` görünür.
+ *   4. Sunucunun ürettiği her metin kodu (`tx('server.…', …)`, bkz.
+ *      `src/app/core/api/server-text.ts`) kök çevirilerde her dilde vardır.
+ *      Kod yazılıp çevirisi unutulursa İngilizce arayüzde Türkçe yedek görünürdü.
+ *      Kod bir metin sabiti olmalıdır; değişkenle kurulan kod denetlenemez.
  *
  * Herhangi bir ihlalde sıfırdan farklı kodla çıkar (CI'da adım kırmızı olur).
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const LANGS = ['en', 'tr'];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'i18n');
 
+const projectRoot = resolve(root, '..', '..');
+/**
+ * `tx()` çağrılarının arandığı kaynaklar. Backend'in `src/shared` klasörü frontend
+ * kaynağının kopyasıdır (sync-shared) ve iki kez sayılmasın diye atlanır.
+ */
+const SOURCE_DIRS = [
+  ['src/app', new Set()],
+  ['backend/src', new Set(['shared', 'generated'])],
+];
+
 const problems = [];
+let rootTables = null;
 let checkedKeys = 0;
 
 function flatten(value, prefix, out, file) {
@@ -85,6 +100,8 @@ for (const dir of directories(root)) {
       problems.push(`${scope}/${name}: unknown language (expected: ${LANGS.join(', ')})`);
   }
 
+  if (scope === '(root)') rootTables = tables;
+
   const allKeys = new Set([...tables.values()].flatMap((table) => [...table.keys()]));
   checkedKeys += allKeys.size;
 
@@ -108,10 +125,64 @@ for (const dir of directories(root)) {
   }
 }
 
+/* ── 4. Sunucu metin kodları ─────────────────────────────────────────────── */
+
+/** `.ts` kaynakları (spec hariç). `skipped` klasörler atlanır. */
+function sourceFiles(dir, skipped) {
+  const result = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (!skipped.has(entry)) result.push(...sourceFiles(full, skipped));
+    } else if (entry.endsWith('.ts') && !entry.endsWith('.spec.ts')) {
+      result.push(full);
+    }
+  }
+  return result;
+}
+
+/** `tx('kod', …)` çağrıları; kodun ilk karakteri tırnak değilse `code` boş döner. */
+const TX_CALL = /\btx\(\s*(?:(['"`])([^'"`]*)\1)?/g;
+
+let serverCodes = 0;
+for (const [dir, skipped] of SOURCE_DIRS) {
+  const base = join(projectRoot, dir);
+  if (!existsSync(base)) continue;
+  for (const file of sourceFiles(base, skipped)) {
+    const raw = readFileSync(file, 'utf8');
+    if (!raw.includes('tx(')) continue;
+    // Yorumlar boşlukla değiştirilir (satır numaraları korunur): belgelerdeki `tx()` çağrı değildir.
+    const source = raw.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`])\/\/[^\n]*/g, (comment) =>
+      comment.replace(/[^\n]/g, ' '),
+    );
+    const label = relative(projectRoot, file).split(sep).join('/');
+    for (const match of source.matchAll(TX_CALL)) {
+      const [, quote, code] = match;
+      const line = source.slice(0, match.index).split('\n').length;
+      // Fonksiyonun kendi tanımı (`function tx(code: string, …)`) çağrı değildir.
+      if (/function\s+$/.test(source.slice(Math.max(0, match.index - 12), match.index))) continue;
+      if (!quote || code === '' || code.includes('${')) {
+        problems.push(`${label}:${line}: tx() code must be a string literal`);
+        continue;
+      }
+      serverCodes++;
+      for (const lang of LANGS) {
+        if (!rootTables?.get(lang)?.has(code)) {
+          problems.push(
+            `${label}:${line}: server text "${code}" has no ${lang} translation (public/i18n/${lang}.json)`,
+          );
+        }
+      }
+    }
+  }
+}
+
 if (problems.length > 0) {
   console.error(`i18n check FAILED: ${problems.length} problem(s)\n`);
   for (const problem of problems) console.error(`  ✗ ${problem}`);
   process.exit(1);
 }
 
-console.log(`i18n check passed: ${checkedKeys} keys, languages: ${LANGS.join(', ')}.`);
+console.log(
+  `i18n check passed: ${checkedKeys} keys, ${serverCodes} server text codes, languages: ${LANGS.join(', ')}.`,
+);

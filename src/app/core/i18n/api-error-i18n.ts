@@ -3,6 +3,7 @@ import { translate } from '@jsverse/transloco';
 import type { ApiErrorCode, FieldError } from '../api/api-error';
 import { activeLang } from './active-lang';
 import { AppLang } from './i18n.config';
+import { resolveParams } from './server-text-i18n';
 
 /**
  * Sunucunun okunabilir `message` alanı hangi dilde yazılıyor?
@@ -47,12 +48,19 @@ export function localizeFieldErrors(errors: readonly FieldError[]): readonly Fie
   });
 }
 
+/**
+ * `messageKey` tam bir çeviri anahtarıdır (`server.errors.…`, bkz. `core/api/server-text.ts`);
+ * eski kısa anahtarlar `errors.server.<anahtar>` altında aranır. Parametreler de kod olabilir.
+ */
 function translateKey(
   key: string | undefined,
   params: Readonly<Record<string, unknown>> | undefined,
 ): string | null {
   if (!key) return null;
-  const fullKey = `errors.server.${key}`;
-  const value = translate(fullKey, params);
-  return value && value !== fullKey ? value : null;
+  const resolved = resolveParams(params);
+  for (const fullKey of [key, `errors.server.${key}`]) {
+    const value = translate(fullKey, resolved);
+    if (value && value !== fullKey) return value;
+  }
+  return null;
 }

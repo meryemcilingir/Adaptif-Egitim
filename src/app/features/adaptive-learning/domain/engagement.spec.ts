@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ContentProgress } from '../models/content-item.model';
-import {
-  buildAchievements,
-  buildWeeklyStudy,
-  calculateStreak,
-} from './engagement';
+import { buildAchievements, buildWeeklyStudy, calculateStreak } from './engagement';
 
 const NOW = Date.parse('2026-03-10T09:00:00.000Z');
 const daysAgo = (days: number) => new Date(NOW - days * 86_400_000).toISOString();

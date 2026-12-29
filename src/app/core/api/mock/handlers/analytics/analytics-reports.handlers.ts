@@ -11,15 +11,12 @@ import { businessRule, notFound, validation } from '../../mock-errors';
 import { MockContext, MockHandler, created, noContent, ok } from '../../mock-router';
 import { buildComparison } from './compare.report';
 import { buildCohortAnalytics, buildMasteryMatrix, buildOutcomeAnalytics } from './cohort.report';
-import {
-  buildDifficultyAnalytics,
-  buildTrends,
-  buildVelocityAnalytics,
-} from './difficulty.report';
+import { buildDifficultyAnalytics, buildTrends, buildVelocityAnalytics } from './difficulty.report';
 import { buildOverview } from './overview.report';
 import { buildRecommendationAnalytics } from './recommendation.report';
 import { ReportFilters, buildReportScope, performerRows, readFilters } from './report-context';
 import { buildStudentAnalytics } from './student.report';
+import { tx } from '../../../server-text';
 
 /**
  * Analitik rapor uç noktaları (Sprint 8).
@@ -41,7 +38,11 @@ type ReportBuilder<T> = (context: MockContext, filters: ReportFilters) => T;
  */
 function withScope<T>(
   permission: Parameters<typeof requirePermission>[1],
-  build: (scope: ReturnType<typeof buildReportScope>, context: MockContext, filters: ReportFilters) => T,
+  build: (
+    scope: ReturnType<typeof buildReportScope>,
+    context: MockContext,
+    filters: ReportFilters,
+  ) => T,
 ): ReportBuilder<T> {
   return (context, filters) => {
     const caller = requirePermission(context, permission);
@@ -49,7 +50,7 @@ function withScope<T>(
 
     if (issues.length > 0) {
       throw validation(
-        'Seçilen tarih aralığı geçersiz.',
+        tx('server.errors.analytics.invalidRange', 'Seçilen tarih aralığı geçersiz.'),
         issues.map((issue) => ({ field: issue.field, message: issue.message })),
       );
     }
@@ -65,7 +66,12 @@ export const ANALYTICS_REPORT_HANDLERS: readonly MockHandler[] = [
     method: 'GET',
     path: '/api/analytics/overview',
     handle: (context) =>
-      ok(withScope('analytics:student', (scope) => buildOverview(scope))(context, readFilters(context))),
+      ok(
+        withScope('analytics:student', (scope) => buildOverview(scope))(
+          context,
+          readFilters(context),
+        ),
+      ),
   },
 
   {
@@ -84,7 +90,7 @@ export const ANALYTICS_REPORT_HANDLERS: readonly MockHandler[] = [
        * değil: ikincisi, o kimliğe sahip bir öğrencinin VAR OLDUĞUNU doğrular
        * ve kimlik numarası deneyerek bilgi toplanmasına imkân verirdi.
        */
-      if (!report) throw notFound('Öğrenci analizi');
+      if (!report) throw notFound(tx('server.entities.studentAnalysis', 'Öğrenci analizi'));
       return ok(report);
     },
   },
@@ -99,7 +105,7 @@ export const ANALYTICS_REPORT_HANDLERS: readonly MockHandler[] = [
         buildCohortAnalytics(scope, cohortId),
       )(context, readFilters(context));
 
-      if (!report) throw notFound('Grup analizi');
+      if (!report) throw notFound(tx('server.entities.cohortAnalysis', 'Grup analizi'));
       return ok(report);
     },
   },
@@ -204,10 +210,20 @@ export const ANALYTICS_REPORT_HANDLERS: readonly MockHandler[] = [
       const ids = (context.query.get('ids') ?? '').split(',').filter(Boolean);
 
       if (ids.length < 2) {
-        throw businessRule('Karşılaştırma için en az iki kayıt seçilmelidir.');
+        throw businessRule(
+          tx(
+            'server.errors.analytics.compareMin',
+            'Karşılaştırma için en az iki kayıt seçilmelidir.',
+          ),
+        );
       }
       if (ids.length > 4) {
-        throw businessRule('Aynı anda en fazla dört kayıt karşılaştırılabilir.');
+        throw businessRule(
+          tx(
+            'server.errors.analytics.compareMax',
+            'Aynı anda en fazla dört kayıt karşılaştırılabilir.',
+          ),
+        );
       }
 
       return ok(
@@ -308,17 +324,29 @@ export const ANALYTICS_REPORT_HANDLERS: readonly MockHandler[] = [
 
 function assertReportName(name: string): void {
   if (name.length < REPORT_LIMITS.name.min) {
-    throw businessRule(`Rapor adı en az ${REPORT_LIMITS.name.min} karakter olmalıdır.`);
+    throw businessRule(
+      tx(
+        'server.errors.analytics.reportNameMin',
+        `Rapor adı en az ${REPORT_LIMITS.name.min} karakter olmalıdır.`,
+        { min: REPORT_LIMITS.name.min },
+      ),
+    );
   }
   if (name.length > REPORT_LIMITS.name.max) {
-    throw businessRule(`Rapor adı en fazla ${REPORT_LIMITS.name.max} karakter olabilir.`);
+    throw businessRule(
+      tx(
+        'server.errors.analytics.reportNameMax',
+        `Rapor adı en fazla ${REPORT_LIMITS.name.max} karakter olabilir.`,
+        { max: REPORT_LIMITS.name.max },
+      ),
+    );
   }
 }
 
 /** Kayıtlı rapor kişiseldir; başkasının raporu "bulunamadı" olarak döner. */
 function findOwnedReport(context: MockContext, ownerId: string): SavedReport {
   const report = context.db.collection('savedReports').findById(context.params['id'] ?? '');
-  if (!report || report.ownerId !== ownerId) throw notFound('Rapor');
+  if (!report || report.ownerId !== ownerId) throw notFound(tx('server.entities.report', 'Rapor'));
 
   return report;
 }

@@ -113,8 +113,9 @@ describe('detectConflict', () => {
   });
 
   it('aynı puanı veren iki uzmanda çakışma yoktur', () => {
-    expect(detectConflict('q1', 'Soru', [graderScore('a', 16), graderScore('b', 16)], null))
-      .toBeNull();
+    expect(
+      detectConflict('q1', 'Soru', [graderScore('a', 16), graderScore('b', 16)], null),
+    ).toBeNull();
   });
 
   it('farklı puanlarda çakışma üretir', () => {
@@ -144,12 +145,11 @@ describe('detectConflict', () => {
   });
 
   it('çözülmüş çakışmada kararı taşır', () => {
-    const conflict = detectConflict(
-      'q1',
-      'Soru',
-      [graderScore('a', 16), graderScore('b', 20)],
-      { points: 18, by: 'usr9', reason: 'Ortak değerlendirme yapıldı.' },
-    );
+    const conflict = detectConflict('q1', 'Soru', [graderScore('a', 16), graderScore('b', 20)], {
+      points: 18,
+      by: 'usr9',
+      reason: 'Ortak değerlendirme yapıldı.',
+    });
 
     expect(conflict?.resolvedPoints).toBe(18);
     expect(conflict?.resolvedBy).toBe('usr9');

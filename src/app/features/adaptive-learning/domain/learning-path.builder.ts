@@ -3,6 +3,7 @@ import { LearningPath, LearningPathSection, LearningPathStep } from '../models/l
 import { RecommendationReason } from '../models/recommendation.model';
 import { byTypeOrder } from './recommendation.engine';
 import { LEARNING_THRESHOLDS, MasteryMap, PrerequisiteMap, evaluateUnlock } from './learning-rules';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Öğrenciye özel öğrenme yolunu üretir (LP-01, LP-02).
@@ -171,7 +172,11 @@ function buildStepReasons(
       return [
         {
           rule: 'prerequisite_gap',
-          explanation: `Bu adım kilitli: önce ${blockedLabel} kazanımını ${LEARNING_THRESHOLDS.unlockMastery} seviyesine çıkarmalısınız.`,
+          explanation: tx(
+            'server.reasons.locked',
+            `Bu adım kilitli: önce ${blockedLabel} kazanımını ${LEARNING_THRESHOLDS.unlockMastery} seviyesine çıkarmalısınız.`,
+            { blockedLabel: blockedLabel ?? '', unlockMastery: LEARNING_THRESHOLDS.unlockMastery },
+          ),
           contribution: 0,
           evidence: {
             missingPrerequisites: blockedLabel ?? '',
@@ -184,7 +189,10 @@ function buildStepReasons(
       return [
         {
           rule: 'next_in_sequence',
-          explanation: 'Bu içerik öğrenme yolunuzdaki bir sonraki adımdır.',
+          explanation: tx(
+            'server.reasons.nextStep',
+            'Bu içerik öğrenme yolunuzdaki bir sonraki adımdır.',
+          ),
           contribution: 0,
           evidence: { outcome: outcome.code, masteryScore: masteryScore ?? 0 },
         },
@@ -194,7 +202,10 @@ function buildStepReasons(
       return [
         {
           rule: 'incomplete_content',
-          explanation: 'Bu içeriğe başladınız; kaldığınız yerden devam edebilirsiniz.',
+          explanation: tx(
+            'server.reasons.started',
+            'Bu içeriğe başladınız; kaldığınız yerden devam edebilirsiniz.',
+          ),
           contribution: 0,
           evidence: { outcome: outcome.code },
         },

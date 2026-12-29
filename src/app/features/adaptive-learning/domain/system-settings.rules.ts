@@ -20,12 +20,7 @@ export const SETTING_LIMITS = {
   exportRowLimit: { min: 100, max: 100_000 },
 } as const;
 
-export const TIME_ZONES = [
-  'Europe/Istanbul',
-  'Europe/London',
-  'Europe/Berlin',
-  'UTC',
-] as const;
+export const TIME_ZONES = ['Europe/Istanbul', 'Europe/London', 'Europe/Berlin', 'UTC'] as const;
 export type TimeZoneOption = (typeof TIME_ZONES)[number];
 
 export const LANGUAGES = ['tr', 'en'] as const;
@@ -79,13 +74,49 @@ export function validateSettings(input: SettingsInput): readonly SettingsViolati
     violations.push({ field: 'language', message: 'Geçersiz dil.' });
   }
 
-  pushRange(violations, 'examDurationMinutes', input.examDurationMinutes, 'Varsayılan sınav süresi', 'dakika');
-  pushRange(violations, 'autosaveSeconds', input.autosaveSeconds, 'Otomatik kayıt aralığı', 'saniye');
-  pushRange(violations, 'sessionTimeoutMinutes', input.sessionTimeoutMinutes, 'Oturum zaman aşımı', 'dakika');
-  pushRange(violations, 'passwordMinLength', input.passwordMinLength, 'Parola uzunluğu', 'karakter');
+  pushRange(
+    violations,
+    'examDurationMinutes',
+    input.examDurationMinutes,
+    'Varsayılan sınav süresi',
+    'dakika',
+  );
+  pushRange(
+    violations,
+    'autosaveSeconds',
+    input.autosaveSeconds,
+    'Otomatik kayıt aralığı',
+    'saniye',
+  );
+  pushRange(
+    violations,
+    'sessionTimeoutMinutes',
+    input.sessionTimeoutMinutes,
+    'Oturum zaman aşımı',
+    'dakika',
+  );
+  pushRange(
+    violations,
+    'passwordMinLength',
+    input.passwordMinLength,
+    'Parola uzunluğu',
+    'karakter',
+  );
   pushRange(violations, 'loginAttempts', input.loginAttempts, 'Giriş denemesi', 'deneme');
-  pushRange(violations, 'dataRetentionMonths', input.dataRetentionMonths, 'Veri saklama süresi', 'ay');
-  pushRange(violations, 'exportRowLimit', input.exportRowLimit, 'Dışa aktarım satır sınırı', 'satır');
+  pushRange(
+    violations,
+    'dataRetentionMonths',
+    input.dataRetentionMonths,
+    'Veri saklama süresi',
+    'ay',
+  );
+  pushRange(
+    violations,
+    'exportRowLimit',
+    input.exportRowLimit,
+    'Dışa aktarım satır sınırı',
+    'satır',
+  );
 
   /*
    * Oturum zaman aşımı, otomatik kayıt aralığından kısa olamaz.

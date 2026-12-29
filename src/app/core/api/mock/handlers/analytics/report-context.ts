@@ -22,6 +22,7 @@ import { mean, percentOf } from '../../../../../features/adaptive-learning/domai
 import { FakeDb } from '../../db/fake-db';
 import { isWithinScope } from '../../mock-auth';
 import { MockCaller, MockContext } from '../../mock-router';
+import { tx } from '../../../server-text';
 
 /**
  * Analitik raporlarının ortak bağlamı.
@@ -182,13 +183,22 @@ export function buildReportScope(
 function scopeNoteFor(caller: MockCaller): string | null {
   switch (caller.role) {
     case 'STUDENT':
-      return 'Yalnızca kendi verileriniz gösteriliyor.';
+      return tx('server.analytics.scope.student', 'Yalnızca kendi verileriniz gösteriliyor.');
     case 'INSTRUCTOR':
-      return 'Yalnızca sorumlu olduğunuz ders ve gruplar gösteriliyor.';
+      return tx(
+        'server.analytics.scope.instructor',
+        'Yalnızca sorumlu olduğunuz ders ve gruplar gösteriliyor.',
+      );
     case 'OBSERVER':
-      return 'Gözlemci rolünde bireysel kırılımlar gizlenir.';
+      return tx(
+        'server.analytics.scope.observer',
+        'Gözlemci rolünde bireysel kırılımlar gizlenir.',
+      );
     case 'ASSESSMENT_SPECIALIST':
-      return 'Ölçme uzmanı görünümü: soru ve madde analizine odaklıdır.';
+      return tx(
+        'server.analytics.scope.specialist',
+        'Ölçme uzmanı görünümü: soru ve madde analizine odaklıdır.',
+      );
     default:
       return null;
   }
@@ -330,7 +340,7 @@ export function performanceInputs(scope: ReportScope): PerformanceInput[] {
 
     return {
       studentId,
-      studentName: user?.fullName ?? 'Bilinmeyen öğrenci',
+      studentName: user?.fullName ?? tx('server.entities.unknownStudent', 'Bilinmeyen öğrenci'),
       cohortName: cohortNameByStudent.get(studentId) ?? '',
       masteryPercent: mastery.length === 0 ? 0 : mean(mastery.map((score) => score.score)),
       examAveragePercent:
