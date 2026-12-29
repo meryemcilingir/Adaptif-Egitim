@@ -61,6 +61,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'empty_exam',
       severity: 'error',
       message: 'Sınavda hiç soru yok. Otomatik seçim yapın veya elle soru ekleyin.',
+      code: 'emptyExam',
       step: 'questions',
     });
   }
@@ -75,13 +76,16 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'blueprint_required',
       severity: 'error',
       message: 'Sınav bir blueprint’e bağlı olmalıdır. Yayındaki bir blueprint seçin.',
+      code: 'blueprintRequired',
       step: 'information',
     });
   } else if (!input.isBlueprintPublished) {
     issues.push({
       rule: 'blueprint_required',
       severity: 'error',
-      message: 'Bağlı blueprint henüz yayında değil. Sınav yalnızca yayındaki (uygun) bir blueprint ile yayına alınabilir.',
+      message:
+        'Bağlı blueprint henüz yayında değil. Sınav yalnızca yayındaki (uygun) bir blueprint ile yayına alınabilir.',
+      code: 'blueprintNotPublished',
       step: 'information',
     });
   }
@@ -92,6 +96,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'total_points',
       severity: 'error',
       message: `Toplam puan ${totalPoints}; blueprint hedefi ${input.targetTotalPoints}. Soru puanlarını veya hedefi düzeltin.`,
+      code: 'totalPoints',
+      params: { actual: totalPoints, target: input.targetTotalPoints },
       step: 'questions',
     });
   }
@@ -102,6 +108,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'blueprint_match',
       severity: 'error',
       message: `Sınavda ${input.questions.length} soru var; blueprint ${targetQuestions} soru istiyor.`,
+      code: 'questionCount',
+      params: { actual: input.questions.length, target: targetQuestions },
       step: 'questions',
     });
   }
@@ -116,6 +124,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'blueprint_match',
       severity: 'warning',
       message: `${DIFFICULTY_LABELS[difficulty]} soru sayısı ${actualCounts[difficulty]}; hedef ${targetCounts[difficulty]}.`,
+      code: 'difficultyCount',
+      params: { difficulty, actual: actualCounts[difficulty], target: targetCounts[difficulty] },
       step: 'questions',
     });
   }
@@ -131,6 +141,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'outcome_coverage',
       severity: 'error',
       message: `${missing.length} kazanım için blueprint soru istiyor ama sınavda o kazanımdan soru yok.`,
+      code: 'outcomeCoverage',
+      params: { count: missing.length },
       step: 'questions',
     });
   }
@@ -142,6 +154,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'duplicate_question',
       severity: 'error',
       message: `${duplicates.length} soru sınava birden fazla kez eklenmiş.`,
+      code: 'duplicateQuestion',
+      params: { count: duplicates.length },
       step: 'questions',
     });
   }
@@ -153,6 +167,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'unpublished_question',
       severity: 'error',
       message: `${unpublished} soru yayında değil. Yalnızca yayındaki sorular sınava eklenebilir.`,
+      code: 'unpublishedQuestion',
+      params: { count: unpublished },
       step: 'questions',
     });
   }
@@ -164,6 +180,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'stale_version',
       severity: 'warning',
       message: `${stale} soru daha eski bir versiyona bağlı. Güncel sürümü kullanmak için soruyu yeniden seçin.`,
+      code: 'staleVersion',
+      params: { count: stale },
       step: 'questions',
     });
   }
@@ -178,6 +196,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'duration',
       severity: 'error',
       message: `Sınav süresi ${EXAM_LIMITS.durationMinutes.min}–${EXAM_LIMITS.durationMinutes.max} dakika arasında olmalıdır.`,
+      code: 'durationRange',
+      params: { min: EXAM_LIMITS.durationMinutes.min, max: EXAM_LIMITS.durationMinutes.max },
       step: 'information',
     });
   }
@@ -189,6 +209,8 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'duration',
       severity: 'warning',
       message: `Soruların tahmini çözüm süresi ${estimatedMinutes} dk; sınav süresi ${input.durationMinutes} dk.`,
+      code: 'durationTooShort',
+      params: { estimated: estimatedMinutes, duration: input.durationMinutes },
       step: 'information',
     });
   }
@@ -200,6 +222,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'unique_title',
       severity: 'error',
       message: 'Sınav adı zorunludur.',
+      code: 'titleRequired',
       step: 'information',
     });
   } else if (
@@ -209,6 +232,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'unique_title',
       severity: 'error',
       message: 'Bu ders için aynı adda başka bir sınav var.',
+      code: 'titleTaken',
       step: 'information',
     });
   }
@@ -219,6 +243,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'cohort_required',
       severity: 'error',
       message: 'Sınav en az bir gruba atanmalıdır.',
+      code: 'cohortRequired',
       step: 'information',
     });
   }
@@ -232,6 +257,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'schedule_window',
       severity: 'error',
       message: 'Sınav tarihleri geçersiz.',
+      code: 'scheduleInvalid',
       step: 'information',
     });
   } else if (closes <= opens) {
@@ -239,6 +265,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'schedule_window',
       severity: 'error',
       message: 'Kapanış tarihi açılış tarihinden sonra olmalıdır.',
+      code: 'scheduleOrder',
       step: 'information',
     });
   } else if (closes - opens < input.durationMinutes * 60_000) {
@@ -246,6 +273,7 @@ export function validateExam(input: ExamValidationInput): ValidationResult {
       rule: 'schedule_window',
       severity: 'warning',
       message: 'Sınav penceresi, sınav süresinden kısa. Öğrenciler sınavı tamamlayamayabilir.',
+      code: 'scheduleWindow',
       step: 'information',
     });
   }
@@ -321,9 +349,6 @@ function duplicateIds(questions: readonly ExamQuestionFacts[]): string[] {
 }
 
 function estimateMinutes(questions: readonly ExamQuestionFacts[]): number {
-  const seconds = questions.reduce(
-    (sum, question) => sum + question.estimatedSolveTimeSeconds,
-    0,
-  );
+  const seconds = questions.reduce((sum, question) => sum + question.estimatedSolveTimeSeconds, 0);
   return Math.round(seconds / 60);
 }

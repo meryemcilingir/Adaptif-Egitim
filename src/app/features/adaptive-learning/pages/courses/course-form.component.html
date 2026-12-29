@@ -157,7 +157,7 @@
       >
         <app-number-input
           inputId="course-duration"
-          suffix="saat"
+          [suffix]="'common.unit.hours' | transloco"
           [min]="limits.estimatedDurationHours.min"
           [max]="limits.estimatedDurationHours.max"
           formControlName="estimatedDurationHours"

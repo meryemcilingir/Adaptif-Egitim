@@ -44,7 +44,13 @@
     "categoryLevel": "Category / Level",
     "levelDifficulty": "Level / Difficulty",
     "tags": "Tags",
-    "seconds": "{{n}} s"
+    "seconds": "{{n}} s",
+    "unit": {
+      "minutes": "min",
+      "seconds": "s",
+      "hours": "h"
+    },
+    "minChars": "At least {{min}} characters."
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -920,6 +926,22 @@
       "term": "Academic terms",
       "settings": "System settings",
       "notification": "Notifications"
+    },
+    "examWizardStepHint": {
+      "information": "Title, course, duration, date range and instructions.",
+      "blueprint": "Select the exam blueprint; questions are selected according to it.",
+      "constraints": "Scoring and session rules.",
+      "questions": "Run automatic selection or edit the questions by hand.",
+      "validation": "Resolve the rule violations.",
+      "preview": "Check what the student will see.",
+      "publish": "Publish the exam."
+    },
+    "waitingPhase": {
+      "too_early": "The exam has not started yet. This page updates automatically at the start time.",
+      "ready": "The exam has started. You can begin whenever you are ready.",
+      "in_progress": "You have a session in progress. You can continue where you left off.",
+      "closed": "The exam period is over; this exam can no longer be entered.",
+      "used": "You have used all your attempts for this exam."
     }
   },
   "publish": {
@@ -1065,6 +1087,105 @@
       "outcomeIds": "Number of learning outcomes",
       "attachments": "Number of attachments",
       "state": "Status"
+    }
+  },
+  "blueprints": {
+    "editor": {
+      "summary": "Blueprint summary",
+      "totalQuestions": "Total questions",
+      "totalPoints": "Total points",
+      "duration": "Duration",
+      "coverage": "Learning outcome coverage",
+      "difficultyMix": "Difficulty distribution",
+      "questionCount": "{count, plural, one {# question} other {# questions}}",
+      "perOutcome": "Difficulty distribution per learning outcome",
+      "outcome": "Learning outcome",
+      "total": "Total",
+      "emptyOutcomes": "{emptyOutcomeIdsCount, plural, one {# learning outcome has} other {# learning outcomes have}} no questions requested. They will not be measured in this exam.",
+      "cellLabel": "Number of {{level}} questions for {{code}}"
+    }
+  },
+  "exams": {
+    "panel": {
+      "label": "Constraint panel",
+      "title": "Constraints",
+      "ready": "Ready to publish",
+      "notReady": "Not ready to publish",
+      "estimated": "estimated {{estimatedMinutes}} min",
+      "duplicates": "Duplicate questions",
+      "results": "Validation results",
+      "validation": "Validation",
+      "allGood": "All rules are satisfied.",
+      "difficultyCount": "Number of {{level}} questions"
+    },
+    "preview": {
+      "untitled": "No exam title entered",
+      "sampleTimer": "Sample timer; the real one runs in the exam session",
+      "questionCount": "{questionsCount, plural, one {# question} other {# questions}}",
+      "instructions": "Exam instructions",
+      "empty": "The exam has no questions yet. Select questions first to preview it.",
+      "navigation": "Question navigation",
+      "questions": "Questions",
+      "position": "Question {{index}} of {{questionsCount}}",
+      "answerPlaceholder": "The answer area becomes active in the exam session.",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "picker": {
+      "inExam": "Questions in the exam",
+      "summary": "{selectedCount, plural, one {# question} other {# questions}} · {totalPoints, plural, one {# point} other {# points}}",
+      "emptyTitle": "No questions yet",
+      "emptyDescription": "Run automatic selection or add questions from the bank on the right.",
+      "itemMeta": "{{code}} · {{difficultyLabel}} · {points, plural, one {# point} other {# points}}",
+      "notPublished": "This question is not published",
+      "staleVersion": "Linked to an older version (v{{versionNumber}})",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove from exam",
+      "candidates": "{candidatesCount, plural, one {# candidate} other {# candidates}}",
+      "searchPlaceholder": "Search question code or title…",
+      "searchLabel": "Search the question bank",
+      "noCandidatesTitle": "No candidate questions",
+      "noCandidatesDescription": "No published questions that are not already added match your search.",
+      "candidateMeta": "{{code}} · {{typeLabel}} · {{difficultyLabel}} · {points, plural, one {# point} other {# points}}",
+      "add": "Add to exam"
+    },
+    "wizard": {
+      "stepsLabel": "Exam creation steps",
+      "completePrevious": "Complete the previous steps"
+    },
+    "toast": {
+      "selected": "Questions selected",
+      "selectedMessage": "{response, plural, one {# question added} other {# questions added}}; the blueprint is satisfied.",
+      "partial": "Questions partly selected",
+      "partialMessage": "The bank does not have enough published questions for {shortfallsCount, plural, one {# cell} other {# cells}}.",
+      "autoSelectFailed": "Automatic selection failed",
+      "saveQuestionsFailed": "Could not save the question list",
+      "cloned": "Exam cloned",
+      "copied": "Exam copied",
+      "copiedMessage": "“{{title}}” was created as a draft.",
+      "copyFailed": "Could not copy the exam"
+    },
+    "defaultInstructions": "Do not switch tabs during the exam. Press “Submit” after answering all the questions.",
+    "rules": {
+      "emptyExam": "The exam has no questions. Run automatic selection or add questions by hand.",
+      "blueprintRequired": "The exam must be linked to an exam blueprint. Select a published blueprint.",
+      "blueprintNotPublished": "The linked exam blueprint is not published yet. An exam can only be published with a published blueprint.",
+      "totalPoints": "Total points are {{actual}}; the blueprint target is {{target}}. Adjust the question points or the target.",
+      "questionCount": "The exam has {actual, plural, one {# question} other {# questions}}; the blueprint asks for {{target}}.",
+      "difficultyCount": "{{difficulty}} questions: {{actual}}; target {{target}}.",
+      "outcomeCoverage": "The blueprint asks for questions on {count, plural, one {# learning outcome} other {# learning outcomes}} that have no questions in the exam.",
+      "duplicateQuestion": "{count, plural, one {# question was} other {# questions were}} added to the exam more than once.",
+      "unpublishedQuestion": "{count, plural, one {# question is} other {# questions are}} not published. Only published questions can be added to an exam.",
+      "staleVersion": "{count, plural, one {# question is} other {# questions are}} linked to an older version. Select the question again to use the current version.",
+      "durationRange": "The exam duration must be between {{min}} and {{max}} minutes.",
+      "durationTooShort": "The estimated solve time of the questions is {{estimated}} min; the exam duration is {{duration}} min.",
+      "titleRequired": "An exam title is required.",
+      "titleTaken": "Another exam in this course has the same title.",
+      "cohortRequired": "The exam must be assigned to at least one cohort.",
+      "scheduleInvalid": "The exam dates are invalid.",
+      "scheduleOrder": "The closing date must be after the opening date.",
+      "scheduleWindow": "The exam window is shorter than the exam duration. Students may not be able to finish."
     }
   }
 }

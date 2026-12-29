@@ -19,8 +19,9 @@ import { AppLoadingStateComponent } from '../../../../shared/components/app-load
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { WaitingRoomView } from '../../models/exam-session.model';
 import { humanizeDuration, serverOffset, serverTime } from '../../domain/exam-clock';
-import { WAITING_PHASE_MESSAGES, canEnter } from '../../domain/session.rules';
+import { canEnter } from '../../domain/session.rules';
 import { SessionRepository } from '../../data-access/session.repository';
+import { WAITING_PHASE_MESSAGES } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Bekleme odası.

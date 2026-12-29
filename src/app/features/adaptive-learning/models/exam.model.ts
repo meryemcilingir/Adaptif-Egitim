@@ -146,6 +146,9 @@ export interface ValidationIssue {
   readonly rule: ValidationRule;
   readonly severity: ValidationSeverity;
   readonly message: string;
+  /** Dilden bağımsız kod; arayüz `exams.rules.<code>` olarak çevirir. */
+  readonly code: string;
+  readonly params?: Readonly<Record<string, string | number>>;
   /** Wizard'da hangi adıma götüreceği — "düzelt" bağlantısı için. */
   readonly step: ExamWizardStep;
 }
@@ -249,7 +252,11 @@ export interface ExamDetail {
     readonly coveragePercent: number;
   } | null;
   readonly questions: readonly ExamQuestionView[];
-  readonly outcomes: readonly { readonly id: string; readonly code: string; readonly title: string }[];
+  readonly outcomes: readonly {
+    readonly id: string;
+    readonly code: string;
+    readonly title: string;
+  }[];
   readonly constraints: ConstraintSnapshot;
   readonly publishHistory: readonly ExamPublishEvent[];
   readonly statistics: ExamStatistics;

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -37,6 +38,7 @@ import { CourseRepository } from '../../data-access/catalog.repository';
 import { ExamFacade } from '../../data-access/exam.facade';
 import { BlueprintRepository } from '../../data-access/exam.repository';
 import { EXAM_RUNTIME_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 /**
  * Sınav listesi.
@@ -47,7 +49,9 @@ import { EXAM_RUNTIME_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i1
 @Component({
   selector: 'app-exam-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('exams')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -112,12 +116,23 @@ export class ExamListPage implements OnInit {
   }
 
   readonly columns = computed<readonly ColumnDef<Exam>[]>(() => [
-    { key: 'title', header: 'Sınav', sortable: true, cell: this.titleCell() },
-    { key: 'state', header: 'Durum', sortable: true, width: '140px', cell: this.stateCell() },
-    { key: 'runtime', header: 'Takvim', width: '140px', cell: this.runtimeCell() },
+    { key: 'title', header: t('exams.list.columns.exam'), sortable: true, cell: this.titleCell() },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '140px',
+      cell: this.stateCell(),
+    },
+    {
+      key: 'runtime',
+      header: t('exams.list.columns.schedule'),
+      width: '140px',
+      cell: this.runtimeCell(),
+    },
     {
       key: 'questionCount',
-      header: 'Soru',
+      header: t('exams.list.columns.questions'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -127,7 +142,7 @@ export class ExamListPage implements OnInit {
     },
     {
       key: 'totalPoints',
-      header: 'Puan',
+      header: t('exams.list.columns.points'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -137,17 +152,17 @@ export class ExamListPage implements OnInit {
     },
     {
       key: 'durationMinutes',
-      header: 'Süre',
+      header: t('exams.fields.duration'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '90px',
       hideBelow: 'laptop',
-      value: (row) => `${row.durationMinutes} dk`,
+      value: (row) => t('common.minutes', { n: row.durationMinutes }),
     },
     {
       key: 'opensAt',
-      header: 'Açılış',
+      header: t('exams.fields.opensAt'),
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
@@ -159,7 +174,7 @@ export class ExamListPage implements OnInit {
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -168,7 +183,7 @@ export class ExamListPage implements OnInit {
     },
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('exams.list.filters.course'),
       kind: 'single',
       options: this.courseOptionsState().map((option) => ({
         value: option.value,
@@ -177,7 +192,7 @@ export class ExamListPage implements OnInit {
     },
     {
       key: 'blueprintId',
-      label: 'Blueprint',
+      label: t('exams.fields.blueprint'),
       kind: 'single',
       options: this.blueprintListState().map((blueprint) => ({
         value: blueprint.id,
@@ -198,20 +213,20 @@ export class ExamListPage implements OnInit {
 
   rowActions(exam: Exam): readonly DropdownItem[] {
     const items: DropdownItem[] = [
-      { id: 'detail', label: 'Detayı aç', icon: 'external-link' },
-      { id: 'preview', label: 'Önizle', icon: 'eye' },
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
+      { id: 'preview', label: t('exams.detail.preview'), icon: 'eye' },
     ];
 
     if (this.canWrite()) {
       items.push(
         {
           id: 'edit',
-          label: 'Sihirbazda düzenle',
+          label: t('exams.actions.editInWizard'),
           icon: 'square-pen',
           disabled: exam.state === 'PUBLISHED' || exam.state === 'ARCHIVED',
         },
-        { id: 'clone', label: 'Klonla (sorularıyla)', icon: 'copy' },
-        { id: 'duplicate', label: 'Kopyala (yalnızca iskelet)', icon: 'file-text' },
+        { id: 'clone', label: t('exams.actions.cloneWithQuestions'), icon: 'copy' },
+        { id: 'duplicate', label: t('exams.actions.copySkeleton'), icon: 'file-text' },
       );
 
       if (this.canPublish()) {
@@ -222,7 +237,7 @@ export class ExamListPage implements OnInit {
 
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'trash-2',
         tone: 'danger',
         separatorBefore: true,
@@ -278,10 +293,9 @@ export class ExamListPage implements OnInit {
 
     this.facade
       .create({
-        title: `Yeni sınav ${new Date().toLocaleDateString('tr-TR')}`,
+        title: t('exams.list.newName', { date: new Date().toLocaleDateString(activeLocale()) }),
         description: '',
-        instructions:
-          'Sınav süresince sekme değiştirmeyiniz. Tüm soruları yanıtladıktan sonra "Gönder" butonuna basınız.',
+        instructions: t('exams.defaultInstructions'),
         courseId,
         blueprintId: null,
         cohortIds: [],
@@ -315,9 +329,9 @@ export class ExamListPage implements OnInit {
 
   private async confirmDelete(exam: Exam): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Sınavı sil',
-      message: `"${exam.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('exams.confirmDelete.title'),
+      message: t('exams.confirmDelete.message', { title: exam.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -339,8 +353,8 @@ export class ExamListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('exams.reasonHint'),
     });
 
     if (result.confirmed) {

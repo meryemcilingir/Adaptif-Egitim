@@ -44,7 +44,13 @@
     "categoryLevel": "Kategori / Seviye",
     "levelDifficulty": "Seviye / Zorluk",
     "tags": "Etiketler",
-    "seconds": "{{n}} sn"
+    "seconds": "{{n}} sn",
+    "unit": {
+      "minutes": "dk",
+      "seconds": "sn",
+      "hours": "saat"
+    },
+    "minChars": "En az {{min}} karakter."
   },
   "nav": {
     "ariaLabel": "Ana gezinme",
@@ -920,6 +926,22 @@
         "description": "Öğelerin doğru sıraya dizilmesi.",
         "shortLabel": "SIR"
       }
+    },
+    "examWizardStepHint": {
+      "information": "Ad, ders, süre, tarih aralığı ve yönerge.",
+      "blueprint": "Ölçme planını seçin; sorular buna göre seçilecek.",
+      "constraints": "Puanlama ve oturum kuralları.",
+      "questions": "Otomatik seçim yapın veya soruları elle düzenleyin.",
+      "validation": "Kural ihlallerini giderin.",
+      "preview": "Öğrencinin göreceği hâli kontrol edin.",
+      "publish": "Sınavı yayına alın."
+    },
+    "waitingPhase": {
+      "too_early": "Sınav henüz başlamadı. Başlama saatinde bu sayfa kendiliğinden güncellenecek.",
+      "ready": "Sınav başladı. Hazır olduğunuzda başlayabilirsiniz.",
+      "in_progress": "Devam eden bir oturumunuz var. Kaldığınız yerden sürdürebilirsiniz.",
+      "closed": "Sınav süresi doldu; bu sınava artık giriş yapılamaz.",
+      "used": "Bu sınav için deneme hakkınız doldu."
     }
   },
   "publish": {
@@ -1065,6 +1087,105 @@
       "outcomeIds": "Kazanım sayısı",
       "attachments": "Ek sayısı",
       "state": "Durum"
+    }
+  },
+  "blueprints": {
+    "editor": {
+      "summary": "Blueprint özeti",
+      "totalQuestions": "Toplam soru",
+      "totalPoints": "Toplam puan",
+      "duration": "Süre",
+      "coverage": "Kazanım kapsaması",
+      "difficultyMix": "Zorluk dağılımı",
+      "questionCount": "{{count}} soru",
+      "perOutcome": "Kazanım başına zorluk dağılımı",
+      "outcome": "Kazanım",
+      "total": "Toplam",
+      "emptyOutcomes": "{{emptyOutcomeIdsCount}} kazanımdan soru istenmiyor. Bu kazanımlar sınavda ölçülmeyecek.",
+      "cellLabel": "{{code}} {{level}} soru sayısı"
+    }
+  },
+  "exams": {
+    "panel": {
+      "label": "Kısıt paneli",
+      "title": "Kısıtlar",
+      "ready": "Yayına hazır",
+      "notReady": "Yayına hazır değil",
+      "estimated": "tahmini {{estimatedMinutes}} dk",
+      "duplicates": "Yinelenen soru",
+      "results": "Doğrulama sonuçları",
+      "validation": "Doğrulama",
+      "allGood": "Tüm kurallar sağlanıyor.",
+      "difficultyCount": "{{level}} soru sayısı"
+    },
+    "preview": {
+      "untitled": "Sınav adı girilmedi",
+      "sampleTimer": "Örnek sayaç — gerçek oturum Sprint 7'de",
+      "questionCount": "{{questionsCount}} soru",
+      "instructions": "Sınav yönergesi",
+      "empty": "Sınavda henüz soru yok. Önizleme için önce soru seçimi yapın.",
+      "navigation": "Soru gezinme",
+      "questions": "Sorular",
+      "position": "Soru {{index}} / {{questionsCount}}",
+      "answerPlaceholder": "Cevap alanı sınav oturumu modülünde etkinleşecek.",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    },
+    "picker": {
+      "inExam": "Sınavdaki sorular",
+      "summary": "{{selectedCount}} soru · {{totalPoints}} puan",
+      "emptyTitle": "Henüz soru yok",
+      "emptyDescription": "Otomatik seçim yapın veya sağdaki bankadan soru ekleyin.",
+      "itemMeta": "{{code}} · {{difficultyLabel}} · {{points}} puan",
+      "notPublished": "Bu soru yayında değil",
+      "staleVersion": "Eski versiyona bağlı (v{{versionNumber}})",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı",
+      "remove": "Sınavdan çıkar",
+      "candidates": "{{candidatesCount}} aday",
+      "searchPlaceholder": "Soru kodu veya başlığında ara…",
+      "searchLabel": "Soru bankasında ara",
+      "noCandidatesTitle": "Aday soru yok",
+      "noCandidatesDescription": "Aramanıza uyan, henüz eklenmemiş yayında soru bulunmuyor.",
+      "candidateMeta": "{{code}} · {{typeLabel}} · {{difficultyLabel}} · {{points}} puan",
+      "add": "Sınava ekle"
+    },
+    "wizard": {
+      "stepsLabel": "Sınav oluşturma adımları",
+      "completePrevious": "Önceki adımları tamamlayın"
+    },
+    "toast": {
+      "selected": "Sorular seçildi",
+      "selectedMessage": "{{response}} soru eklendi; blueprint karşılandı.",
+      "partial": "Sorular kısmen seçildi",
+      "partialMessage": "{{shortfallsCount}} hücre için bankada yeterli yayında soru yok.",
+      "autoSelectFailed": "Otomatik seçim yapılamadı",
+      "saveQuestionsFailed": "Soru listesi kaydedilemedi",
+      "cloned": "Sınav klonlandı",
+      "copied": "Sınav kopyalandı",
+      "copiedMessage": "\"{{title}}\" taslak olarak oluşturuldu.",
+      "copyFailed": "Sınav kopyalanamadı"
+    },
+    "defaultInstructions": "Sınav süresince sekme değiştirmeyiniz. Tüm soruları yanıtladıktan sonra \"Gönder\" butonuna basınız.",
+    "rules": {
+      "emptyExam": "Sınavda hiç soru yok. Otomatik seçim yapın veya elle soru ekleyin.",
+      "blueprintRequired": "Sınav bir blueprint’e bağlı olmalıdır. Yayındaki bir blueprint seçin.",
+      "blueprintNotPublished": "Bağlı blueprint henüz yayında değil. Sınav yalnızca yayındaki (uygun) bir blueprint ile yayına alınabilir.",
+      "totalPoints": "Toplam puan {{actual}}; blueprint hedefi {{target}}. Soru puanlarını veya hedefi düzeltin.",
+      "questionCount": "Sınavda {{actual}} soru var; blueprint {{target}} soru istiyor.",
+      "difficultyCount": "{{difficulty}} soru sayısı {{actual}}; hedef {{target}}.",
+      "outcomeCoverage": "{{count}} kazanım için blueprint soru istiyor ama sınavda o kazanımdan soru yok.",
+      "duplicateQuestion": "{{count}} soru sınava birden fazla kez eklenmiş.",
+      "unpublishedQuestion": "{{count}} soru yayında değil. Yalnızca yayındaki sorular sınava eklenebilir.",
+      "staleVersion": "{{count}} soru daha eski bir versiyona bağlı. Güncel sürümü kullanmak için soruyu yeniden seçin.",
+      "durationRange": "Sınav süresi {{min}}–{{max}} dakika arasında olmalıdır.",
+      "durationTooShort": "Soruların tahmini çözüm süresi {{estimated}} dk; sınav süresi {{duration}} dk.",
+      "titleRequired": "Sınav adı zorunludur.",
+      "titleTaken": "Bu ders için aynı adda başka bir sınav var.",
+      "cohortRequired": "Sınav en az bir gruba atanmalıdır.",
+      "scheduleInvalid": "Sınav tarihleri geçersiz.",
+      "scheduleOrder": "Kapanış tarihi açılış tarihinden sonra olmalıdır.",
+      "scheduleWindow": "Sınav penceresi, sınav süresinden kısa. Öğrenciler sınavı tamamlayamayabilir."
     }
   }
 }

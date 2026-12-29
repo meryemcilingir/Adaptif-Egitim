@@ -1,4 +1,4 @@
-<ol class="steps" aria-label="Sınav oluşturma adımları">
+<ol class="steps" [attr.aria-label]="'exams.wizard.stepsLabel' | transloco">
   @for (entry of steps(); track entry.step) {
     <li class="steps__item">
       <button
@@ -9,7 +9,7 @@
         [class.is-locked]="entry.isLocked"
         [disabled]="entry.isLocked"
         [attr.aria-current]="entry.isCurrent ? 'step' : null"
-        [title]="entry.isLocked ? 'Önceki adımları tamamlayın' : hints[entry.step]"
+        [title]="entry.isLocked ? ('exams.wizard.completePrevious' | transloco) : hints[entry.step]"
         (click)="stepSelect.emit(entry.step)"
       >
         <span class="step__marker">

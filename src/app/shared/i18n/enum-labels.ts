@@ -21,7 +21,10 @@ import {
 import { RANGE_PRESET_LABELS as RANGE_PRESET_LABELS_SOURCE } from '../../features/adaptive-learning/domain/analytics-range';
 import { TIMER_THRESHOLD_LABELS as TIMER_THRESHOLD_LABELS_SOURCE } from '../../features/adaptive-learning/domain/exam-clock';
 import { NOTIFICATION_AUDIENCE_LABELS as NOTIFICATION_AUDIENCE_LABELS_SOURCE } from '../../features/adaptive-learning/domain/notification-targeting';
-import { NAVIGATOR_LABELS as NAVIGATOR_LABELS_SOURCE } from '../../features/adaptive-learning/domain/session.rules';
+import {
+  NAVIGATOR_LABELS as NAVIGATOR_LABELS_SOURCE,
+  WAITING_PHASE_MESSAGES as WAITING_PHASE_MESSAGES_SOURCE,
+} from '../../features/adaptive-learning/domain/session.rules';
 import { LANGUAGE_LABELS as LANGUAGE_LABELS_SOURCE } from '../../features/adaptive-learning/domain/system-settings.rules';
 import {
   COMPARE_KIND_LABELS as COMPARE_KIND_LABELS_SOURCE,
@@ -54,6 +57,7 @@ import {
 import {
   EXAM_RUNTIME_LABELS as EXAM_RUNTIME_LABELS_SOURCE,
   EXAM_STATE_LABELS as EXAM_STATE_LABELS_SOURCE,
+  EXAM_WIZARD_STEP_HINTS as EXAM_WIZARD_STEP_HINTS_SOURCE,
   EXAM_WIZARD_STEP_LABELS as EXAM_WIZARD_STEP_LABELS_SOURCE,
 } from '../../features/adaptive-learning/models/exam.model';
 import { ITEM_FLAG_LABELS as ITEM_FLAG_LABELS_SOURCE } from '../../features/adaptive-learning/models/item-analysis.model';
@@ -181,3 +185,8 @@ function translatedFrom<T extends object>(source: T, label: (key: string) => str
         : Reflect.getOwnPropertyDescriptor(target, key),
   });
 }
+export const EXAM_WIZARD_STEP_HINTS = translated(
+  'examWizardStepHint',
+  EXAM_WIZARD_STEP_HINTS_SOURCE,
+);
+export const WAITING_PHASE_MESSAGES = translated('waitingPhase', WAITING_PHASE_MESSAGES_SOURCE);

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -14,7 +15,7 @@ import { ExamQuestionView } from '../../models/exam.model';
 @Component({
   selector: 'app-exam-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [TranslocoPipe, AppButtonComponent, AppIconComponent],
   templateUrl: './exam-preview.component.html',
   styleUrl: './exam-preview.component.scss',
 })

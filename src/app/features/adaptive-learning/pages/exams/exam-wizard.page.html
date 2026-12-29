@@ -1,7 +1,11 @@
 @if (isLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Sınav yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'exams.detail.loading' | transloco"
+  />
 } @else if (loadError(); as error) {
-  <app-error-state [error]="error" title="Sınav yüklenemedi" />
+  <app-error-state [error]="error" [title]="'exams.detail.loadFailed' | transloco" />
 } @else {
   @let draft = facade.draft();
   @let step = facade.step();
@@ -11,7 +15,7 @@
 
     <header class="page-header">
       <div>
-        <h1 class="text-h1">{{ draft.title || 'Yeni sınav' }}</h1>
+        <h1 class="text-h1">{{ draft.title || ('exams.list.new' | transloco) }}</h1>
         <p class="text-sm text-muted">{{ stepHints[step] }}</p>
       </div>
 
@@ -23,7 +27,9 @@
           />
           {{ saveLabel() }}
         </span>
-        <app-button variant="ghost" (pressed)="exit()">Çık</app-button>
+        <app-button variant="ghost" (pressed)="exit()">{{
+          'exams.wizard.exit' | transloco
+        }}</app-button>
       </div>
     </header>
 
@@ -38,19 +44,22 @@
         @switch (step) {
           <!-- 1. Sınav bilgisi -->
           @case ('information') {
-            <app-card title="Sınav bilgisi" description="Ad, takvim, süre ve yönerge">
+            <app-card
+              [title]="'exams.detail.info' | transloco"
+              [description]="'exams.wizard.infoDescription' | transloco"
+            >
               <div class="form" [formGroup]="form">
                 <app-form-field
                   fieldId="exam-title"
-                  label="Sınav adı"
-                  [hint]="'Aynı derste benzersiz olmalıdır. En az ' + limits.title.min + ' karakter.'"
+                  [label]="'exams.wizard.title' | transloco"
+                  [hint]="'exams.wizard.titleHint' | transloco: { min: limits.title.min }"
                   [required]="true"
                   [maxLength]="limits.title.max"
                   [control]="titleControl"
                 >
                   <app-input
                     inputId="exam-title"
-                    placeholder="Örn. MAT101 1. Ara Sınav"
+                    [placeholder]="'exams.wizard.titlePlaceholder' | transloco"
                     formControlName="title"
                     [invalid]="titleControl.invalid && titleControl.touched"
                   />
@@ -58,7 +67,7 @@
 
                 <app-form-field
                   fieldId="exam-description"
-                  label="Açıklama"
+                  [label]="'common.description' | transloco"
                   [maxLength]="limits.description.max"
                   [control]="descriptionControl"
                 >
@@ -66,7 +75,7 @@
                     inputId="exam-description"
                     [rows]="2"
                     [maxLength]="limits.description.max"
-                    placeholder="Sınavın kapsamı…"
+                    [placeholder]="'exams.wizard.descriptionPlaceholder' | transloco"
                     formControlName="description"
                   />
                 </app-form-field>
@@ -74,8 +83,8 @@
                 <div class="form__row">
                   <app-form-field
                     fieldId="exam-opens"
-                    label="Açılış"
-                    hint="Sınavın öğrencilere açılacağı an."
+                    [label]="'exams.fields.opensAt' | transloco"
+                    [hint]="'exams.wizard.opensHint' | transloco"
                     [required]="true"
                     [control]="opensControl"
                   >
@@ -89,8 +98,8 @@
 
                   <app-form-field
                     fieldId="exam-closes"
-                    label="Kapanış"
-                    hint="Pencere, sınav süresinden uzun olmalıdır."
+                    [label]="'exams.fields.closesAt' | transloco"
+                    [hint]="'exams.wizard.closesHint' | transloco"
                     [required]="true"
                     [control]="closesControl"
                   >
@@ -106,14 +115,18 @@
                 <div class="form__row">
                   <app-form-field
                     fieldId="exam-duration"
-                    label="Sınav süresi"
-                    [hint]="limits.durationMinutes.min + '–' + limits.durationMinutes.max + ' dakika'"
+                    [label]="'exams.wizard.duration' | transloco"
+                    [hint]="
+                      'common.durationMinutesHint'
+                        | transloco
+                          : { min: limits.durationMinutes.min, max: limits.durationMinutes.max }
+                    "
                     [required]="true"
                     [control]="durationControl"
                   >
                     <app-number-input
                       inputId="exam-duration"
-                      suffix="dk"
+                      [suffix]="'common.unit.minutes' | transloco"
                       [min]="limits.durationMinutes.min"
                       [max]="limits.durationMinutes.max"
                       formControlName="durationMinutes"
@@ -123,17 +136,17 @@
 
                   <app-form-field
                     fieldId="exam-cohorts"
-                    label="Gruplar"
-                    hint="Sınav en az bir gruba atanmalıdır."
+                    [label]="'exams.wizard.cohorts' | transloco"
+                    [hint]="'exams.wizard.cohortsHint' | transloco"
                     [required]="true"
                     [control]="cohortsControl"
                   >
                     <app-multi-select
                       inputId="exam-cohorts"
                       [options]="cohortOptions()"
-                      placeholder="Grup seçin"
-                      searchPlaceholder="Grup ara…"
-                      emptyMessage="Bu derse atanmış grup yok."
+                      [placeholder]="'exams.wizard.cohortsPlaceholder' | transloco"
+                      [searchPlaceholder]="'exams.wizard.cohortsSearch' | transloco"
+                      [emptyMessage]="'exams.wizard.cohortsEmpty' | transloco"
                       formControlName="cohortIds"
                     />
                   </app-form-field>
@@ -141,8 +154,8 @@
 
                 <app-form-field
                   fieldId="exam-instructions"
-                  label="Yönerge"
-                  hint="Öğrenciye sınav başında gösterilir."
+                  [label]="'exams.fields.instructions' | transloco"
+                  [hint]="'exams.wizard.instructionsHint' | transloco"
                   [maxLength]="limits.instructions.max"
                   [control]="instructionsControl"
                 >
@@ -160,21 +173,21 @@
           <!-- 2. Blueprint -->
           @case ('blueprint') {
             <app-card
-              title="Blueprint"
-              description="Sorular bu ölçme planına göre seçilecek. Gruba özel planlar da listelenir."
+              [title]="'exams.wizard.blueprintTitle' | transloco"
+              [description]="'exams.wizard.blueprintDescription' | transloco"
             >
               <div class="form" [formGroup]="form">
                 <app-form-field
                   fieldId="exam-blueprint"
-                  label="Ölçme planı"
+                  [label]="'exams.fields.blueprint' | transloco"
                   [required]="true"
-                  hint="Plan değişince kısıt paneli hedefleri anında güncellenir."
+                  [hint]="'exams.wizard.blueprintHint' | transloco"
                   [control]="blueprintControl"
                 >
                   <app-select
                     selectId="exam-blueprint"
                     [options]="blueprintOptions()"
-                    placeholder="Blueprint seçin"
+                    [placeholder]="'exams.wizard.blueprintPlaceholder' | transloco"
                     formControlName="blueprintId"
                   />
                 </app-form-field>
@@ -191,8 +204,8 @@
               } @else {
                 <app-empty-state
                   icon="file-text"
-                  title="Plan seçilmedi"
-                  description="Bir blueprint seçtiğinizde kazanım × zorluk tablosu burada görünecek."
+                  [title]="'exams.wizard.noBlueprintTitle' | transloco"
+                  [description]="'exams.wizard.noBlueprintDescription' | transloco"
                 />
               }
             </app-card>
@@ -201,8 +214,8 @@
           <!-- 3. Kısıtlar -->
           @case ('constraints') {
             <app-card
-              title="Kısıtlar"
-              description="Blueprint hedefleri ile sınavın mevcut durumu"
+              [title]="'exams.panel.title' | transloco"
+              [description]="'exams.wizard.constraintsDescription' | transloco"
             >
               @if (selectedBlueprint(); as blueprint) {
                 <app-blueprint-editor
@@ -216,8 +229,7 @@
 
               <p class="note text-sm">
                 <app-icon name="info" [size]="14" />
-                Hedefler blueprint tarafından belirlenir. Değiştirmek için Blueprint ekranından
-                planı düzenleyin; sağdaki panel her değişiklikte anında güncellenir.
+                {{ 'exams.wizard.constraintsNote' | transloco }}
               </p>
             </app-card>
           }
@@ -225,8 +237,8 @@
           <!-- 4. Soru seçimi -->
           @case ('questions') {
             <app-card
-              title="Soru seçimi"
-              description="Blueprint'e uygun soruları otomatik seçin veya elle düzenleyin"
+              [title]="'exams.wizard.questionsTitle' | transloco"
+              [description]="'exams.wizard.questionsDescription' | transloco"
               [hasActions]="true"
             >
               <div card-actions class="row gap-2">
@@ -237,7 +249,7 @@
                   [loading]="facade.isBusy()"
                   (pressed)="autoSelect(false)"
                 >
-                  Eksikleri tamamla
+                  {{ 'exams.wizard.fillGaps' | transloco }}
                 </app-button>
                 <app-button
                   variant="primary"
@@ -246,7 +258,7 @@
                   [loading]="facade.isBusy()"
                   (pressed)="autoSelect(true)"
                 >
-                  Otomatik seç
+                  {{ 'exams.wizard.autoSelect' | transloco }}
                 </app-button>
               </div>
 
@@ -264,14 +276,14 @@
           <!-- 5. Doğrulama -->
           @case ('validation') {
             <app-card
-              title="Doğrulama"
-              description="Yayına almadan önce giderilmesi gereken kurallar"
+              [title]="'exams.panel.validation' | transloco"
+              [description]="'exams.wizard.validationDescription' | transloco"
             >
               @if (facade.validation().issues.length === 0) {
                 <app-empty-state
                   icon="circle-check-big"
-                  title="Tüm kurallar sağlanıyor"
-                  description="Sınav yayına alınmaya hazır. Önizleme adımına geçebilirsiniz."
+                  [title]="'exams.wizard.allRulesTitle' | transloco"
+                  [description]="'exams.wizard.allRulesDescription' | transloco"
                 />
               } @else {
                 <ul class="issues">
@@ -282,10 +294,20 @@
                         [size]="16"
                       />
                       <div class="issue__body">
-                        <span class="text-sm">{{ issue.message }}</span>
+                        <span class="text-sm">{{ issueText(issue) }}</span>
                         <span class="text-xs text-subtle">
-                          {{ issue.severity === 'error' ? 'Yayına engel' : 'Uyarı' }} ·
-                          {{ stepLabels[issue.step] }} adımı
+                          {{
+                            'exams.wizard.issueMeta'
+                              | transloco
+                                : {
+                                    severity:
+                                      (issue.severity === 'error'
+                                        ? 'exams.wizard.blocking'
+                                        : 'exams.wizard.warning'
+                                      ) | transloco,
+                                    step: stepLabels[issue.step],
+                                  }
+                          }}
                         </span>
                       </div>
                       <app-button
@@ -294,7 +316,7 @@
                         trailingIcon="arrow-right"
                         (pressed)="onStepSelect(issue.step)"
                       >
-                        Düzelt
+                        {{ 'exams.wizard.fix' | transloco }}
                       </app-button>
                     </li>
                   }
@@ -306,8 +328,8 @@
           <!-- 6. Önizleme -->
           @case ('preview') {
             <app-card
-              title="Önizleme"
-              description="Öğrencinin göreceği hâle yakın gösterim (sayaç örnektir)"
+              [title]="'exams.detail.preview' | transloco"
+              [description]="'exams.detail.previewDescription' | transloco"
             >
               <app-exam-preview
                 [title]="draft.title"
@@ -322,25 +344,36 @@
 
           <!-- 7. Yayınla -->
           @case ('publish') {
-            <app-card title="Yayınla" description="Son kontrol ve yayına alma">
+            <app-card
+              [title]="'exams.wizard.publishTitle' | transloco"
+              [description]="'exams.wizard.publishDescription' | transloco"
+            >
               <dl class="summary">
                 <div>
-                  <dt>Sınav</dt>
+                  <dt>{{ 'exams.wizard.exam' | transloco }}</dt>
                   <dd>{{ draft.title }}</dd>
                 </div>
                 <div>
-                  <dt>Soru / puan</dt>
+                  <dt>{{ 'exams.wizard.questionsPoints' | transloco }}</dt>
                   <dd class="tabular">
-                    {{ facade.constraints().totalQuestions }} soru ·
-                    {{ facade.constraints().totalPoints }} puan
+                    {{
+                      'exams.wizard.questionsPointsValue'
+                        | transloco
+                          : {
+                              totalQuestions: facade.constraints().totalQuestions,
+                              totalPoints: facade.constraints().totalPoints,
+                            }
+                    }}
                   </dd>
                 </div>
                 <div>
-                  <dt>Süre</dt>
-                  <dd class="tabular">{{ draft.durationMinutes }} dk</dd>
+                  <dt>{{ 'exams.fields.duration' | transloco }}</dt>
+                  <dd class="tabular">
+                    {{ 'common.minutes' | transloco: { n: draft.durationMinutes } }}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Grup sayısı</dt>
+                  <dt>{{ 'exams.wizard.cohortCount' | transloco }}</dt>
                   <dd class="tabular">{{ draft.cohortIds.length }}</dd>
                 </div>
               </dl>
@@ -349,7 +382,9 @@
                 @if (nextPublishAction(); as action) {
                   <p class="note is-ready text-sm">
                     <app-icon name="circle-check-big" [size]="15" />
-                    Tüm kurallar sağlanıyor. {{ action.description }}
+                    {{
+                      'exams.wizard.readyToPublish' | transloco: { description: action.description }
+                    }}
                   </p>
 
                   @if (canRunPublishAction()) {
@@ -364,28 +399,29 @@
                   } @else {
                     <p class="note text-sm">
                       <app-icon name="lock" [size]="15" />
-                      Sınav hazır, ancak "{{ action.label }}" yetkisi rolünüzde yok. Yetkili bir
-                      kullanıcı bu adımı tamamlamalıdır.
+                      {{ 'exams.wizard.noPermission' | transloco: { label: action.label } }}
                     </p>
                   }
                 } @else {
                   <p class="note is-ready text-sm">
                     <app-icon name="circle-check-big" [size]="15" />
-                    Sınav yayında; yapılacak başka bir iş akışı adımı yok.
+                    {{ 'exams.wizard.alreadyPublished' | transloco }}
                   </p>
                 }
               } @else {
                 <p class="note is-blocked text-sm">
                   <app-icon name="circle-alert" [size]="15" />
-                  {{ facade.validation().errorCount }} kural ihlali giderilmeden sınav yayına
-                  alınamaz.
+                  {{
+                    'exams.wizard.blocked'
+                      | transloco: { errorCount: facade.validation().errorCount }
+                  }}
                 </p>
                 <app-button
                   variant="secondary"
                   trailingIcon="arrow-right"
                   (pressed)="onStepSelect('validation')"
                 >
-                  Doğrulamaya git
+                  {{ 'exams.wizard.goToValidation' | transloco }}
                 </app-button>
               }
             </app-card>
@@ -400,7 +436,7 @@
             [disabled]="step === 'information'"
             (pressed)="previous()"
           >
-            Geri
+            {{ 'exams.wizard.back' | transloco }}
           </app-button>
 
           <app-button
@@ -409,7 +445,7 @@
             [disabled]="step === 'publish'"
             (pressed)="next()"
           >
-            İleri
+            {{ 'exams.wizard.next' | transloco }}
           </app-button>
         </footer>
       </div>

@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PermissionService } from '../../../../core/auth/permission.service';
 import { AppBreadcrumbComponent } from '../../../../shared/components/app-breadcrumb/app-breadcrumb.component';
@@ -37,6 +38,7 @@ import { ExamPreviewComponent } from '../../components/exam/exam-preview.compone
 import { ExamFacade } from '../../data-access/exam.facade';
 import { EXAM_RUNTIME_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 
@@ -50,7 +52,9 @@ type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 @Component({
   selector: 'app-exam-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('exams')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
@@ -93,10 +97,10 @@ export class ExamDetailPage implements OnInit, OnDestroy {
   readonly canEdit = computed(() => this.canWrite() && (this.detail()?.isEditable ?? false));
 
   readonly tabs: readonly TabItem[] = [
-    { id: 'overview', label: 'Genel bakış', icon: 'layout-dashboard' },
-    { id: 'questions', label: 'Sorular', icon: 'list-checks' },
-    { id: 'preview', label: 'Önizleme', icon: 'eye' },
-    { id: 'history', label: 'Yayın geçmişi', icon: 'history' },
+    { id: 'overview', label: 'exams.tabs.overview', icon: 'layout-dashboard' },
+    { id: 'questions', label: 'exams.tabs.questions', icon: 'list-checks' },
+    { id: 'preview', label: 'exams.detail.preview', icon: 'eye' },
+    { id: 'history', label: 'exams.detail.history', icon: 'history' },
   ];
 
   readonly runtimeLabel = computed(() => {
@@ -120,8 +124,8 @@ export class ExamDetailPage implements OnInit, OnDestroy {
   readonly statusView = computed(() => statusPresentation(this.exam()?.state ?? 'DRAFT'));
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Sınavlar', link: '/exams' },
-    { label: this.exam()?.title ?? 'Sınav' },
+    { label: 'nav.items.exams', link: '/exams' },
+    { label: this.exam()?.title ?? 'exams.detail.breadcrumbFallback' },
   ]);
 
   ngOnInit(): void {
@@ -186,9 +190,9 @@ export class ExamDetailPage implements OnInit, OnDestroy {
     if (!exam) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Sınavı sil',
-      message: `"${exam.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('exams.confirmDelete.title'),
+      message: t('exams.confirmDelete.message', { title: exam.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

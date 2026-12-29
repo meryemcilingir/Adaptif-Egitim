@@ -126,7 +126,7 @@
       >
         <app-number-input
           inputId="outcome-duration"
-          suffix="dk"
+          [suffix]="'common.unit.minutes' | transloco"
           [min]="limits.estimatedDurationMinutes.min"
           [max]="limits.estimatedDurationMinutes.max"
           formControlName="estimatedDurationMinutes"

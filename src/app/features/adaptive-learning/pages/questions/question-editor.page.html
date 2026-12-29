@@ -514,7 +514,7 @@
               >
                 <app-number-input
                   inputId="question-time"
-                  suffix="sn"
+                  [suffix]="'common.unit.seconds' | transloco"
                   [min]="limits.estimatedSolveTimeSeconds.min"
                   [max]="limits.estimatedSolveTimeSeconds.max"
                   formControlName="estimatedSolveTimeSeconds"
