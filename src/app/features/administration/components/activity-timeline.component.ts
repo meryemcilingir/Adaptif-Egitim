@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AuditAction, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
+import { auditReasonText } from '../../../core/observability/record-text';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../shared/icons/app-icons';
 import { TimelineDay } from '../data-access/audit.facade';
@@ -100,6 +101,7 @@ function toEntry(event: AuditEvent): TimelineEntry {
     module: auditModuleOf(event.action),
     success: event.success,
     ipAddress: event.ipAddress,
-    reason: event.reason,
+    // Sistemin yazdığı gerekçeler eylemden etkin dilde; kullanıcınınki olduğu gibi.
+    reason: auditReasonText(event.action, event.reason),
   };
 }

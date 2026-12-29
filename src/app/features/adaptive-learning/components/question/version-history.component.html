@@ -25,7 +25,7 @@
 
         <div class="version__body">
           <div class="version__head">
-            <span class="text-sm text-body-strong">{{ version.changeNote }}</span>
+            <span class="text-sm text-body-strong">{{ noteOf(version) }}</span>
             @if (version.versionNumber === publishedVersion()) {
               <span class="version__badge">
                 <app-icon name="circle-check-big" [size]="12" />

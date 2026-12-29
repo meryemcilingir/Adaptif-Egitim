@@ -35,6 +35,8 @@ export interface TextRef {
    * birleştirilir. `code` bu durumda `LIST_CODE`'dur ve çeviri tablosunda aranmaz.
    */
   readonly items?: readonly TextParam[];
+  /** Liste ayıracı; verilmezse `LIST_SEPARATOR`. */
+  readonly separator?: string;
 }
 
 /** `txList()` metinlerinin kodu: çeviri anahtarı değildir, öğelerin birleşimidir. */
@@ -61,16 +63,21 @@ export class Tx extends String {
     readonly params?: Readonly<Record<string, TxParam>>,
     readonly lower = false,
     readonly items?: readonly TxParam[],
+    readonly separator?: string,
   ) {
     super(turkish);
   }
 
   toRef(): TextRef {
-    const base: { code: string; lower?: true; items?: readonly TextParam[] } = this.lower
-      ? { code: this.code, lower: true }
-      : { code: this.code };
+    const base: {
+      code: string;
+      lower?: true;
+      items?: readonly TextParam[];
+      separator?: string;
+    } = this.lower ? { code: this.code, lower: true } : { code: this.code };
     if (this.items) {
       base.items = this.items.map((item) => (item instanceof Tx ? item.toRef() : item));
+      if (this.separator !== undefined) base.separator = this.separator;
     }
     if (!this.params) return base;
     const params: Record<string, TextParam> = {};
@@ -128,13 +135,20 @@ export function tx(
  *
  *   tx('server.errors.x', `İzin verilenler: ${list}`, { list: txList(states.map(stateText)) })
  */
-export function txList(items: readonly string[]): string {
-  const turkish = items.map((item) => String(item)).join(LIST_SEPARATOR);
+export function txList(items: readonly string[], separator = LIST_SEPARATOR): string {
+  const turkish = items.map((item) => String(item)).join(separator);
   const parts = items.map((item): TxParam => {
     const value = item as unknown;
     return value instanceof Tx ? value : String(item);
   });
-  const value = new Tx(LIST_CODE, turkish, undefined, false, parts);
+  const value = new Tx(
+    LIST_CODE,
+    turkish,
+    undefined,
+    false,
+    parts,
+    separator === LIST_SEPARATOR ? undefined : separator,
+  );
   if (clientTranslator) return clientTranslator(value.toRef()) ?? turkish;
   if (IN_BROWSER) return turkish;
   return value as unknown as string;

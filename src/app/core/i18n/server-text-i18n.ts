@@ -13,7 +13,7 @@ import { activeLocale, t } from './active-lang';
 
 /** Kodun etkin dildeki metni; anahtar yoksa `null`. Reaktiftir (dil değişince yeniden okunur). */
 export function translateRef(ref: TextRef): string | null {
-  if (ref.items) return ref.items.map(paramText).join(LIST_SEPARATOR);
+  if (ref.items) return ref.items.map(paramText).join(ref.separator ?? LIST_SEPARATOR);
   const value = t(ref.code, resolveParams(ref.params));
   return value && value !== ref.code ? value : null;
 }

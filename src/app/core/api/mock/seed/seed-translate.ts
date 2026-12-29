@@ -26,7 +26,7 @@ function render(ref: TextRef, table: TranslationTable, locale: string): string |
   if (ref.items) {
     return ref.items
       .map((item) => (typeof item === 'object' ? (render(item, table, locale) ?? '') : String(item)))
-      .join(LIST_SEPARATOR);
+      .join(ref.separator ?? LIST_SEPARATOR);
   }
   const template = lookup(table, ref.code);
   if (typeof template !== 'string') return null;

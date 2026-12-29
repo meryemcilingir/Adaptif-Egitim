@@ -396,6 +396,10 @@ const DELIVERY_NOTES: Readonly<Record<string, () => string>> = {
   [SENT_SIMULATED]: () => tx('server.campaigns.note.sentSimulated', SENT_SIMULATED),
   [SENT_EMAIL_OFF]: () => tx('server.campaigns.note.sentEmailOff', SENT_EMAIL_OFF),
   [SENT_NO_EMAIL]: () => tx('server.campaigns.note.sentNoEmail', SENT_NO_EMAIL),
+  // `SEED_LANG=en` ile yüklenen demo kampanyalarının notları (seed-administration.ts).
+  'Not sent yet.': () => tx('server.campaigns.note.notSent', NOT_SENT),
+  'In-app notification created. This project does not send email.': () =>
+    tx('server.campaigns.note.sentNoEmail', SENT_NO_EMAIL),
 };
 
 function deliveryNoteOf<T extends string | null>(note: T): T {

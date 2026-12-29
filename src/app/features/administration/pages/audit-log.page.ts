@@ -31,6 +31,7 @@ import { AuditFacade } from '../data-access/audit.facade';
 import { AUDIT_ACTION_LABELS, AUDIT_MODULE_LABELS } from '../../../shared/i18n/enum-labels';
 import { activeLocale } from '../../../core/i18n/active-lang';
 import { t } from '../../../core/i18n/active-lang';
+import { auditFieldText, auditValueText } from '../../../core/observability/record-text';
 
 const VIEWS: readonly TabItem[] = [
   { id: 'table', label: 'admin.audit.tabs.list', icon: 'layout-list' },
@@ -204,8 +205,19 @@ export class AuditLogPage implements OnInit {
     this.expandedState.update((current) => (current === row.id ? null : row.id));
   }
 
+  /**
+   * Alan adı ve sistemin yazdığı değerler (durum, izin sayısı) kayıtta Türkçe
+   * durur; alanın ve kaydın TÜRÜNDEN etkin dilde gösterilir.
+   */
   changesOf(id: string) {
-    return this.facade.eventById(id)?.changes ?? [];
+    const event = this.facade.eventById(id);
+    if (!event) return [];
+    return event.changes.map((change) => ({
+      field: change.field,
+      label: auditFieldText(event.targetType, change.field, change.label),
+      oldValue: auditValueText(change.field, change.oldValue),
+      newValue: auditValueText(change.field, change.newValue),
+    }));
   }
 
   actionLabel(action: string): string {

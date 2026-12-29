@@ -38,6 +38,7 @@ import { TIMELINE_LABELS, questionTypeLabelFromServer } from '../../../../shared
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 import { activeLocale } from '../../../../core/i18n/active-lang';
 import { t } from '../../../../core/i18n/active-lang';
+import { scoreReasonText, timelineDetailText } from '../../../../core/observability/record-text';
 
 type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 
@@ -134,16 +135,27 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
    * tablolarda durur, çünkü ikisi de sunum kararıdır. Yeni bir olay türü
    * eklemek, bu tablolara birer satır eklemekten ibarettir.
    */
-  readonly timelineItems = computed<readonly TimelineItem[]>(() =>
-    (this.detail()?.timeline ?? []).map((event) => ({
+  readonly timelineItems = computed<readonly TimelineItem[]>(() => {
+    const detail = this.detail();
+    // Olay açıklaması kayıtta Türkçe durur; türünden ve sorunun sınavdaki sırasından çevrilir.
+    const orderOf = new Map((detail?.answers ?? []).map((answer) => [answer.questionId, answer.order]));
+    return (detail?.timeline ?? []).map((event) => ({
       id: event.id,
       title: TIMELINE_LABELS[event.kind],
-      description: event.detail,
+      description: timelineDetailText(
+        event,
+        event.questionId === null ? null : (orderOf.get(event.questionId) ?? null),
+      ),
       at: event.at,
       icon: TIMELINE_ICONS[event.kind],
       tone: toneOf(event.kind),
-    })),
-  );
+    }));
+  });
+
+  /** Puan değişikliği gerekçesi: sistemin yazdığı gerekçeler etkin dilde, kullanıcınınki olduğu gibi. */
+  scoreReason(reason: string): string {
+    return scoreReasonText(reason);
+  }
 
   ngOnInit(): void {
     this.facade.loadDetail(this.attemptId());
