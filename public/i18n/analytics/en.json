@@ -126,7 +126,9 @@
     "date": "Date",
     "studyMinutes": "Study (min)",
     "weeklyItems": "Items per week",
-    "minutesPerItem": "Minutes per item"
+    "minutesPerItem": "Minutes per item",
+    "cohortFile": "cohort-analysis",
+    "studentFile": "student-analysis"
   },
   "cohort": {
     "title": "Cohort analytics",

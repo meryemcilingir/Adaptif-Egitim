@@ -8,7 +8,9 @@
         [class]="'is-' + entry.state"
         [disabled]="disabled()"
         [attr.aria-current]="entry.state === 'current' ? 'true' : null"
-        [attr.aria-label]="entry.number + '. soru — ' + labels[entry.state]"
+        [attr.aria-label]="
+          'session.navigator.item' | transloco: { n: entry.number, state: labels[entry.state] }
+        "
         (click)="onSelect(index)"
       >
         <span class="tabular">{{ entry.number }}</span>

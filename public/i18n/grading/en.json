@@ -89,7 +89,8 @@
     "emptyDescription": "There are no unresolved score differences between graders.",
     "locked": "Locked · result released",
     "awaiting": "Awaiting decision",
-    "conflict": "Conflict"
+    "conflict": "Conflict",
+    "questionCount": "{count, plural, one {# question} other {# questions}}"
   },
   "queue": {
     "searchPlaceholder": "Search student, exam or course code…",

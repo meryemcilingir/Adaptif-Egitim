@@ -33,7 +33,8 @@
     "historyEmptyDescription": "Status changes made to the exam are listed here.",
     "notFoundTitle": "Exam not found",
     "notFoundDescription": "The exam you are looking for may have been deleted or may be outside your scope.",
-    "breadcrumbFallback": "Exam"
+    "breadcrumbFallback": "Exam",
+    "questionsTitle": "Questions · {{count}}"
   },
   "actions": {
     "editInWizard": "Edit in wizard",
@@ -135,6 +136,7 @@
     "issueMeta": "{{severity}} · {{step}} step",
     "blocking": "Blocks publishing",
     "warning": "Warning",
-    "titleHint": "Must be unique within the course. At least {{min}} characters."
+    "titleHint": "Must be unique within the course. At least {{min}} characters.",
+    "courseBlueprint": "{{name}} · whole course"
   }
 }

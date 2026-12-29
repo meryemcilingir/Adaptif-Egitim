@@ -42,7 +42,11 @@
 </ng-template>
 
 <ng-template #conflictCell let-item>
-  <app-status-badge [label]="item.conflictCount + ' soru'" tone="danger" icon="triangle-alert" />
+  <app-status-badge
+    [label]="'grading.conflicts.questionCount' | transloco: { count: item.conflictCount }"
+    tone="danger"
+    icon="triangle-alert"
+  />
 </ng-template>
 
 <ng-template #stateCell let-item>

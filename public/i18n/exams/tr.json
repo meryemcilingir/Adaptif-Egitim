@@ -33,7 +33,8 @@
     "historyEmptyDescription": "Sınav üzerinde yapılan durum değişiklikleri burada listelenir.",
     "notFoundTitle": "Sınav bulunamadı",
     "notFoundDescription": "Aradığınız sınav silinmiş veya kapsamınız dışında olabilir.",
-    "breadcrumbFallback": "Sınav"
+    "breadcrumbFallback": "Sınav",
+    "questionsTitle": "Sorular · {{count}}"
   },
   "actions": {
     "editInWizard": "Sihirbazda düzenle",
@@ -135,6 +136,7 @@
     "issueMeta": "{{severity}} · {{step}} adımı",
     "blocking": "Yayına engel",
     "warning": "Uyarı",
-    "titleHint": "Aynı derste benzersiz olmalıdır. En az {{min}} karakter."
+    "titleHint": "Aynı derste benzersiz olmalıdır. En az {{min}} karakter.",
+    "courseBlueprint": "{{name}} · ders geneli"
   }
 }

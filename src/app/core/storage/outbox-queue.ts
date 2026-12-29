@@ -149,7 +149,7 @@ export class OutboxQueue {
           ? {
               ...current,
               attempts,
-              lastError: error instanceof Error ? error.message : 'Bilinmeyen hata',
+              lastError: error instanceof Error ? error.message : 'Unknown error',
             }
           : current,
       ),

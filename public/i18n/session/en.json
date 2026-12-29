@@ -33,7 +33,8 @@
   "navigator": {
     "label": "Question navigator",
     "answered": "Answered",
-    "flagged": "Flagged"
+    "flagged": "Flagged",
+    "item": "Question {{n}}: {{state}}"
   },
   "save": {
     "offlinePending": "Offline: {pending, plural, one {# answer is} other {# answers are}} waiting on your device",

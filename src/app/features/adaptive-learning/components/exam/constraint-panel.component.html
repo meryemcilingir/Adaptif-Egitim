@@ -74,13 +74,18 @@
 
     @for (entry of data.difficulty; track entry.difficulty) {
       <div class="difficulty__row">
-        <span class="difficulty__label text-xs">{{ entry.label }}</span>
+        <span class="difficulty__label text-xs">{{
+          'enums.difficulty.' + entry.difficulty | transloco
+        }}</span>
         <app-progress-bar
           class="difficulty__bar"
           [value]="entry.count"
           [max]="entry.target || entry.count || 1"
           [tone]="entry.count === entry.target ? 'success' : 'warning'"
-          [label]="'exams.panel.difficultyCount' | transloco: { level: entry.label }"
+          [label]="
+            'exams.panel.difficultyCount'
+              | transloco: { level: ('enums.difficulty.' + entry.difficulty | transloco) }
+          "
         />
         <span class="difficulty__count tabular text-xs">{{ entry.count }}/{{ entry.target }}</span>
       </div>

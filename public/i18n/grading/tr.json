@@ -89,7 +89,8 @@
     "emptyDescription": "Değerlendiriciler arasında karara bağlanmamış bir puan farkı bulunmuyor.",
     "locked": "Kilitli · sonuç açıklandı",
     "awaiting": "Karar bekliyor",
-    "conflict": "Çakışma"
+    "conflict": "Çakışma",
+    "questionCount": "{{count}} soru"
   },
   "queue": {
     "searchPlaceholder": "Öğrenci, sınav veya ders kodunda ara…",

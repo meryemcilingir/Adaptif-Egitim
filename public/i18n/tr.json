@@ -1059,7 +1059,8 @@
       "rejectFailed": "Soru reddedilemedi",
       "commentFailed": "Yorum eklenemedi",
       "exported": "Dışa aktarıldı",
-      "exportFailed": "Dışa aktarma başarısız"
+      "exportFailed": "Dışa aktarma başarısız",
+      "exportedMessage": "{{count}} soru indirildi."
     },
     "rules": {
       "minOptions": "Bu soru türü için en az {{min}} seçenek girilmelidir.",
@@ -1096,6 +1097,9 @@
       "outcomeIds": "Kazanım sayısı",
       "attachments": "Ek sayısı",
       "state": "Durum"
+    },
+    "export": {
+      "fileName": "soru-bankasi"
     }
   },
   "blueprints": {

@@ -337,9 +337,12 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
       next: (result) => {
         downloadJson(
           result.questions,
-          `soru-bankasi-${new Date().toISOString().slice(0, 10)}.json`,
+          `${t('questions.export.fileName')}-${new Date().toISOString().slice(0, 10)}.json`,
         );
-        this.toastStore.success(t('questions.toast.exported'), `${result.count} soru indirildi.`);
+        this.toastStore.success(
+          t('questions.toast.exported'),
+          t('questions.toast.exportedMessage', { count: result.count }),
+        );
       },
       error: (error: ApiError) =>
         this.toastStore.fromApiError(error, t('questions.toast.exportFailed')),

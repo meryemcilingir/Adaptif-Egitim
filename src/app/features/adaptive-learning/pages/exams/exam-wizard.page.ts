@@ -235,7 +235,7 @@ export class ExamWizardPage implements OnInit, OnDestroy {
       value: blueprint.id,
       label: blueprint.cohortId
         ? t('exams.wizard.cohortBlueprint', { name: blueprint.name })
-        : `${blueprint.name} · ders geneli`,
+        : t('exams.wizard.courseBlueprint', { name: blueprint.name }),
     })),
   );
 

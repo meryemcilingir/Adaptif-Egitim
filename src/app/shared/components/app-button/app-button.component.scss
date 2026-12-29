@@ -112,15 +112,20 @@
 }
 
 /*
- * Etiket, düğme daraltılırsa (ör. üst çubuktaki rol seçici) kesilip "…" ile biter.
- * Düğme kendi başına daralmaz: sarmalayan bileşen `min-width: 0` verirse devreye girer.
+ * `is-shrinkable` sınıfı verilen düğme dar yerde (ör. üst çubuktaki rol seçici)
+ * daralır ve etiketi "…" ile kesilir. Diğer düğmeler olduğu gibi kalır: genel
+ * olarak daralmaları, uzun metinli satırlarda düğme yazılarını kesiyordu.
  */
-.btn {
+:host(.is-shrinkable) {
+  min-width: 0;
+}
+
+:host(.is-shrinkable) .btn {
   min-width: 0;
   max-width: 100%;
 }
 
-.btn__label {
+:host(.is-shrinkable) .btn__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

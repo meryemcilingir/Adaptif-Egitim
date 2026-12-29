@@ -126,7 +126,9 @@
     "date": "Tarih",
     "studyMinutes": "Çalışma (dk)",
     "weeklyItems": "Haftalık içerik",
-    "minutesPerItem": "İçerik başına dakika"
+    "minutesPerItem": "İçerik başına dakika",
+    "cohortFile": "grup-analizi",
+    "studentFile": "ogrenci-analizi"
   },
   "cohort": {
     "title": "Grup analitiği",

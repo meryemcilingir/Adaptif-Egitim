@@ -136,7 +136,7 @@ export class StudentAnalyticsPage implements OnInit {
     if (!report) return null;
 
     return {
-      fileName: `ogrenci-analizi-${report.studentId}`,
+      fileName: `${t('analytics.export.studentFile')}-${report.studentId}`,
       columns: [
         t('analytics.common.outcome'),
         t('analytics.export.title'),

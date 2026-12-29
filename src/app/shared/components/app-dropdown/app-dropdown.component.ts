@@ -49,6 +49,7 @@ export interface DropdownItem {
   imports: [AppLabelPipe, AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <app-button
+      class="is-shrinkable"
       [variant]="triggerVariant()"
       [size]="triggerSize()"
       [icon]="triggerIcon()"

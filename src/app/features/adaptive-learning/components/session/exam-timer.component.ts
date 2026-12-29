@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ClockReading, formatDuration } from '../../domain/exam-clock';
@@ -19,7 +19,7 @@ import { t } from '../../../../core/i18n/active-lang';
   selector: 'app-exam-timer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideTranslocoScope('session')],
-  imports: [TranslocoPipe, AppIconComponent],
+  imports: [AppIconComponent],
   template: `
     @if (reading(); as clock) {
       <div

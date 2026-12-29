@@ -230,7 +230,7 @@
 
           @case ('questions') {
             <app-card
-              [title]="'Sorular · ' + view.questions.length"
+              [title]="'exams.detail.questionsTitle' | transloco: { count: view.questions.length }"
               [description]="'exams.detail.questionsDescription' | transloco"
             >
               @if (view.questions.length === 0) {

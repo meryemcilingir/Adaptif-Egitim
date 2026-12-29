@@ -1059,7 +1059,8 @@
       "rejectFailed": "Could not reject the question",
       "commentFailed": "Could not add the comment",
       "exported": "Exported",
-      "exportFailed": "Export failed"
+      "exportFailed": "Export failed",
+      "exportedMessage": "{count, plural, one {# question} other {# questions}} downloaded."
     },
     "rules": {
       "minOptions": "This question type needs at least {{min}} options.",
@@ -1096,6 +1097,9 @@
       "outcomeIds": "Number of learning outcomes",
       "attachments": "Number of attachments",
       "state": "Status"
+    },
+    "export": {
+      "fileName": "question-bank"
     }
   },
   "blueprints": {

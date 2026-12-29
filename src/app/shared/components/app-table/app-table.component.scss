@@ -170,3 +170,8 @@
   font-size: var(--fs-sm);
   min-width: 0;
 }
+
+/* Sayısal hücreler ("3 min", "12 s") bölünmez; İngilizce birimler Türkçeden uzun olabilir. */
+.table td.tabular {
+  white-space: nowrap;
+}

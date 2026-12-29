@@ -123,7 +123,7 @@ export class CohortAnalyticsPage implements OnInit {
     if (!report) return null;
 
     return {
-      fileName: `grup-analizi-${report.cohortId}`,
+      fileName: `${t('analytics.export.cohortFile')}-${report.cohortId}`,
       columns: [
         t('analytics.common.student'),
         t('analytics.export.masteryPercent'),

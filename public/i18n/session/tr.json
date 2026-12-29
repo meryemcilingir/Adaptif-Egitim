@@ -33,7 +33,8 @@
   "navigator": {
     "label": "Soru navigatörü",
     "answered": "Cevaplanan",
-    "flagged": "İşaretli"
+    "flagged": "İşaretli",
+    "item": "{{n}}. soru — {{state}}"
   },
   "save": {
     "offlinePending": "Çevrimdışı — {{pending}} cevap cihazınızda bekliyor",

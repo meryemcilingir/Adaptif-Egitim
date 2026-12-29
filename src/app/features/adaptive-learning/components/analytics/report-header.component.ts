@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ReportMeta } from '../../models/analytics.model';
@@ -24,7 +24,7 @@ import { formatRange } from '../../domain/analytics-range';
   selector: 'app-report-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideTranslocoScope('analytics')],
-  imports: [TranslocoPipe, AppIconComponent, ExportMenuComponent],
+  imports: [AppIconComponent, ExportMenuComponent],
   template: `
     <header class="report-header">
       <div class="report-header__meta">
