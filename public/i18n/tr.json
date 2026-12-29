@@ -1194,6 +1194,32 @@
       "conflictMessage": "Ekrandaki cevap, en son kaydedilen hâliyle değiştirildi.",
       "offline": "Bağlantı kesildi. Cevaplarınız cihazınızda saklanıyor.",
       "online": "Bağlantı geri geldi. Bekleyen cevaplar gönderiliyor."
+    },
+    "results": {
+      "passed": "Geçti",
+      "failed": "Kaldı"
+    }
+  },
+  "grading": {
+    "toast": {
+      "graded": "Değerlendirme kaydedildi.",
+      "regraded": "İtiraz kaydedildi; deneme incelemeye alındı.",
+      "resolved": "Çakışma sonuçlandırıldı.",
+      "released": "Sonuç öğrenciye açıldı."
+    },
+    "rules": {
+      "notNumber": "Puan sayısal olmalıdır.",
+      "negative": "Puan negatif olamaz.",
+      "aboveMax": "Puan, sorunun en yüksek puanını ({{max}}) geçemez.",
+      "released": "Sonucu açıklanmış deneme doğrudan puanlanamaz; önce itiraz incelemesi açılmalıdır.",
+      "feedbackTooLong": "Geri bildirim en fazla {{max}} karakter olabilir.",
+      "reasonRequired": "Mevcut bir puanı değiştirirken en az 10 karakterlik gerekçe zorunludur.",
+      "reasonTooLong": "Gerekçe en fazla {{max}} karakter olabilir."
+    },
+    "waiting": {
+      "lessThanHour": "1 saatten az",
+      "hours": "{{count}} saat",
+      "days": "{{count}} gün"
     }
   }
 }

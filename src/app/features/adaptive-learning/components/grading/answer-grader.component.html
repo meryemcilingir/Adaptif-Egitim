@@ -5,25 +5,33 @@
     <div class="grader__title">
       <span class="text-sm text-body-strong">{{ answer().title }}</span>
       <span class="text-xs text-subtle">
-        {{ answer().code }} · {{ answer().typeLabel }} · {{ answer().maxPoints }} puan
+        {{
+          'grading.grader.header'
+            | transloco
+              : {
+                  code: answer().code,
+                  typeLabel: serverTypeLabel(answer().typeLabel),
+                  maxPoints: answer().maxPoints,
+                }
+        }}
       </span>
     </div>
 
     <div class="row gap-2">
       <app-status-badge [label]="correctnessLabel()" [tone]="correctnessTone()" />
       @if (answer().autoGraded) {
-        <app-status-badge label="Otomatik" tone="info" icon="zap" />
+        <app-status-badge [label]="'grading.grader.auto' | transloco" tone="info" icon="zap" />
       }
     </div>
   </header>
 
   <dl class="grader__answers">
     <div>
-      <dt>Öğrencinin cevabı</dt>
+      <dt>{{ 'grading.grader.studentAnswer' | transloco }}</dt>
       <dd class="grader__student">{{ answer().displayAnswer }}</dd>
     </div>
     <div>
-      <dt>Beklenen cevap</dt>
+      <dt>{{ 'grading.grader.expected' | transloco }}</dt>
       <dd class="grader__expected">{{ answer().expectedAnswer }}</dd>
     </div>
   </dl>
@@ -40,14 +48,16 @@
 
   <div class="grader__score">
     <div class="score-field">
-      <label class="text-sm" [attr.for]="'score-' + answer().questionId">Puan</label>
+      <label class="text-sm" [attr.for]="'score-' + answer().questionId">{{
+        'grading.grader.points' | transloco
+      }}</label>
 
       @if (isRubricGraded()) {
         <!-- Rubrikli cevapta puan elle girilemez; kriterlerden hesaplanır (BR-13). -->
         <output class="score-field__computed tabular" [attr.for]="'score-' + answer().questionId">
           {{ effectivePoints() }} / {{ answer().maxPoints }}
         </output>
-        <span class="text-xs text-subtle">Rubrik kriterlerinden hesaplanır.</span>
+        <span class="text-xs text-subtle">{{ 'grading.grader.fromRubric' | transloco }}</span>
       } @else {
         <div class="score-field__input-row">
           <input
@@ -65,19 +75,21 @@
         </div>
 
         @if (scoreIssue(); as issue) {
-          <span class="score-field__error text-xs" role="alert">{{ issue.message }}</span>
+          <span class="score-field__error text-xs" role="alert">{{
+            issue.code ? ('grading.rules.' + issue.code | transloco: issue.params) : issue.message
+          }}</span>
         }
       }
     </div>
 
     <div class="feedback-field">
       <label class="text-sm" [attr.for]="'feedback-' + answer().questionId">
-        Geri bildirim
+        {{ 'grading.grader.feedback' | transloco }}
       </label>
       <textarea
         class="feedback-field__input"
         rows="3"
-        placeholder="Öğrenciye gösterilecek açıklama"
+        [placeholder]="'grading.grader.feedbackPlaceholder' | transloco"
         [id]="'feedback-' + answer().questionId"
         [value]="draft().feedback"
         [disabled]="disabled()"
@@ -96,7 +108,9 @@
   @if (answer().graderScores.length > 1) {
     <p class="grader__note text-xs">
       <app-icon name="users" [size]="14" />
-      Bu cevabı {{ answer().graderScores.length }} değerlendirici puanladı.
+      {{
+        'grading.grader.gradedBy' | transloco: { graderScoresCount: answer().graderScores.length }
+      }}
     </p>
   }
 </article>

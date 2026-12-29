@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
@@ -11,6 +12,8 @@ import { Rubric } from '../../models/rubric.model';
 import { evaluateRubric } from '../../domain/rubric.calculator';
 import { validateScore } from '../../domain/grading.rules';
 import { RubricGraderComponent } from './rubric-grader.component';
+import { t } from '../../../../core/i18n/active-lang';
+import { questionTypeLabelFromServer } from '../../../../shared/i18n/enum-labels';
 
 /** Bir cevabın puanlanmış hâli — üst ekran bunları toplayıp kaydeder. */
 export interface AnswerGrade {
@@ -34,11 +37,13 @@ export interface AnswerGrade {
 @Component({
   selector: 'app-answer-grader',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppStatusBadgeComponent, RubricGraderComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [TranslocoPipe, AppIconComponent, AppStatusBadgeComponent, RubricGraderComponent],
   templateUrl: './answer-grader.component.html',
   styleUrl: './answer-grader.component.scss',
 })
 export class AnswerGraderComponent {
+  protected readonly serverTypeLabel = questionTypeLabelFromServer;
   readonly answer = input.required<GradingAnswerView>();
   readonly rubric = input<Rubric | null>(null);
   readonly disabled = input(false);
@@ -65,8 +70,7 @@ export class AnswerGraderComponent {
     const rubric = this.rubric();
     if (!rubric) return this.draft().awardedPoints;
 
-    return evaluateRubric(rubric, this.draft().rubricScores, this.answer().maxPoints)
-      .scaledPoints;
+    return evaluateRubric(rubric, this.draft().rubricScores, this.answer().maxPoints).scaledPoints;
   });
 
   readonly scoreIssue = computed(() =>
@@ -83,8 +87,8 @@ export class AnswerGraderComponent {
 
   readonly correctnessLabel = computed(() => {
     const answer = this.answer();
-    if (answer.correct === null) return 'Elle değerlendirilir';
-    return answer.correct ? 'Doğru' : 'Yanlış';
+    if (answer.correct === null) return t('grading.grader.manual');
+    return answer.correct ? t('grading.grader.correct') : t('grading.grader.incorrect');
   });
 
   setPoints(raw: string): void {

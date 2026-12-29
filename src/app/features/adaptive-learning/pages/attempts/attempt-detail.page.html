@@ -1,7 +1,15 @@
 @if (facade.isDetailLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Deneme yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'grading.attempt.loading' | transloco"
+  />
 } @else if (facade.hasDetailError()) {
-  <app-error-state [error]="facade.detailError()" title="Deneme yüklenemedi" (retry)="reload()" />
+  <app-error-state
+    [error]="facade.detailError()"
+    [title]="'grading.attempt.loadFailed' | transloco"
+    (retry)="reload()"
+  />
 } @else if (detail(); as view) {
   <div class="page">
     <app-breadcrumb [items]="breadcrumbs()" />
@@ -19,36 +27,36 @@
 
       @if (canGrade()) {
         <app-button variant="secondary" icon="pen-line" (pressed)="openGrading()">
-          Puanlama ekranı
+          {{ 'grading.attempt.gradingScreen' | transloco }}
         </app-button>
       }
     </header>
 
     <!-- ── Özet ────────────────────────────────────────────────────────── -->
-    <app-card title="Deneme bilgisi">
+    <app-card [title]="'grading.attempt.info' | transloco">
       <dl class="meta">
         <div class="meta__wide">
-          <dt>Sınav</dt>
+          <dt>{{ 'grading.fields.exam' | transloco }}</dt>
           <dd>{{ view.attempt.examTitle }} · {{ view.courseCode }} {{ view.courseName }}</dd>
         </div>
         <div>
-          <dt>Deneme</dt>
+          <dt>{{ 'grading.fields.attempt' | transloco }}</dt>
           <dd class="tabular">{{ view.attempt.attemptNumber }}.</dd>
         </div>
         <div>
-          <dt>Başlangıç</dt>
+          <dt>{{ 'grading.fields.startedAt' | transloco }}</dt>
           <dd>{{ formatDateTime(view.attempt.startedAt) }}</dd>
         </div>
         <div>
-          <dt>Teslim</dt>
+          <dt>{{ 'grading.fields.submittedAt' | transloco }}</dt>
           <dd>{{ formatDateTime(view.attempt.submittedAt) }}</dd>
         </div>
         <div>
-          <dt>Süre</dt>
+          <dt>{{ 'grading.fields.duration' | transloco }}</dt>
           <dd class="tabular">{{ duration() }}</dd>
         </div>
         <div>
-          <dt>Puan</dt>
+          <dt>{{ 'grading.grader.points' | transloco }}</dt>
           <dd class="tabular">
             @if (hasScore()) {
               {{ view.attempt.totalScore }} / {{ view.attempt.maxScore }}
@@ -60,7 +68,7 @@
                 {{ view.attempt.scorePercent | appPercent: 1 }}
               </span>
             } @else {
-              <span class="text-subtle">Değerlendirme sürüyor</span>
+              <span class="text-subtle">{{ 'grading.attempt.grading' | transloco }}</span>
             }
           </dd>
         </div>
@@ -76,8 +84,8 @@
           @if (view.answers.length === 0) {
             <app-empty-state
               icon="list-checks"
-              title="Cevap yok"
-              description="Bu denemede kayıtlı cevap bulunmuyor."
+              [title]="'grading.attempt.noAnswersTitle' | transloco"
+              [description]="'grading.attempt.noAnswersDescription' | transloco"
             />
           } @else {
             <ol class="answers">
@@ -88,18 +96,22 @@
                   <div class="answer__body">
                     <span class="text-sm text-body-strong">{{ answer.title }}</span>
                     <span class="text-xs text-subtle">
-                      {{ answer.code }} · {{ answer.typeLabel }}
+                      {{ answer.code }} · {{ serverTypeLabel(answer.typeLabel) }}
                     </span>
 
                     <div class="answer__values">
                       <div>
-                        <span class="text-xs text-subtle">Öğrencinin cevabı</span>
+                        <span class="text-xs text-subtle">{{
+                          'grading.grader.studentAnswer' | transloco
+                        }}</span>
                         <p class="answer__student">{{ answer.displayAnswer }}</p>
                       </div>
                       <!-- Sonuç açıklanmadan öğrenciye doğru cevap gönderilmez (BR-49). -->
                       @if (answer.expectedAnswer) {
                         <div>
-                          <span class="text-xs text-subtle">Beklenen</span>
+                          <span class="text-xs text-subtle">{{
+                            'grading.attempt.expected' | transloco
+                          }}</span>
                           <p class="answer__expected">{{ answer.expectedAnswer }}</p>
                         </div>
                       }
@@ -113,9 +125,12 @@
                   <div class="answer__score">
                     <span class="tabular">{{ answer.awardedPoints }} / {{ answer.maxPoints }}</span>
                     @if (answer.autoGraded) {
-                      <app-status-badge label="Otomatik" tone="info" />
+                      <app-status-badge [label]="'grading.grader.auto' | transloco" tone="info" />
                     } @else if (answer.graderScores.length === 0) {
-                      <app-status-badge label="Bekliyor" tone="warning" />
+                      <app-status-badge
+                        [label]="'grading.attempt.pending' | transloco"
+                        tone="warning"
+                      />
                     }
                   </div>
                 </li>
@@ -128,31 +143,34 @@
       <!-- ── Zaman çizelgesi ───────────────────────────────────────────── -->
       @case ('timeline') {
         <app-card
-          title="Oturum zaman çizelgesi"
-          description="Başlangıç, cevaplar, otomatik kayıtlar, bağlantı olayları ve teslim"
+          [title]="'grading.attempt.timelineTitle' | transloco"
+          [description]="'grading.attempt.timelineDescription' | transloco"
         >
           <app-timeline
             [items]="timelineItems()"
-            emptyMessage="Bu deneme için oturum kaydı bulunmuyor."
+            [emptyMessage]="'grading.attempt.timelineEmpty' | transloco"
           />
         </app-card>
       }
 
       <!-- ── Bütünlük ──────────────────────────────────────────────────── -->
       @case ('integrity') {
-        <app-card title="Sınav bütünlüğü">
+        <app-card [title]="'grading.attempt.integrity' | transloco">
           <app-integrity-panel [signals]="view.integrity" />
         </app-card>
       }
 
       <!-- ── Puan geçmişi ──────────────────────────────────────────────── -->
       @case ('history') {
-        <app-card title="Puan geçmişi" description="Her değişiklik gerekçesiyle saklanır">
+        <app-card
+          [title]="'grading.attempt.scoreHistory' | transloco"
+          [description]="'grading.attempt.scoreHistoryDescription' | transloco"
+        >
           @if (view.attempt.scoreHistory.length === 0) {
             <app-empty-state
               icon="refresh-cw"
-              title="Puan değişikliği yok"
-              description="Bu denemenin puanı henüz değiştirilmedi."
+              [title]="'grading.attempt.noScoreChangesTitle' | transloco"
+              [description]="'grading.attempt.noScoreChangesDescription' | transloco"
             />
           } @else {
             <ul class="history">
@@ -174,7 +192,7 @@
 
           @if (view.regrades.length > 0) {
             <p class="history__note text-xs">
-              Bu denemede {{ view.regrades.length }} itiraz kaydı bulunuyor.
+              {{ 'grading.attempt.regrades' | transloco: { regradesCount: view.regrades.length } }}
             </p>
           }
         </app-card>
@@ -184,7 +202,7 @@
 } @else {
   <app-empty-state
     icon="inbox"
-    title="Deneme bulunamadı"
-    description="Aradığınız deneme silinmiş veya kapsamınız dışında olabilir."
+    [title]="'grading.attempt.notFoundTitle' | transloco"
+    [description]="'grading.attempt.notFoundDescription' | transloco"
   />
 }

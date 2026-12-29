@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
@@ -19,7 +20,8 @@ import { criterionMaxPoints, evaluateRubric } from '../../domain/rubric.calculat
 @Component({
   selector: 'app-rubric-grader',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [TranslocoPipe, AppIconComponent, AppProgressBarComponent],
   templateUrl: './rubric-grader.component.html',
   styleUrl: './rubric-grader.component.scss',
 })

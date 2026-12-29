@@ -1194,6 +1194,32 @@
       "conflictMessage": "The answer on screen was replaced with the most recently saved version.",
       "offline": "Connection lost. Your answers are stored on your device.",
       "online": "Connection restored. Pending answers are being sent."
+    },
+    "results": {
+      "passed": "Passed",
+      "failed": "Failed"
+    }
+  },
+  "grading": {
+    "toast": {
+      "graded": "Grading saved.",
+      "regraded": "Appeal recorded; the attempt is now under review.",
+      "resolved": "Conflict resolved.",
+      "released": "The result was released to the student."
+    },
+    "rules": {
+      "notNumber": "The score must be a number.",
+      "negative": "The score cannot be negative.",
+      "aboveMax": "The score cannot exceed the question's maximum ({{max}}).",
+      "released": "An attempt whose result has been released cannot be graded directly; open an appeal review first.",
+      "feedbackTooLong": "Feedback can be at most {{max}} characters.",
+      "reasonRequired": "A reason of at least 10 characters is required when changing an existing score.",
+      "reasonTooLong": "The reason can be at most {{max}} characters."
+    },
+    "waiting": {
+      "lessThanHour": "less than an hour",
+      "hours": "{count, plural, one {# hour} other {# hours}}",
+      "days": "{count, plural, one {# day} other {# days}}"
     }
   }
 }

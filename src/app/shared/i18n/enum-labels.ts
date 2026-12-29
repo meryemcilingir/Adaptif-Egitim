@@ -190,3 +190,16 @@ export const EXAM_WIZARD_STEP_HINTS = translated(
   EXAM_WIZARD_STEP_HINTS_SOURCE,
 );
 export const WAITING_PHASE_MESSAGES = translated('waitingPhase', WAITING_PHASE_MESSAGES_SOURCE);
+
+/**
+ * Sunucunun hazır Türkçe gönderdiği soru türü etiketini (`typeLabel`) etkin dile çevirir.
+ *
+ * Bazı görünümler (değerlendirme cevabı, panodaki soru kartı) ham `type` alanını
+ * taşımıyor; etiket kaynak tablodan geriye eşlenir. Backend ham değeri de
+ * gönderdiğinde (3. aşama) bu yardımcı kaldırılabilir. Eşleşme yoksa metin
+ * olduğu gibi döner.
+ */
+export function questionTypeLabelFromServer(label: string): string {
+  const entry = Object.entries(QUESTION_TYPE_META_SOURCE).find(([, meta]) => meta.label === label);
+  return entry ? t(`enums.questionType.${entry[0]}.label`) : label;
+}

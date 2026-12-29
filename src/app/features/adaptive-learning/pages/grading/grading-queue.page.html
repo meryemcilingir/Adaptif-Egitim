@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Değerlendirme kuyruğu</h1>
+      <h1 class="text-h1">{{ 'grading.queue.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Elle puanlanmayı bekleyen, değerlendiriciler arasında çakışma taşıyan veya itiraz
-        incelemesinde olan denemeler. En uzun bekleyen en üstte.
+        {{ 'grading.queue.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -12,7 +11,7 @@
   <app-filter-bar
     [query]="facade.queueQuery()"
     [filters]="filters()"
-    searchPlaceholder="Öğrenci, sınav veya ders kodunda ara…"
+    [searchPlaceholder]="'grading.queue.searchPlaceholder' | transloco"
     (searchChange)="facade.setQueueSearch($event)"
     (filterChange)="facade.setQueueFilter($event.key, $event.value)"
     (clearAll)="facade.clearQueueFilters()"
@@ -27,8 +26,8 @@
     [error]="facade.queueError()"
     [filtered]="facade.queueFiltered()"
     [rowClickable]="true"
-    emptyTitle="Kuyruk boş"
-    emptyDescription="Şu anda değerlendirme bekleyen deneme yok. Tamamlanan denemeleri deneme listesinden görebilirsiniz."
+    [emptyTitle]="'grading.queue.emptyTitle' | transloco"
+    [emptyDescription]="'grading.queue.emptyDescription' | transloco"
     (sortChange)="facade.toggleQueueSort($event)"
     (pageChange)="facade.goToQueuePage($event)"
     (sizeChange)="facade.setQueuePageSize($event)"
@@ -56,13 +55,13 @@
     }
     @if (item.conflictCount > 0) {
       <app-status-badge
-        [label]="item.conflictCount + ' çakışma'"
+        [label]="'grading.queue.conflicts' | transloco: { count: item.conflictCount }"
         tone="danger"
         icon="triangle-alert"
       />
     }
     @if (item.openRegradeCount > 0) {
-      <app-status-badge label="İtiraz" tone="info" icon="history" />
+      <app-status-badge [label]="'grading.queue.appeal' | transloco" tone="info" icon="history" />
     }
   </div>
 </ng-template>

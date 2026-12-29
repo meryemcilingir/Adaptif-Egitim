@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { createPageRequest } from '../../../../core/api/page-request';
 import { AppFilterBarComponent } from '../../../../shared/components/app-filter-bar/app-filter-bar.component';
@@ -22,6 +23,7 @@ import { CourseRepository } from '../../data-access/catalog.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
 import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Değerlendirme kuyruğu.
@@ -36,7 +38,8 @@ import { activeLocale } from '../../../../core/i18n/active-lang';
 @Component({
   selector: 'app-grading-queue-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [TranslocoPipe, AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
   templateUrl: './grading-queue.page.html',
   styleUrl: './grading-queue.page.scss',
 })
@@ -59,17 +62,22 @@ export class GradingQueuePage implements OnInit {
   }
 
   readonly columns = computed<readonly ColumnDef<GradingQueueItem>[]>(() => [
-    { key: 'studentName', header: 'Öğrenci', sortable: true, cell: this.studentCell() },
+    {
+      key: 'studentName',
+      header: t('grading.fields.student'),
+      sortable: true,
+      cell: this.studentCell(),
+    },
     {
       key: 'examTitle',
-      header: 'Sınav',
+      header: t('grading.fields.exam'),
       sortable: true,
       value: (row) => `${row.courseCode} · ${row.examTitle}`,
     },
-    { key: 'work', header: 'Bekleyen iş', width: '220px', cell: this.workCell() },
+    { key: 'work', header: t('grading.queue.pendingWork'), width: '220px', cell: this.workCell() },
     {
       key: 'submittedAt',
-      header: 'Gönderim',
+      header: t('grading.fields.submitted'),
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
@@ -77,7 +85,7 @@ export class GradingQueuePage implements OnInit {
     },
     {
       key: 'waitingHours',
-      header: 'Bekleme',
+      header: t('grading.fields.waiting'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -89,7 +97,7 @@ export class GradingQueuePage implements OnInit {
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: ATTEMPT_STATES.map((state) => ({
         value: state,
@@ -98,7 +106,7 @@ export class GradingQueuePage implements OnInit {
     },
     {
       key: 'courseCode',
-      label: 'Ders',
+      label: t('grading.fields.course'),
       kind: 'single',
       options: this.courseOptionsState(),
     },
@@ -126,9 +134,9 @@ export class GradingQueuePage implements OnInit {
   }
 
   formatWaiting(hours: number): string {
-    if (hours < 1) return '1 saatten az';
-    if (hours < 24) return `${hours} saat`;
-    return `${Math.floor(hours / 24)} gün`;
+    if (hours < 1) return t('grading.waiting.lessThanHour');
+    if (hours < 24) return t('grading.waiting.hours', { count: hours });
+    return t('grading.waiting.days', { count: Math.floor(hours / 24) });
   }
 
   open(item: GradingQueueItem): void {

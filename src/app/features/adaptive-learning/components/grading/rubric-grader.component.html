@@ -1,12 +1,12 @@
 <div class="rubric">
   <header class="rubric__header">
     <div>
-      <span class="text-overline text-muted">Rubrik</span>
+      <span class="text-overline text-muted">{{ 'grading.rubric.title' | transloco }}</span>
       <p class="text-sm text-body-strong">{{ rubric().name }}</p>
     </div>
 
     <div class="rubric__total" [class.is-incomplete]="!evaluation().complete">
-      <span class="text-xs text-subtle">Hesaplanan puan</span>
+      <span class="text-xs text-subtle">{{ 'grading.rubric.calculated' | transloco }}</span>
       <span class="rubric__points tabular">
         {{ evaluation().scaledPoints }} / {{ questionPoints() }}
       </span>
@@ -30,7 +30,7 @@
             }
           </div>
           <span class="text-xs text-subtle tabular">
-            en fazla {{ maxOf(criterion.id) }} puan
+            {{ 'grading.rubric.maxPoints' | transloco: { maxOf: maxOf(criterion.id) } }}
             @if (criterion.weight !== 1) {
               · ×{{ criterion.weight }}
             }
@@ -60,11 +60,13 @@
             <textarea
               class="criterion__input"
               rows="2"
-              placeholder="Bu kritere ilişkin not (isteğe bağlı)"
+              [placeholder]="'grading.rubric.commentPlaceholder' | transloco"
               [value]="commentFor(criterion.id)"
               [disabled]="disabled()"
               [attr.maxlength]="commentLimit"
-              [attr.aria-label]="criterion.title + ' için yorum'"
+              [attr.aria-label]="
+                'grading.rubric.commentFor' | transloco: { title: criterion.title }
+              "
               (input)="setComment(criterion.id, $any($event.target).value)"
             ></textarea>
             <span class="criterion__counter text-xs tabular">
@@ -79,8 +81,10 @@
   @if (!evaluation().complete) {
     <p class="rubric__warning text-xs">
       <app-icon name="triangle-alert" [size]="14" />
-      {{ evaluation().missingCriterionIds.length }} kriter için henüz seviye seçilmedi. Puan
-      yalnızca seçilen kriterlerden hesaplanıyor.
+      {{
+        'grading.rubric.missing'
+          | transloco: { missingCriterionIdsCount: evaluation().missingCriterionIds.length }
+      }}
     </p>
   }
 </div>

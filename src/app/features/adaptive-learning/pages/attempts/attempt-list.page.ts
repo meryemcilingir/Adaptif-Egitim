@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { createPageRequest } from '../../../../core/api/page-request';
 import { AppFilterBarComponent } from '../../../../shared/components/app-filter-bar/app-filter-bar.component';
@@ -26,6 +27,7 @@ import { ExamRepository } from '../../data-access/exam.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Deneme listesi.
@@ -40,7 +42,14 @@ import { activeLocale } from '../../../../core/i18n/active-lang';
 @Component({
   selector: 'app-attempt-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppPercentPipe, AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
+  providers: [provideTranslocoScope('grading')],
+  imports: [
+    TranslocoPipe,
+    AppPercentPipe,
+    AppFilterBarComponent,
+    AppStatusBadgeComponent,
+    AppTableComponent,
+  ],
   templateUrl: './attempt-list.page.html',
   styleUrl: './attempt-list.page.scss',
 })
@@ -116,12 +125,28 @@ export class AttemptListPage implements OnInit {
   }
 
   readonly columns = computed<readonly ColumnDef<Attempt>[]>(() => [
-    { key: 'studentName', header: 'Öğrenci', sortable: true, cell: this.studentCell() },
-    { key: 'examTitle', header: 'Sınav', sortable: true, value: (row) => row.examTitle },
-    { key: 'state', header: 'Durum', sortable: true, width: '160px', cell: this.stateCell() },
+    {
+      key: 'studentName',
+      header: t('grading.fields.student'),
+      sortable: true,
+      cell: this.studentCell(),
+    },
+    {
+      key: 'examTitle',
+      header: t('grading.fields.exam'),
+      sortable: true,
+      value: (row) => row.examTitle,
+    },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '160px',
+      cell: this.stateCell(),
+    },
     {
       key: 'startedAt',
-      header: 'Başlangıç',
+      header: t('grading.fields.startedAt'),
       sortable: true,
       width: '140px',
       hideBelow: 'laptop',
@@ -129,7 +154,7 @@ export class AttemptListPage implements OnInit {
     },
     {
       key: 'submittedAt',
-      header: 'Teslim',
+      header: t('grading.fields.submittedAt'),
       sortable: true,
       width: '140px',
       hideBelow: 'tablet',
@@ -137,7 +162,7 @@ export class AttemptListPage implements OnInit {
     },
     {
       key: 'durationSeconds',
-      header: 'Süre',
+      header: t('grading.fields.duration'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -147,7 +172,7 @@ export class AttemptListPage implements OnInit {
     },
     {
       key: 'totalScore',
-      header: 'Puan',
+      header: t('grading.grader.points'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -157,8 +182,18 @@ export class AttemptListPage implements OnInit {
   ]);
 
   readonly filters = computed<readonly FilterDefinition[]>(() => [
-    { key: 'courseId', label: 'Ders', kind: 'single', options: this.courseOptionsState() },
-    { key: 'examId', label: 'Sınav', kind: 'single', options: this.examOptionsState() },
+    {
+      key: 'courseId',
+      label: t('grading.fields.course'),
+      kind: 'single',
+      options: this.courseOptionsState(),
+    },
+    {
+      key: 'examId',
+      label: t('grading.fields.exam'),
+      kind: 'single',
+      options: this.examOptionsState(),
+    },
   ]);
 
   ngOnInit(): void {
