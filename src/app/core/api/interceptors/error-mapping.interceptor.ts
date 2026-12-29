@@ -1,11 +1,15 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 
+import { localizeErrorMessage, localizeFieldErrors } from '../../i18n/api-error-i18n';
 import { ApiError, ApiErrorCode, FieldError, httpStatusToErrorCode } from '../api-error';
 
 /**
  * Zincirdeki tek hata çevirici. Bu noktadan yukarısı `HttpErrorResponse` görmez.
  * (ARCHITECTURE.md §6)
+ *
+ * Mesaj BURADA etkin dile çevrilir (`api-error-i18n.ts`): ekranlar `error.message`'ı
+ * olduğu gibi gösterir, hiçbiri çeviri kuralını tekrar yazmaz.
  */
 export const errorMappingInterceptor: HttpInterceptorFn = (request, next) =>
   next(request).pipe(
@@ -18,6 +22,8 @@ export const errorMappingInterceptor: HttpInterceptorFn = (request, next) =>
 interface ServerErrorBody {
   readonly code?: string;
   readonly message?: string;
+  readonly messageKey?: string;
+  readonly messageParams?: Record<string, unknown>;
   readonly fieldErrors?: readonly FieldError[];
   readonly details?: Record<string, unknown>;
 }
@@ -26,7 +32,8 @@ function toApiError(error: unknown, correlationId: string | null): ApiError {
   if (!(error instanceof HttpErrorResponse)) {
     return new ApiError({
       code: 'UNKNOWN',
-      message: error instanceof Error ? error.message : ApiError.defaultMessage('UNKNOWN'),
+      message: localizeErrorMessage({ code: 'UNKNOWN' }),
+      serverMessage: error instanceof Error ? error.message : undefined,
       httpStatus: 0,
       correlationId: correlationId ?? undefined,
     });
@@ -37,10 +44,18 @@ function toApiError(error: unknown, correlationId: string | null): ApiError {
 
   return new ApiError({
     code,
-    message: body.message ?? ApiError.defaultMessage(code),
+    message: localizeErrorMessage({
+      code,
+      messageKey: body.messageKey,
+      messageParams: body.messageParams,
+      serverMessage: body.message,
+    }),
+    messageKey: body.messageKey,
+    messageParams: body.messageParams,
+    serverMessage: body.message,
     httpStatus: error.status,
     correlationId: correlationId ?? undefined,
-    fieldErrors: body.fieldErrors,
+    fieldErrors: body.fieldErrors ? localizeFieldErrors(body.fieldErrors) : undefined,
     details: body.details,
   });
 }

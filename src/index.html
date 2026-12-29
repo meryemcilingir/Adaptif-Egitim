@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Adaptif Eğitim · Sınav ve Öğrenme Analitiği</title>
+    <title>Adaptif · Adaptive learning platform</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Kazanım tabanlı adaptif öğrenme, sınav yönetimi ve öğrenme analitiği platformu."
+      content="Adaptive learning, exam management and learning analytics built around learning outcomes."
     />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#4f46e5" />
@@ -38,6 +38,38 @@
       })();
     </script>
 
+    <!--
+      Dil damgası: `<html lang>` ve açılış metni Angular'dan ÖNCE doğru dilde olsun.
+      Kural `core/i18n/i18n.config.ts` → `detectInitialLang` ile AYNIDIR: kayıtlı
+      seçim (`adaptif.lang`) → tarayıcı dili Türkçe ise `tr` → `en`.
+    -->
+    <script>
+      (function () {
+        var stored = null;
+        try {
+          stored = JSON.parse(localStorage.getItem('adaptif.lang'));
+        } catch (error) {
+          /* Depolama kapalıysa yalnızca tarayıcı diline bakılır. */
+        }
+        var preferred = (
+          (navigator.languages && navigator.languages[0]) ||
+          navigator.language ||
+          ''
+        ).toLowerCase();
+        var lang =
+          stored === 'en' || stored === 'tr'
+            ? stored
+            : preferred === 'tr' || preferred.indexOf('tr-') === 0
+              ? 'tr'
+              : 'en';
+        document.documentElement.setAttribute('lang', lang);
+        if (lang === 'tr') {
+          document.title = 'Adaptif Eğitim · Sınav ve Öğrenme Analitiği';
+          window.__adaptifBootText = 'Yükleniyor…';
+        }
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -59,7 +91,12 @@
           font-size: 14px;
         "
       >
-        Yükleniyor…
+        <span id="boot-text">Loading…</span>
+        <script>
+          if (window.__adaptifBootText) {
+            document.getElementById('boot-text').textContent = window.__adaptifBootText;
+          }
+        </script>
       </div>
     </app-root>
   </body>

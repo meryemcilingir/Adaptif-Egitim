@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
 
@@ -13,7 +14,7 @@ export interface SelectOption {
 @Component({
   selector: 'app-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, TranslocoPipe],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AppSelectComponent), multi: true },
   ],
@@ -28,8 +29,8 @@ export interface SelectOption {
         (change)="onSelect($event)"
         (blur)="onBlur()"
       >
-        @if (placeholder(); as text) {
-          <option value="" disabled>{{ text }}</option>
+        @if (placeholder() !== null) {
+          <option value="" disabled>{{ placeholder() ?? ('common.select' | transloco) }}</option>
         }
         @for (option of options(); track option.value) {
           <!--
@@ -53,7 +54,8 @@ export interface SelectOption {
 export class AppSelectComponent implements ControlValueAccessor {
   readonly selectId = input.required<string>();
   readonly options = input.required<readonly SelectOption[]>();
-  readonly placeholder = input<string | null>('Seçiniz');
+  /** Verilmezse ortak "Seçiniz" metni; `null` verilirse boş seçenek hiç gösterilmez. */
+  readonly placeholder = input<string | null | undefined>(undefined);
   readonly invalid = input(false);
 
   private readonly valueState = signal('');

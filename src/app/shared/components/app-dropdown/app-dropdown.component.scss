@@ -1,6 +1,13 @@
 :host {
   position: relative;
   display: inline-flex;
+  /* Dar yerde (üst çubuk) tetikleyici etiketi kesilebilsin; bkz. app-button `.btn__label`. */
+  min-width: 0;
+  max-width: 100%;
+
+  > app-button {
+    min-width: 0;
+  }
 }
 
 /*

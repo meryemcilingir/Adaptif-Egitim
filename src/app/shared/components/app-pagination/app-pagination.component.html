@@ -1,14 +1,16 @@
 <div class="pagination__info text-sm text-muted">
   @if (total() === 0) {
-    Kayıt yok
+    {{ 'pagination.noRecords' | transloco }}
   } @else {
-    <span class="tabular">{{ firstItem() }}–{{ lastItem() }}</span> /
-    <span class="tabular">{{ total() }}</span> kayıt
+    <span class="tabular">{{
+      'pagination.range'
+        | transloco: { first: firstItem(), last: lastItem(), total: (total() | appNumber) }
+    }}</span>
   }
 </div>
 
 <div class="pagination__size">
-  <label class="text-sm text-muted" for="page-size">Sayfa başına</label>
+  <label class="text-sm text-muted" for="page-size">{{ 'pagination.perPage' | transloco }}</label>
   <select
     id="page-size"
     class="pagination__select"
@@ -22,12 +24,12 @@
   </select>
 </div>
 
-<nav class="pagination__pages" aria-label="Sayfalama">
+<nav class="pagination__pages" [attr.aria-label]="'pagination.label' | transloco">
   <app-button
     variant="ghost"
     size="sm"
     icon="chevron-left"
-    ariaLabel="Önceki sayfa"
+    [ariaLabel]="'pagination.previous' | transloco"
     [disabled]="!canGoPrevious()"
     (pressed)="pageChange.emit(page() - 1)"
   />
@@ -49,7 +51,7 @@
     variant="ghost"
     size="sm"
     icon="chevron-right"
-    ariaLabel="Sonraki sayfa"
+    [ariaLabel]="'pagination.next' | transloco"
     [disabled]="!canGoNext()"
     (pressed)="pageChange.emit(page() + 1)"
   />

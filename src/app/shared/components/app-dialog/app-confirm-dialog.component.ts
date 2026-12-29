@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppDialogComponent } from './app-dialog.component';
@@ -13,7 +14,7 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
 @Component({
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppDialogComponent],
+  imports: [AppButtonComponent, AppDialogComponent, TranslocoPipe],
   template: `
     @if (pending(); as current) {
       <app-dialog
@@ -27,7 +28,7 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
 
         @if (requiresReason()) {
           <label class="confirm__label text-sm" for="confirm-reason">
-            {{ current.request.reasonLabel ?? 'Gerekçe' }}
+            {{ current.request.reasonLabel ?? ('confirm.reason' | transloco) }}
             <span class="confirm__required" aria-hidden="true">*</span>
           </label>
           <textarea
@@ -43,7 +44,7 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
             <span [class.text-danger]="!isReasonValid()">
               {{
                 current.request.reasonHint ??
-                  'Bu işlem denetim kaydına yazılır. En az ' + minLength() + ' karakter girin.'
+                  ('confirm.reasonHint' | transloco: { min: minLength() })
               }}
             </span>
             @if (maxLength(); as max) {
@@ -56,14 +57,14 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
 
         <div dialog-footer>
           <app-button variant="ghost" (pressed)="onCancel()">
-            {{ current.request.cancelLabel ?? 'Vazgeç' }}
+            {{ current.request.cancelLabel ?? ('common.cancel' | transloco) }}
           </app-button>
           <app-button
             [variant]="current.request.tone === 'danger' ? 'danger' : 'primary'"
             [disabled]="!isReasonValid()"
             (pressed)="onConfirm()"
           >
-            {{ current.request.confirmLabel ?? 'Onayla' }}
+            {{ current.request.confirmLabel ?? ('common.confirm' | transloco) }}
           </app-button>
         </div>
       </app-dialog>

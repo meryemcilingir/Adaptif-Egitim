@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 
+import { I18n } from '../../core/i18n/i18n.service';
 import { CLOCK } from '../../core/platform/platform.tokens';
 
 const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
@@ -11,11 +12,16 @@ const UNITS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
   ['minute', 60_000],
 ];
 
-/** "3 gün önce", "2 saat sonra" biçiminde göreli zaman. */
-@Pipe({ name: 'appRelativeTime' })
+/**
+ * "3 gün önce" / "3 days ago" biçiminde göreli zaman — etkin dilde.
+ * Dil değişince yeniden hesaplansın diye saf değildir (bkz. locale-format.pipes.ts).
+ */
+@Pipe({ name: 'appRelativeTime', pure: false })
 export class RelativeTimePipe implements PipeTransform {
   private readonly clock = inject(CLOCK);
-  private readonly formatter = new Intl.RelativeTimeFormat('tr-TR', { numeric: 'auto' });
+  private readonly i18n = inject(I18n);
+  private formatter: Intl.RelativeTimeFormat | null = null;
+  private formatterLocale = '';
 
   transform(value: string | number | Date | null | undefined): string {
     if (value === null || value === undefined) return '—';
@@ -26,9 +32,17 @@ export class RelativeTimePipe implements PipeTransform {
     const diff = timestamp - this.clock.now();
     const absolute = Math.abs(diff);
 
-    if (absolute < 45_000) return 'az önce';
+    if (absolute < 45_000) return this.i18n.t('time.justNow');
 
     const [unit, size] = UNITS.find(([, ms]) => absolute >= ms) ?? UNITS[UNITS.length - 1]!;
-    return this.formatter.format(Math.round(diff / size), unit);
+    return this.formatterFor(this.i18n.locale()).format(Math.round(diff / size), unit);
+  }
+
+  private formatterFor(locale: string): Intl.RelativeTimeFormat {
+    if (!this.formatter || this.formatterLocale !== locale) {
+      this.formatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+      this.formatterLocale = locale;
+    }
+    return this.formatter;
   }
 }

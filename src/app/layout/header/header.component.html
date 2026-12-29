@@ -1,5 +1,9 @@
 @if (isLoading()) {
-  <div class="header__progress" role="status" aria-label="İstek sürüyor"></div>
+  <div
+    class="header__progress"
+    role="status"
+    [attr.aria-label]="'header.requestInProgress' | transloco"
+  ></div>
 }
 
 <div class="header__start">
@@ -8,7 +12,7 @@
     variant="ghost"
     size="sm"
     icon="menu"
-    ariaLabel="Menüyü aç"
+    [ariaLabel]="'header.openMenu' | transloco"
     (pressed)="ui.toggleSidebar()"
   />
   <app-breadcrumb [items]="breadcrumb()" />
@@ -20,8 +24,8 @@
     <input
       type="search"
       class="header__search-input"
-      placeholder="Kullanıcı, ders, sınav veya soru ara…"
-      aria-label="Genel arama"
+      [placeholder]="'header.searchPlaceholder' | transloco"
+      [attr.aria-label]="'header.searchLabel' | transloco"
       [attr.aria-expanded]="isSearchOpen()"
       [value]="search()"
       (input)="onSearchInput($event)"
@@ -49,7 +53,7 @@
 
 <div class="header__end">
   @if (isOffline()) {
-    <app-status-badge label="Çevrimdışı" tone="danger" icon="wifi-off" />
+    <app-status-badge [label]="'header.offline' | transloco" tone="danger" icon="wifi-off" />
   }
 
   @if (auth.canSwitchRole()) {
@@ -59,17 +63,19 @@
       triggerSize="sm"
       [triggerIcon]="null"
       [triggerText]="auth.activeRoleLabel()"
-      triggerLabel="Rol değiştir"
+      [triggerLabel]="'header.switchRole' | transloco"
       (itemSelect)="onRoleSelect($event)"
     />
   } @else {
     <app-status-badge [label]="auth.activeRoleLabel()" tone="primary" icon="shield-check" />
   }
 
+  <app-language-switch class="header__lang" [collapsible]="true" />
+
   <button
     type="button"
     class="header__theme"
-    [attr.aria-label]="theme.isDark() ? 'Açık temaya geç' : 'Koyu temaya geç'"
+    [attr.aria-label]="(theme.isDark() ? 'header.themeLight' : 'header.themeDark') | transloco"
     [attr.aria-pressed]="theme.isDark()"
     (click)="theme.toggle()"
   >
@@ -84,8 +90,8 @@
       aria-haspopup="dialog"
       [attr.aria-label]="
         notifications.unreadCount() > 0
-          ? notifications.unreadCount() + ' okunmamış bildirim'
-          : 'Bildirimler'
+          ? ('header.unreadNotifications' | transloco: { count: notifications.unreadCount() })
+          : ('header.notifications' | transloco)
       "
       (click)="togglePanel()"
     >
@@ -99,15 +105,15 @@
       <div
         class="header__panel"
         role="dialog"
-        aria-label="Bildirimler"
+        [attr.aria-label]="'header.notifications' | transloco"
         [style.top.px]="notificationPlacement()?.top"
         [style.left.px]="notificationPlacement()?.left"
       >
         <header class="header__panel-head">
-          <span class="text-body-strong">Bildirimler</span>
+          <span class="text-body-strong">{{ 'header.notifications' | transloco }}</span>
           @if (notifications.hasUnread()) {
             <button type="button" class="header__panel-action" (click)="onMarkAllRead()">
-              Tümünü okundu işaretle
+              {{ 'header.markAllRead' | transloco }}
             </button>
           }
         </header>
@@ -132,7 +138,7 @@
       <app-dropdown
         [items]="userItems()"
         triggerIcon="chevron-down"
-        triggerLabel="Kullanıcı menüsü"
+        [triggerLabel]="'header.userMenu' | transloco"
         (itemSelect)="onUserAction($event)"
       />
     </div>

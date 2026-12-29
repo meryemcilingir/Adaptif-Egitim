@@ -1,15 +1,27 @@
 @if (isRefreshing()) {
-  <div class="table__refresh-bar" role="status" aria-label="Liste yenileniyor"></div>
+  <div
+    class="table__refresh-bar"
+    role="status"
+    [attr.aria-label]="'table.refreshing' | transloco"
+  ></div>
 }
 
 @if (isLoading()) {
   <app-loading-state variant="skeleton-table" [rows]="query().size > 10 ? 8 : query().size" />
 } @else if (hasError()) {
-  <app-error-state [error]="error()" title="Liste yüklenemedi" (retry)="retry.emit()" />
+  <app-error-state
+    [error]="error()"
+    [title]="'table.loadFailed' | transloco"
+    (retry)="retry.emit()"
+  />
 } @else if (isEmpty()) {
   <app-empty-state
-    [title]="emptyTitle()"
-    [description]="filtered() ? 'Seçili filtrelerle eşleşen kayıt bulunamadı.' : emptyDescription()"
+    [title]="emptyTitle() ?? ('table.emptyTitle' | transloco)"
+    [description]="
+      filtered()
+        ? ('table.emptyFiltered' | transloco)
+        : (emptyDescription() ?? ('table.emptyDescription' | transloco))
+    "
     [filtered]="filtered()"
     (clearFilters)="clearFilters.emit()"
   />

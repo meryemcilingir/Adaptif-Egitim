@@ -14,7 +14,7 @@ import { unsavedChangesGuard } from '../../core/auth/guards/unsaved-changes.guar
 export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     path: 'learning/dashboard',
-    title: 'Panel · Adaptif Eğitim',
+    title: 'routes.dashboard',
     canMatch: [permissionGuard('analytics:student')],
     loadComponent: () =>
       import('./pages/learning-dashboard/learning-dashboard.page').then(
@@ -24,14 +24,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'programs',
-    title: 'Programlar · Adaptif Eğitim',
+    title: 'routes.programs',
     canMatch: [permissionGuard('course:read')],
     loadComponent: () =>
       import('./pages/programs/program-list.page').then((module) => module.ProgramListPage),
   },
   {
     path: 'programs/:id',
-    title: 'Program Detayı · Adaptif Eğitim',
+    title: 'routes.programDetail',
     canMatch: [permissionGuard('course:read')],
     loadComponent: () =>
       import('./pages/programs/program-detail.page').then((module) => module.ProgramDetailPage),
@@ -44,14 +44,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * "Courses" ekranını yalnızca Öğrenci, Eğitmen ve Program Yöneticisi için tanımlar.
      */
     path: 'courses',
-    title: 'Dersler · Adaptif Eğitim',
+    title: 'routes.courses',
     canMatch: [permissionGuard('course:read'), roleGuard('STUDENT', 'INSTRUCTOR', 'PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/courses/course-list.page').then((module) => module.CourseListPage),
   },
   {
     path: 'courses/:id',
-    title: 'Ders Detayı · Adaptif Eğitim',
+    title: 'routes.courseDetail',
     canMatch: [permissionGuard('course:read'), roleGuard('STUDENT', 'INSTRUCTOR', 'PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/courses/course-detail.page').then((module) => module.CourseDetailPage),
@@ -64,7 +64,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'learning/path',
-    title: 'Öğrenme Yolu · Adaptif Eğitim',
+    title: 'routes.learningPath',
     canMatch: [permissionGuard('content:read')],
     loadComponent: () =>
       import('./pages/learning-path/learning-path.page').then((module) => module.LearningPathPage),
@@ -72,14 +72,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'contents',
-    title: 'İçerikler · Adaptif Eğitim',
+    title: 'routes.contents',
     canMatch: [permissionGuard('content:read')],
     loadComponent: () =>
       import('./pages/contents/content-list.page').then((module) => module.ContentListPage),
   },
   {
     path: 'contents/:id',
-    title: 'İçerik Detayı · Adaptif Eğitim',
+    title: 'routes.contentDetail',
     canMatch: [permissionGuard('content:read')],
     loadComponent: () =>
       import('./pages/contents/content-detail.page').then((module) => module.ContentDetailPage),
@@ -88,21 +88,21 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     // Özgül yol, `:id` kalıbından ÖNCE tanımlanmalıdır.
     path: 'outcomes/map',
-    title: 'Kazanım Haritası · Adaptif Eğitim',
+    title: 'routes.outcomeMap',
     canMatch: [permissionGuard('outcome:read')],
     loadComponent: () =>
       import('./pages/outcomes/outcome-map.page').then((module) => module.OutcomeMapPage),
   },
   {
     path: 'outcomes',
-    title: 'Kazanımlar · Adaptif Eğitim',
+    title: 'routes.outcomes',
     canMatch: [permissionGuard('outcome:read')],
     loadComponent: () =>
       import('./pages/outcomes/outcome-list.page').then((module) => module.OutcomeListPage),
   },
   {
     path: 'outcomes/:id',
-    title: 'Kazanım Detayı · Adaptif Eğitim',
+    title: 'routes.outcomeDetail',
     canMatch: [permissionGuard('outcome:read')],
     loadComponent: () =>
       import('./pages/outcomes/outcome-detail.page').then((module) => module.OutcomeDetailPage),
@@ -110,7 +110,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'question-bank',
-    title: 'Soru Bankası · Adaptif Eğitim',
+    title: 'routes.questionBank',
     canMatch: [permissionGuard('question:read')],
     loadComponent: () =>
       import('./pages/questions/question-list.page').then((module) => module.QuestionListPage),
@@ -118,7 +118,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     // Özgül yollar `:id` kalıbından ÖNCE tanımlanmalıdır.
     path: 'questions/new',
-    title: 'Yeni Soru · Adaptif Eğitim',
+    title: 'routes.questionNew',
     canMatch: [permissionGuard('question:write')],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
@@ -126,7 +126,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'questions/:id/edit',
-    title: 'Soruyu Düzenle · Adaptif Eğitim',
+    title: 'routes.questionEdit',
     canMatch: [permissionGuard('question:write')],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
@@ -134,7 +134,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'questions/:id',
-    title: 'Soru Detayı · Adaptif Eğitim',
+    title: 'routes.questionDetail',
     canMatch: [permissionGuard('question:read')],
     loadComponent: () =>
       import('./pages/questions/question-detail.page').then((module) => module.QuestionDetailPage),
@@ -142,14 +142,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'blueprints',
-    title: 'Ölçme Planları · Adaptif Eğitim',
+    title: 'routes.blueprints',
     canMatch: [permissionGuard('blueprint:read')],
     loadComponent: () =>
       import('./pages/blueprints/blueprint-list.page').then((module) => module.BlueprintListPage),
   },
   {
     path: 'blueprints/:id',
-    title: 'Ölçme Planı · Adaptif Eğitim',
+    title: 'routes.blueprint',
     canMatch: [permissionGuard('blueprint:read')],
     loadComponent: () =>
       import('./pages/blueprints/blueprint-detail.page').then(
@@ -175,7 +175,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      */
     path: 'exams',
     pathMatch: 'full',
-    title: 'Sınavlar · Adaptif Eğitim',
+    title: 'routes.exams',
     canMatch: [
       permissionGuard('exam:read'),
       /*
@@ -193,14 +193,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'my-exams',
-    title: 'Sınavlarım · Adaptif Eğitim',
+    title: 'routes.myExams',
     canMatch: [permissionGuard('exam:read')],
     loadComponent: () =>
       import('./pages/session/my-exams.page').then((module) => module.MyExamsPage),
   },
   {
     path: 'exam-results',
-    title: 'Sonuçlarım · Adaptif Eğitim',
+    title: 'routes.myResults',
     canMatch: [permissionGuard('exam:read')],
     loadComponent: () =>
       import('./pages/session/exam-results.page').then((module) => module.ExamResultsPage),
@@ -208,7 +208,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     /* Bekleme odası ve sihirbaz, `exams/:id` kalıbından ÖNCE gelmelidir. */
     path: 'exams/:id/waiting-room',
-    title: 'Sınav Bekleme Odası · Adaptif Eğitim',
+    title: 'routes.waitingRoom',
     canMatch: [permissionGuard('exam:read')],
     loadComponent: () =>
       import('./pages/session/exam-waiting-room.page').then(
@@ -217,7 +217,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'exams/:id/wizard',
-    title: 'Sınav Sihirbazı · Adaptif Eğitim',
+    title: 'routes.examWizard',
     canMatch: [permissionGuard('exam:write')],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () =>
@@ -225,7 +225,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'exams/:id',
-    title: 'Sınav Detayı · Adaptif Eğitim',
+    title: 'routes.examDetail',
     canMatch: [permissionGuard('exam:read')],
     loadComponent: () =>
       import('./pages/exams/exam-detail.page').then((module) => module.ExamDetailPage),
@@ -241,7 +241,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      */
     path: 'grading',
     pathMatch: 'full',
-    title: 'Değerlendirme · Adaptif Eğitim',
+    title: 'routes.grading',
     canMatch: [permissionGuard('attempt:grade')],
     loadComponent: () =>
       import('./pages/grading/grading-queue.page').then((module) => module.GradingQueuePage),
@@ -253,7 +253,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * bir deneme kimliği sanılırdı.
      */
     path: 'grading/conflicts',
-    title: 'Çakışmalar · Adaptif Eğitim',
+    title: 'routes.gradingConflicts',
     canMatch: [permissionGuard('attempt:override')],
     loadComponent: () =>
       import('./pages/grading/conflict-list.page').then((module) => module.ConflictListPage),
@@ -269,7 +269,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * yani hakem puanlama araçlarını görmez.
      */
     path: 'grading/:attemptId',
-    title: 'Puanlama · Adaptif Eğitim',
+    title: 'routes.gradingDetail',
     canMatch: [permissionGuard('attempt:grade', 'attempt:override')],
     loadComponent: () =>
       import('./pages/grading/grading-detail.page').then((module) => module.GradingDetailPage),
@@ -283,7 +283,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * gibi başka amaçlarla) taşıyor olsa da bu liste ekranını hiç görmez.
      */
     path: 'attempts',
-    title: 'Denemeler · Adaptif Eğitim',
+    title: 'routes.attempts',
     canMatch: [permissionGuard('attempt:read'), roleGuard('INSTRUCTOR')],
     loadComponent: () =>
       import('./pages/attempts/attempt-list.page').then((module) => module.AttemptListPage),
@@ -297,7 +297,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * farklı olarak STUDENT de rol listesinde kalır.
      */
     path: 'attempts/:attemptId',
-    title: 'Deneme Detayı · Adaptif Eğitim',
+    title: 'routes.attemptDetail',
     canMatch: [permissionGuard('attempt:read'), roleGuard('STUDENT', 'INSTRUCTOR')],
     loadComponent: () =>
       import('./pages/attempts/attempt-detail.page').then((module) => module.AttemptDetailPage),
@@ -305,7 +305,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'analytics',
-    title: 'Analitik · Adaptif Eğitim',
+    title: 'routes.analytics',
     canMatch: [permissionGuard('analytics:student')],
     loadComponent: () =>
       import('./pages/analytics/analytics-overview.page').then(
@@ -319,7 +319,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * analitik listesinde tanımlar.
      */
     path: 'analytics/trends',
-    title: 'Trend Analizi · Adaptif Eğitim',
+    title: 'routes.trends',
     canMatch: [permissionGuard('analytics:cohort'), roleGuard('PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/analytics/trend-analytics.page').then(
@@ -328,7 +328,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'analytics/outcomes',
-    title: 'Kazanım Analitiği · Adaptif Eğitim',
+    title: 'routes.outcomeAnalytics',
     canMatch: [permissionGuard('analytics:cohort')],
     loadComponent: () =>
       import('./pages/analytics/outcome-analytics.page').then(
@@ -337,7 +337,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'analytics/mastery',
-    title: 'Kazanım Isı Haritası · Adaptif Eğitim',
+    title: 'routes.mastery',
     canMatch: [permissionGuard('analytics:cohort')],
     loadComponent: () =>
       import('./pages/analytics/mastery-heatmap.page').then(
@@ -346,7 +346,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'analytics/difficulty',
-    title: 'Soru Zorluk Analizi · Adaptif Eğitim',
+    title: 'routes.difficulty',
     canMatch: [permissionGuard('analytics:item')],
     loadComponent: () =>
       import('./pages/analytics/difficulty-analytics.page').then(
@@ -356,7 +356,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     // Aynı gerekçe: RolesPermissions.md "Recommendation Analytics"i yalnızca Program Yöneticisi'ne verir.
     path: 'analytics/recommendations',
-    title: 'Öneri Motoru Analizi · Adaptif Eğitim',
+    title: 'routes.recommendations',
     canMatch: [permissionGuard('analytics:cohort'), roleGuard('PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/analytics/recommendation-analytics.page').then(
@@ -366,7 +366,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     // Aynı gerekçe: RolesPermissions.md "Learning Velocity"yi yalnızca Program Yöneticisi'ne verir.
     path: 'analytics/velocity',
-    title: 'Öğrenme Hızı · Adaptif Eğitim',
+    title: 'routes.velocity',
     canMatch: [permissionGuard('analytics:cohort'), roleGuard('PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/analytics/velocity-analytics.page').then(
@@ -376,14 +376,14 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   {
     // Aynı gerekçe: RolesPermissions.md "Success Dashboard"ı yalnızca Program Yöneticisi'ne verir.
     path: 'analytics/performers',
-    title: 'Başarı Panosu · Adaptif Eğitim',
+    title: 'routes.performers',
     canMatch: [permissionGuard('analytics:cohort'), roleGuard('PROGRAM_MANAGER')],
     loadComponent: () =>
       import('./pages/analytics/performers.page').then((module) => module.PerformersPage),
   },
   {
     path: 'analytics/compare',
-    title: 'Karşılaştırmalı Analiz · Adaptif Eğitim',
+    title: 'routes.comparison',
     canMatch: [permissionGuard('analytics:cohort')],
     loadComponent: () =>
       import('./pages/analytics/compare-analytics.page').then(
@@ -392,7 +392,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'analytics/reports',
-    title: 'Kayıtlı Raporlar · Adaptif Eğitim',
+    title: 'routes.savedReports',
     canMatch: [permissionGuard('analytics:student')],
     loadComponent: () =>
       import('./pages/analytics/saved-reports.page').then((module) => module.SavedReportsPage),
@@ -400,7 +400,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
 
   {
     path: 'student/:id/analytics',
-    title: 'Öğrenci Analitiği · Adaptif Eğitim',
+    title: 'routes.studentAnalytics',
     canMatch: [permissionGuard('analytics:student')],
     loadComponent: () =>
       import('./pages/analytics/student-analytics.page').then(
@@ -414,7 +414,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
      * Gözlemci'nin sidebar'ında tanımlar.
      */
     path: 'cohort-analytics',
-    title: 'Cohort Analitiği · Adaptif Eğitim',
+    title: 'routes.cohortAnalytics',
     canMatch: [permissionGuard('analytics:cohort'), roleGuard('PROGRAM_MANAGER', 'OBSERVER')],
     loadComponent: () =>
       import('./pages/analytics/cohort-analytics.page').then(
@@ -423,7 +423,7 @@ export const ADAPTIVE_LEARNING_ROUTES: Routes = [
   },
   {
     path: 'item-analysis',
-    title: 'Madde Analizi · Adaptif Eğitim',
+    title: 'routes.itemAnalysis',
     canMatch: [permissionGuard('analytics:item')],
     loadComponent: () =>
       import('./pages/analytics/item-analysis.page').then((module) => module.ItemAnalysisPage),

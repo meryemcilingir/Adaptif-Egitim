@@ -9,6 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
@@ -31,7 +32,7 @@ export interface MultiSelectOption {
 @Component({
   selector: 'app-multi-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, TranslocoPipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -62,11 +63,11 @@ export class AppMultiSelectComponent implements ControlValueAccessor {
 
   readonly inputId = input.required<string>();
   readonly options = input.required<readonly MultiSelectOption[]>();
-  readonly placeholder = input('Seçiniz');
-  readonly searchPlaceholder = input('Ara…');
+  readonly placeholder = input<string | null>(null);
+  readonly searchPlaceholder = input<string | null>(null);
   readonly maxSelected = input<number | null>(null);
   readonly invalid = input(false);
-  readonly emptyMessage = input('Seçenek bulunamadı.');
+  readonly emptyMessage = input<string | null>(null);
 
   private readonly selectedState = signal<readonly string[]>([]);
   private readonly openState = signal(false);

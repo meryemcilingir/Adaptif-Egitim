@@ -1,0 +1,32 @@
+{
+  "pitch": {
+    "title": "Learning analytics built around learning outcomes",
+    "body": "An assessment platform that recommends content based on each student's learning outcome performance, runs exam sessions and measures question quality.",
+    "features": {
+      "recommendations": "Explainable, rule-based recommendation engine",
+      "access": "Authorization by role and data scope",
+      "itemAnalysis": "Item analysis and cohort comparison",
+      "audit": "Audit log for every critical action"
+    }
+  },
+  "footnote": "Demo environment · All data is sample data.",
+  "title": "Sign in",
+  "subtitle": "Enter your account details to continue.",
+  "email": "Email",
+  "emailPlaceholder": "name@adaptif.dev",
+  "password": "Password",
+  "passwordHint": "Password for all demo accounts: {{password}}",
+  "submit": "Sign in",
+  "demoDivider": "or continue with a demo role",
+  "demo": {
+    "STUDENT": "Study plan and exam session",
+    "INSTRUCTOR": "Content, questions and grading",
+    "ASSESSMENT_SPECIALIST": "Question quality and item analysis",
+    "PROGRAM_MANAGER": "Programs, cohorts and publishing",
+    "OBSERVER": "Read-only reports",
+    "PLATFORM_ADMIN": "System and audit log"
+  },
+  "errors": {
+    "failed": "Sign-in failed. Check your email and password. If your account is locked or inactive, contact your administrator."
+  }
+}

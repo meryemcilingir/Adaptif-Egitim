@@ -1,11 +1,16 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
+
+import { I18n } from '../../core/i18n/i18n.service';
 
 /**
  * Dakika ya da saniye değerini okunabilir süreye çevirir.
- * Sınav sayacı için `mm:ss` biçimi de desteklenir.
+ * Sınav sayacı için `mm:ss` biçimi de desteklenir. Birim kısaltmaları etkin dildedir
+ * (`45 dk` / `45 min`); bu yüzden saf değildir.
  */
-@Pipe({ name: 'appDuration' })
+@Pipe({ name: 'appDuration', pure: false })
 export class DurationPipe implements PipeTransform {
+  private readonly i18n = inject(I18n);
+
   transform(
     value: number | null | undefined,
     unit: 'minutes' | 'seconds' = 'minutes',
@@ -14,7 +19,8 @@ export class DurationPipe implements PipeTransform {
     if (value === null || value === undefined || Number.isNaN(value)) return '—';
 
     const totalSeconds = unit === 'minutes' ? Math.round(value * 60) : Math.round(value);
-    if (totalSeconds < 0) return format === 'clock' ? '00:00' : '0 dk';
+    if (totalSeconds < 0)
+      return format === 'clock' ? '00:00' : this.i18n.t('time.minutes', { n: 0 });
 
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -25,8 +31,10 @@ export class DurationPipe implements PipeTransform {
       return parts.map((part) => String(part).padStart(2, '0')).join(':');
     }
 
-    if (hours > 0) return minutes > 0 ? `${hours} sa ${minutes} dk` : `${hours} sa`;
-    if (minutes > 0) return `${minutes} dk`;
-    return `${seconds} sn`;
+    const h = this.i18n.t('time.hours', { n: hours });
+    const m = this.i18n.t('time.minutes', { n: minutes });
+    if (hours > 0) return minutes > 0 ? `${h} ${m}` : h;
+    if (minutes > 0) return m;
+    return this.i18n.t('time.seconds', { n: seconds });
   }
 }

@@ -16,6 +16,7 @@ import { AppIconName } from '../shared/icons/app-icons';
  * "kendi analitiğim" gibi kişisel bağlantılar da veriye dayalı tanımlanabilir.
  */
 export interface NavItem {
+  /** Çeviri anahtarı (`nav.items.*`); ekranda `transloco` ile çözülür. */
   readonly label: string;
   readonly link: string;
   readonly icon: AppIconName;
@@ -26,12 +27,13 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** Çeviri anahtarı (`nav.groups.*`). */
   readonly title: string;
   readonly items: readonly NavItem[];
 }
 
 const PANEL: NavItem = {
-  label: 'Panel',
+  label: 'nav.items.dashboard',
   link: '/learning/dashboard',
   icon: 'layout-dashboard',
   permissions: ['analytics:student'],
@@ -46,18 +48,23 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    */
   STUDENT: [
     {
-      title: 'Öğrenmem',
+      title: 'nav.groups.myLearning',
       items: [
         PANEL,
-        { label: 'Derslerim', link: '/courses', icon: 'library', permissions: ['course:read'] },
         {
-          label: 'Öğrenme yolum',
+          label: 'nav.items.myCourses',
+          link: '/courses',
+          icon: 'library',
+          permissions: ['course:read'],
+        },
+        {
+          label: 'nav.items.myLearningPath',
           link: '/learning/path',
           icon: 'list-checks',
           permissions: ['session:start'],
         },
         {
-          label: 'İçerikler',
+          label: 'nav.items.contents',
           link: '/contents',
           icon: 'circle-play',
           permissions: ['content:read'],
@@ -66,16 +73,16 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
       ],
     },
     {
-      title: 'Sınavlar',
+      title: 'nav.groups.exams',
       items: [
         {
-          label: 'Sınavlarım',
+          label: 'nav.items.myExams',
           link: '/my-exams',
           icon: 'file-check',
           permissions: ['session:start'],
         },
         {
-          label: 'Sonuçlarım',
+          label: 'nav.items.myResults',
           link: '/exam-results',
           icon: 'clipboard-list',
           permissions: ['session:start'],
@@ -83,17 +90,17 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
       ],
     },
     {
-      title: 'İlerlemem',
+      title: 'nav.groups.myProgress',
       items: [
         {
-          label: 'Genel bakış',
+          label: 'nav.items.overview',
           link: '/analytics',
           icon: 'chart-column',
           permissions: ['analytics:student'],
           exact: true,
         },
         {
-          label: 'Gelişimim',
+          label: 'nav.items.myProgress',
           link: '/student/:me/analytics',
           icon: 'chart-line',
           permissions: ['session:start'],
@@ -109,12 +116,17 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    */
   INSTRUCTOR: [
     {
-      title: 'Derslerim',
+      title: 'nav.groups.myCourses',
       items: [
         PANEL,
-        { label: 'Derslerim', link: '/courses', icon: 'library', permissions: ['course:read'] },
         {
-          label: 'İçerikler',
+          label: 'nav.items.myCourses',
+          link: '/courses',
+          icon: 'library',
+          permissions: ['course:read'],
+        },
+        {
+          label: 'nav.items.contents',
           link: '/contents',
           icon: 'circle-play',
           permissions: ['content:read'],
@@ -123,23 +135,28 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
       ],
     },
     {
-      title: 'Sınavlar ve Değerlendirme',
+      title: 'nav.groups.examsAndGrading',
       items: [
         {
-          label: 'Sorularım',
+          label: 'nav.items.myQuestions',
           link: '/question-bank',
           icon: 'circle-help',
           permissions: ['question:read'],
         },
-        { label: 'Sınavlar', link: '/exams', icon: 'file-check', permissions: ['exam:read'] },
         {
-          label: 'Değerlendirme',
+          label: 'nav.items.exams',
+          link: '/exams',
+          icon: 'file-check',
+          permissions: ['exam:read'],
+        },
+        {
+          label: 'nav.items.grading',
           link: '/grading',
           icon: 'clipboard-list',
           permissions: ['attempt:grade'],
         },
         {
-          label: 'Denemeler',
+          label: 'nav.items.attempts',
           link: '/attempts',
           icon: 'history',
           permissions: ['attempt:read'],
@@ -147,10 +164,10 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
       ],
     },
     {
-      title: 'Analitik',
+      title: 'nav.groups.analytics',
       items: [
         {
-          label: 'Ders Analitiği',
+          label: 'nav.items.courseAnalytics',
           link: '/analytics',
           icon: 'chart-column',
           permissions: ['analytics:student'],
@@ -166,61 +183,66 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    * yalnızca blueprint ve sınav oluşturucu içinde referans olarak kullanılır.
    */
   ASSESSMENT_SPECIALIST: [
-    { title: 'Panel', items: [PANEL] },
+    { title: 'nav.groups.dashboard', items: [PANEL] },
     {
-      title: 'Ölçme',
+      title: 'nav.groups.assessment',
       items: [
         {
-          label: 'Soru bankası',
+          label: 'nav.items.questionBank',
           link: '/question-bank',
           icon: 'circle-help',
           permissions: ['question:read'],
         },
         {
-          label: 'Ölçme planları',
+          label: 'nav.items.blueprints',
           link: '/blueprints',
           icon: 'file-text',
           permissions: ['blueprint:read'],
         },
-        { label: 'Sınavlar', link: '/exams', icon: 'file-check', permissions: ['exam:read'] },
+        {
+          label: 'nav.items.exams',
+          link: '/exams',
+          icon: 'file-check',
+          permissions: ['exam:read'],
+        },
       ],
     },
     {
-      title: 'Analitik',
+      title: 'nav.groups.analytics',
       items: [
         {
-          label: 'Genel bakış',
+          label: 'nav.items.overview',
           link: '/analytics',
           icon: 'chart-column',
           permissions: ['analytics:student'],
           exact: true,
         },
         {
-          label: 'Kazanım analitiği',
+          label: 'nav.items.outcomeAnalytics',
           link: '/analytics/outcomes',
           icon: 'target',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Madde analizi',
+          label: 'nav.items.itemAnalysis',
           link: '/item-analysis',
           icon: 'microscope',
           permissions: ['analytics:item'],
         },
         {
-          label: 'Soru zorluk analizi',
+          label: 'nav.items.difficultyAnalysis',
           link: '/analytics/difficulty',
           icon: 'flask-conical',
           permissions: ['analytics:item'],
         },
         {
-          label: 'Kazanım Isı Haritası',
+          label: 'nav.items.masteryHeatmap',
           link: '/analytics/mastery',
           icon: 'grid-2x2',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Kayıtlı raporlar',
+          label: 'nav.items.savedReports',
           link: '/analytics/reports',
           icon: 'file-text',
           permissions: ['analytics:student'],
@@ -234,39 +256,44 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    * Soru bankası, blueprint ve madde analizi Ölçme Uzmanının işidir.
    */
   PROGRAM_MANAGER: [
-    { title: 'Panel', items: [PANEL] },
+    { title: 'nav.groups.dashboard', items: [PANEL] },
     {
-      title: 'Program Yönetimi',
+      title: 'nav.groups.programManagement',
       items: [
         {
-          label: 'Programlar',
+          label: 'nav.items.programs',
           link: '/programs',
           icon: 'graduation-cap',
           permissions: ['course:read'],
         },
-        { label: 'Dersler', link: '/courses', icon: 'library', permissions: ['course:read'] },
         {
-          label: 'Kazanımlar',
+          label: 'nav.items.courses',
+          link: '/courses',
+          icon: 'library',
+          permissions: ['course:read'],
+        },
+        {
+          label: 'nav.items.outcomes',
           link: '/outcomes',
           icon: 'target',
           permissions: ['outcome:read'],
           exact: true,
         },
         {
-          label: 'Kazanım haritası',
+          label: 'nav.items.outcomeMap',
           link: '/outcomes/map',
           icon: 'workflow',
           permissions: ['outcome:read'],
         },
         {
-          label: "Cohort'lar",
+          label: 'nav.items.cohorts',
           link: '/cohort-analytics',
           icon: 'users',
           permissions: ['analytics:cohort'],
         },
         {
           // Ayrı bir takvim ekranı yok; akademik dönemler salt-okunur burada gösterilir.
-          label: 'Akademik takvim',
+          label: 'nav.items.academicCalendar',
           link: '/admin/terms',
           icon: 'calendar',
           permissions: ['term:read'],
@@ -277,7 +304,7 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
            * kararı. Puanlama kuyruğu (`/grading`) BİLEREK yok — program
            * yöneticisi puanlamaz, yalnızca anlaşmazlığı çözer.
            */
-          label: 'Çakışmalar',
+          label: 'nav.items.gradingConflicts',
           link: '/grading/conflicts',
           icon: 'triangle-alert',
           permissions: ['attempt:override'],
@@ -285,53 +312,53 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
       ],
     },
     {
-      title: 'Analitik',
+      title: 'nav.groups.analytics',
       items: [
         {
-          label: 'Program analitiği',
+          label: 'nav.items.programAnalytics',
           link: '/analytics',
           icon: 'chart-column',
           permissions: ['analytics:student'],
           exact: true,
         },
         {
-          label: 'Trend analizi',
+          label: 'nav.items.trendAnalysis',
           link: '/analytics/trends',
           icon: 'chart-line',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Kazanım analitiği',
+          label: 'nav.items.outcomeAnalytics',
           link: '/analytics/outcomes',
           icon: 'target',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Kazanım Isı Haritası',
+          label: 'nav.items.masteryHeatmap',
           link: '/analytics/mastery',
           icon: 'grid-2x2',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Başarı panosu',
+          label: 'nav.items.leaderboard',
           link: '/analytics/performers',
           icon: 'trophy',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Öğrenme hızı',
+          label: 'nav.items.learningVelocity',
           link: '/analytics/velocity',
           icon: 'gauge',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Öneri motoru',
+          label: 'nav.items.recommendationEngine',
           link: '/analytics/recommendations',
           icon: 'sparkles',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Kayıtlı raporlar',
+          label: 'nav.items.savedReports',
           link: '/analytics/reports',
           icon: 'file-text',
           permissions: ['analytics:student'],
@@ -347,25 +374,25 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    * sidebar'ı yalnızca Panel, Cohort'lar, Analitik ve Raporlar'dan oluşur.
    */
   OBSERVER: [
-    { title: 'Panel', items: [PANEL] },
+    { title: 'nav.groups.dashboard', items: [PANEL] },
     {
-      title: 'Görüntüleme',
+      title: 'nav.groups.viewing',
       items: [
         {
-          label: "Cohort'lar",
+          label: 'nav.items.cohorts',
           link: '/cohort-analytics',
           icon: 'users',
           permissions: ['analytics:cohort'],
         },
         {
-          label: 'Analitik',
+          label: 'nav.items.analytics',
           link: '/analytics',
           icon: 'chart-column',
           permissions: ['analytics:student'],
           exact: true,
         },
         {
-          label: 'Kayıtlı raporlar',
+          label: 'nav.items.savedReports',
           link: '/analytics/reports',
           icon: 'file-text',
           permissions: ['analytics:student'],
@@ -381,48 +408,48 @@ export const NAV_GROUPS_BY_ROLE: Readonly<Record<Role, readonly NavGroup[]>> = {
    * yalnızca rol/izin, akademik dönem ve sistem parametrelerini yönetir.
    */
   PLATFORM_ADMIN: [
-    { title: 'Genel', items: [PANEL] },
+    { title: 'nav.groups.general', items: [PANEL] },
     {
-      title: 'Yönetim',
+      title: 'nav.groups.administration',
       items: [
         {
-          label: 'Kullanıcılar',
+          label: 'nav.items.users',
           link: '/admin/users',
           icon: 'user-round',
           permissions: ['admin:manage'],
         },
         {
-          label: 'Roller ve izinler',
+          label: 'nav.items.rolesPermissions',
           link: '/admin/roles',
           icon: 'shield-check',
           permissions: ['admin:manage'],
         },
         {
-          label: 'Akademik dönemler',
+          label: 'nav.items.academicTerms',
           link: '/admin/terms',
           icon: 'calendar',
           permissions: ['admin:manage'],
         },
         {
-          label: 'Bildirim merkezi',
+          label: 'nav.items.notificationCenter',
           link: '/admin/notifications',
           icon: 'bell',
           permissions: ['admin:manage'],
         },
         {
-          label: 'Sistem ayarları',
+          label: 'nav.items.systemSettings',
           link: '/admin/settings',
           icon: 'settings',
           permissions: ['admin:manage'],
         },
         {
-          label: 'Denetim kaydı',
+          label: 'nav.items.auditLog',
           link: '/audit-log',
           icon: 'scroll-text',
           permissions: ['audit:read'],
         },
         {
-          label: 'Geliştirici paneli',
+          label: 'nav.items.devTools',
           link: '/dev-tools',
           icon: 'database',
           permissions: ['admin:manage'],

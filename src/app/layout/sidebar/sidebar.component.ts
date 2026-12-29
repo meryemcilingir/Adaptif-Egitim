@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AuthStore } from '../../core/auth/auth.store';
 import { PermissionService } from '../../core/auth/permission.service';
@@ -17,7 +18,7 @@ import { NAV_GROUPS_BY_ROLE, NavGroup, resolveNavLink } from '../nav.config';
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RouterLink, RouterLinkActive],
+  imports: [AppIconComponent, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
   host: {

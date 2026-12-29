@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconName } from '../../icons/app-icons';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { I18n } from '../../../core/i18n/i18n.service';
+import { formatNumberIn, formatPercentIn } from '../../utils/locale-format';
 
 export type TrendDirection = 'up' | 'down' | 'flat';
 
@@ -14,7 +17,7 @@ export type TrendDirection = 'up' | 'down' | 'flat';
 @Component({
   selector: 'app-stat-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, TranslocoPipe],
   template: `
     <div class="stat__head">
       <span class="stat__label text-overline text-muted">{{ label() }}</span>
@@ -34,7 +37,7 @@ export type TrendDirection = 'up' | 'down' | 'flat';
       } @else {
         <span class="stat__trend stat__trend--neutral">
           <app-icon name="minus" [size]="13" />
-          Değişim yok
+          {{ 'stat.noChange' | transloco }}
         </span>
       }
       <span class="stat__caption text-xs text-subtle">{{ caption() }}</span>
@@ -45,6 +48,8 @@ export type TrendDirection = 'up' | 'down' | 'flat';
   styleUrl: './app-stat-card.component.scss',
 })
 export class AppStatCardComponent {
+  private readonly i18n = inject(I18n);
+
   readonly label = input.required<string>();
   readonly value = input.required<number>();
   readonly unit = input('');
@@ -54,11 +59,10 @@ export class AppStatCardComponent {
   readonly higherIsBetter = input(true);
   readonly caption = input('');
 
-  readonly formattedValue = computed(() => new Intl.NumberFormat('tr-TR').format(this.value()));
+  readonly formattedValue = computed(() => formatNumberIn(this.value(), this.i18n.locale()));
 
   readonly trendLabel = computed(() => {
-    const value = Math.abs(this.trendPercent());
-    return `%${value.toFixed(1).replace('.', ',')}`;
+    return formatPercentIn(Math.abs(this.trendPercent()), this.i18n.locale(), 1);
   });
 
   readonly sentiment = computed(() => {

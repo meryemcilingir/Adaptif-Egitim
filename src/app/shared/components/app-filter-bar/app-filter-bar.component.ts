@@ -12,6 +12,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { FilterValue, PageRequest, countActiveFilters } from '../../../core/api/page-request';
 import { AppButtonComponent } from '../app-button/app-button.component';
@@ -28,7 +29,7 @@ import { FilterDefinition, FilterOption } from './filter-definition';
 @Component({
   selector: 'app-filter-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
   templateUrl: './app-filter-bar.component.html',
   styleUrl: './app-filter-bar.component.scss',
   host: {
@@ -44,7 +45,7 @@ export class AppFilterBarComponent {
 
   readonly query = input.required<PageRequest>();
   readonly filters = input<readonly FilterDefinition[]>([]);
-  readonly searchPlaceholder = input('Ara…');
+  readonly searchPlaceholder = input<string | null>(null);
   readonly disabled = input(false);
 
   readonly searchChange = output<string>();

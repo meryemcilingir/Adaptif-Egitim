@@ -13,6 +13,9 @@ import {
   ApexYAxis,
 } from 'ng-apexcharts';
 
+import { activeLocale, t } from '../../../core/i18n/active-lang';
+import { formatPercentIn } from '../../utils/locale-format';
+
 /**
  * Tüm grafiklerin ortak teması (DESIGN_SYSTEM.md §11).
  *
@@ -71,11 +74,11 @@ export function heatRanges(): readonly {
   name: string;
 }[] {
   return [
-    { from: 0, to: 34, color: token('--heat-0', '#FEE2E2'), name: 'Kritik' },
-    { from: 35, to: 49, color: token('--heat-1', '#FED7AA'), name: 'Zayıf' },
-    { from: 50, to: 64, color: token('--heat-2', '#FEF08A'), name: 'Gelişiyor' },
-    { from: 65, to: 79, color: token('--heat-3', '#BBF7D0'), name: 'Yeterli' },
-    { from: 80, to: 100, color: token('--heat-5', '#22C55E'), name: 'Ustalaşmış' },
+    { from: 0, to: 34, color: token('--heat-0', '#FEE2E2'), name: t('charts.heat.critical') },
+    { from: 35, to: 49, color: token('--heat-1', '#FED7AA'), name: t('charts.heat.weak') },
+    { from: 50, to: 64, color: token('--heat-2', '#FEF08A'), name: t('charts.heat.developing') },
+    { from: 65, to: 79, color: token('--heat-3', '#BBF7D0'), name: t('charts.heat.proficient') },
+    { from: 80, to: 100, color: token('--heat-5', '#22C55E'), name: t('charts.heat.mastered') },
   ];
 }
 
@@ -206,7 +209,9 @@ export function basePlotOptions(type: AppChartType, horizontal = false): ApexPlo
     case 'rangeBar':
       return { bar: { horizontal: true, borderRadius: 4, barHeight: '55%' } };
 
-    case 'radialBar':
+    case 'radialBar': {
+      // Biçimlendirici ApexCharts tarafından sonradan çağrılır; yerel ayar şimdi yakalanır.
+      const locale = activeLocale();
       return {
         radialBar: {
           hollow: { size: '62%' },
@@ -218,11 +223,12 @@ export function basePlotOptions(type: AppChartType, horizontal = false): ApexPlo
               fontWeight: 650,
               color: textColor(),
               offsetY: -18,
-              formatter: (value: number) => `%${Math.round(value)}`,
+              formatter: (value: number) => formatPercentIn(value, locale),
             },
           },
         },
       };
+    }
 
     case 'heatmap':
       return {

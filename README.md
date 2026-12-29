@@ -1,80 +1,94 @@
-# 🎓 Adaptif Eğitim Platformu
+# 🎓 Adaptif — Adaptive learning platform
 
-Kurumsal eğitim kurumları için geliştirilen, **Outcome-Based Education (OBE)** ve **Adaptive Learning** yaklaşımını temel alan kapsamlı bir Öğrenme Yönetim Sistemi (LMS).
+[Türkçe](README.tr.md) · **English**
 
-Platform; program yönetimi, ders yönetimi, içerik yönetimi, ölçme-değerlendirme süreçleri, adaptif öğrenme, gelişmiş analitikler ve rol tabanlı yetkilendirme (RBAC) gibi modern eğitim platformlarında bulunan temel modülleri tek bir sistem altında sunmaktadır.
+A role-based learning management system built around **Outcome-Based Education (OBE)** and
+**adaptive learning**. It covers programs and courses, learning content, a question bank with a
+review workflow, exam blueprints, timed exam sessions, grading, learning analytics and
+rule-based study recommendations, all in one application with six user roles.
 
----
-
-# 🚀 Özellikler
-
-## 👥 Rol Tabanlı Yetkilendirme (RBAC)
-
-Platform 6 farklı kullanıcı rolünü desteklemektedir.
-
-- Platform Yöneticisi
-- Program Yöneticisi
-- Eğitmen
-- Ölçme Uzmanı
-- Öğrenci
-- Gözlemci
-
-Her rol yalnızca kendi sorumluluğuna ait ekranlara erişebilir.
+- **Live demo:** https://adaptif-web.onrender.com. The free servers sleep when idle, so the first
+  load can take **30–60 seconds**. Pick any role on the sign-in page; every demo account uses the
+  password `demo1234`. The interface is available in English and Turkish (TR/EN switch in the top bar).
+- **Tech stack:** Angular 21 (standalone, zoneless, Signals) · TypeScript · RxJS · SCSS ·
+  Transloco (i18n) · ApexCharts · NestJS 12 · PostgreSQL 17 · Prisma 7 · JWT · Docker · GitHub Actions
+- **Run it locally:** `cp .env.example .env`, fill in `POSTGRES_PASSWORD` and `JWT_SECRET`, then
+  `docker compose up -d --build` and open http://localhost:8080. Details are in
+  *Running locally* below.
 
 ---
 
-# 📚 Program Yönetimi
+# 🚀 Features
 
-- Program oluşturma
-- Ders yönetimi
-- Learning Outcome (Kazanım) yönetimi
-- Outcome Map
-- Prerequisite ilişkileri
-- Publish Workflow
+## 👥 Role-Based Access Control (RBAC)
+
+The platform supports six user roles:
+
+- Platform Administrator
+- Program Manager
+- Instructor
+- Assessment Specialist
+- Student
+- Observer
+
+Each role only reaches the screens that belong to its responsibilities.
 
 ---
 
-# 📄 İçerik Yönetimi
+# 📚 Program Management
 
-Desteklenen içerik tipleri:
+- Programs
+- Course management
+- Learning outcome management
+- Learning outcome map
+- Prerequisite relationships
+- Publish workflow
+
+---
+
+# 📄 Content Management
+
+Supported content types:
 
 - Video
 - PDF
+- Presentation
 - Quiz
 - Assignment
+- External link
 
-Özellikler:
+Features:
 
-- İçerik CRUD
-- Ders bazlı içerik yönetimi
-- İçerik filtreleme
-- Arama
-- Sayfalama (Pagination)
+- Content CRUD
+- Content per course
+- Filtering
+- Search
+- Pagination
 
 ---
 
-# ❓ Soru Bankası
+# ❓ Question Bank
 
-Merkezi soru yönetim sistemi.
+A central place to manage questions.
 
-Desteklenen özellikler:
+Supported features:
 
 - Question CRUD
-- Question Versioning
-- Question Preview
-- Filtreleme
-- Arama
+- Question versioning
+- Question preview
+- Filtering
+- Search
 - Pagination
-- Bulk Operations
-- Version History
+- Bulk operations
+- Version history
 
 ---
 
 # ✅ Question Review Workflow
 
-Platformda sorular doğrudan sınavlarda kullanılmaz.
+Questions are never used in exams straight away.
 
-Her soru aşağıdaki kalite kontrol sürecinden geçer.
+Every question goes through this quality-control process:
 
 ```text
 Instructor
@@ -108,242 +122,247 @@ Published
 Archived
 ```
 
-### Eğitmen
+### Instructor
 
-- Soru oluşturur
-- Soruyu günceller
-- İncelemeye gönderir
-- Revizyonları uygular
+- Writes the question
+- Updates the question
+- Submits it for review
+- Applies requested revisions
 
-### Ölçme Uzmanı
+### Assessment Specialist
 
-- Soruyu inceler
-- Revizyon ister
-- Yorum bırakır
-- Onaylar
-- Kalite analizi yapar
+- Reviews the question
+- Requests revisions
+- Leaves comments
+- Approves it
+- Analyses question quality
 
 ---
 
 # 📝 Exam Blueprint
 
-Sınavlar rastgele oluşturulmaz.
+Exams are not assembled at random.
 
-Önce bir Blueprint hazırlanır.
+An exam blueprint is prepared first. The blueprint defines:
 
-Blueprint;
+- how questions are distributed across learning outcomes
+- difficulty levels
+- the number of questions
+- learning outcome coverage
 
-- Learning Outcome dağılımını
-- Zorluk seviyelerini
-- Soru sayılarını
-- Outcome Coverage oranını
-
-belirler.
-
-Blueprint tamamlandıktan sonra sistem uygun soruları otomatik seçer.
+Once the blueprint is complete, the system selects matching questions automatically.
 
 ---
 
-# 🧪 Sınav Sistemi
+# 🧪 Exam System
 
-- Exam Builder
-- Blueprint Validation
-- Auto Question Selection
+- Exam builder
+- Blueprint validation
+- Automatic question selection
 - Preview
-- Publish Workflow
+- Publish workflow
 - Timer
 - Autosave
-- Offline Support
+- Offline support
 - Reconnect
-- Question Navigation
-- Flag Question
-- Attempt Management
+- Question navigation
+- Flagging questions
+- Attempt management
 
 ---
 
-# 📊 Analitik
+# 📊 Analytics
 
-Platform farklı kullanıcılar için farklı analiz ekranları sunmaktadır.
+Each role gets its own analytics screens.
 
-## Program Yöneticisi
+## Program Manager
 
 - Overview
 - Trends
-- Cohort Analytics
-- Learning Velocity
-- Success Dashboard
-- Recommendation Analytics
+- Cohort analytics
+- Learning velocity
+- Top performers
+- Recommendation analytics
 
-## Ölçme Uzmanı
+## Assessment Specialist
 
-- Outcome Analytics
-- Mastery Heatmap
-- Question Difficulty Analysis
-- Item Analysis
-- Assessment Quality Reports
+- Learning outcome analytics
+- Mastery heatmap
+- Item difficulty analysis
+- Item analysis
+- Assessment quality reports
 
-## Eğitmen
+## Instructor
 
-- Student Progress
-- Course Analytics
-- Exam Results
+- Student progress
+- Course analytics
+- Exam results
 
-## Öğrenci
+## Student
 
-- Weekly Progress
-- Learning Streak
-- Personal Analytics
-- Learning Path
-
----
-
-# 🤖 Adaptif Öğrenme
-
-Öğrenci panelinde;
-
-- Continue Learning
-- Today's Goal
-- Learning Streak
-- Recommended For You
-- Weekly Progress
-
-kartları bulunmaktadır.
-
-Sistem öğrencinin ilerlemesine göre içerik önerilerinde bulunur.
+- Weekly progress
+- Learning streak
+- Personal analytics
+- Learning path
 
 ---
 
-# 🔐 Güvenlik
+# 🤖 Adaptive Learning
 
-- Role Based Access Control
-- Route Guards
-- Permission Based Navigation
-- Yetkisiz URL erişim engelleme
-- Yetkisiz butonların gizlenmesi
+The student dashboard includes these cards:
 
----
+- Continue learning
+- Today's goal
+- Learning streak
+- Recommended for you
+- Weekly progress
 
-# 🎨 Arayüz
-
-- Responsive Design
-- Modern Dashboard
-- Angular Material Components
-- Reusable Components
-- Professional Admin UI
+The system recommends content based on the student's progress. Recommendations are rule-based
+and explainable: every recommendation states why it was made.
 
 ---
 
-# 🏗️ Proje Mimarisi
+# 🔐 Security
 
-Proje **Feature-Based Architecture** kullanılarak geliştirilmiştir.
+- Role-based access control
+- Route guards
+- Permission-based navigation
+- Blocking direct URL access without permission
+- Hiding actions the user is not allowed to perform
+
+---
+
+# 🎨 User Interface
+
+- Responsive design
+- Modern dashboard
+- In-house component library (`shared/components`: table, form fields, dialog, chart card…); no UI framework
+- Lucide icons, ApexCharts charts
+- Light and dark theme
+- English and Turkish interface (Transloco, switchable at runtime)
+
+---
+
+# 🏗️ Project Architecture
+
+The project uses a **feature-based architecture**.
 
 ```
-src/
-│
-├── core/
-├── shared/
-├── layouts/
-├── features/
-│
-│── dashboard/
-│── programs/
-│── courses/
-│── contents/
-│── learning-outcomes/
-│── question-bank/
-│── assessments/
-│── exams/
-│── analytics/
-│── admin/
-│── student/
-│── observer/
+src/app/
+├── core/          API client and interceptors, session and permissions, i18n, global stores
+├── shared/        domain-agnostic components, pipes, validators, utilities
+├── layout/        app shell: sidebar + top bar
+└── features/
+    ├── adaptive-learning/   programs, courses, learning outcomes, content, question bank,
+    │                        exam blueprints, exams and sessions, grading, analytics, learning path
+    ├── administration/      users, roles, terms, notifications, settings, audit log
+    ├── auth/                sign-in page
+    └── system/              403, 404, developer panel
+public/i18n/       translation files (en.json, tr.json; feature scopes in subfolders)
+backend/           NestJS + Prisma API
 ```
 
 ---
 
-# 🛠️ Kullanılan Teknolojiler
+# 🛠️ Technologies
 
 - **Frontend:** Angular 21 (standalone, zoneless, Signals), TypeScript, RxJS, SCSS
+- **Internationalization:** Transloco, with `en` and `tr` JSON files loaded per feature
 - **Backend:** NestJS 12, PostgreSQL 17, Prisma 7 (`backend/`)
-- **Kimlik doğrulama:** JWT + bcrypt, rol/izin/veri kapsamı sunucuda denetlenir
-- **Çalıştırma:** Docker Compose (PostgreSQL + API + nginx)
-- Feature Based Architecture
+- **Authentication:** JWT + bcrypt; roles, permissions and data scope are enforced on the server
+- **Deployment:** Docker Compose (PostgreSQL + API + nginx); the live demo runs on Render + Neon
+- **CI:** GitHub Actions builds and tests the frontend and backend and checks translation keys
+- Feature-based architecture
 
 ---
 
-# ▶️ Çalıştırma
+# ▶️ Running locally
 
-## Tek komutla (Docker)
+## One command (Docker)
 
 ```bash
-cp .env.example .env                              # POSTGRES_PASSWORD ve JWT_SECRET'ı doldurun
+cp .env.example .env                              # fill in POSTGRES_PASSWORD and JWT_SECRET
 docker compose up -d --build                      # http://localhost:8080
-docker compose --profile seed run --rm seed       # demo verisini yükler (var olan veriyi siler)
+docker compose --profile seed run --rm seed       # loads the demo data (deletes existing data)
 ```
 
-`JWT_SECRET` için: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
-Zayıf ya da boş anahtarla API açılmaz.
+To generate a `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
+The API refuses to start with a weak or empty secret.
 
-## Geliştirme ortamı
+## Development setup
 
 ```bash
-cd backend && cp .env.example .env && npm install   # .env önce: kurulum DATABASE_URL ister
-docker compose up -d                  # yalnızca PostgreSQL (backend/docker-compose.yml)
+cd backend && cp .env.example .env && npm install   # create .env first: the install step needs DATABASE_URL
+docker compose up -d                  # PostgreSQL only (backend/docker-compose.yml)
 npm run db:migrate && npm run db:seed
 npm run start:dev                     # API: http://localhost:3000/api
 
-cd .. && npm install && npm start     # Uygulama: http://localhost:4200 (/api → proxy → backend)
+cd .. && npm install && npm start     # App: http://localhost:4200 (/api → proxy → backend)
 ```
 
-Demo hesaplarının hepsinin parolası `demo1234` (ör. `student@adaptif.dev`, `instructor@adaptif.dev`,
-`specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`, `admin@adaptif.dev`).
+Every demo account uses the password `demo1234` (for example `student@adaptif.dev`,
+`instructor@adaptif.dev`, `specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`,
+`admin@adaptif.dev`).
 
-## Render'a yayına alma
+Useful checks (the same ones CI runs):
 
-Veritabanı [Neon](https://neon.tech)'dadır (ücretsiz, süre sınırı yok); API ve uygulama Render'dadır.
-Kök dizindeki [`render.yaml`](render.yaml) iki parçayı tanımlar: API (`adaptif-api`, Docker) ve
-uygulama (`adaptif-web`, statik site; `/api/*` API'ye vekil edilir).
+```bash
+npm run build && npm test -- --watch=false   # frontend
+npm run i18n:check                           # every translation key exists in both en and tr
+cd backend && npm run build && npm test      # backend
+```
 
-1. Neon'da bir proje açın (bölge: Frankfurt) ve **doğrudan** bağlantı adresini kopyalayın
-   (Connect → "Connection pooling" kapalı; `postgresql://...?sslmode=require`).
-2. Render panosu → **New → Blueprint** → bu depoyu ve dalı seçin. `DATABASE_URL` sorulduğunda
-   Neon adresini yapıştırın → **Apply**. `JWT_SECRET` Render tarafından rastgele üretilir;
-   migration'lar API her açıldığında otomatik uygulanır.
-3. API'nin adresi `https://adaptif-api.onrender.com` değilse (ad alınmışsa) `render.yaml`'daki
-   rewrite hedefini ve `CORS_ORIGIN`'i gerçek adreslerle güncelleyip push edin.
-4. Demo verisini **bir kez** yükleyin (var olan veriyi siler):
+## Deploying to Render
+
+The database runs on [Neon](https://neon.tech) (free, no time limit); the API and the app run on
+Render. [`render.yaml`](render.yaml) in the repository root defines both services: the API
+(`adaptif-api`, Docker) and the app (`adaptif-web`, static site). The app talks to the API
+**directly** (the API origin is set at build time with `--define API_ORIGIN`, and the API allows
+it through `CORS_ORIGIN`); the `/api/*` rewrite is only kept as a fallback.
+
+1. Create a project on Neon (region: Frankfurt) and copy the **direct** connection string
+   (Connect → "Connection pooling" off; `postgresql://...?sslmode=require`).
+2. Render dashboard → **New → Blueprint** → choose this repository and branch. When asked for
+   `DATABASE_URL`, paste the Neon connection string → **Apply**. Render generates `JWT_SECRET`;
+   migrations run automatically every time the API starts.
+3. If the API did not get the address `https://adaptif-api.onrender.com` (the name was taken),
+   update `API_ORIGIN` (in the build command), the rewrite target and `CORS_ORIGIN` in
+   `render.yaml` with the real addresses and push.
+4. Load the demo data **once** (this deletes existing data):
 
    ```bash
    cd backend
-   DATABASE_URL="<Neon bağlantı adresi>" npx prisma db seed
+   DATABASE_URL="<Neon connection string>" npx prisma db seed
    ```
 
-   (PowerShell: `$env:DATABASE_URL="<Neon bağlantı adresi>"; npx prisma db seed`)
+   (PowerShell: `$env:DATABASE_URL="<Neon connection string>"; npx prisma db seed`)
 
-Ücretsiz planda API boşta uyur (ilk istek ~1 dk sürer); Neon veritabanı da boşta uyur ama saniyeler içinde uyanır.
+On the free plan the API sleeps when idle (the first request takes about a minute); the Neon
+database also sleeps but wakes up within seconds.
 
-Backend ayrıntıları: [`backend/README.md`](backend/README.md) · Taşıma süreci ve mimari kararlar:
-[`docs/BackendRoadmap.md`](docs/BackendRoadmap.md).
+Backend details: [`backend/README.md`](backend/README.md) · Migration history and architecture
+decisions: [`docs/BackendRoadmap.md`](docs/BackendRoadmap.md) (in Turkish, like the other files
+in `docs/`).
 
 ---
 
-# 👨‍💻 Geliştirme İlkeleri
+# 👨‍💻 Development Principles
 
-- Clean Code
-- Single Responsibility Principle
-- Reusable Components
-- Lazy Loading
-- Responsive First
-- Modular Architecture
+- Clean code
+- Single responsibility principle
+- Reusable components
+- Lazy loading
+- Responsive first
+- Modular architecture
 - Pagination
 - Search
 - Filtering
-- Input Validation
-- Character Limits
+- Input validation
+- Character limits
 
 ---
 
-# 📌 Temel İş Akışı
+# 📌 Core Workflow
 
 ```text
 Program Manager
@@ -358,7 +377,7 @@ Instructor
 Question Draft
         │
         ▼
-Measurement Expert Review
+Assessment Specialist Review
         │
         ▼
 Approved Question Bank
@@ -367,7 +386,7 @@ Approved Question Bank
 Exam Blueprint
         │
         ▼
-Auto Question Selection
+Automatic Question Selection
         │
         ▼
 Published Exam
@@ -382,8 +401,6 @@ Automatic / Manual Grading
 Analytics
 ```
 
+# 📄 License
 
-
-# 📄 Lisans
-
-Bu proje eğitim ve geliştirme amacıyla hazırlanmıştır.
+This project was built for education and development purposes.

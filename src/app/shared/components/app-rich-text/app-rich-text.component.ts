@@ -9,8 +9,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+import { I18n } from '../../../core/i18n/i18n.service';
 import { AppIconName } from '../../icons/app-icons';
 import { sanitizeRichText } from '../../utils/rich-text.util';
 import { AppIconComponent } from '../app-icon/app-icon.component';
@@ -18,6 +20,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 /** Araç çubuğu düğmesi. Yeni bir biçimlendirme eklemek = listeye bir satır eklemek. */
 interface ToolbarCommand {
   readonly id: string;
+  /** Çeviri anahtarı. */
   readonly label: string;
   readonly icon: AppIconName;
   /** `document.execCommand` komutu; özel davranışlar `handler` ile ayrılır. */
@@ -26,14 +29,26 @@ interface ToolbarCommand {
 }
 
 const COMMANDS: readonly ToolbarCommand[] = [
-  { id: 'bold', label: 'Kalın', icon: 'bold', command: 'bold' },
-  { id: 'italic', label: 'İtalik', icon: 'italic', command: 'italic' },
-  { id: 'underline', label: 'Altı çizili', icon: 'underline', command: 'underline' },
-  { id: 'heading', label: 'Ara başlık', icon: 'heading', command: 'formatBlock', value: 'h3' },
-  { id: 'paragraph', label: 'Paragraf', icon: 'pilcrow', command: 'formatBlock', value: 'p' },
-  { id: 'ul', label: 'Madde listesi', icon: 'list', command: 'insertUnorderedList' },
-  { id: 'ol', label: 'Numaralı liste', icon: 'list-ordered', command: 'insertOrderedList' },
-  { id: 'code', label: 'Kod', icon: 'code', command: 'formatBlock', value: 'pre' },
+  { id: 'bold', label: 'richText.bold', icon: 'bold', command: 'bold' },
+  { id: 'italic', label: 'richText.italic', icon: 'italic', command: 'italic' },
+  { id: 'underline', label: 'richText.underline', icon: 'underline', command: 'underline' },
+  {
+    id: 'heading',
+    label: 'richText.heading',
+    icon: 'heading',
+    command: 'formatBlock',
+    value: 'h3',
+  },
+  {
+    id: 'paragraph',
+    label: 'richText.paragraph',
+    icon: 'pilcrow',
+    command: 'formatBlock',
+    value: 'p',
+  },
+  { id: 'ul', label: 'richText.ul', icon: 'list', command: 'insertUnorderedList' },
+  { id: 'ol', label: 'richText.ol', icon: 'list-ordered', command: 'insertOrderedList' },
+  { id: 'code', label: 'richText.code', icon: 'code', command: 'formatBlock', value: 'pre' },
 ];
 
 /**
@@ -50,7 +65,7 @@ const COMMANDS: readonly ToolbarCommand[] = [
 @Component({
   selector: 'app-rich-text',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, TranslocoPipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -63,9 +78,10 @@ const COMMANDS: readonly ToolbarCommand[] = [
 })
 export class AppRichTextComponent implements ControlValueAccessor {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly i18n = inject(I18n);
 
   readonly inputId = input.required<string>();
-  readonly placeholder = input('Soru metnini yazın…');
+  readonly placeholder = input<string | null>(null);
   readonly invalid = input(false);
   readonly minHeight = input('160px');
   /** Görsel ekleme düğmesi gösterilsin mi. */
@@ -159,7 +175,7 @@ export class AppRichTextComponent implements ControlValueAccessor {
   insertImage(): void {
     if (this.isDisabled()) return;
 
-    const url = window.prompt('Görsel adresi (https://…)');
+    const url = window.prompt(this.i18n.t('richText.imagePrompt'));
     if (!url) return;
 
     this.editorElement()?.focus();

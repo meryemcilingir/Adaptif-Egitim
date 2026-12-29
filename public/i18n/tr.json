@@ -1,0 +1,459 @@
+{
+  "app": {
+    "brand": "Adaptif Eğitim",
+    "brandShort": "Adaptif",
+    "documentTitle": "Adaptif Eğitim · Sınav ve Öğrenme Analitiği",
+    "brandWithTagline": "Adaptif Eğitim"
+  },
+  "common": {
+    "language": {
+      "label": "Dil"
+    },
+    "loading": "Yükleniyor…",
+    "retry": "Tekrar dene",
+    "back": "Geri dön",
+    "backToDashboard": "Panele dön",
+    "close": "Kapat",
+    "cancel": "Vazgeç",
+    "confirm": "Onayla",
+    "save": "Kaydet",
+    "clearFilters": "Filtreleri temizle",
+    "none": "—",
+    "actions": "İşlemler",
+    "select": "Seçiniz",
+    "search": "Ara…"
+  },
+  "nav": {
+    "ariaLabel": "Ana gezinme",
+    "collapse": "Menüyü daralt",
+    "skipToContent": "İçeriğe geç",
+    "groups": {
+      "myLearning": "Öğrenmem",
+      "exams": "Sınavlar",
+      "myProgress": "İlerlemem",
+      "myCourses": "Derslerim",
+      "examsAndGrading": "Sınavlar ve Değerlendirme",
+      "analytics": "Analitik",
+      "dashboard": "Panel",
+      "assessment": "Ölçme",
+      "programManagement": "Program Yönetimi",
+      "viewing": "Görüntüleme",
+      "general": "Genel",
+      "administration": "Yönetim"
+    },
+    "items": {
+      "dashboard": "Panel",
+      "myCourses": "Derslerim",
+      "myLearningPath": "Öğrenme yolum",
+      "contents": "İçerikler",
+      "myExams": "Sınavlarım",
+      "myResults": "Sonuçlarım",
+      "overview": "Genel bakış",
+      "myProgress": "Gelişimim",
+      "myQuestions": "Sorularım",
+      "exams": "Sınavlar",
+      "grading": "Değerlendirme",
+      "attempts": "Denemeler",
+      "courseAnalytics": "Ders Analitiği",
+      "questionBank": "Soru bankası",
+      "blueprints": "Ölçme planları",
+      "outcomeAnalytics": "Kazanım analitiği",
+      "itemAnalysis": "Madde analizi",
+      "difficultyAnalysis": "Soru zorluk analizi",
+      "masteryHeatmap": "Kazanım Isı Haritası",
+      "savedReports": "Kayıtlı raporlar",
+      "programs": "Programlar",
+      "courses": "Dersler",
+      "outcomes": "Kazanımlar",
+      "outcomeMap": "Kazanım haritası",
+      "cohorts": "Cohort'lar",
+      "academicCalendar": "Akademik takvim",
+      "gradingConflicts": "Çakışmalar",
+      "programAnalytics": "Program analitiği",
+      "trendAnalysis": "Trend analizi",
+      "leaderboard": "Başarı panosu",
+      "learningVelocity": "Öğrenme hızı",
+      "recommendationEngine": "Öneri motoru",
+      "analytics": "Analitik",
+      "users": "Kullanıcılar",
+      "rolesPermissions": "Roller ve izinler",
+      "academicTerms": "Akademik dönemler",
+      "notificationCenter": "Bildirim merkezi",
+      "systemSettings": "Sistem ayarları",
+      "auditLog": "Denetim kaydı",
+      "devTools": "Geliştirici paneli"
+    }
+  },
+  "roles": {
+    "STUDENT": "Öğrenci",
+    "INSTRUCTOR": "Eğitmen",
+    "ASSESSMENT_SPECIALIST": "Ölçme Uzmanı",
+    "PROGRAM_MANAGER": "Program Yöneticisi",
+    "OBSERVER": "Gözlemci",
+    "PLATFORM_ADMIN": "Platform Yöneticisi"
+  },
+  "roleDescriptions": {
+    "STUDENT": "Atanan dersleri, adaptif çalışma planını ve sınav oturumlarını kullanır.",
+    "INSTRUCTOR": "İçerik, soru, rubrik, değerlendirme ve öğrenci ilerlemesini yönetir.",
+    "ASSESSMENT_SPECIALIST": "Soru kalitesi, blueprint, zorluk ve ayırt edicilik analizlerini inceler.",
+    "PROGRAM_MANAGER": "Kazanım haritası, program, cohort ve yayın süreçlerini yönetir.",
+    "OBSERVER": "Yetkili cohort için salt okunur raporlara erişir.",
+    "PLATFORM_ADMIN": "Rol, izin, dönem ve sistem parametrelerini yönetir."
+  },
+  "permissions": {
+    "course:read": "Ders görüntüleme",
+    "course:write": "Ders düzenleme",
+    "course:publish": "Ders yayınlama",
+    "outcome:read": "Kazanım görüntüleme",
+    "outcome:write": "Kazanım düzenleme",
+    "outcome:map": "Kazanım haritası yönetimi",
+    "content:read": "İçerik görüntüleme",
+    "content:write": "İçerik düzenleme",
+    "question:read": "Soru görüntüleme",
+    "question:write": "Soru düzenleme",
+    "question:publish": "Soru yayınlama",
+    "blueprint:read": "Blueprint görüntüleme",
+    "blueprint:write": "Blueprint düzenleme",
+    "exam:read": "Sınav görüntüleme",
+    "exam:write": "Sınav düzenleme",
+    "exam:publish": "Sınav yayınlama",
+    "session:start": "Sınav oturumu başlatma",
+    "session:terminate": "Sınav oturumu sonlandırma",
+    "attempt:read": "Sonuç görüntüleme",
+    "attempt:grade": "Değerlendirme yapma",
+    "attempt:override": "Puan geçersiz kılma",
+    "rubric:write": "Rubrik düzenleme",
+    "analytics:student": "Öğrenci analitiği",
+    "analytics:cohort": "Cohort analitiği",
+    "analytics:item": "Madde analizi",
+    "audit:read": "Denetim kaydı görüntüleme",
+    "admin:manage": "Sistem yönetimi",
+    "term:read": "Akademik dönem görüntüleme"
+  },
+  "routes": {
+    "login": "Giriş",
+    "examSession": "Sınav Oturumu",
+    "examSubmitted": "Sınav Teslim Edildi",
+    "devTools": "Geliştirici Paneli",
+    "forbidden": "Yetkisiz Erişim",
+    "notFound": "Sayfa Bulunamadı",
+    "dashboard": "Panel",
+    "programs": "Programlar",
+    "programDetail": "Program Detayı",
+    "courses": "Dersler",
+    "courseDetail": "Ders Detayı",
+    "learningPath": "Öğrenme Yolu",
+    "contents": "İçerikler",
+    "contentDetail": "İçerik Detayı",
+    "outcomeMap": "Kazanım Haritası",
+    "outcomes": "Kazanımlar",
+    "outcomeDetail": "Kazanım Detayı",
+    "questionBank": "Soru Bankası",
+    "questionNew": "Yeni Soru",
+    "questionEdit": "Soruyu Düzenle",
+    "questionDetail": "Soru Detayı",
+    "blueprints": "Ölçme Planları",
+    "blueprint": "Ölçme Planı",
+    "exams": "Sınavlar",
+    "myExams": "Sınavlarım",
+    "myResults": "Sonuçlarım",
+    "waitingRoom": "Sınav Bekleme Odası",
+    "examWizard": "Sınav Sihirbazı",
+    "examDetail": "Sınav Detayı",
+    "grading": "Değerlendirme",
+    "gradingConflicts": "Çakışmalar",
+    "gradingDetail": "Puanlama",
+    "attempts": "Denemeler",
+    "attemptDetail": "Deneme Detayı",
+    "analytics": "Analitik",
+    "trends": "Trend Analizi",
+    "outcomeAnalytics": "Kazanım Analitiği",
+    "mastery": "Kazanım Isı Haritası",
+    "difficulty": "Soru Zorluk Analizi",
+    "recommendations": "Öneri Motoru Analizi",
+    "velocity": "Öğrenme Hızı",
+    "performers": "Başarı Panosu",
+    "comparison": "Karşılaştırmalı Analiz",
+    "savedReports": "Kayıtlı Raporlar",
+    "studentAnalytics": "Öğrenci Analitiği",
+    "cohortAnalytics": "Cohort Analitiği",
+    "itemAnalysis": "Madde Analizi",
+    "adminDashboard": "Yönetim Panosu",
+    "users": "Kullanıcılar",
+    "userNew": "Yeni Kullanıcı",
+    "userEdit": "Kullanıcıyı Düzenle",
+    "userDetail": "Kullanıcı Detayı",
+    "roles": "Roller ve İzinler",
+    "terms": "Akademik Dönemler",
+    "settings": "Sistem Ayarları",
+    "notifications": "Bildirim Merkezi",
+    "auditLog": "Denetim Kaydı"
+  },
+  "header": {
+    "logout": "Çıkış yap",
+    "requestInProgress": "İstek sürüyor",
+    "openMenu": "Menüyü aç",
+    "searchPlaceholder": "Kullanıcı, ders, sınav veya soru ara…",
+    "searchLabel": "Genel arama",
+    "offline": "Çevrimdışı",
+    "switchRole": "Rol değiştir",
+    "themeLight": "Açık temaya geç",
+    "themeDark": "Koyu temaya geç",
+    "unreadNotifications": "{{count}} okunmamış bildirim",
+    "notifications": "Bildirimler",
+    "markAllRead": "Tümünü okundu işaretle",
+    "userMenu": "Kullanıcı menüsü"
+  },
+  "auth": {
+    "toast": {
+      "roleSwitched": "Rol değiştirildi",
+      "roleSwitchedMessage": "Artık {{role}} olarak görüntülüyorsunuz.",
+      "roleSwitchFailed": "Rol değiştirilemedi",
+      "sessionExpired": "Oturum sona erdi",
+      "sessionExpiredMessage": "Lütfen tekrar giriş yapın."
+    }
+  },
+  "search": {
+    "results": "Arama sonuçları",
+    "tooShort": "Aramak için en az iki karakter yazın.",
+    "searching": "Aranıyor…",
+    "noResults": "“{{term}}” için sonuç bulunamadı.",
+    "more": "ve {{count}} sonuç daha",
+    "categories": {
+      "user": "Kullanıcılar",
+      "program": "Programlar",
+      "course": "Dersler",
+      "cohort": "Gruplar",
+      "exam": "Sınavlar",
+      "question": "Sorular"
+    }
+  },
+  "notifications": {
+    "emptyTitle": "Bildirim yok",
+    "emptyDescription": "Yeni bir gelişme olduğunda burada göreceksin.",
+    "unread": "Okunmadı"
+  },
+  "status": {
+    "DRAFT": "Taslak",
+    "REVIEW": "İncelemede",
+    "PUBLISHED": "Yayında",
+    "SCHEDULED": "Planlandı",
+    "ACTIVE": "Devam ediyor",
+    "IN_PROGRESS": "Devam ediyor",
+    "BLUEPRINT_OK": "Blueprint uygun",
+    "CLOSED": "Kapandı",
+    "SUBMITTED": "Gönderildi",
+    "AUTO_GRADED": "Otomatik puanlandı",
+    "PENDING_MANUAL": "Değerlendirme bekliyor",
+    "GRADED": "Puanlandı",
+    "RELEASED": "Sonuç açıklandı",
+    "UNDER_REVIEW": "İtiraz incelemesi",
+    "EXPIRED": "Süresi doldu",
+    "TERMINATED": "Sonlandırıldı",
+    "PAUSED": "Bağlantı bekleniyor",
+    "NOT_STARTED": "Başlamadı",
+    "ARCHIVED": "Arşiv",
+    "LOCAL": "Kaydedilmedi",
+    "SYNCING": "Kaydediliyor",
+    "SYNCED": "Kaydedildi",
+    "CONFLICT": "Çakışma",
+    "FAILED": "Kaydedilemedi",
+    "not_started": "Başlanmadı",
+    "locked": "Kilitli",
+    "recommended": "Önerilen",
+    "in_progress": "Devam ediyor",
+    "completed": "Tamamlandı",
+    "UNKNOWN": "Bilinmiyor"
+  },
+  "states": {
+    "empty": {
+      "title": "Görüntülenecek kayıt yok",
+      "description": "Burada henüz bir kayıt bulunmuyor."
+    },
+    "error": {
+      "title": "Veriler yüklenemedi",
+      "correlationId": "İşlem kimliği: {{id}}"
+    },
+    "unauthorized": {
+      "title": "Bu içeriği görüntüleme yetkiniz yok",
+      "description": "Sayfayı görüntülemek için gerekli izne sahip değilsiniz. Yetki talebi için program yöneticinizle iletişime geçin.",
+      "required": "Gerekli izin: {{permissions}}"
+    }
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "description": "Aradığınız sayfa taşınmış veya hiç var olmamış olabilir."
+  },
+  "pagination": {
+    "noRecords": "Kayıt yok",
+    "range": "{{first}}–{{last}} / {{total}} kayıt",
+    "perPage": "Sayfa başına",
+    "label": "Sayfalama",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa"
+  },
+  "breadcrumb": {
+    "label": "Sayfa kırılımı"
+  },
+  "charts": {
+    "loadFailed": "Grafik yüklenemedi",
+    "noData": "Veri yok",
+    "noDataInRange": "Bu aralıkta gösterilecek veri bulunmuyor.",
+    "heat": {
+      "critical": "Kritik",
+      "weak": "Zayıf",
+      "developing": "Gelişiyor",
+      "proficient": "Yeterli",
+      "mastered": "Ustalaşmış"
+    }
+  },
+  "export": {
+    "label": "Dışa aktar",
+    "formats": {
+      "csv": "CSV",
+      "excel": "Excel (örnek)",
+      "pdf": "PDF (örnek)"
+    },
+    "empty": "Dışa aktarılacak veri yok.",
+    "emptyHint": "Filtreleri genişletmeyi deneyin.",
+    "sampleOnly": "{{format}} bu sürümde örnektir.",
+    "useCsv": "Aynı veriyi CSV olarak indirebilirsiniz.",
+    "done": "Rapor indirildi.",
+    "doneMessage": "{{count}} satır dışa aktarıldı."
+  },
+  "multiSelect": {
+    "remove": "{{label}} seçimini kaldır",
+    "noOptions": "Seçenek bulunamadı.",
+    "selectedCount": "{{count}} / {{max}} seçildi"
+  },
+  "progress": {
+    "label": "İlerleme"
+  },
+  "richText": {
+    "toolbar": "Metin biçimlendirme",
+    "bold": "Kalın",
+    "italic": "İtalik",
+    "underline": "Altı çizili",
+    "heading": "Ara başlık",
+    "paragraph": "Paragraf",
+    "ul": "Madde listesi",
+    "ol": "Numaralı liste",
+    "code": "Kod",
+    "insertImage": "Görsel ekle",
+    "imagePrompt": "Görsel adresi (https://…)",
+    "placeholder": "Soru metnini yazın…"
+  },
+  "stat": {
+    "noChange": "Değişim yok"
+  },
+  "table": {
+    "refreshing": "Liste yenileniyor",
+    "loadFailed": "Liste yüklenemedi",
+    "emptyTitle": "Kayıt bulunamadı",
+    "emptyDescription": "Bu listede henüz kayıt yok.",
+    "emptyFiltered": "Seçili filtrelerle eşleşen kayıt bulunamadı."
+  },
+  "tags": {
+    "placeholder": "Etiket yazıp Enter’a basın",
+    "hint": "Enter veya virgül ile ekleyin.",
+    "remove": "{{tag}} etiketini kaldır",
+    "tooLong": "Etiket en fazla {{max}} karakter olabilir.",
+    "max": "En fazla {{max}} etiket eklenebilir.",
+    "duplicate": "Bu etiket zaten eklendi."
+  },
+  "timeline": {
+    "empty": "Henüz bir işlem kaydı yok."
+  },
+  "toast": {
+    "dismiss": "Bildirimi kapat",
+    "actionFailed": "İşlem tamamlanamadı"
+  },
+  "confirm": {
+    "reason": "Gerekçe",
+    "reasonHint": "Bu işlem denetim kaydına yazılır. En az {{min}} karakter girin."
+  },
+  "filters": {
+    "activeCount": "{{count}} filtre",
+    "clear": "Temizle"
+  },
+  "time": {
+    "justNow": "az önce",
+    "hours": "{{n}} sa",
+    "minutes": "{{n}} dk",
+    "seconds": "{{n}} sn"
+  },
+  "validation": {
+    "required": "Bu alan zorunludur.",
+    "email": "Geçerli bir e-posta adresi girin.",
+    "minlength": "En az {{min}} karakter girin.",
+    "maxlength": "En fazla {{max}} karakter girilebilir.",
+    "min": "En küçük değer {{min}} olmalıdır.",
+    "max": "En büyük değer {{max}} olmalıdır.",
+    "pattern": "Girilen değer beklenen biçimde değil.",
+    "prerequisiteCycle": "Önkoşul döngüsü oluşuyor: {{path}}. Kazanım kendi önkoşulu olamaz.",
+    "duplicateOutcomeCode": "Bu kazanım kodu zaten kullanılıyor.",
+    "rubricLevelsNotMonotonic": "Rubrik seviyelerinin puanları artan sırada olmalıdır.",
+    "passingScoreTooHigh": "Geçme puanı toplam puandan ({{max}}) büyük olamaz.",
+    "blueprintTotalMismatch": "Soru puanları toplamı {{actual}}; blueprint hedefi {{expected}}.",
+    "reasonRequired": "Bu işlem için gerekçe girilmesi zorunludur.",
+    "dateRangeInvalid": "Bitiş tarihi başlangıç tarihinden önce olamaz.",
+    "httpUrl": "http:// veya https:// ile başlayan geçerli bir adres girin.",
+    "maxTags": "En fazla {{max}} etiket eklenebilir.",
+    "tagTooLong": "Her etiket en fazla {{max}} karakter olabilir.",
+    "fallback": "Girilen değer geçersiz."
+  },
+  "errors": {
+    "codes": {
+      "NETWORK": "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.",
+      "TIMEOUT": "İstek zaman aşımına uğradı. Lütfen tekrar deneyin.",
+      "UNAUTHORIZED": "Oturumunuz sona ermiş. Lütfen tekrar giriş yapın.",
+      "FORBIDDEN": "Bu işlem için yetkiniz bulunmuyor.",
+      "NOT_FOUND": "Aradığınız kayıt bulunamadı.",
+      "VALIDATION": "Girdiğiniz bilgilerde hata var. Lütfen kontrol edin.",
+      "VALIDATION_FIELD": "Bu değer geçersiz.",
+      "VERSION_CONFLICT": "Bu kayıt siz düzenlerken başka bir yerde değiştirildi.",
+      "RATE_LIMITED": "Çok fazla istek gönderildi. Kısa bir süre sonra tekrar deneyin.",
+      "BUSINESS_RULE": "İşlem iş kuralları nedeniyle tamamlanamadı.",
+      "UNKNOWN": "Beklenmeyen bir hata oluştu."
+    },
+    "server": {
+      "simulation": {
+        "offline": "Ağ bağlantısı yok (simülasyon).",
+        "serverError": "Sunucu geçici olarak yanıt veremiyor (simülasyon)."
+      }
+    }
+  },
+  "entities": {
+    "blueprint": "Ölçme planı",
+    "content": "İçerik",
+    "course": "Ders",
+    "exam": "Sınav",
+    "outcome": "Kazanım",
+    "program": "Program",
+    "question": "Soru"
+  },
+  "crud": {
+    "created": "{{entity}} oluşturuldu",
+    "createdMessage": "“{{name}}” taslak olarak kaydedildi.",
+    "updated": "{{entity}} güncellendi",
+    "updatedMessage": "“{{name}}” kaydedildi.",
+    "deleted": "{{entity}} silindi",
+    "deletedMessage": "“{{name}}” kaldırıldı.",
+    "deleteReverted": "Silme işlemi geri alındı",
+    "stateChanged": "Durum güncellendi",
+    "stateChangedMessage": "“{{name}}” artık {{state}} durumunda.",
+    "states": {
+      "DRAFT": "taslak",
+      "REVIEW": "incelemede",
+      "PUBLISHED": "yayında",
+      "ARCHIVED": "arşivlenmiş"
+    },
+    "failed": "{{entity}} işlemi tamamlanamadı"
+  },
+  "unsaved": {
+    "title": "Kaydedilmemiş değişiklikler var",
+    "message": "Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolacak. Devam edilsin mi?",
+    "leave": "Ayrıl",
+    "stay": "Sayfada kal"
+  }
+}

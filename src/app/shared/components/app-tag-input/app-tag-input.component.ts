@@ -3,12 +3,15 @@ import {
   Component,
   computed,
   forwardRef,
+  inject,
   input,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { I18n } from '../../../core/i18n/i18n.service';
 
 /**
  * Etiket girişi.
@@ -20,7 +23,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 @Component({
   selector: 'app-tag-input',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppIconComponent, TranslocoPipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -32,8 +35,10 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
   styleUrl: './app-tag-input.component.scss',
 })
 export class AppTagInputComponent implements ControlValueAccessor {
+  private readonly i18n = inject(I18n);
+
   readonly inputId = input.required<string>();
-  readonly placeholder = input('Etiket yazıp Enter’a basın');
+  readonly placeholder = input<string | null>(null);
   readonly maxTags = input(10);
   readonly maxTagLength = input(30);
   readonly invalid = input(false);
@@ -103,11 +108,11 @@ export class AppTagInputComponent implements ControlValueAccessor {
     if (value.length === 0) return;
 
     if (value.length > this.maxTagLength()) {
-      this.hintState.set(`Etiket en fazla ${this.maxTagLength()} karakter olabilir.`);
+      this.hintState.set(this.i18n.t('tags.tooLong', { max: this.maxTagLength() }));
       return;
     }
     if (this.isFull()) {
-      this.hintState.set(`En fazla ${this.maxTags()} etiket eklenebilir.`);
+      this.hintState.set(this.i18n.t('tags.max', { max: this.maxTags() }));
       return;
     }
     if (
@@ -115,7 +120,7 @@ export class AppTagInputComponent implements ControlValueAccessor {
         (tag) => tag.toLocaleLowerCase('tr-TR') === value.toLocaleLowerCase('tr-TR'),
       )
     ) {
-      this.hintState.set('Bu etiket zaten eklendi.');
+      this.hintState.set(this.i18n.t('tags.duplicate'));
       this.draftState.set('');
       return;
     }

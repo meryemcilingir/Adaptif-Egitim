@@ -31,7 +31,7 @@ export class OutcomeFacade extends CatalogFacade<LearningOutcome, OutcomeCreateR
     super({
       repository: inject(OutcomeRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Kazanım', nameOf: (item) => (item as LearningOutcome).title },
+      labels: { entity: 'entities.outcome', nameOf: (item) => (item as LearningOutcome).title },
       initialQuery: { sort: { field: 'code', direction: 'asc' } },
     });
   }

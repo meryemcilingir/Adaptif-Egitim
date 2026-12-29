@@ -1,18 +1,18 @@
-<div class="panel" role="listbox" aria-label="Arama sonuçları">
+<div class="panel" role="listbox" [attr.aria-label]="'search.results' | transloco">
   @if (isTooShort()) {
-    <p class="panel__hint text-sm">Aramak için en az iki karakter yazın.</p>
+    <p class="panel__hint text-sm">{{ 'search.tooShort' | transloco }}</p>
   } @else if (loading()) {
-    <p class="panel__hint text-sm">Aranıyor…</p>
+    <p class="panel__hint text-sm">{{ 'search.searching' | transloco }}</p>
   } @else if (isEmpty()) {
     <p class="panel__hint text-sm">
-      “{{ result()?.term }}” için sonuç bulunamadı.
+      {{ 'search.noResults' | transloco: { term: result()?.term } }}
     </p>
   } @else if (result(); as data) {
     @for (group of data.groups; track group.category) {
       <section class="group">
         <h3 class="group__title text-xs">
           <app-icon [name]="categoryIcons[group.category]" [size]="13" />
-          {{ categoryLabels[group.category] }}
+          {{ 'search.categories.' + group.category | transloco }}
           <span class="group__count tabular">{{ group.total }}</span>
         </h3>
 
@@ -28,7 +28,9 @@
 
           @if (hiddenCount(group.hits.length, group.total) > 0) {
             <li class="hits__more text-xs">
-              ve {{ hiddenCount(group.hits.length, group.total) }} sonuç daha
+              {{
+                'search.more' | transloco: { count: hiddenCount(group.hits.length, group.total) }
+              }}
             </li>
           }
         </ul>

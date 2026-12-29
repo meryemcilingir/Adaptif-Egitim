@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -13,13 +14,13 @@ import { NOTIFICATION_PRESENTATION, Notification } from '../../models/notificati
 @Component({
   selector: 'app-notification-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppEmptyStateComponent, AppIconComponent, RelativeTimePipe, RouterLink],
+  imports: [AppEmptyStateComponent, AppIconComponent, RelativeTimePipe, RouterLink, TranslocoPipe],
   template: `
     @if (notifications().length === 0) {
       <app-empty-state
         icon="bell"
-        title="Bildirim yok"
-        description="Yeni bir gelişme olduğunda burada göreceksin."
+        [title]="'notifications.emptyTitle' | transloco"
+        [description]="'notifications.emptyDescription' | transloco"
       />
     } @else {
       <ul class="notifications">
@@ -48,7 +49,10 @@ import { NOTIFICATION_PRESENTATION, Notification } from '../../models/notificati
               </span>
 
               @if (!notification.read) {
-                <span class="notifications__dot" aria-label="Okunmadı"></span>
+                <span
+                  class="notifications__dot"
+                  [attr.aria-label]="'notifications.unread' | transloco"
+                ></span>
               }
             </a>
           </li>

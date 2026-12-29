@@ -3,12 +3,13 @@ import { Router } from '@angular/router';
 import { Observable, catchError, of, tap, throwError } from 'rxjs';
 
 import { ApiError } from '../api/api-error';
+import { I18n } from '../i18n/i18n.service';
 import { ToastStore } from '../observability/toast.store';
 import { CLOCK } from '../platform/platform.tokens';
 import { EventBus } from '../state/event-bus';
 import { AuthRepository } from './auth.repository';
 import { AuthStore } from './auth.store';
-import { ROLE_LABELS, Role } from './permission.model';
+import { Role } from './permission.model';
 import { LoginRequest, Session } from './session.model';
 
 /**
@@ -23,6 +24,7 @@ export class AuthFacade {
   private readonly toast = inject(ToastStore);
   private readonly events = inject(EventBus);
   private readonly clock = inject(CLOCK);
+  private readonly i18n = inject(I18n);
 
   readonly session = this.store.session;
   readonly user = this.store.user;
@@ -75,10 +77,14 @@ export class AuthFacade {
       next: (session) => {
         this.store.setSession(this.withClockSkew(session));
         this.events.emit('auth:role-switched', { role });
-        this.toast.info('Rol değiştirildi', `Artık ${ROLE_LABELS[role]} olarak görüntülüyorsunuz.`);
+        this.toast.info(
+          this.i18n.t('auth.toast.roleSwitched'),
+          this.i18n.t('auth.toast.roleSwitchedMessage', { role: this.i18n.t(`roles.${role}`) }),
+        );
         void this.router.navigateByUrl('/learning/dashboard');
       },
-      error: (error: ApiError) => this.toast.fromApiError(error, 'Rol değiştirilemedi'),
+      error: (error: ApiError) =>
+        this.toast.fromApiError(error, this.i18n.t('auth.toast.roleSwitchFailed')),
     });
   }
 
@@ -96,7 +102,10 @@ export class AuthFacade {
 
     finish();
     if (reason === 'expired') {
-      this.toast.warning('Oturum sona erdi', 'Lütfen tekrar giriş yapın.');
+      this.toast.warning(
+        this.i18n.t('auth.toast.sessionExpired'),
+        this.i18n.t('auth.toast.sessionExpiredMessage'),
+      );
     }
   }
 

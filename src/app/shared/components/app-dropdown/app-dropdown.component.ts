@@ -11,6 +11,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconName } from '../../icons/app-icons';
 import { AppButtonComponent } from '../app-button/app-button.component';
@@ -44,13 +45,13 @@ export interface DropdownItem {
 @Component({
   selector: 'app-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <app-button
       [variant]="triggerVariant()"
       [size]="triggerSize()"
       [icon]="triggerIcon()"
-      [ariaLabel]="triggerLabel()"
+      [ariaLabel]="triggerLabel() ?? ('common.actions' | transloco)"
       (pressed)="toggle()"
     >
       {{ triggerText() }}
@@ -128,7 +129,8 @@ export class AppDropdownComponent {
   readonly items = input.required<readonly DropdownItem[]>();
   readonly triggerIcon = input<AppIconName | null>('ellipsis-vertical');
   readonly triggerText = input('');
-  readonly triggerLabel = input('İşlemler');
+  /** Erişilebilir ad; verilmezse ortak "İşlemler" metni. */
+  readonly triggerLabel = input<string | null>(null);
   readonly triggerVariant = input<'ghost' | 'secondary'>('ghost');
   readonly triggerSize = input<'sm' | 'md'>('sm');
   readonly align = input<'start' | 'end'>('end');

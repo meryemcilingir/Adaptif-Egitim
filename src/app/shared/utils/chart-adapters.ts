@@ -6,6 +6,7 @@ import {
   TimeSeriesPoint,
 } from '../../features/adaptive-learning/models/analytics.model';
 import { AppChartSeries } from '../components/app-chart-card/chart-theme';
+import { activeLocale } from '../../core/i18n/active-lang';
 
 /**
  * Domain veri şekillerini ApexCharts serilerine çeviren tek katman.
@@ -14,11 +15,20 @@ import { AppChartSeries } from '../components/app-chart-card/chart-theme';
  * yalnızca bu dosya güncellenir (DIP + DRY).
  */
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short' });
+const DATE_FORMATTERS = new Map<string, Intl.DateTimeFormat>();
 
+/** Eksen tarihi (`05 Mar`) — etkin dilde; `computed()` içinde dil değişimini izler. */
 export function formatDateLabel(isoDate: string): string {
   const parsed = Date.parse(isoDate);
-  return Number.isNaN(parsed) ? isoDate : DATE_FORMATTER.format(parsed);
+  if (Number.isNaN(parsed)) return isoDate;
+
+  const locale = activeLocale();
+  let formatter = DATE_FORMATTERS.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' });
+    DATE_FORMATTERS.set(locale, formatter);
+  }
+  return formatter.format(parsed);
 }
 
 /** Tek seriye sahip zaman grafiği (line/area). */

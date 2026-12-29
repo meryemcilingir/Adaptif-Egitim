@@ -25,4 +25,5 @@ export const STORAGE_KEYS = {
   uiPreferences: 'adaptif.ui',
   networkSimulation: 'adaptif.network-simulation',
   theme: 'adaptif.theme',
+  language: 'adaptif.lang',
 } as const;

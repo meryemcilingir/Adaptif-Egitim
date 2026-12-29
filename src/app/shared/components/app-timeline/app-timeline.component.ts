@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconName } from '../../icons/app-icons';
 import { RelativeTimePipe } from '../../pipes/relative-time.pipe';
@@ -20,7 +21,7 @@ export interface TimelineItem {
 @Component({
   selector: 'app-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RelativeTimePipe],
+  imports: [AppIconComponent, RelativeTimePipe, TranslocoPipe],
   template: `
     <ol class="timeline">
       @for (item of items(); track item.id) {
@@ -49,13 +50,15 @@ export interface TimelineItem {
     </ol>
 
     @if (items().length === 0) {
-      <p class="timeline__empty text-sm text-muted">{{ emptyMessage() }}</p>
+      <p class="timeline__empty text-sm text-muted">
+        {{ emptyMessage() ?? ('timeline.empty' | transloco) }}
+      </p>
     }
   `,
   styleUrl: './app-timeline.component.scss',
 })
 export class AppTimelineComponent {
   readonly items = input.required<readonly TimelineItem[]>();
-  readonly emptyMessage = input('Henüz bir işlem kaydı yok.');
+  readonly emptyMessage = input<string | null>(null);
   readonly itemSelect = output<TimelineItem>();
 }

@@ -18,7 +18,13 @@
         </div>
 
         @if (showClose()) {
-          <app-button variant="ghost" size="sm" icon="x" ariaLabel="Kapat" (pressed)="close()" />
+          <app-button
+            variant="ghost"
+            size="sm"
+            icon="x"
+            [ariaLabel]="'common.close' | transloco"
+            (pressed)="close()"
+          />
         }
       </header>
 

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { anonymousGuard, authGuard } from './core/auth/guards/auth.guard';
 import { permissionGuard } from './core/auth/guards/permission.guard';
@@ -15,7 +16,8 @@ export const routes: Routes = [
   {
     path: 'auth/login',
     canMatch: [anonymousGuard],
-    title: 'Giriş · Adaptif Eğitim',
+    title: 'routes.login',
+    providers: [provideTranslocoScope('login')],
     loadComponent: () =>
       import('./features/auth/pages/login/login.page').then((module) => module.LoginPage),
   },
@@ -24,7 +26,7 @@ export const routes: Routes = [
     // Süreli sınav ekranı: sidebar/header yok, dikkat dağıtan öğe yok.
     path: 'session/:token',
     canMatch: [authGuard],
-    title: 'Sınav Oturumu · Adaptif Eğitim',
+    title: 'routes.examSession',
     loadComponent: () =>
       import('./features/adaptive-learning/pages/session/exam-session.page').then(
         (module) => module.ExamSessionPage,
@@ -37,7 +39,7 @@ export const routes: Routes = [
      */
     path: 'session/:token/submitted',
     canMatch: [authGuard],
-    title: 'Sınav Teslim Edildi · Adaptif Eğitim',
+    title: 'routes.examSubmitted',
     loadComponent: () =>
       import('./features/adaptive-learning/pages/session/exam-submitted.page').then(
         (module) => module.ExamSubmittedPage,
@@ -78,7 +80,7 @@ export const routes: Routes = [
          * korumasız olduğu için adres çubuğundan herkes erişebiliyordu.
          */
         path: 'dev-tools',
-        title: 'Geliştirici Paneli · Adaptif Eğitim',
+        title: 'routes.devTools',
         canMatch: [permissionGuard('admin:manage')],
         loadComponent: () =>
           import('./features/system/pages/dev-tools/dev-tools.page').then(
@@ -88,7 +90,7 @@ export const routes: Routes = [
 
       {
         path: '403',
-        title: 'Yetkisiz Erişim · Adaptif Eğitim',
+        title: 'routes.forbidden',
         loadComponent: () =>
           import('./features/system/pages/forbidden/forbidden.page').then(
             (module) => module.ForbiddenPage,
@@ -97,7 +99,7 @@ export const routes: Routes = [
 
       {
         path: '**',
-        title: 'Sayfa Bulunamadı · Adaptif Eğitim',
+        title: 'routes.notFound',
         loadComponent: () =>
           import('./features/system/pages/not-found/not-found.page').then(
             (module) => module.NotFoundPage,

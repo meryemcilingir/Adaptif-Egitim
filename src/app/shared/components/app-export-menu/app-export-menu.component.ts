@@ -1,20 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
+import { I18n } from '../../../core/i18n/i18n.service';
 import { ToastStore } from '../../../core/observability/toast.store';
-import {
-  AppDropdownComponent,
-  DropdownItem,
-} from '../app-dropdown/app-dropdown.component';
-
+import { AppDropdownComponent, DropdownItem } from '../app-dropdown/app-dropdown.component';
 
 export const EXPORT_FORMATS = ['csv', 'excel', 'pdf'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
-
-export const EXPORT_FORMAT_LABELS: Readonly<Record<ExportFormat, string>> = {
-  csv: 'CSV',
-  excel: 'Excel (örnek)',
-  pdf: 'PDF (örnek)',
-};
 
 /** Dışa aktarılacak tablo: başlıklar + satırlar. */
 export interface ExportTable {
@@ -34,13 +26,13 @@ export interface ExportTable {
 @Component({
   selector: 'app-export-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppDropdownComponent],
+  imports: [AppDropdownComponent, TranslocoPipe],
   template: `
     <app-dropdown
-      [items]="items"
-      triggerLabel="Dışa aktar"
+      [items]="items()"
+      [triggerLabel]="'export.label' | transloco"
       triggerIcon="download"
-      triggerText="Dışa aktar"
+      [triggerText]="'export.label' | transloco"
       triggerVariant="secondary"
       (itemSelect)="onSelect($event)"
     />
@@ -48,34 +40,42 @@ export interface ExportTable {
 })
 export class ExportMenuComponent {
   private readonly toast = inject(ToastStore);
+  private readonly i18n = inject(I18n);
 
   readonly table = input.required<ExportTable>();
 
-  readonly items: readonly DropdownItem[] = [
-    { id: 'csv', label: EXPORT_FORMAT_LABELS.csv, icon: 'file-text' },
-    { id: 'excel', label: EXPORT_FORMAT_LABELS.excel, icon: 'chart-column' },
-    { id: 'pdf', label: EXPORT_FORMAT_LABELS.pdf, icon: 'file-check' },
-  ];
+  readonly items = computed<readonly DropdownItem[]>(() => [
+    { id: 'csv', label: this.formatLabel('csv'), icon: 'file-text' },
+    { id: 'excel', label: this.formatLabel('excel'), icon: 'chart-column' },
+    { id: 'pdf', label: this.formatLabel('pdf'), icon: 'file-check' },
+  ]);
 
   onSelect(item: DropdownItem): void {
     const format = item.id as ExportFormat;
     const table = this.table();
 
     if (table.rows.length === 0) {
-      this.toast.warning('Dışa aktarılacak veri yok.', 'Filtreleri genişletmeyi deneyin.');
+      this.toast.warning(this.i18n.t('export.empty'), this.i18n.t('export.emptyHint'));
       return;
     }
 
     if (format !== 'csv') {
       this.toast.info(
-        `${EXPORT_FORMAT_LABELS[format]} bu sürümde örnektir.`,
-        'Aynı veriyi CSV olarak indirebilirsiniz.',
+        this.i18n.t('export.sampleOnly', { format: this.formatLabel(format) }),
+        this.i18n.t('export.useCsv'),
       );
       return;
     }
 
     downloadCsv(table);
-    this.toast.success('Rapor indirildi.', `${table.rows.length} satır dışa aktarıldı.`);
+    this.toast.success(
+      this.i18n.t('export.done'),
+      this.i18n.t('export.doneMessage', { count: table.rows.length }),
+    );
+  }
+
+  private formatLabel(format: ExportFormat): string {
+    return this.i18n.t(`export.formats.${format}`);
   }
 }
 

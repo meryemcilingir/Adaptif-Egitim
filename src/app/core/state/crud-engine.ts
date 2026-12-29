@@ -7,6 +7,7 @@ import { PageRequest } from '../api/page-request';
 import { ToastStore } from '../observability/toast.store';
 import { PublishState } from '../../features/adaptive-learning/models/common.model';
 import { EntityStore } from './entity-store';
+import { t } from '../i18n/active-lang';
 
 export interface StatefulRecord {
   readonly id: string;
@@ -15,7 +16,7 @@ export interface StatefulRecord {
 }
 
 export interface CrudLabels {
-  /** "Program", "Ders", "Kazanım" — bildirim metinlerinde kullanılır. */
+  /** Varlık adının çeviri anahtarı (`entities.course`…) — bildirim metinlerinde kullanılır. */
   readonly entity: string;
   /** Kaydın kullanıcıya gösterilecek adı. */
   readonly nameOf: (item: StatefulRecord) => string;
@@ -163,8 +164,8 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
       this.store.upsert(item);
       this.detailState.set(item);
       this.deps.toast.success(
-        `${this.deps.labels.entity} oluşturuldu`,
-        `"${this.deps.labels.nameOf(item)}" taslak olarak kaydedildi.`,
+        t('crud.created', { entity: this.entityLabel() }),
+        t('crud.createdMessage', { name: this.deps.labels.nameOf(item) }),
       );
     });
   }
@@ -174,8 +175,8 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
       this.store.commit(item);
       this.detailState.set(item);
       this.deps.toast.success(
-        `${this.deps.labels.entity} güncellendi`,
-        `"${this.deps.labels.nameOf(item)}" kaydedildi.`,
+        t('crud.updated', { entity: this.entityLabel() }),
+        t('crud.updatedMessage', { name: this.deps.labels.nameOf(item) }),
       );
     });
   }
@@ -192,11 +193,11 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
       this.deps.repository.remove(item.id),
       () =>
         this.deps.toast.success(
-          `${this.deps.labels.entity} silindi`,
-          `"${this.deps.labels.nameOf(item)}" kaldırıldı.`,
+          t('crud.deleted', { entity: this.entityLabel() }),
+          t('crud.deletedMessage', { name: this.deps.labels.nameOf(item) }),
         ),
       () => this.store.restore(snapshot),
-      'Silme işlemi geri alındı',
+      t('crud.deleteReverted'),
     );
   }
 
@@ -209,12 +210,20 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
         this.store.commit(updated);
         if (this.detailState()?.id === updated.id) this.detailState.set(updated);
         this.deps.toast.success(
-          'Durum güncellendi',
-          `"${this.deps.labels.nameOf(updated)}" artık ${STATE_LABELS[state]} durumunda.`,
+          t('crud.stateChanged'),
+          t('crud.stateChangedMessage', {
+            name: this.deps.labels.nameOf(updated),
+            state: t(`crud.states.${state}`),
+          }),
         );
       },
       () => this.store.markMutating(item.id, false),
     );
+  }
+
+  /** `labels.entity` bir çeviri anahtarıdır (`entities.*`). */
+  private entityLabel(): string {
+    return t(this.deps.labels.entity);
   }
 
   /**
@@ -228,7 +237,7 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
     request: Observable<T>,
     onSuccess: (value: T) => void,
     onError?: () => void,
-    errorTitle = `${this.deps.labels.entity} işlemi tamamlanamadı`,
+    errorTitle = t('crud.failed', { entity: this.entityLabel() }),
   ): Observable<T> {
     const result = new ReplaySubject<T>(1);
     this.savingState.set(true);
@@ -251,10 +260,3 @@ export class CrudEngine<TEntity extends StatefulRecord, TWrite> {
     return result.asObservable();
   }
 }
-
-const STATE_LABELS: Readonly<Record<PublishState, string>> = {
-  DRAFT: 'taslak',
-  REVIEW: 'incelemede',
-  PUBLISHED: 'yayında',
-  ARCHIVED: 'arşivlenmiş',
-};

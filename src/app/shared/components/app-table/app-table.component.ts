@@ -12,6 +12,7 @@ import { AppLoadingStateComponent } from '../app-loading-state/app-loading-state
 import { AppPaginationComponent } from '../app-pagination/app-pagination.component';
 import { ColumnDef, columnValue } from './column-def';
 import { inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 /**
  * Generic tablo bileşeni.
@@ -30,6 +31,7 @@ import { inject } from '@angular/core';
     AppLoadingStateComponent,
     AppPaginationComponent,
     NgTemplateOutlet,
+    TranslocoPipe,
   ],
   templateUrl: './app-table.component.html',
   styleUrl: './app-table.component.scss',
@@ -47,8 +49,8 @@ export class AppTableComponent<T extends { readonly id: string }> {
   readonly selectedId = input<string | null>(null);
   readonly rowClickable = input(false);
   readonly showPagination = input(true);
-  readonly emptyTitle = input('Kayıt bulunamadı');
-  readonly emptyDescription = input('Bu listede henüz kayıt yok.');
+  readonly emptyTitle = input<string | null>(null);
+  readonly emptyDescription = input<string | null>(null);
   readonly filtered = input(false);
   /** Satır bazlı işlem sürüyorsa o satır soluklaşır ve tıklanamaz. */
   readonly mutatingIds = input<ReadonlySet<string>>(new Set());
