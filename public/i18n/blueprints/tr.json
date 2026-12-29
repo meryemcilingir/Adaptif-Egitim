@@ -1,0 +1,57 @@
+{
+  "detail": {
+    "loading": "Plan yükleniyor…",
+    "loadFailed": "Plan yüklenemedi",
+    "usage": "{{courseCode}} · {{courseName}} — bu planı {{examCount}} sınav kullanıyor.",
+    "archivedNotice": "Arşivlenmiş plan düzenlenemez; değişiklik için önce taslağa geri alın.",
+    "unsavedNotice": "Kaydedilmemiş değişiklikler var. Aşağıdaki özet, kaydedilmemiş hâli gösterir.",
+    "info": "Plan bilgisi",
+    "name": "Plan adı",
+    "namePlaceholder": "Örn. MAT101 Ara Sınav Planı",
+    "descriptionPlaceholder": "Planın kapsamı ve varsayımları…",
+    "targetPoints": "Hedef toplam puan",
+    "targetPointsHint": "Sınavın toplam puanı bu değere eşit olmalıdır.",
+    "targetDuration": "Hedef süre",
+    "matrixTitle": "Kazanım × zorluk tablosu",
+    "matrixDescription": "Her hücre, o kazanımdan sorulacak soru sayısıdır",
+    "noOutcomesTitle": "Derse ait kazanım yok",
+    "noOutcomesDescription": "Plan kurulabilmesi için önce derse öğrenme kazanımı tanımlanmalıdır.",
+    "notFoundTitle": "Plan bulunamadı",
+    "notFoundDescription": "Aradığınız ölçme planı silinmiş veya kapsamınız dışında olabilir.",
+    "deleteUsage": "Bu plana bağlı {{examCount}} sınav var; bağlantıları kopacak."
+  },
+  "scope": {
+    "course": "Ders geneli",
+    "cohort": "Gruba özel"
+  },
+  "confirmDelete": {
+    "title": "Planı sil",
+    "message": "\"{{name}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "messageWithUsage": "\"{{name}}\" kalıcı olarak silinecek.{{usage}} Bu işlem geri alınamaz."
+  },
+  "list": {
+    "title": "Ölçme planları",
+    "subtitle": "Blueprint, sınavın kazanım × zorluk dağılımını belirler. Ders geneli planların yanında gruba özel planlar da burada listelenir.",
+    "new": "Yeni plan",
+    "backToCourses": "Derslere dön",
+    "searchPlaceholder": "Plan adı veya açıklamasında ara…",
+    "emptyTitle": "Plan bulunamadı",
+    "emptyDescription": "Bu kapsamda görüntülenecek ölçme planı yok.",
+    "cardMeta": "{{courseLabel}} · {{questionCount}} soru",
+    "rowActions": "Plan işlemleri",
+    "columns": {
+      "blueprint": "Plan",
+      "scope": "Kapsam",
+      "questions": "Soru",
+      "points": "Puan",
+      "duration": "Süre",
+      "updated": "Güncelleme"
+    },
+    "filters": {
+      "course": "Ders",
+      "cohort": "Grup"
+    },
+    "newName": "Yeni ölçme planı {{date}}"
+  },
+  "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
+}

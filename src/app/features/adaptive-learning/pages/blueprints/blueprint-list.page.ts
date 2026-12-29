@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { createPageRequest } from '../../../../core/api/page-request';
 import { PermissionService } from '../../../../core/auth/permission.service';
@@ -33,6 +34,7 @@ import { availableActions } from '../../domain/publish-workflow';
 import { CourseRepository, ReferenceRepository } from '../../data-access/catalog.repository';
 import { BlueprintFacade } from '../../data-access/blueprint.facade';
 import { PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
 
 interface Reference {
   readonly id: string;
@@ -49,7 +51,9 @@ interface Reference {
 @Component({
   selector: 'app-blueprint-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('blueprints')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -94,7 +98,8 @@ export class BlueprintListPage implements OnInit {
   );
 
   readonly selectedCourseLabel = computed(
-    () => this.courseListState().find((course) => course.id === this.activeCourseId())?.label ?? null,
+    () =>
+      this.courseListState().find((course) => course.id === this.activeCourseId())?.label ?? null,
   );
 
   private readonly cohortNames = computed(
@@ -106,8 +111,8 @@ export class BlueprintListPage implements OnInit {
   );
 
   scopeLabel(blueprint: ExamBlueprint): string {
-    if (!blueprint.cohortId) return 'Ders geneli';
-    return this.cohortNames().get(blueprint.cohortId) ?? 'Gruba özel';
+    if (!blueprint.cohortId) return t('blueprints.scope.course');
+    return this.cohortNames().get(blueprint.cohortId) ?? t('blueprints.scope.cohort');
   }
 
   courseLabel(blueprint: ExamBlueprint): string {
@@ -123,12 +128,28 @@ export class BlueprintListPage implements OnInit {
   }
 
   readonly columns = computed<readonly ColumnDef<ExamBlueprint>[]>(() => [
-    { key: 'name', header: 'Plan', sortable: true, cell: this.nameCell() },
-    { key: 'cohortId', header: 'Kapsam', width: '180px', cell: this.scopeCell() },
-    { key: 'state', header: 'Durum', sortable: true, width: '130px', cell: this.stateCell() },
+    {
+      key: 'name',
+      header: t('blueprints.list.columns.blueprint'),
+      sortable: true,
+      cell: this.nameCell(),
+    },
+    {
+      key: 'cohortId',
+      header: t('blueprints.list.columns.scope'),
+      width: '180px',
+      cell: this.scopeCell(),
+    },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '130px',
+      cell: this.stateCell(),
+    },
     {
       key: 'questionCount',
-      header: 'Soru',
+      header: t('blueprints.list.columns.questions'),
       align: 'end',
       numeric: true,
       width: '80px',
@@ -137,7 +158,7 @@ export class BlueprintListPage implements OnInit {
     },
     {
       key: 'targetTotalPoints',
-      header: 'Puan',
+      header: t('blueprints.list.columns.points'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -147,17 +168,17 @@ export class BlueprintListPage implements OnInit {
     },
     {
       key: 'targetDurationMinutes',
-      header: 'Süre',
+      header: t('blueprints.list.columns.duration'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '90px',
       hideBelow: 'laptop',
-      value: (row) => `${row.targetDurationMinutes} dk`,
+      value: (row) => t('common.minutes', { n: row.targetDurationMinutes }),
     },
     {
       key: 'updatedAt',
-      header: 'Güncelleme',
+      header: t('blueprints.list.columns.updated'),
       sortable: true,
       width: '130px',
       hideBelow: 'laptop',
@@ -169,7 +190,7 @@ export class BlueprintListPage implements OnInit {
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -178,7 +199,7 @@ export class BlueprintListPage implements OnInit {
     },
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('blueprints.list.filters.course'),
       kind: 'single',
       options: this.courseListState().map((course) => ({
         value: course.id,
@@ -187,7 +208,7 @@ export class BlueprintListPage implements OnInit {
     },
     {
       key: 'cohortId',
-      label: 'Grup',
+      label: t('blueprints.list.filters.cohort'),
       kind: 'single',
       options: this.cohortListState().map((cohort) => ({
         value: cohort.id,
@@ -215,7 +236,9 @@ export class BlueprintListPage implements OnInit {
   /* ── Satır işlemleri ─────────────────────────────────────────────────── */
 
   rowActions(blueprint: ExamBlueprint): readonly DropdownItem[] {
-    const items: DropdownItem[] = [{ id: 'detail', label: 'Detayı aç', icon: 'external-link' }];
+    const items: DropdownItem[] = [
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
+    ];
 
     if (this.canWrite()) {
       for (const action of availableActions(blueprint.state)) {
@@ -224,7 +247,7 @@ export class BlueprintListPage implements OnInit {
 
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'trash-2',
         tone: 'danger',
         separatorBefore: true,
@@ -256,12 +279,14 @@ export class BlueprintListPage implements OnInit {
       .create({
         /* Ad ders içinde benzersiz olmalı; saat, aynı gün ikinci planın
            çakışmasını önler. */
-        name: `Yeni ölçme planı ${new Date().toLocaleString('tr-TR', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}`,
+        name: t('blueprints.list.newName', {
+          date: new Date().toLocaleString(activeLocale(), {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        }),
         description: '',
         courseId,
         cohortId: null,
@@ -282,9 +307,9 @@ export class BlueprintListPage implements OnInit {
 
   private async confirmDelete(blueprint: ExamBlueprint): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Planı sil',
-      message: `"${blueprint.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('blueprints.confirmDelete.title'),
+      message: t('blueprints.confirmDelete.message', { name: blueprint.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -306,8 +331,8 @@ export class BlueprintListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('blueprints.reasonHint'),
     });
 
     if (result.confirmed) {
@@ -327,9 +352,7 @@ export class BlueprintListPage implements OnInit {
             label: `${course.code} · ${course.name}`,
           })),
         );
-        this.cohortListState.set(
-          cohorts.map((cohort) => ({ id: cohort.id, label: cohort.name })),
-        );
+        this.cohortListState.set(cohorts.map((cohort) => ({ id: cohort.id, label: cohort.name })));
       },
     });
   }

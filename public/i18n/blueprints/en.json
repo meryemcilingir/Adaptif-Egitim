@@ -1,0 +1,57 @@
+{
+  "detail": {
+    "loading": "Loading exam blueprint…",
+    "loadFailed": "Could not load the exam blueprint",
+    "usage": "{{courseCode}} · {{courseName}}: {examCount, plural, =0 {no exams use this blueprint} one {used by # exam} other {used by # exams}}.",
+    "archivedNotice": "An archived blueprint cannot be edited; move it back to draft to make changes.",
+    "unsavedNotice": "You have unsaved changes. The summary below shows the unsaved version.",
+    "info": "Blueprint details",
+    "name": "Blueprint name",
+    "namePlaceholder": "e.g. MAT101 Midterm Blueprint",
+    "descriptionPlaceholder": "The scope and assumptions of the blueprint…",
+    "targetPoints": "Target total points",
+    "targetPointsHint": "The exam's total points must equal this value.",
+    "targetDuration": "Target duration",
+    "matrixTitle": "Learning outcome × difficulty matrix",
+    "matrixDescription": "Each cell is the number of questions to ask from that learning outcome",
+    "noOutcomesTitle": "This course has no learning outcomes",
+    "noOutcomesDescription": "Define learning outcomes for the course before building a blueprint.",
+    "notFoundTitle": "Exam blueprint not found",
+    "notFoundDescription": "The exam blueprint you are looking for may have been deleted or may be outside your scope.",
+    "deleteUsage": "{examCount, plural, one {One exam is linked to this blueprint; the link will be removed.} other {# exams are linked to this blueprint; the links will be removed.}}"
+  },
+  "scope": {
+    "course": "Whole course",
+    "cohort": "Cohort-specific"
+  },
+  "confirmDelete": {
+    "title": "Delete exam blueprint",
+    "message": "“{{name}}” will be permanently deleted. This cannot be undone.",
+    "messageWithUsage": "“{{name}}” will be permanently deleted.{{usage}} This cannot be undone."
+  },
+  "list": {
+    "title": "Exam blueprints",
+    "subtitle": "An exam blueprint sets an exam's learning outcome × difficulty distribution. Cohort-specific blueprints are listed here next to course-wide ones.",
+    "new": "New blueprint",
+    "backToCourses": "Back to courses",
+    "searchPlaceholder": "Search blueprint name or description…",
+    "emptyTitle": "No exam blueprints found",
+    "emptyDescription": "There are no exam blueprints to show in this scope.",
+    "cardMeta": "{{courseLabel}} · {questionCount, plural, one {# question} other {# questions}}",
+    "rowActions": "Blueprint actions",
+    "columns": {
+      "blueprint": "Blueprint",
+      "scope": "Scope",
+      "questions": "Questions",
+      "points": "Points",
+      "duration": "Duration",
+      "updated": "Updated"
+    },
+    "filters": {
+      "course": "Course",
+      "cohort": "Cohort"
+    },
+    "newName": "New exam blueprint {{date}}"
+  },
+  "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+}

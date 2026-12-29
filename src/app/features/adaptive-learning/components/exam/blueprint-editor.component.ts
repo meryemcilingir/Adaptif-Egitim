@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
@@ -31,7 +32,7 @@ export interface CellChange {
 @Component({
   selector: 'app-blueprint-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppPercentPipe, AppIconComponent, AppProgressBarComponent],
+  imports: [TranslocoPipe, AppPercentPipe, AppIconComponent, AppProgressBarComponent],
   templateUrl: './blueprint-editor.component.html',
   styleUrl: './blueprint-editor.component.scss',
 })
