@@ -2,7 +2,10 @@ import { randomBytes } from 'node:crypto';
 
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
-import type { Attempt, AttemptAnswer } from '../shared/features/adaptive-learning/models/attempt.model.js';
+import type {
+  Attempt,
+  AttemptAnswer,
+} from '../shared/features/adaptive-learning/models/attempt.model.js';
 import {
   CONNECTION_STATES,
   emptyIntegrity,
@@ -17,7 +20,10 @@ import {
   type WaitingRoomView,
 } from '../shared/features/adaptive-learning/models/exam-session.model.js';
 import type { Exam } from '../shared/features/adaptive-learning/models/exam.model.js';
-import { computeTotals, nextAttemptState } from '../shared/features/adaptive-learning/domain/grading.rules.js';
+import {
+  computeTotals,
+  nextAttemptState,
+} from '../shared/features/adaptive-learning/domain/grading.rules.js';
 import { scoreAnswer } from '../shared/features/adaptive-learning/domain/scoring.js';
 import {
   acceptsAnswerAt,
@@ -36,11 +42,18 @@ import type { Caller } from '../auth/caller.js';
 import { isWithinScope } from '../auth/scope.js';
 import { newId } from '../catalog/field-validation.js';
 import { EntityStore } from '../common/crud/entity-store.js';
-import { businessRule, conflict, forbidden, notFound, validation } from '../common/errors/api-exception.js';
+import {
+  businessRule,
+  conflict,
+  forbidden,
+  notFound,
+  validation,
+} from '../common/errors/api-exception.js';
 import { requestDb } from '../common/request-db.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { questionsForRefs, toAttempt, toDraft, toSession } from './records.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /**
  * Süre dolduktan sonra gelen cevaplar için SUNUCU tarafı eşitleme payı.
@@ -102,7 +115,10 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     assertEnrolled(caller, exam);
 
     const [course, used, resumable] = await Promise.all([
-      this.prisma.course.findUnique({ where: { id: exam.courseId }, select: { code: true, name: true } }),
+      this.prisma.course.findUnique({
+        where: { id: exam.courseId },
+        select: { code: true, name: true },
+      }),
       this.usedAttempts(exam.id, caller.userId),
       this.resumable(exam.id, caller.userId),
     ]);
@@ -142,12 +158,27 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const used = await this.usedAttempts(exam.id, caller.userId);
     const phase = waitingPhase(exam, now, used, false);
 
-    if (phase === 'too_early') throw businessRule('Sınav henüz başlamadı; başlama saatinden önce giriş yapılamaz.');
-    if (phase === 'closed') throw businessRule('Sınav süresi doldu; bu sınava artık giriş yapılamaz.');
+    if (phase === 'too_early')
+      throw businessRule(
+        tx(
+          'server.errors.sessions.tooEarly',
+          'Sınav henüz başlamadı; başlama saatinden önce giriş yapılamaz.',
+        ),
+      );
+    if (phase === 'closed')
+      throw businessRule(
+        tx('server.errors.sessions.closed', 'Sınav süresi doldu; bu sınava artık giriş yapılamaz.'),
+      );
     if (phase === 'used') {
-      throw conflict('Bu sınav için deneme hakkınız doldu.', { maxAttempts: exam.rules.maxAttempts });
+      throw conflict(
+        tx('server.errors.sessions.noAttemptsLeft', 'Bu sınav için deneme hakkınız doldu.'),
+        { maxAttempts: exam.rules.maxAttempts },
+      );
     }
-    if (exam.questions.length === 0) throw businessRule('Bu sınavda soru yok; oturum başlatılamaz.');
+    if (exam.questions.length === 0)
+      throw businessRule(
+        tx('server.errors.sessions.noQuestions', 'Bu sınavda soru yok; oturum başlatılamaz.'),
+      );
 
     const startedAt = new Date(now);
     const row = await this.prisma.examSession.create({
@@ -195,15 +226,24 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const { session, exam } = await this.requireSession(caller, token, now);
     const request = readAnswer(body);
 
-    if (isClosed(session.state)) throw businessRule('Oturum kapandı; cevap kaydedilemez.');
+    if (isClosed(session.state))
+      throw businessRule(
+        tx('server.errors.sessions.sessionClosedAnswer', 'Oturum kapandı; cevap kaydedilemez.'),
+      );
 
     const expiresAtMs = Date.parse(session.expiresAt);
     if (now > expiresAtMs + OFFLINE_SYNC_GRACE_MS) {
       await this.autoExpire(session, now);
-      throw businessRule('Süre dolduğu için bu cevap kaydedilemedi.', { questionId: request.questionId });
+      throw businessRule(
+        tx('server.errors.sessions.timeUp', 'Süre dolduğu için bu cevap kaydedilemedi.'),
+        { questionId: request.questionId },
+      );
     }
     if (!acceptsAnswerAt(session.state, session.expiresAt, Date.parse(request.answeredAt))) {
-      throw businessRule('Süre dolduğu için bu cevap kaydedilemedi.', { questionId: request.questionId });
+      throw businessRule(
+        tx('server.errors.sessions.timeUp', 'Süre dolduğu için bu cevap kaydedilemedi.'),
+        { questionId: request.questionId },
+      );
     }
 
     const order = exam.questions.findIndex((ref) => ref.questionId === request.questionId) + 1;
@@ -214,7 +254,7 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     });
 
     const draftConflict = (current: { version: number; value: unknown; updatedAt: Date }) =>
-      conflict('Bu soru başka bir sekmede güncellenmiş.', {
+      conflict(tx('server.errors.sessions.otherTab', 'Bu soru başka bir sekmede güncellenmiş.'), {
         questionId: request.questionId,
         localVersion: request.version,
         serverVersion: current.version,
@@ -229,9 +269,17 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     if (existing) {
       const { count } = await this.prisma.answerDraft.updateMany({
         where: { id: existing.id, version: existing.version },
-        data: { value: json(request.value), version: existing.version + 1, syncState: 'SYNCED', updatedAt: savedAt, savedAt },
+        data: {
+          value: json(request.value),
+          version: existing.version + 1,
+          syncState: 'SYNCED',
+          updatedAt: savedAt,
+          savedAt,
+        },
       });
-      const latest = await this.prisma.answerDraft.findUniqueOrThrow({ where: { id: existing.id } });
+      const latest = await this.prisma.answerDraft.findUniqueOrThrow({
+        where: { id: existing.id },
+      });
       // İki sekme aynı anda yazdıysa: kaybeden çakışmayı görür, değer ezilmez.
       if (count === 0) throw draftConflict(latest);
       saved = latest;
@@ -253,7 +301,9 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
         if ((error as { code?: string }).code !== 'P2002') throw error;
         throw draftConflict(
           await this.prisma.answerDraft.findUniqueOrThrow({
-            where: { sessionToken_questionId: { sessionToken: token, questionId: request.questionId } },
+            where: {
+              sessionToken_questionId: { sessionToken: token, questionId: request.questionId },
+            },
           }),
         );
       }
@@ -276,7 +326,8 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const { session, exam } = await this.requireSession(caller, token, now);
     const { questionId, flagged } = (body ?? {}) as { questionId?: unknown; flagged?: unknown };
 
-    if (isClosed(session.state)) throw businessRule('Oturum kapandı.');
+    if (isClosed(session.state))
+      throw businessRule(tx('server.errors.sessions.sessionClosed', 'Oturum kapandı.'));
 
     const order = exam.questions.findIndex((ref) => ref.questionId === questionId) + 1;
     if (order === 0 || typeof questionId !== 'string') throw notFound('Soru');
@@ -343,15 +394,19 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const { session, exam } = await this.requireSession(caller, token, now);
     const index = Number((body as { index?: unknown } | null)?.index);
 
-    if (isClosed(session.state)) throw businessRule('Oturum kapandı.');
-    if (!Number.isFinite(index)) throw validation('Soru sırası geçersiz.');
+    if (isClosed(session.state))
+      throw businessRule(tx('server.errors.sessions.sessionClosed', 'Oturum kapandı.'));
+    if (!Number.isFinite(index))
+      throw validation(tx('server.errors.sessions.invalidOrder', 'Soru sırası geçersiz.'));
 
     const bounded = Math.max(0, Math.min(exam.questions.length - 1, Math.trunc(index)));
     const questionId = exam.questions[bounded]?.questionId;
 
     const updated = await this.touch(token, now, (current) => ({
       currentQuestionIndex: bounded,
-      visitedQuestionIds: questionId ? unique([...current.visitedQuestionIds, questionId]) : current.visitedQuestionIds,
+      visitedQuestionIds: questionId
+        ? unique([...current.visitedQuestionIds, questionId])
+        : current.visitedQuestionIds,
     }));
 
     return this.view(updated, exam, now);
@@ -367,13 +422,24 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const autoSubmitted = (body as { autoSubmitted?: unknown } | null)?.autoSubmitted === true;
 
     // BR-48: kapanmış oturum ikinci kez teslim edilemez.
-    if (isClosed(session.state)) throw conflict('Bu oturum zaten teslim edilmiş.', { state: session.state });
+    if (isClosed(session.state))
+      throw conflict(
+        tx('server.errors.sessions.alreadySubmitted', 'Bu oturum zaten teslim edilmiş.'),
+        { state: session.state },
+      );
 
     const attempt = await this.finalize(token, autoSubmitted, now);
     // Aynı anda gelen ikinci teslim: koşullu güncelleme yalnızca birine izin verir.
-    if (!attempt) throw conflict('Bu oturum zaten teslim edilmiş.', { state: 'SUBMITTED' });
+    if (!attempt)
+      throw conflict(
+        tx('server.errors.sessions.alreadySubmitted', 'Bu oturum zaten teslim edilmiş.'),
+        { state: 'SUBMITTED' },
+      );
 
-    const course = await this.prisma.course.findUnique({ where: { id: exam.courseId }, select: { code: true } });
+    const course = await this.prisma.course.findUnique({
+      where: { id: exam.courseId },
+      select: { code: true },
+    });
     return {
       attemptId: attempt.id,
       examTitle: exam.title,
@@ -416,8 +482,11 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
 
   private async findExam(examId: string, now: number): Promise<Exam> {
     const exam = await this.exams.findById(examId);
-    if (!exam) throw notFound('Sınav');
-    if (examRuntimeStatus(exam, now) === 'not_ready') throw businessRule('Bu sınav henüz yayında değil.');
+    if (!exam) throw notFound(tx('server.entities.exam', 'Sınav'));
+    if (examRuntimeStatus(exam, now) === 'not_ready')
+      throw businessRule(
+        tx('server.errors.sessions.notPublished', 'Bu sınav henüz yayında değil.'),
+      );
     return exam;
   }
 
@@ -425,10 +494,11 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
   private async requireSession(caller: Caller, token: string, now: number) {
     const row = await this.prisma.examSession.findUnique({ where: { token } });
     if (!row) throw notFound('Oturum');
-    if (row.studentId !== caller.userId) throw businessRule('Bu oturum size ait değil.');
+    if (row.studentId !== caller.userId)
+      throw businessRule(tx('server.errors.sessions.notYours', 'Bu oturum size ait değil.'));
 
     const exam = await this.exams.findById(row.examId);
-    if (!exam) throw notFound('Sınav');
+    if (!exam) throw notFound(tx('server.entities.exam', 'Sınav'));
     return { session: toSession(row, now), exam };
   }
 
@@ -469,9 +539,18 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
           updatedAt: new Date(now),
         },
       });
-      if (count === 1) return toSession(await this.prisma.examSession.findUniqueOrThrow({ where: { token } }), now);
+      if (count === 1)
+        return toSession(
+          await this.prisma.examSession.findUniqueOrThrow({ where: { token } }),
+          now,
+        );
     }
-    throw conflict('Oturum aynı anda başka bir istekle güncellendi; lütfen tekrar deneyin.');
+    throw conflict(
+      tx(
+        'server.errors.sessions.concurrent',
+        'Oturum aynı anda başka bir istekle güncellendi; lütfen tekrar deneyin.',
+      ),
+    );
   }
 
   /** Süresi dolmuş açık oturumu otomatik teslim eder; değişmediyse `null`. */
@@ -489,18 +568,25 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
    * açıksa kapanır. Aynı anda gelen iki teslim (çift tıklama, iki sekme,
    * süpürücü) en fazla BİR deneme oluşturur (BR-48). Kapatamazsa `null` döner.
    */
-  private async finalize(token: string, autoSubmitted: boolean, now: number): Promise<Attempt | null> {
+  private async finalize(
+    token: string,
+    autoSubmitted: boolean,
+    now: number,
+  ): Promise<Attempt | null> {
     const row = await this.prisma.examSession.findUnique({ where: { token } });
     if (!row || !OPEN_STATES.includes(row.state)) return null;
     const session = toSession(row, now);
 
     const exam = await this.exams.findById(session.examId);
-    if (!exam) throw notFound('Sınav');
+    if (!exam) throw notFound(tx('server.entities.exam', 'Sınav'));
 
     const [drafts, questions, student] = await Promise.all([
       this.prisma.answerDraft.findMany({ where: { sessionToken: token } }),
       questionsForRefs(this.prisma, exam.questions),
-      this.prisma.user.findUnique({ where: { id: session.studentId }, select: { fullName: true, cohortIds: true } }),
+      this.prisma.user.findUnique({
+        where: { id: session.studentId },
+        select: { fullName: true, cohortIds: true },
+      }),
     ]);
     const draftByQuestion = new Map(drafts.map((draft) => [draft.questionId, toDraft(draft)]));
     const questionById = new Map(questions.map((question) => [question.id, question]));
@@ -533,7 +619,10 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
     const submittedAt = new Date(submittedAtMs);
     // Öğrencinin bu sınava atanmış grubu (mock: ilk grubu).
     const cohortId =
-      student?.cohortIds.find((id) => exam.cohortIds.includes(id)) ?? student?.cohortIds[0] ?? exam.cohortIds[0] ?? '';
+      student?.cohortIds.find((id) => exam.cohortIds.includes(id)) ??
+      student?.cohortIds[0] ??
+      exam.cohortIds[0] ??
+      '';
 
     const timeline: SessionTimelineEvent[] = appendEvent(
       session.timeline,
@@ -559,7 +648,8 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
       });
       if (count === 0) return null;
 
-      const attemptNumber = (await tx.attempt.count({ where: { examId: exam.id, studentId: session.studentId } })) + 1;
+      const attemptNumber =
+        (await tx.attempt.count({ where: { examId: exam.id, studentId: session.studentId } })) + 1;
       const attempt = await tx.attempt.create({
         data: {
           id: newId('att'),
@@ -579,7 +669,10 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
           passed: totals.passed,
           startedAt: new Date(session.startedAt),
           submittedAt,
-          durationSeconds: Math.max(0, Math.round((submittedAtMs - Date.parse(session.startedAt)) / 1000)),
+          durationSeconds: Math.max(
+            0,
+            Math.round((submittedAtMs - Date.parse(session.startedAt)) / 1000),
+          ),
           scoreHistory: [],
           createdAt: submittedAt,
           updatedAt: submittedAt,
@@ -596,14 +689,21 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
 
   private async view(session: ExamSession, exam: Exam, now: number): Promise<SessionView> {
     const [draftRows, questions, course] = await Promise.all([
-      this.prisma.answerDraft.findMany({ where: { sessionToken: session.token }, orderBy: { id: 'desc' } }),
+      this.prisma.answerDraft.findMany({
+        where: { sessionToken: session.token },
+        orderBy: { id: 'desc' },
+      }),
       questionsForRefs(this.prisma, exam.questions),
       this.prisma.course.findUnique({ where: { id: exam.courseId }, select: { code: true } }),
     ]);
     const drafts = draftRows.map(toDraft);
 
     return {
-      session: { ...session, serverNow: new Date(now).toISOString(), remainingMs: Math.max(0, Date.parse(session.expiresAt) - now) },
+      session: {
+        ...session,
+        serverNow: new Date(now).toISOString(),
+        remainingMs: Math.max(0, Date.parse(session.expiresAt) - now),
+      },
       examTitle: exam.title,
       courseCode: course?.code ?? '',
       instructions: exam.instructions,
@@ -620,12 +720,16 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
   private async sweepExpired(): Promise<void> {
     try {
       const expired = await this.prisma.examSession.findMany({
-        where: { state: { in: OPEN_STATES }, expiresAt: { lt: new Date(Date.now() - OFFLINE_SYNC_GRACE_MS) } },
+        where: {
+          state: { in: OPEN_STATES },
+          expiresAt: { lt: new Date(Date.now() - OFFLINE_SYNC_GRACE_MS) },
+        },
         select: { token: true },
         take: 100,
       });
       for (const { token } of expired) await this.finalize(token, true, Date.now());
-      if (expired.length > 0) this.logger.log(`${expired.length} süresi dolmuş oturum otomatik teslim edildi.`);
+      if (expired.length > 0)
+        this.logger.log(`${expired.length} süresi dolmuş oturum otomatik teslim edildi.`);
     } catch (error) {
       this.logger.error(error instanceof Error ? error.stack : String(error));
     }
@@ -642,7 +746,8 @@ function assertEnrolled(caller: Caller, exam: Exam): void {
     caller.role === 'STUDENT'
       ? exam.cohortIds.some((cohortId) => caller.cohortIds.includes(cohortId))
       : isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds });
-  if (!enrolled) throw forbidden('Bu sınava kayıtlı değilsiniz.');
+  if (!enrolled)
+    throw forbidden(tx('server.errors.sessions.notEnrolled', 'Bu sınava kayıtlı değilsiniz.'));
 }
 
 function readAnswer(body: unknown) {
@@ -651,17 +756,22 @@ function readAnswer(body: unknown) {
   const kinds = ['choice', 'boolean', 'numeric', 'text', 'pairs', 'sequence'];
 
   if (typeof raw['questionId'] !== 'string' || !value || !kinds.includes(String(value.kind))) {
-    throw validation('Cevap biçimi geçersiz.');
+    throw validation(tx('server.errors.sessions.invalidAnswer', 'Cevap biçimi geçersiz.'));
   }
   return {
     questionId: raw['questionId'],
     value: value as AnswerValue,
     version: Number.isFinite(Number(raw['version'])) ? Number(raw['version']) : 0,
-    answeredAt: typeof raw['answeredAt'] === 'string' ? raw['answeredAt'] : new Date().toISOString(),
+    answeredAt:
+      typeof raw['answeredAt'] === 'string' ? raw['answeredAt'] : new Date().toISOString(),
   };
 }
 
-function readHeartbeat(body: unknown): { connection: ConnectionState; fullscreen: boolean; tabSwitchCount: number } {
+function readHeartbeat(body: unknown): {
+  connection: ConnectionState;
+  fullscreen: boolean;
+  tabSwitchCount: number;
+} {
   const raw = (body ?? {}) as Record<string, unknown>;
   const connection = (CONNECTION_STATES as readonly string[]).includes(String(raw['connection']))
     ? (raw['connection'] as ConnectionState)
@@ -677,22 +787,50 @@ function readHeartbeat(body: unknown): { connection: ConnectionState; fullscreen
 /** Bekleme odasında gösterilen kural listesi — sınav ayarlarından türetilir. */
 function examRules(exam: Exam): string[] {
   const rules = [
-    'Sınav süresince sekme değiştirmemeniz önerilir; sekme değişimleri kayıt altına alınır.',
-    'Cevaplarınız her değişiklikte otomatik kaydedilir; ayrıca kaydetmeniz gerekmez.',
-    'Bağlantınız kesilirse cevaplarınız cihazınızda saklanır ve bağlantı gelince gönderilir.',
-    `Süre dolduğunda sınav otomatik olarak teslim edilir (${exam.durationMinutes} dakika).`,
-    'Tam ekran modunda çalışmanız, dikkat dağıtıcı öğeleri azaltır.',
+    tx(
+      'server.session.rules.tabs',
+      'Sınav süresince sekme değiştirmemeniz önerilir; sekme değişimleri kayıt altına alınır.',
+    ),
+    tx(
+      'server.session.rules.autosave',
+      'Cevaplarınız her değişiklikte otomatik kaydedilir; ayrıca kaydetmeniz gerekmez.',
+    ),
+    tx(
+      'server.session.rules.offline',
+      'Bağlantınız kesilirse cevaplarınız cihazınızda saklanır ve bağlantı gelince gönderilir.',
+    ),
+    tx(
+      'server.session.rules.autoSubmit',
+      `Süre dolduğunda sınav otomatik olarak teslim edilir (${exam.durationMinutes} dakika).`,
+      { durationMinutes: exam.durationMinutes },
+    ),
+    tx(
+      'server.session.rules.fullscreen',
+      'Tam ekran modunda çalışmanız, dikkat dağıtıcı öğeleri azaltır.',
+    ),
   ];
   rules.push(
     exam.rules.allowBackNavigation
-      ? 'Sorular arasında ileri geri geçiş yapabilirsiniz.'
-      : 'Bir sonraki soruya geçtikten sonra geri dönemezsiniz.',
+      ? tx(
+          'server.session.rules.backNavigation',
+          'Sorular arasında ileri geri geçiş yapabilirsiniz.',
+        )
+      : tx(
+          'server.session.rules.noBackNavigation',
+          'Bir sonraki soruya geçtikten sonra geri dönemezsiniz.',
+        ),
   );
-  if (exam.rules.shuffleQuestions) rules.push('Sorular her öğrenciye farklı sırada gösterilir.');
+  if (exam.rules.shuffleQuestions)
+    rules.push(
+      tx('server.session.rules.shuffled', 'Sorular her öğrenciye farklı sırada gösterilir.'),
+    );
   rules.push(
     exam.rules.showResultImmediately
-      ? 'Sonucunuz teslimden hemen sonra açıklanır.'
-      : 'Sonucunuz değerlendirme süreci tamamlandıktan sonra açıklanacaktır.',
+      ? tx('server.session.rules.resultImmediate', 'Sonucunuz teslimden hemen sonra açıklanır.')
+      : tx(
+          'server.session.rules.resultLater',
+          'Sonucunuz değerlendirme süreci tamamlandıktan sonra açıklanacaktır.',
+        ),
   );
   return rules;
 }

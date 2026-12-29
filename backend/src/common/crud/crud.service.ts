@@ -13,8 +13,15 @@ import {
 import type { PublishState } from '../../shared/features/adaptive-learning/models/common.model.js';
 import { AuditService } from '../../audit/audit.service.js';
 import { Caller } from '../../auth/caller.js';
-import { businessRule, conflict, forbidden, notFound, validation } from '../errors/api-exception.js';
+import {
+  businessRule,
+  conflict,
+  forbidden,
+  notFound,
+  validation,
+} from '../errors/api-exception.js';
 import { EntityStore } from './entity-store.js';
+import { tx, txEnum, txLower } from '../../shared/core/api/server-text.js';
 
 /**
  * Durum alanı taşıyan varlıklar için ortak CRUD + yayın iş akışı.
@@ -114,7 +121,14 @@ export class CrudService<T extends StatefulEntity> {
       // Yayındaki/arşivlenmiş kayıt doğrudan düzenlenemez (BR-21).
       if (!isEditable(existing.state)) {
         throw businessRule(
-          `"${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} düzenlenemez. Önce taslağa geri alın.`,
+          tx(
+            'server.errors.crud.lockedState',
+            `"${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} düzenlenemez. Önce taslağa geri alın.`,
+            {
+              stateLabel: txEnum('enums.publishState', existing.state, stateLabel(existing.state)),
+              lowerLabel: this.lowerLabel,
+            },
+          ),
           { state: existing.state },
         );
       }
@@ -143,7 +157,14 @@ export class CrudService<T extends StatefulEntity> {
     // Yalnızca hiç yayınlanmamış taslaklar silinebilir; gerisi arşivlenir.
     if (!isDeletable(existing.state)) {
       throw businessRule(
-        `Yalnızca taslak durumdaki kayıtlar silinebilir. "${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} için arşivleme kullanın.`,
+        tx(
+          'server.errors.crud.deleteDraftOnly',
+          `Yalnızca taslak durumdaki kayıtlar silinebilir. "${stateLabel(existing.state)}" durumundaki bir ${this.lowerLabel} için arşivleme kullanın.`,
+          {
+            stateLabel: txEnum('enums.publishState', existing.state, stateLabel(existing.state)),
+            lowerLabel: this.lowerLabel,
+          },
+        ),
         { state: existing.state },
       );
     }
@@ -160,7 +181,8 @@ export class CrudService<T extends StatefulEntity> {
     this.assertScope(caller, existing);
 
     const { state: target, reason } = (body ?? {}) as { state?: unknown; reason?: unknown };
-    if (!target) throw validation('Hedef durum belirtilmedi.');
+    if (!target)
+      throw validation(tx('server.errors.crud.targetMissing', 'Hedef durum belirtilmedi.'));
 
     const to = target as PublishState;
     // Geçersiz geçiş: kullanıcıya hangi geçişlerin mümkün olduğu söylenir.
@@ -206,7 +228,7 @@ export class CrudService<T extends StatefulEntity> {
   }
 
   private get lowerLabel(): string {
-    return this.config.entityLabel.toLocaleLowerCase('tr-TR');
+    return txLower(this.config.entityLabel);
   }
 
   private async find(id: string): Promise<T> {
@@ -217,7 +239,11 @@ export class CrudService<T extends StatefulEntity> {
 
   private assertScope(caller: Caller, item: T): void {
     if (!this.config.scope(caller, item)) {
-      throw forbidden(`Bu ${this.lowerLabel} kapsamınız dışında.`);
+      throw forbidden(
+        tx('server.errors.crud.outOfScope', `Bu ${this.lowerLabel} kapsamınız dışında.`, {
+          lowerLabel: this.lowerLabel,
+        }),
+      );
     }
   }
 
@@ -252,7 +278,10 @@ function assertExpectedVersion(body: unknown, existing: StatefulEntity): void {
 
 function versionConflict(actualVersion: number, expectedVersion?: number) {
   return conflict(
-    'Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın.',
+    tx(
+      'server.errors.records.conflict',
+      'Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın.',
+    ),
     { expectedVersion: expectedVersion ?? actualVersion, actualVersion },
   );
 }

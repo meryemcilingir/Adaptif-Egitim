@@ -125,14 +125,14 @@ export function transitionError(from: PublishState, to: PublishState): string {
     return tx(
       'server.errors.publish.noTransition',
       `"${label(from)}" durumundaki bir kayıt için başka bir duruma geçiş tanımlı değil.`,
-      { label: label(from) },
+      { label: labelText(from) },
     );
   }
   const list = allowed.map(label).join(', ');
   return tx(
     'server.errors.publish.invalidTransition',
     `"${label(from)}" durumundan "${label(to)}" durumuna geçilemez. İzin verilen geçişler: ${list}.`,
-    { label: label(from), label2: label(to), list },
+    { label: labelText(from), label2: labelText(to), list },
   );
 }
 
@@ -143,7 +143,11 @@ const LABELS: Readonly<Record<PublishState, string>> = {
   ARCHIVED: 'Arşiv',
 };
 
-/** Durumun etkin dildeki adı (sunucuda kodlu metin, arayüzde doğrudan çeviri). */
 export function label(state: PublishState): string {
+  return LABELS[state];
+}
+
+/** Mesaj parametresi olarak durum adı: kodlu (etkin dilde gösterilir). */
+function labelText(state: PublishState): string {
   return txEnum('enums.publishState', state, LABELS[state]);
 }

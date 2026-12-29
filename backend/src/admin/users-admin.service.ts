@@ -8,7 +8,11 @@ import { ROLES, type Role } from '../shared/core/auth/permission.model.js';
 import type { AuditAction, AuditChange } from '../shared/core/observability/audit.model.js';
 import { equals, inList, includesId, runQuery } from '../shared/core/api/mock/db/query-engine.js';
 import type { PageRequest } from '../shared/core/api/page-request.js';
-import { USER_LIMITS, type UserDetail, type UserDraft } from '../shared/features/administration/models/admin.model.js';
+import {
+  USER_LIMITS,
+  type UserDetail,
+  type UserDraft,
+} from '../shared/features/administration/models/admin.model.js';
 import type { User } from '../shared/features/adaptive-learning/models/user.model.js';
 import { checkPassword } from '../shared/features/adaptive-learning/domain/system-settings.rules.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -18,6 +22,7 @@ import { newId } from '../catalog/field-validation.js';
 import type { User as UserRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SystemService } from '../system/system.service.js';
+import { tx, txEnum, txLower } from '../shared/core/api/server-text.js';
 
 /** Yaşam döngüsü eylemleri ve karşılık geldikleri durum değişikliği. */
 export const LIFECYCLE = {
@@ -53,7 +58,13 @@ export class UsersAdminService {
   async list(page: PageRequest) {
     const users = (await this.prisma.user.findMany({ orderBy: { id: 'asc' } })).map(toPublicUser);
     return runQuery(users, page, {
-      searchable: (user: User) => [user.fullName, user.email, user.username, user.department, user.title],
+      searchable: (user: User) => [
+        user.fullName,
+        user.email,
+        user.username,
+        user.department,
+        user.title,
+      ],
       filters: {
         role: includesId<User>((user) => user.roles),
         state: inList<User>((user) => user.state),
@@ -103,14 +114,23 @@ export class UsersAdminService {
 
     const expected = (body as { expectedVersion?: unknown } | null)?.expectedVersion;
     if (typeof expected === 'number' && expected !== existing.version) {
-      throw conflict('Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.');
+      throw conflict(
+        tx(
+          'server.errors.users.conflictEdit',
+          'Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     }
     await this.assertUniqueIdentity(draft, existing.id);
 
     // Yönetici rolü kaldırılıyorsa: kendisi olamaz ve sistemde başka etkin yönetici kalmalı.
-    const losesAdmin = existing.roles.includes('PLATFORM_ADMIN') && !draft.roles.includes('PLATFORM_ADMIN');
+    const losesAdmin =
+      existing.roles.includes('PLATFORM_ADMIN') && !draft.roles.includes('PLATFORM_ADMIN');
     if (losesAdmin) {
-      if (existing.id === caller.userId) throw businessRule('Kendi yönetici rolünüzü kaldıramazsınız.');
+      if (existing.id === caller.userId)
+        throw businessRule(
+          tx('server.errors.users.ownAdminRole', 'Kendi yönetici rolünüzü kaldıramazsınız.'),
+        );
       await this.assertNotLastAdmin(existing);
     }
 
@@ -124,7 +144,13 @@ export class UsersAdminService {
         version: existing.version + 1,
       },
     });
-    if (count === 0) throw conflict('Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.users.conflictEdit',
+          'Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
 
     const before = toPublicUser(existing);
     const updated = await this.get(existing.id);
@@ -141,7 +167,8 @@ export class UsersAdminService {
 
   async remove(caller: Caller, id: string, body: unknown, request: Request): Promise<void> {
     const user = await this.find(id);
-    if (user.id === caller.userId) throw businessRule('Kendi hesabınızı silemezsiniz.');
+    if (user.id === caller.userId)
+      throw businessRule(tx('server.errors.users.deleteSelf', 'Kendi hesabınızı silemezsiniz.'));
     await this.assertNotLastAdmin(user);
 
     const [courses, contents, programs, attempts] = await Promise.all([
@@ -158,7 +185,11 @@ export class UsersAdminService {
     ].filter(Boolean);
     if (linked.length > 0) {
       throw businessRule(
-        `Bu kullanıcıya bağlı kayıtlar var (${linked.join(', ')}). Geçmiş veri kopmasın diye silmek yerine arşivleyin.`,
+        tx(
+          'server.errors.users.linkedRecords',
+          `Bu kullanıcıya bağlı kayıtlar var (${linked.join(', ')}). Geçmiş veri kopmasın diye silmek yerine arşivleyin.`,
+          { linked: linked.join(', ') },
+        ),
         { courses, contents, programs, attempts },
       );
     }
@@ -167,13 +198,28 @@ export class UsersAdminService {
     await this.writeAudit(caller, request, 'user.deleted', toPublicUser(user), reasonOf(body));
   }
 
-  async lifecycle(caller: Caller, id: string, action: LifecycleAction, body: unknown, request: Request): Promise<User> {
+  async lifecycle(
+    caller: Caller,
+    id: string,
+    action: LifecycleAction,
+    body: unknown,
+    request: Request,
+  ): Promise<User> {
     const user = await this.find(id);
     const rule = LIFECYCLE[action];
 
-    if (user.id === caller.userId) throw businessRule('Kendi hesabınızın durumunu değiştiremezsiniz.');
+    if (user.id === caller.userId)
+      throw businessRule(
+        tx('server.errors.users.ownState', 'Kendi hesabınızın durumunu değiştiremezsiniz.'),
+      );
     if (user.state === rule.state) {
-      throw businessRule(`Kullanıcı zaten "${rule.label.toLocaleLowerCase('tr-TR')}" durumunda.`);
+      throw businessRule(
+        tx(
+          'server.errors.users.alreadyInState',
+          `Kullanıcı zaten "${rule.label.toLocaleLowerCase('tr-TR')}" durumunda.`,
+          { state: txLower(txEnum('enums.userState', rule.state, rule.label)) },
+        ),
+      );
     }
     // Son platform yöneticisi askıya alınamaz/arşivlenemez — sistem dışarıdan kilitlenirdi.
     if (rule.state !== 'ACTIVE') await this.assertNotLastAdmin(user);
@@ -197,23 +243,35 @@ export class UsersAdminService {
     const settings = await this.system.settings();
     const password = temporaryPassword(settings.passwordMinLength);
 
-    const updated = await this.save(user, { passwordHash: await bcrypt.hash(password, 10), failedLoginCount: 0 });
+    const updated = await this.save(user, {
+      passwordHash: await bcrypt.hash(password, 10),
+      failedLoginCount: 0,
+    });
     await this.writeAudit(caller, request, 'user.password_reset', updated, reasonOf(body));
 
     return {
       temporaryPassword: password,
-      note: 'Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz.',
+      note: tx(
+        'server.users.resetPasswordNote',
+        'Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz.',
+      ),
     };
   }
 
   async unlock(caller: Caller, id: string, body: unknown, request: Request): Promise<User> {
     const user = await this.find(id);
     const settings = await this.system.settings();
-    if (user.failedLoginCount < settings.loginAttempts) throw businessRule('Bu hesap kilitli değil.');
+    if (user.failedLoginCount < settings.loginAttempts)
+      throw businessRule(tx('server.errors.users.notLocked', 'Bu hesap kilitli değil.'));
 
     const updated = await this.save(user, { failedLoginCount: 0 });
     await this.writeAudit(caller, request, 'user.unlocked', updated, reasonOf(body), [
-      { field: 'failedLoginCount', label: 'Başarısız giriş', oldValue: String(user.failedLoginCount), newValue: '0' },
+      {
+        field: 'failedLoginCount',
+        label: 'Başarısız giriş',
+        oldValue: String(user.failedLoginCount),
+        newValue: '0',
+      },
     ]);
     return updated;
   }
@@ -222,26 +280,48 @@ export class UsersAdminService {
   async detail(id: string): Promise<UserDetail> {
     const user = await this.find(id);
     const p = this.prisma;
-    const [settings, program, courses, cohorts, attempts, progress, logins, notifications, audit] = await Promise.all([
-      this.system.settings(),
-      user.programId ? p.program.findUnique({ where: { id: user.programId }, select: { name: true } }) : null,
-      p.course.findMany({ where: { id: { in: user.courseIds } }, orderBy: { id: 'asc' }, select: { id: true, code: true, name: true } }),
-      p.cohort.findMany({
-        where: { OR: [{ id: { in: user.cohortIds } }, { studentIds: { has: user.id } }] },
-        orderBy: { id: 'asc' },
-        select: { id: true, name: true },
-      }),
-      p.attempt.findMany({ where: { studentId: id }, select: { submittedAt: true, scorePercent: true } }),
-      p.contentProgress.findMany({ where: { studentId: id }, select: { state: true, spentMinutes: true, lastAccessedAt: true } }),
-      p.loginEvent.findMany({ where: { userId: id }, orderBy: [{ at: 'desc' }, { seq: 'asc' }], take: 20, omit: { seq: true } }),
-      p.notification.findMany({ where: { userId: id }, orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }], take: 20 }),
-      p.auditEvent.findMany({
-        where: { OR: [{ actorId: id }, { targetId: id }] },
-        orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }],
-        take: 20,
-        omit: { seq: true },
-      }),
-    ]);
+    const [settings, program, courses, cohorts, attempts, progress, logins, notifications, audit] =
+      await Promise.all([
+        this.system.settings(),
+        user.programId
+          ? p.program.findUnique({ where: { id: user.programId }, select: { name: true } })
+          : null,
+        p.course.findMany({
+          where: { id: { in: user.courseIds } },
+          orderBy: { id: 'asc' },
+          select: { id: true, code: true, name: true },
+        }),
+        p.cohort.findMany({
+          where: { OR: [{ id: { in: user.cohortIds } }, { studentIds: { has: user.id } }] },
+          orderBy: { id: 'asc' },
+          select: { id: true, name: true },
+        }),
+        p.attempt.findMany({
+          where: { studentId: id },
+          select: { submittedAt: true, scorePercent: true },
+        }),
+        p.contentProgress.findMany({
+          where: { studentId: id },
+          select: { state: true, spentMinutes: true, lastAccessedAt: true },
+        }),
+        p.loginEvent.findMany({
+          where: { userId: id },
+          orderBy: [{ at: 'desc' }, { seq: 'asc' }],
+          take: 20,
+          omit: { seq: true },
+        }),
+        p.notification.findMany({
+          where: { userId: id },
+          orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }],
+          take: 20,
+        }),
+        p.auditEvent.findMany({
+          where: { OR: [{ actorId: id }, { targetId: id }] },
+          orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }],
+          take: 20,
+          omit: { seq: true },
+        }),
+      ]);
 
     const lastActivity = [
       ...attempts.map((attempt) => attempt.submittedAt.toISOString()),
@@ -255,7 +335,10 @@ export class UsersAdminService {
       user: toPublicUser(user),
       assignments: {
         programName: program?.name ?? null,
-        courses: courses.map((course) => ({ id: course.id, label: `${course.code} · ${course.name}` })),
+        courses: courses.map((course) => ({
+          id: course.id,
+          label: `${course.code} · ${course.name}`,
+        })),
         cohorts: cohorts.map((cohort) => ({ id: cohort.id, label: cohort.name })),
       },
       activity: {
@@ -266,7 +349,10 @@ export class UsersAdminService {
         averageScorePercent:
           attempts.length === 0
             ? null
-            : Math.round(attempts.reduce((total, attempt) => total + attempt.scorePercent, 0) / attempts.length),
+            : Math.round(
+                attempts.reduce((total, attempt) => total + attempt.scorePercent, 0) /
+                  attempts.length,
+              ),
         lastActivityAt: lastActivity ?? null,
       },
       logins: logins.map((event) => ({ ...event, at: event.at.toISOString() })),
@@ -290,7 +376,7 @@ export class UsersAdminService {
 
   private async find(id: string): Promise<UserRow> {
     const user = await this.prisma.user.findUnique({ where: { id } });
-    if (!user) throw notFound('Kullanıcı');
+    if (!user) throw notFound(tx('server.entities.user', 'Kullanıcı'));
     return user;
   }
 
@@ -299,7 +385,13 @@ export class UsersAdminService {
       where: { id: user.id, version: user.version },
       data: { ...data, version: user.version + 1 },
     });
-    if (count === 0) throw conflict('Bu kullanıcı siz işlem yaparken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.users.conflictAction',
+          'Bu kullanıcı siz işlem yaparken başkası tarafından değiştirildi.',
+        ),
+      );
     return this.get(user.id);
   }
 
@@ -309,7 +401,12 @@ export class UsersAdminService {
       where: { id: { not: user.id }, roles: { has: 'PLATFORM_ADMIN' }, state: 'ACTIVE' },
     });
     if (remaining === 0) {
-      throw businessRule('Sistemdeki son platform yöneticisi devre dışı bırakılamaz. Önce başka bir yönetici atayın.');
+      throw businessRule(
+        tx(
+          'server.errors.users.lastAdmin',
+          'Sistemdeki son platform yöneticisi devre dışı bırakılamaz. Önce başka bir yönetici atayın.',
+        ),
+      );
     }
   }
 
@@ -319,14 +416,28 @@ export class UsersAdminService {
       where: { ...notSelf, email: { equals: draft.email, mode: 'insensitive' } },
     });
     if (emailTaken) {
-      throw validation('Bu e-posta adresi kullanımda.', [{ field: 'email', message: 'Bu e-posta adresi başka bir hesaba ait.' }]);
+      throw validation(tx('server.errors.users.emailTaken', 'Bu e-posta adresi kullanımda.'), [
+        {
+          field: 'email',
+          message: tx(
+            'server.errors.users.emailTakenField',
+            'Bu e-posta adresi başka bir hesaba ait.',
+          ),
+        },
+      ]);
     }
     const usernameTaken = await this.prisma.user.count({
       where: { ...notSelf, username: { equals: draft.username, mode: 'insensitive' } },
     });
     if (usernameTaken) {
-      throw validation('Bu kullanıcı adı kullanımda.', [
-        { field: 'username', message: 'Bu kullanıcı adı başka bir hesaba ait.' },
+      throw validation(tx('server.errors.users.usernameTaken', 'Bu kullanıcı adı kullanımda.'), [
+        {
+          field: 'username',
+          message: tx(
+            'server.errors.users.usernameTakenField',
+            'Bu kullanıcı adı başka bir hesaba ait.',
+          ),
+        },
       ]);
     }
   }
@@ -373,31 +484,68 @@ function reasonOf(body: unknown): string | null {
 function readDraft(body: unknown): UserDraft {
   const raw = (body ?? {}) as Partial<Record<keyof UserDraft, unknown>>;
   const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-  const list = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []);
+  const list = (value: unknown) =>
+    Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
   const fullName = text(raw.fullName);
   const email = text(raw.email).toLowerCase();
   const username = text(raw.username).toLowerCase();
   const department = text(raw.department);
   const title = text(raw.title);
-  const roles = list(raw.roles).filter((role): role is Role => (ROLES as readonly string[]).includes(role));
+  const roles = list(raw.roles).filter((role): role is Role =>
+    (ROLES as readonly string[]).includes(role),
+  );
   const errors: { field: string; message: string }[] = [];
 
   if (fullName.length < USER_LIMITS.fullName.min || fullName.length > USER_LIMITS.fullName.max) {
-    errors.push({ field: 'fullName', message: `Ad soyad ${USER_LIMITS.fullName.min}-${USER_LIMITS.fullName.max} karakter olmalıdır.` });
+    errors.push({
+      field: 'fullName',
+      message: tx(
+        'server.errors.users.fullNameLength',
+        `Ad soyad ${USER_LIMITS.fullName.min}-${USER_LIMITS.fullName.max} karakter olmalıdır.`,
+        { min: USER_LIMITS.fullName.min, max: USER_LIMITS.fullName.max },
+      ),
+    });
   }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errors.push({ field: 'email', message: 'Geçerli bir e-posta adresi girin.' });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+    errors.push({
+      field: 'email',
+      message: tx('server.errors.users.emailInvalid', 'Geçerli bir e-posta adresi girin.'),
+    });
   if (username.length < USER_LIMITS.username.min || username.length > USER_LIMITS.username.max) {
-    errors.push({ field: 'username', message: `Kullanıcı adı ${USER_LIMITS.username.min}-${USER_LIMITS.username.max} karakter olmalıdır.` });
+    errors.push({
+      field: 'username',
+      message: tx(
+        'server.errors.users.usernameLength',
+        `Kullanıcı adı ${USER_LIMITS.username.min}-${USER_LIMITS.username.max} karakter olmalıdır.`,
+        { min: USER_LIMITS.username.min, max: USER_LIMITS.username.max },
+      ),
+    });
   }
-  if (department.length > USER_LIMITS.department.max) errors.push({ field: 'department', message: 'Birim adı çok uzun.' });
-  if (roles.length === 0) errors.push({ field: 'roles', message: 'En az bir rol seçilmelidir.' });
+  if (department.length > USER_LIMITS.department.max)
+    errors.push({
+      field: 'department',
+      message: tx('server.errors.users.departmentLong', 'Birim adı çok uzun.'),
+    });
+  if (roles.length === 0)
+    errors.push({
+      field: 'roles',
+      message: tx('server.errors.users.roleRequired', 'En az bir rol seçilmelidir.'),
+    });
 
   const requested = raw.primaryRole as Role | undefined;
   const primaryRole = requested && roles.includes(requested) ? requested : roles[0];
-  if (!primaryRole) errors.push({ field: 'primaryRole', message: 'Birincil rol, seçili roller arasından olmalıdır.' });
+  if (!primaryRole)
+    errors.push({
+      field: 'primaryRole',
+      message: tx(
+        'server.errors.users.primaryRole',
+        'Birincil rol, seçili roller arasından olmalıdır.',
+      ),
+    });
 
-  if (errors.length > 0) throw validation('Kullanıcı bilgileri geçersiz.', errors);
+  if (errors.length > 0)
+    throw validation(tx('server.errors.users.invalid', 'Kullanıcı bilgileri geçersiz.'), errors);
 
   return {
     fullName,
@@ -423,7 +571,8 @@ function diffUser(before: User, after: User): AuditChange[] {
     { field: 'primaryRole', label: 'Birincil rol' },
     { field: 'programId', label: 'Program' },
   ];
-  const stringify = (value: unknown) => (value === null || value === undefined || value === '' ? null : String(value));
+  const stringify = (value: unknown) =>
+    value === null || value === undefined || value === '' ? null : String(value);
 
   const changes: AuditChange[] = fields
     .filter((entry) => before[entry.field] !== after[entry.field])
@@ -435,7 +584,12 @@ function diffUser(before: User, after: User): AuditChange[] {
     }));
 
   if (before.roles.join(',') !== after.roles.join(',')) {
-    changes.push({ field: 'roles', label: 'Roller', oldValue: before.roles.join(', '), newValue: after.roles.join(', ') });
+    changes.push({
+      field: 'roles',
+      label: 'Roller',
+      oldValue: before.roles.join(', '),
+      newValue: after.roles.join(', '),
+    });
   }
   return changes;
 }
@@ -460,7 +614,14 @@ export function temporaryPassword(minLength: number): string {
       [chars[i], chars[j]] = [chars[j]!, chars[i]!];
     }
     const password = chars.join('');
-    if (checkPassword(password, { minLength, requireNumber: true, requireUppercase: true, requireSymbol: false }).length === 0) {
+    if (
+      checkPassword(password, {
+        minLength,
+        requireNumber: true,
+        requireUppercase: true,
+        requireSymbol: false,
+      }).length === 0
+    ) {
       return password;
     }
   }

@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
 import { PERMISSIONS, type Permission } from '../shared/core/auth/permission.model.js';
-import { lockedPermissionsOf, validateRoleDefinition } from '../shared/core/auth/role-definition.js';
+import {
+  lockedPermissionsOf,
+  validateRoleDefinition,
+} from '../shared/core/auth/role-definition.js';
 import type { AuditAction, AuditChange } from '../shared/core/observability/audit.model.js';
 import type { RoleRow } from '../shared/features/administration/models/admin.model.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -11,6 +14,7 @@ import { businessRule, conflict, notFound, validation } from '../common/errors/a
 import { newId } from '../catalog/field-validation.js';
 import type { RoleDefinition as RoleRowDb } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 interface RoleBody {
   readonly name: string;
@@ -34,7 +38,10 @@ export class RolesAdminService {
   ) {}
 
   async list(): Promise<RoleRow[]> {
-    const [roles, counts] = await Promise.all([this.prisma.roleDefinition.findMany({ orderBy: { id: 'asc' } }), this.userCounts()]);
+    const [roles, counts] = await Promise.all([
+      this.prisma.roleDefinition.findMany({ orderBy: { id: 'asc' } }),
+      this.userCounts(),
+    ]);
     return roles
       .map((role) => toRow(role, counts))
       .sort((a, b) => Number(b.system) - Number(a.system) || a.name.localeCompare(b.name, 'tr-TR'));
@@ -56,7 +63,12 @@ export class RolesAdminService {
       },
     });
     await this.writeAudit(caller, request, 'role.created', role, null, [
-      { field: 'permissions', label: 'İzinler', oldValue: null, newValue: `${role.permissions.length} izin` },
+      {
+        field: 'permissions',
+        label: 'İzinler',
+        oldValue: null,
+        newValue: `${role.permissions.length} izin`,
+      },
     ]);
     return toRow(role, await this.userCounts());
   }
@@ -67,7 +79,12 @@ export class RolesAdminService {
 
     const expected = (body as { expectedVersion?: unknown } | null)?.expectedVersion;
     if (typeof expected === 'number' && expected !== existing.version) {
-      throw conflict('Bu rol siz düzenlerken başkası tarafından değiştirildi.');
+      throw conflict(
+        tx(
+          'server.errors.roles.conflict',
+          'Bu rol siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     }
     await this.assertValid({ key: existing.key, ...input }, existing.id);
 
@@ -110,17 +127,34 @@ export class RolesAdminService {
   async toggleArchive(caller: Caller, id: string, request: Request): Promise<RoleRow> {
     const role = await this.find(id);
     if (role.system) {
-      throw businessRule('Sistem rolleri arşivlenemez. Bunlar guard ve veri kapsamı kurallarında doğrudan kullanılır.');
+      throw businessRule(
+        tx(
+          'server.errors.roles.systemArchive',
+          'Sistem rolleri arşivlenemez. Bunlar guard ve veri kapsamı kurallarında doğrudan kullanılır.',
+        ),
+      );
     }
 
     const restoring = role.archivedAt !== null;
     const inUse = (await this.userCounts()).get(role.key) ?? 0;
     if (!restoring && inUse > 0) {
-      throw businessRule(`Bu rol ${inUse} kullanıcıya atanmış. Önce kullanıcıların rollerini değiştirin.`);
+      throw businessRule(
+        tx(
+          'server.errors.roles.inUse',
+          `Bu rol ${inUse} kullanıcıya atanmış. Önce kullanıcıların rollerini değiştirin.`,
+          { inUse },
+        ),
+      );
     }
 
     const updated = await this.save(role, { archivedAt: restoring ? null : new Date() });
-    await this.writeAudit(caller, request, restoring ? 'role.restored' : 'role.archived', updated, null);
+    await this.writeAudit(
+      caller,
+      request,
+      restoring ? 'role.restored' : 'role.archived',
+      updated,
+      null,
+    );
     return toRow(updated, await this.userCounts());
   }
 
@@ -137,7 +171,13 @@ export class RolesAdminService {
       where: { id: role.id, version: role.version },
       data: { ...data, version: role.version + 1 },
     });
-    if (count === 0) throw conflict('Bu rol siz düzenlerken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.roles.conflict',
+          'Bu rol siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     return this.find(role.id);
   }
 
@@ -145,11 +185,15 @@ export class RolesAdminService {
   private async userCounts(): Promise<Map<string, number>> {
     const users = await this.prisma.user.findMany({ select: { roles: true } });
     const counts = new Map<string, number>();
-    for (const user of users) for (const role of user.roles) counts.set(role, (counts.get(role) ?? 0) + 1);
+    for (const user of users)
+      for (const role of user.roles) counts.set(role, (counts.get(role) ?? 0) + 1);
     return counts;
   }
 
-  private async assertValid(body: RoleBody & { key: string }, currentId: string | null): Promise<void> {
+  private async assertValid(
+    body: RoleBody & { key: string },
+    currentId: string | null,
+  ): Promise<void> {
     const others = await this.prisma.roleDefinition.findMany({
       where: currentId ? { id: { not: currentId } } : {},
       select: { name: true },
@@ -164,13 +208,17 @@ export class RolesAdminService {
     });
     if (violations.length > 0) {
       throw validation(
-        'Rol tanımı geçersiz.',
+        tx('server.errors.roles.invalid', 'Rol tanımı geçersiz.'),
         violations.map((violation) => ({ field: violation.field, message: violation.message })),
       );
     }
     // Kilitli izinler istemci göndermese bile korunur.
-    if (lockedPermissionsOf(body.key).some((permission) => !body.permissions.includes(permission))) {
-      throw businessRule('Bu rolden kaldırılamayacak izinler var.');
+    if (
+      lockedPermissionsOf(body.key).some((permission) => !body.permissions.includes(permission))
+    ) {
+      throw businessRule(
+        tx('server.errors.roles.lockedPermissions', 'Bu rolden kaldırılamayacak izinler var.'),
+      );
     }
   }
 
@@ -182,7 +230,11 @@ export class RolesAdminService {
       .replace(/^_+|_+$/g, '')
       .slice(0, 30);
     const prefix = `CUSTOM_${base || 'ROL'}`;
-    const taken = new Set((await this.prisma.roleDefinition.findMany({ select: { key: true } })).map((role) => role.key));
+    const taken = new Set(
+      (await this.prisma.roleDefinition.findMany({ select: { key: true } })).map(
+        (role) => role.key,
+      ),
+    );
     if (!taken.has(prefix)) return prefix;
 
     let index = 2;
@@ -192,7 +244,9 @@ export class RolesAdminService {
 
   private async uniqueName(candidate: string): Promise<string> {
     const taken = new Set(
-      (await this.prisma.roleDefinition.findMany({ select: { name: true } })).map((role) => role.name.toLocaleLowerCase('tr-TR')),
+      (await this.prisma.roleDefinition.findMany({ select: { name: true } })).map((role) =>
+        role.name.toLocaleLowerCase('tr-TR'),
+      ),
     );
     if (!taken.has(candidate.toLocaleLowerCase('tr-TR'))) return candidate;
 
@@ -226,8 +280,9 @@ function readBody(body: unknown): RoleBody {
     name: typeof raw.name === 'string' ? raw.name.trim() : '',
     description: typeof raw.description === 'string' ? raw.description.trim() : '',
     // Tanınmayan izinler sessizce atılır: istemci uydurma bir izin ekleyemez.
-    permissions: (Array.isArray(raw.permissions) ? raw.permissions : []).filter((permission): permission is Permission =>
-      (PERMISSIONS as readonly unknown[]).includes(permission),
+    permissions: (Array.isArray(raw.permissions) ? raw.permissions : []).filter(
+      (permission): permission is Permission =>
+        (PERMISSIONS as readonly unknown[]).includes(permission),
     ),
   };
 }

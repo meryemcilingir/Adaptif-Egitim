@@ -75,6 +75,8 @@ export class Tx extends String {
  * Çevirmen dil sinyalini okuduğu için `computed()` içindeki çağrılar dil
  * değişince yeniden hesaplanır. Sunucuda çevirmen yoktur.
  */
+const IN_BROWSER = typeof (globalThis as { document?: unknown }).document !== 'undefined';
+
 let clientTranslator: ((ref: TextRef) => string | null) | null = null;
 
 export function useClientTranslator(translator: ((ref: TextRef) => string | null) | null): void {
@@ -84,6 +86,8 @@ export function useClientTranslator(translator: ((ref: TextRef) => string | null
 function make(code: string, turkish: string, params?: Readonly<Record<string, TxParam>>): string {
   const value = new Tx(code, turkish, params);
   if (clientTranslator) return clientTranslator(value.toRef()) ?? turkish;
+  // Tarayıcıda (ve tarayıcı benzeri test ortamında) yanıt sınırı yoktur: düz metin.
+  if (IN_BROWSER) return turkish;
   return value as unknown as string;
 }
 

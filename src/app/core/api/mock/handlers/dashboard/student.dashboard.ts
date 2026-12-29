@@ -246,7 +246,12 @@ function buildHero(
           );
 
   return {
-    greeting: firstName ? `${greeting}, ${firstName}` : greeting,
+    greeting: firstName
+      ? tx('server.dashboard.student.greetingName', `${greeting}, ${firstName}`, {
+          greeting,
+          firstName,
+        })
+      : greeting,
     headline: currentPath
       ? `${currentPath.courseCode} · ${currentPath.courseName}`
       : tx('server.dashboard.student.hero.headline', 'Öğrenme yolun'),

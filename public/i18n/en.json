@@ -1410,7 +1410,8 @@
           "mastery": "Average mastery"
         },
         "subline": "{coursesCount, plural, one {# course} other {# courses}} · {masteryCount, plural, one {# outcome measurement} other {# outcome measurements}}",
-        "headline": "Your study plan is ready"
+        "headline": "Your study plan is ready",
+        "greetingName": "{{greeting}}, {{firstName}}"
       },
       "instructor": {
         "stats": {
@@ -1744,7 +1745,18 @@
       "unknownStudent": "Unknown student",
       "report": "Report",
       "cohortAnalysis": "Group analysis",
-      "studentAnalysis": "Student analysis"
+      "studentAnalysis": "Student analysis",
+      "exam": "Exam",
+      "user": "User",
+      "systemSettings": "System settings",
+      "term": "Term",
+      "outcome": "Learning outcome",
+      "content": "Content",
+      "endpoint": "Endpoint",
+      "blueprint": "Blueprint",
+      "course": "Course",
+      "program": "Program",
+      "question": "Question"
     },
     "itemBands": {
       "discrimination": {
@@ -1790,7 +1802,9 @@
         "language": "Invalid language.",
         "timezone": "Invalid time zone.",
         "platformNameMax": "The platform name can be at most {{max}} characters.",
-        "platformNameMin": "The platform name must be at least {{min}} characters."
+        "platformNameMin": "The platform name must be at least {{min}} characters.",
+        "conflict": "The settings were changed by someone else while you were editing.",
+        "invalid": "The system settings are not valid."
       },
       "term": {
         "completed": "A completed term cannot be edited. Create a new term.",
@@ -1815,7 +1829,194 @@
         "unreadable": "The dates could not be read.",
         "endRequired": "Select an end date.",
         "startRequired": "Select a start date."
-      }
+      },
+      "questions": {
+        "outOfScope": "This question is outside your scope.",
+        "outcomeCourse": "Some of the selected learning outcomes do not belong to this course.",
+        "outcomeCount": "A question can be linked to at least {{min}} and at most {{max}} learning outcomes.",
+        "explanationMax": "The explanation can be at most {{max}} characters.",
+        "stem": "The question body is required and can be at most {{max}} characters.",
+        "noOutcome": "The question is not linked to a learning outcome.",
+        "needsApproval": "A measurement specialist must approve the question before it is published.",
+        "archivedToPublished": "An archived question cannot be published directly; move it to draft first.",
+        "alreadyInState": "The question is already in the \"{{stateLabel}}\" state.",
+        "noPublishPermission": "You do not have publish permission for this action.",
+        "deletePublished": "A published question cannot be deleted; archive it first.",
+        "conflict": "This question was changed elsewhere while you were working on it. Refresh the page and try again.",
+        "importEmpty": "No rows to import were found.",
+        "notFound": "Question not found.",
+        "bulkInvalidAction": "Invalid bulk action.",
+        "bulkNoSelection": "No questions were selected for the action.",
+        "rejectInReviewOnly": "Only a question in review can be rejected.",
+        "reviseInReviewOnly": "Revisions can only be requested for a question in review.",
+        "approveInReviewOnly": "Only a question in review can be approved.",
+        "resubmitRevisionOnly": "Only a question with requested revisions can be sent for review again.",
+        "submitDraftOnly": "Only a draft question can be sent for review.",
+        "notDeleted": "This question is not deleted.",
+        "newVersionPublishedOnly": "A new version can only be created for a published question. Draft questions are edited directly.",
+        "versionMissing": "One of the versions to compare was not found.",
+        "needsOutcome": "The question must be linked to at least one valid learning outcome.",
+        "cannotPublish": "The question cannot be published: {{message}}",
+        "usedInExams": "{usageCount, plural, one {This question is used in # exam.} other {This question is used in # exams.}} Archive it instead of deleting it."
+      },
+      "sessions": {
+        "invalidAnswer": "Invalid answer format.",
+        "notEnrolled": "You are not enrolled in this exam.",
+        "concurrent": "The session was updated by another request at the same time; please try again.",
+        "notYours": "This session does not belong to you.",
+        "notPublished": "This exam is not published yet.",
+        "alreadySubmitted": "This session has already been submitted.",
+        "invalidOrder": "Invalid question order.",
+        "sessionClosed": "The session is closed.",
+        "otherTab": "This question was updated in another tab.",
+        "timeUp": "This answer could not be saved because the time is up.",
+        "sessionClosedAnswer": "The session is closed; the answer cannot be saved.",
+        "noQuestions": "This exam has no questions; the session cannot start.",
+        "noAttemptsLeft": "You have no attempts left for this exam.",
+        "closed": "The exam time is over; this exam can no longer be entered.",
+        "tooEarly": "The exam has not started yet; you cannot enter before the start time."
+      },
+      "users": {
+        "invalid": "The user details are not valid.",
+        "primaryRole": "The primary role must be one of the selected roles.",
+        "roleRequired": "Select at least one role.",
+        "departmentLong": "The department name is too long.",
+        "usernameLength": "The username must be {{min}}-{{max}} characters.",
+        "emailInvalid": "Enter a valid e-mail address.",
+        "fullNameLength": "The full name must be {{min}}-{{max}} characters.",
+        "usernameTakenField": "This username belongs to another account.",
+        "usernameTaken": "This username is in use.",
+        "emailTakenField": "This e-mail address belongs to another account.",
+        "emailTaken": "This e-mail address is in use.",
+        "lastAdmin": "The last platform administrator cannot be disabled. Assign another administrator first.",
+        "conflictAction": "This user was changed by someone else while you were working on it.",
+        "notLocked": "This account is not locked.",
+        "alreadyInState": "The user is already in the \"{{state}}\" state.",
+        "ownState": "You cannot change the state of your own account.",
+        "linkedRecords": "This user has linked records ({{linked}}). Archive the user instead of deleting, so historical data stays intact.",
+        "deleteSelf": "You cannot delete your own account.",
+        "conflictEdit": "This user was changed by someone else while you were editing.",
+        "ownAdminRole": "You cannot remove your own administrator role."
+      },
+      "terms": {
+        "invalid": "The term details are not valid.",
+        "conflict": "This term was changed by someone else while you were editing.",
+        "inUse": "{inUse, plural, one {# course is linked to this term.} other {# courses are linked to this term.}} Change the term of those courses first.",
+        "locked": "A completed or archived term cannot be edited."
+      },
+      "outcomes": {
+        "prerequisiteSelectMax": "At most {{max}} prerequisites can be selected.",
+        "cycle": "A prerequisite cycle would form: {{path}}. An outcome cannot be its own prerequisite, directly or indirectly.",
+        "prerequisiteMissing": "Some of the selected prerequisites were not found.",
+        "prerequisiteMax": "An outcome can have at most {{max}} prerequisites.",
+        "unpublishedPrerequisites": "Its prerequisites are not published yet: {{codes}}. Publish the prerequisite outcomes first.",
+        "hasContents": "{contentCount, plural, one {# content item is linked to this outcome.} other {# content items are linked to this outcome.}} Move them to another outcome before deleting it.",
+        "hasQuestions": "{questionCount, plural, one {# question is linked to this outcome.} other {# questions are linked to this outcome.}} Move them to another outcome before deleting it.",
+        "isPrerequisite": "{dependentsCount, plural, one {This outcome is a prerequisite of # outcome} other {This outcome is a prerequisite of # outcomes}} ({{codes}}). Remove those links before deleting it."
+      },
+      "records": {
+        "conflict": "This record was changed elsewhere while you were editing. Refresh the page and apply your changes again."
+      },
+      "exams": {
+        "publishedQuestions": "The questions of a published exam cannot be changed. Move it back to draft or duplicate it first.",
+        "closesAfterOpens": "The closing date must be after the opening date.",
+        "opensRequired": "The opening date is required.",
+        "blueprintCourse": "The selected blueprint does not belong to this course.",
+        "cohortsCourse": "Some of the selected groups are not assigned to this course.",
+        "conflict": "This exam was changed elsewhere while you were editing. Refresh the page and try again.",
+        "outOfScope": "This exam is outside your scope.",
+        "questionMax": "An exam can have at most {{max}} questions.",
+        "blueprintMissing": "The blueprint linked to the exam was not found.",
+        "autoNeedsBlueprint": "Select a blueprint first for automatic selection.",
+        "cannotPublish": "The exam cannot be published: {{first}}",
+        "hasAttempts": "{attemptCount, plural, one {This exam has # attempt.} other {This exam has # attempts.}} Archive it instead of deleting it."
+      },
+      "contents": {
+        "outcomeCourse": "The selected outcome does not belong to the selected course.",
+        "outcomeUnpublished": "Outcome \"{{code}}\" is not published yet. Publish the outcome first.",
+        "outcomeMissing": "The learning outcome of this content was not found. Select an outcome first.",
+        "hasProgress": "{progressCount, plural, one {# student has progress in this content.} other {# students have progress in this content.}} Archive it instead of deleting it."
+      },
+      "courses": {
+        "noPublishedOutcome": "A course without a published outcome cannot be published. Publish at least one outcome first.",
+        "hasContents": "{contentCount, plural, one {# content item is linked to this course.} other {# content items are linked to this course.}} Remove them before deleting the course.",
+        "hasOutcomes": "{outcomeCount, plural, one {# learning outcome is linked to this course.} other {# learning outcomes are linked to this course.}} Remove them before deleting the course."
+      },
+      "blueprints": {
+        "cohortCourse": "The selected group is not assigned to this course.",
+        "outcomeCourse": "Some of the selected learning outcomes do not belong to this course.",
+        "noOutcomes": "This course has no learning outcomes; add outcomes first so a plan can be built.",
+        "outOfScope": "This blueprint is outside your scope.",
+        "empty": "The blueprint requests no questions. Enter a question count for at least one outcome before publishing.",
+        "inUse": "{examCount, plural, one {This blueprint is used in # exam.} other {This blueprint is used in # exams.}} Archive it instead of deleting it.",
+        "archived": "An archived blueprint cannot be edited. Move it to draft first."
+      },
+      "learning": {
+        "studentOutOfScope": "This student is outside your scope.",
+        "otherStudentPath": "You cannot view another student's learning path.",
+        "contentOutOfScope": "This content is outside your scope.",
+        "contentNotFound": "Content not found.",
+        "bulkInvalidAction": "Invalid bulk action.",
+        "bulkNoSelection": "No content was selected for the action.",
+        "saveFailed": "Progress could not be saved; please try again.",
+        "numeric": "Progress values must be numbers.",
+        "unpublished": "Progress cannot be recorded for unpublished content.",
+        "studentOnly": "Progress can only be recorded with a student account."
+      },
+      "campaigns": {
+        "invalid": "The notification details are not valid.",
+        "dateInvalid": "Enter a valid date.",
+        "sentNoDelete": "A sent notification cannot be deleted. Its send history is kept for auditing.",
+        "alreadySent": "This notification has already been sent.",
+        "sendFailed": "The notification could not be sent.",
+        "conflict": "This notification was changed by someone else while you were editing.",
+        "sentNoEdit": "A sent notification cannot be edited. Create a new notification."
+      },
+      "grading": {
+        "conflict": "This attempt was updated by another grader.",
+        "releaseConflicts": "{openConflicts, plural, one {# question has an unresolved disagreement between graders;} other {# questions have unresolved disagreements between graders;}} the result cannot be released. Resolve the conflicts first.",
+        "releasePendingManual": "Some answers are still waiting for manual grading; the result cannot be released.",
+        "releaseGradedOnly": "Only the result of a fully graded attempt can be released.",
+        "pointsRange": "The score must be between 0 and {{maxPoints}}.",
+        "decisionReasonMin": "The decision reason must be at least 10 characters.",
+        "regradeReasonMax": "The regrade reason can be at most {{max}} characters.",
+        "regradeReasonMin": "The regrade reason must be at least 10 characters."
+      },
+      "programs": {
+        "noCourses": "A program without courses cannot be published. Add at least one course first.",
+        "hasCourses": "{courseCount, plural, one {# course is linked to this program.} other {# courses are linked to this program.}} Move or delete them before deleting the program."
+      },
+      "roles": {
+        "lockedPermissions": "Some permissions cannot be removed from this role.",
+        "invalid": "The role definition is not valid.",
+        "conflict": "This role was changed by someone else while you were editing.",
+        "inUse": "{inUse, plural, one {This role is assigned to # user.} other {This role is assigned to # users.}} Change those users' roles first.",
+        "systemArchive": "System roles cannot be archived. They are used directly in access and data-scope rules."
+      },
+      "auth": {
+        "roleSwitch": "You are not allowed to switch to this role.",
+        "inactive": "Your account is not active. Contact your administrator.",
+        "locked": "Your account was locked after repeated failed sign-ins. Contact your administrator.",
+        "invalidCredentials": "Incorrect e-mail or password.",
+        "passwordRequired": "Password is required.",
+        "emailRequired": "E-mail is required.",
+        "credentialsRequired": "E-mail and password are required."
+      },
+      "crud": {
+        "outOfScope": "This {{lowerLabel}} is outside your scope.",
+        "targetMissing": "No target state was given.",
+        "deleteDraftOnly": "Only draft records can be deleted. Use archiving for a {{lowerLabel}} in the \"{{stateLabel}}\" state.",
+        "lockedState": "A {{lowerLabel}} in the \"{{stateLabel}}\" state cannot be edited. Move it back to draft first."
+      },
+      "audit": {
+        "actionNotAllowed": "Audit action not allowed.",
+        "clientEvent": "This event cannot be recorded from the client."
+      },
+      "settingsMissing": "System settings were not found.",
+      "scope": {
+        "record": "Viewing this record is outside your scope."
+      },
+      "permissionMissing": "You do not have the permission required for this action."
     },
     "insights": {
       "empty": {
@@ -2069,6 +2270,81 @@
       "positiveInteger": "{{label}} must be a whole number of at least {{min}}.",
       "number": "{{label}} must be a number.",
       "minLength": "{{label}} must be at least {{min}} characters."
+    },
+    "fields": {
+      "blueprintName": "Blueprint name",
+      "description": "Description",
+      "course": "Course",
+      "targetPoints": "Target points",
+      "targetDuration": "Target duration",
+      "examName": "Exam name",
+      "instructions": "Instructions",
+      "examDuration": "Exam duration",
+      "contentTitle": "Content title",
+      "contentType": "Content type",
+      "outcome": "Learning outcome",
+      "difficulty": "Difficulty",
+      "cognitiveLevel": "Cognitive level",
+      "estimatedDuration": "Estimated duration",
+      "tag": "Tag",
+      "coverImageUrl": "Cover image address",
+      "resourceUrl": "Resource address",
+      "courseCode": "Course code",
+      "courseName": "Course name",
+      "program": "Program",
+      "term": "Term",
+      "instructor": "Instructor",
+      "category": "Category",
+      "level": "Level",
+      "outcomeCode": "Outcome code",
+      "outcomeName": "Outcome name",
+      "weight": "Weight",
+      "programCode": "Program code",
+      "programName": "Program name",
+      "coordinator": "Coordinator",
+      "changeNote": "Change note",
+      "questionCode": "Question code",
+      "questionTitle": "Question title",
+      "questionType": "Question type",
+      "bloomLevel": "Bloom level",
+      "points": "Points",
+      "estimatedSolveTime": "Estimated solving time",
+      "rejectionReason": "Rejection reason",
+      "revisionReason": "Revision reason"
+    },
+    "questions": {
+      "import": {
+        "ready": "Ready to import.",
+        "typeUnknown": "The question type was not recognised.",
+        "titleMin": "The title must be at least {{min}} characters.",
+        "codeTaken": "This code is already in use.",
+        "codeEmpty": "The question code cannot be empty."
+      }
+    },
+    "session": {
+      "rules": {
+        "resultLater": "Your result will be shown once grading is complete.",
+        "resultImmediate": "Your result is shown right after you submit.",
+        "shuffled": "Questions are shown to each student in a different order.",
+        "noBackNavigation": "You cannot go back after moving to the next question.",
+        "backNavigation": "You can move back and forth between questions.",
+        "fullscreen": "Working in full-screen mode reduces distractions.",
+        "autoSubmit": "The exam is submitted automatically when the time is up ({{durationMinutes}} minutes).",
+        "offline": "If your connection drops, your answers are kept on your device and sent when it comes back.",
+        "autosave": "Your answers are saved automatically on every change; you do not need to save them.",
+        "tabs": "Avoid switching tabs during the exam; tab switches are recorded."
+      }
+    },
+    "users": {
+      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself."
+    },
+    "campaigns": {
+      "note": {
+        "notSent": "Not sent yet.",
+        "sentSimulated": "In-app notification created. E-mail delivery is simulated in this project; no real e-mail is sent.",
+        "sentEmailOff": "In-app notification created. E-mail delivery is turned off in the settings.",
+        "sentNoEmail": "In-app notification created. This project does not send e-mail."
+      }
     }
   }
 }

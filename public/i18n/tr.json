@@ -1410,7 +1410,8 @@
           "mastery": "Ortalama ustalık"
         },
         "subline": "{{coursesCount}} ders · {{masteryCount}} kazanım ölçümü",
-        "headline": "Çalışma planın hazır"
+        "headline": "Çalışma planın hazır",
+        "greetingName": "{{greeting}}, {{firstName}}"
       },
       "instructor": {
         "stats": {
@@ -1744,7 +1745,18 @@
       "unknownStudent": "Bilinmeyen öğrenci",
       "report": "Rapor",
       "cohortAnalysis": "Grup analizi",
-      "studentAnalysis": "Öğrenci analizi"
+      "studentAnalysis": "Öğrenci analizi",
+      "exam": "Sınav",
+      "user": "Kullanıcı",
+      "systemSettings": "Sistem ayarları",
+      "term": "Dönem",
+      "outcome": "Kazanım",
+      "content": "İçerik",
+      "endpoint": "Uç nokta",
+      "blueprint": "Blueprint",
+      "course": "Ders",
+      "program": "Program",
+      "question": "Soru"
     },
     "itemBands": {
       "discrimination": {
@@ -1790,7 +1802,9 @@
         "language": "Geçersiz dil.",
         "timezone": "Geçersiz saat dilimi.",
         "platformNameMax": "Platform adı en fazla {{max}} karakter olabilir.",
-        "platformNameMin": "Platform adı en az {{min}} karakter olmalıdır."
+        "platformNameMin": "Platform adı en az {{min}} karakter olmalıdır.",
+        "conflict": "Ayarlar siz düzenlerken başkası tarafından değiştirildi.",
+        "invalid": "Sistem ayarları geçersiz."
       },
       "term": {
         "completed": "Tamamlanmış dönem düzenlenemez. Yeni bir dönem oluşturun.",
@@ -1815,7 +1829,194 @@
         "unreadable": "Tarihler okunamadı.",
         "endRequired": "Bitiş tarihi seçilmelidir.",
         "startRequired": "Başlangıç tarihi seçilmelidir."
-      }
+      },
+      "questions": {
+        "outOfScope": "Bu soru kapsamınız dışında.",
+        "outcomeCourse": "Seçilen kazanımlardan bazıları bu derse ait değil.",
+        "outcomeCount": "Soru en az {{min}}, en fazla {{max}} kazanıma bağlanabilir.",
+        "explanationMax": "Açıklama en fazla {{max}} karakter olabilir.",
+        "stem": "Soru gövdesi zorunludur ve en fazla {{max}} karakter olabilir.",
+        "noOutcome": "Soru bir kazanıma bağlı değil.",
+        "needsApproval": "Soru yayına alınmadan önce ölçme uzmanı tarafından onaylanmalıdır.",
+        "archivedToPublished": "Arşivdeki soru doğrudan yayına alınamaz; önce taslağa alın.",
+        "alreadyInState": "Soru zaten \"{{stateLabel}}\" durumunda.",
+        "noPublishPermission": "Bu işlem için yayın yetkiniz bulunmuyor.",
+        "deletePublished": "Yayındaki soru silinemez; önce arşivleyin.",
+        "conflict": "Bu soru siz işlem yaparken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+        "importEmpty": "İçe aktarılacak satır bulunamadı.",
+        "notFound": "Soru bulunamadı.",
+        "bulkInvalidAction": "Geçersiz toplu işlem türü.",
+        "bulkNoSelection": "İşlem uygulanacak soru seçilmedi.",
+        "rejectInReviewOnly": "Yalnızca incelemedeki bir soru reddedilebilir.",
+        "reviseInReviewOnly": "Yalnızca incelemedeki bir soru için revizyon istenebilir.",
+        "approveInReviewOnly": "Yalnızca incelemedeki bir soru onaylanabilir.",
+        "resubmitRevisionOnly": "Yalnızca revizyon istenen bir soru yeniden incelemeye gönderilebilir.",
+        "submitDraftOnly": "Yalnızca taslak durumdaki bir soru incelemeye gönderilebilir.",
+        "notDeleted": "Bu soru zaten silinmemiş.",
+        "newVersionPublishedOnly": "Yeni versiyon yalnızca yayındaki bir soru için oluşturulabilir. Taslak sorular doğrudan düzenlenir.",
+        "versionMissing": "Karşılaştırılacak versiyonlardan biri bulunamadı.",
+        "needsOutcome": "Soru en az bir geçerli kazanıma bağlı olmalıdır.",
+        "cannotPublish": "Soru yayına alınamaz: {{message}}",
+        "usedInExams": "Bu soru {{usageCount}} sınavda kullanılmış. Silmek yerine arşivleyin."
+      },
+      "sessions": {
+        "invalidAnswer": "Cevap biçimi geçersiz.",
+        "notEnrolled": "Bu sınava kayıtlı değilsiniz.",
+        "concurrent": "Oturum aynı anda başka bir istekle güncellendi; lütfen tekrar deneyin.",
+        "notYours": "Bu oturum size ait değil.",
+        "notPublished": "Bu sınav henüz yayında değil.",
+        "alreadySubmitted": "Bu oturum zaten teslim edilmiş.",
+        "invalidOrder": "Soru sırası geçersiz.",
+        "sessionClosed": "Oturum kapandı.",
+        "otherTab": "Bu soru başka bir sekmede güncellenmiş.",
+        "timeUp": "Süre dolduğu için bu cevap kaydedilemedi.",
+        "sessionClosedAnswer": "Oturum kapandı; cevap kaydedilemez.",
+        "noQuestions": "Bu sınavda soru yok; oturum başlatılamaz.",
+        "noAttemptsLeft": "Bu sınav için deneme hakkınız doldu.",
+        "closed": "Sınav süresi doldu; bu sınava artık giriş yapılamaz.",
+        "tooEarly": "Sınav henüz başlamadı; başlama saatinden önce giriş yapılamaz."
+      },
+      "users": {
+        "invalid": "Kullanıcı bilgileri geçersiz.",
+        "primaryRole": "Birincil rol, seçili roller arasından olmalıdır.",
+        "roleRequired": "En az bir rol seçilmelidir.",
+        "departmentLong": "Birim adı çok uzun.",
+        "usernameLength": "Kullanıcı adı {{min}}-{{max}} karakter olmalıdır.",
+        "emailInvalid": "Geçerli bir e-posta adresi girin.",
+        "fullNameLength": "Ad soyad {{min}}-{{max}} karakter olmalıdır.",
+        "usernameTakenField": "Bu kullanıcı adı başka bir hesaba ait.",
+        "usernameTaken": "Bu kullanıcı adı kullanımda.",
+        "emailTakenField": "Bu e-posta adresi başka bir hesaba ait.",
+        "emailTaken": "Bu e-posta adresi kullanımda.",
+        "lastAdmin": "Sistemdeki son platform yöneticisi devre dışı bırakılamaz. Önce başka bir yönetici atayın.",
+        "conflictAction": "Bu kullanıcı siz işlem yaparken başkası tarafından değiştirildi.",
+        "notLocked": "Bu hesap kilitli değil.",
+        "alreadyInState": "Kullanıcı zaten \"{{state}}\" durumunda.",
+        "ownState": "Kendi hesabınızın durumunu değiştiremezsiniz.",
+        "linkedRecords": "Bu kullanıcıya bağlı kayıtlar var ({{linked}}). Geçmiş veri kopmasın diye silmek yerine arşivleyin.",
+        "deleteSelf": "Kendi hesabınızı silemezsiniz.",
+        "conflictEdit": "Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.",
+        "ownAdminRole": "Kendi yönetici rolünüzü kaldıramazsınız."
+      },
+      "terms": {
+        "invalid": "Dönem bilgileri geçersiz.",
+        "conflict": "Bu dönem siz düzenlerken başkası tarafından değiştirildi.",
+        "inUse": "Bu döneme bağlı {{inUse}} ders var. Önce derslerin dönemini değiştirin.",
+        "locked": "Tamamlanmış veya arşivlenmiş dönem düzenlenemez."
+      },
+      "outcomes": {
+        "prerequisiteSelectMax": "En fazla {{max}} önkoşul seçilebilir.",
+        "cycle": "Önkoşul döngüsü oluşuyor: {{path}}. Bir kazanım doğrudan veya dolaylı olarak kendi önkoşulu olamaz.",
+        "prerequisiteMissing": "Seçilen önkoşullardan bazıları bulunamadı.",
+        "prerequisiteMax": "Bir kazanıma en fazla {{max}} önkoşul tanımlanabilir.",
+        "unpublishedPrerequisites": "Önkoşulları henüz yayınlanmamış: {{codes}}. Önce önkoşul kazanımları yayına alın.",
+        "hasContents": "Bu kazanıma bağlı {{contentCount}} içerik var. Kazanımı silmeden önce içerikleri başka bir kazanıma taşıyın.",
+        "hasQuestions": "Bu kazanıma bağlı {{questionCount}} soru var. Kazanımı silmeden önce soruları başka bir kazanıma taşıyın.",
+        "isPrerequisite": "Bu kazanım {{dependentsCount}} kazanımın önkoşulu ({{codes}}). Silmeden önce bu bağlantıları kaldırın."
+      },
+      "records": {
+        "conflict": "Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın."
+      },
+      "exams": {
+        "publishedQuestions": "Yayındaki bir sınavın soruları değiştirilemez. Önce taslağa geri alın veya kopyalayın.",
+        "closesAfterOpens": "Kapanış tarihi açılış tarihinden sonra olmalıdır.",
+        "opensRequired": "Açılış tarihi zorunludur.",
+        "blueprintCourse": "Seçilen blueprint bu derse ait değil.",
+        "cohortsCourse": "Seçilen gruplardan bazıları bu derse atanmamış.",
+        "conflict": "Bu sınav siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+        "outOfScope": "Bu sınav kapsamınız dışında.",
+        "questionMax": "Bir sınavda en fazla {{max}} soru olabilir.",
+        "blueprintMissing": "Sınava bağlı blueprint bulunamadı.",
+        "autoNeedsBlueprint": "Otomatik seçim için önce bir blueprint seçmelisiniz.",
+        "cannotPublish": "Sınav yayına alınamaz: {{first}}",
+        "hasAttempts": "Bu sınava {{attemptCount}} deneme yapılmış. Silmek yerine arşivleyin."
+      },
+      "contents": {
+        "outcomeCourse": "Seçilen kazanım, seçilen derse ait değil.",
+        "outcomeUnpublished": "\"{{code}}\" kazanımı henüz yayınlanmadı. Önce kazanımı yayına alın.",
+        "outcomeMissing": "İçeriğin bağlı olduğu kazanım bulunamadı. Önce kazanımı seçin.",
+        "hasProgress": "Bu içerikte {{progressCount}} öğrenci ilerlemesi var. Silmek yerine arşivleyin."
+      },
+      "courses": {
+        "noPublishedOutcome": "Yayınlanmış kazanımı olmayan bir ders yayınlanamaz. Önce en az bir kazanımı yayına alın.",
+        "hasContents": "Bu derse bağlı {{contentCount}} içerik var. Dersi silmeden önce içerikleri kaldırın.",
+        "hasOutcomes": "Bu derse bağlı {{outcomeCount}} kazanım var. Dersi silmeden önce kazanımları kaldırın."
+      },
+      "blueprints": {
+        "cohortCourse": "Seçilen grup bu derse atanmamış.",
+        "outcomeCourse": "Seçilen kazanımlardan bazıları bu derse ait değil.",
+        "noOutcomes": "Bu derse tanımlı öğrenme kazanımı yok; plan kurulabilmesi için önce kazanım eklenmelidir.",
+        "outOfScope": "Bu blueprint kapsamınız dışında.",
+        "empty": "Blueprint hiç soru istemiyor. Yayına almadan önce en az bir kazanıma soru sayısı girin.",
+        "inUse": "Bu blueprint {{examCount}} sınavda kullanılıyor. Silmek yerine arşivleyin.",
+        "archived": "Arşivlenmiş bir blueprint düzenlenemez. Önce taslağa alın."
+      },
+      "learning": {
+        "studentOutOfScope": "Bu öğrenci kapsamınız dışında.",
+        "otherStudentPath": "Başka bir öğrencinin öğrenme yolunu görüntüleyemezsiniz.",
+        "contentOutOfScope": "Bu içerik kapsamınız dışında.",
+        "contentNotFound": "İçerik bulunamadı.",
+        "bulkInvalidAction": "Geçersiz toplu işlem türü.",
+        "bulkNoSelection": "İşlem uygulanacak içerik seçilmedi.",
+        "saveFailed": "İlerleme kaydedilemedi; lütfen tekrar deneyin.",
+        "numeric": "İlerleme değerleri sayısal olmalıdır.",
+        "unpublished": "Yayınlanmamış bir içerik için ilerleme kaydedilemez.",
+        "studentOnly": "İlerleme yalnızca öğrenci hesabıyla kaydedilebilir."
+      },
+      "campaigns": {
+        "invalid": "Bildirim bilgileri geçersiz.",
+        "dateInvalid": "Geçerli bir tarih girin.",
+        "sentNoDelete": "Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.",
+        "alreadySent": "Bu bildirim zaten gönderilmiş.",
+        "sendFailed": "Bildirim gönderilemedi.",
+        "conflict": "Bu bildirim siz düzenlerken başkası tarafından değiştirildi.",
+        "sentNoEdit": "Gönderilmiş bildirim düzenlenemez. Yeni bir bildirim oluşturun."
+      },
+      "grading": {
+        "conflict": "Bu deneme başka bir değerlendirici tarafından güncellendi.",
+        "releaseConflicts": "Değerlendiriciler arasında karara bağlanmamış {{openConflicts}} soru var; sonuç açıklanamaz. Önce çakışmalar sonuçlandırılmalıdır.",
+        "releasePendingManual": "Elle puanlanmayı bekleyen cevaplar var; sonuç açıklanamaz.",
+        "releaseGradedOnly": "Yalnızca değerlendirmesi tamamlanmış denemenin sonucu açıklanabilir.",
+        "pointsRange": "Puan 0 ile {{maxPoints}} arasında olmalıdır.",
+        "decisionReasonMin": "Karar gerekçesi en az 10 karakter olmalıdır.",
+        "regradeReasonMax": "İtiraz gerekçesi en fazla {{max}} karakter olabilir.",
+        "regradeReasonMin": "İtiraz gerekçesi en az 10 karakter olmalıdır."
+      },
+      "programs": {
+        "noCourses": "Ders içermeyen bir program yayınlanamaz. Önce en az bir ders ekleyin.",
+        "hasCourses": "Bu programa bağlı {{courseCount}} ders var. Programı silmeden önce dersleri başka bir programa taşıyın veya silin."
+      },
+      "roles": {
+        "lockedPermissions": "Bu rolden kaldırılamayacak izinler var.",
+        "invalid": "Rol tanımı geçersiz.",
+        "conflict": "Bu rol siz düzenlerken başkası tarafından değiştirildi.",
+        "inUse": "Bu rol {{inUse}} kullanıcıya atanmış. Önce kullanıcıların rollerini değiştirin.",
+        "systemArchive": "Sistem rolleri arşivlenemez. Bunlar guard ve veri kapsamı kurallarında doğrudan kullanılır."
+      },
+      "auth": {
+        "roleSwitch": "Bu role geçiş yetkiniz yok.",
+        "inactive": "Hesabınız etkin değil. Yöneticinizle iletişime geçin.",
+        "locked": "Hesabınız arka arkaya başarısız giriş nedeniyle kilitlendi. Yöneticinizle iletişime geçin.",
+        "invalidCredentials": "E-posta veya parola hatalı.",
+        "passwordRequired": "Parola zorunludur.",
+        "emailRequired": "E-posta zorunludur.",
+        "credentialsRequired": "E-posta ve parola zorunludur."
+      },
+      "crud": {
+        "outOfScope": "Bu {{lowerLabel}} kapsamınız dışında.",
+        "targetMissing": "Hedef durum belirtilmedi.",
+        "deleteDraftOnly": "Yalnızca taslak durumdaki kayıtlar silinebilir. \"{{stateLabel}}\" durumundaki bir {{lowerLabel}} için arşivleme kullanın.",
+        "lockedState": "\"{{stateLabel}}\" durumundaki bir {{lowerLabel}} düzenlenemez. Önce taslağa geri alın."
+      },
+      "audit": {
+        "actionNotAllowed": "İzin verilmeyen denetim eylemi.",
+        "clientEvent": "Bu olay istemciden kaydedilemez."
+      },
+      "settingsMissing": "Sistem ayarları bulunamadı.",
+      "scope": {
+        "record": "Bu kaydı görüntüleme kapsamınız dışında."
+      },
+      "permissionMissing": "Bu işlem için gerekli izne sahip değilsiniz."
     },
     "insights": {
       "empty": {
@@ -2069,6 +2270,81 @@
       "positiveInteger": "{{label}} en az {{min}} olan pozitif bir tam sayı olmalıdır.",
       "number": "{{label}} sayısal bir değer olmalıdır.",
       "minLength": "{{label}} en az {{min}} karakter olmalıdır."
+    },
+    "fields": {
+      "blueprintName": "Blueprint adı",
+      "description": "Açıklama",
+      "course": "Ders",
+      "targetPoints": "Hedef puan",
+      "targetDuration": "Hedef süre",
+      "examName": "Sınav adı",
+      "instructions": "Yönerge",
+      "examDuration": "Sınav süresi",
+      "contentTitle": "İçerik başlığı",
+      "contentType": "İçerik türü",
+      "outcome": "Kazanım",
+      "difficulty": "Zorluk",
+      "cognitiveLevel": "Bilişsel seviye",
+      "estimatedDuration": "Tahmini süre",
+      "tag": "Etiket",
+      "coverImageUrl": "Kapak görseli adresi",
+      "resourceUrl": "Kaynak adresi",
+      "courseCode": "Ders kodu",
+      "courseName": "Ders adı",
+      "program": "Program",
+      "term": "Dönem",
+      "instructor": "Eğitmen",
+      "category": "Kategori",
+      "level": "Seviye",
+      "outcomeCode": "Kazanım kodu",
+      "outcomeName": "Kazanım adı",
+      "weight": "Ağırlık",
+      "programCode": "Program kodu",
+      "programName": "Program adı",
+      "coordinator": "Koordinatör",
+      "changeNote": "Değişiklik notu",
+      "questionCode": "Soru kodu",
+      "questionTitle": "Soru başlığı",
+      "questionType": "Soru türü",
+      "bloomLevel": "Bloom seviyesi",
+      "points": "Puan",
+      "estimatedSolveTime": "Tahmini çözüm süresi",
+      "rejectionReason": "Red gerekçesi",
+      "revisionReason": "Revizyon gerekçesi"
+    },
+    "questions": {
+      "import": {
+        "ready": "İçe aktarılmaya hazır.",
+        "typeUnknown": "Soru türü tanınmadı.",
+        "titleMin": "Başlık en az {{min}} karakter olmalıdır.",
+        "codeTaken": "Bu kod zaten kullanılıyor.",
+        "codeEmpty": "Soru kodu boş olamaz."
+      }
+    },
+    "session": {
+      "rules": {
+        "resultLater": "Sonucunuz değerlendirme süreci tamamlandıktan sonra açıklanacaktır.",
+        "resultImmediate": "Sonucunuz teslimden hemen sonra açıklanır.",
+        "shuffled": "Sorular her öğrenciye farklı sırada gösterilir.",
+        "noBackNavigation": "Bir sonraki soruya geçtikten sonra geri dönemezsiniz.",
+        "backNavigation": "Sorular arasında ileri geri geçiş yapabilirsiniz.",
+        "fullscreen": "Tam ekran modunda çalışmanız, dikkat dağıtıcı öğeleri azaltır.",
+        "autoSubmit": "Süre dolduğunda sınav otomatik olarak teslim edilir ({{durationMinutes}} dakika).",
+        "offline": "Bağlantınız kesilirse cevaplarınız cihazınızda saklanır ve bağlantı gelince gönderilir.",
+        "autosave": "Cevaplarınız her değişiklikte otomatik kaydedilir; ayrıca kaydetmeniz gerekmez.",
+        "tabs": "Sınav süresince sekme değiştirmemeniz önerilir; sekme değişimleri kayıt altına alınır."
+      }
+    },
+    "users": {
+      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz."
+    },
+    "campaigns": {
+      "note": {
+        "notSent": "Henüz gönderilmedi.",
+        "sentSimulated": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede simüle edilir, gerçek posta çıkmaz.",
+        "sentEmailOff": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi ayarlardan kapalı.",
+        "sentNoEmail": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede yapılmaz."
+      }
     }
   }
 }

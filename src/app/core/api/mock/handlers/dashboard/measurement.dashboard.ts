@@ -239,7 +239,11 @@ function toSummaries(
     id: question.id,
     code: question.code,
     title: question.title,
-    typeLabel: QUESTION_TYPE_META[question.type].shortLabel,
+    typeLabel: txEnum(
+      'enums.questionType',
+      `${question.type}.shortLabel`,
+      QUESTION_TYPE_META[question.type].shortLabel,
+    ),
     difficultyLabel: txEnum(
       'enums.difficulty',
       question.difficulty,

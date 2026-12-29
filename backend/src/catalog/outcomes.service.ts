@@ -35,6 +35,7 @@ import {
   readText,
   sameCode,
 } from './field-validation.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'outcome.restored',
@@ -67,11 +68,16 @@ export class OutcomesService {
     this.crud = new CrudService<LearningOutcome>(
       {
         store: this.store,
-        entityLabel: 'Kazanım',
+        entityLabel: tx('server.entities.outcome', 'Kazanım'),
         auditType: 'LearningOutcome',
 
         query: () => ({
-          searchable: (outcome) => [outcome.code, outcome.title, outcome.description, ...outcome.tags],
+          searchable: (outcome) => [
+            outcome.code,
+            outcome.title,
+            outcome.description,
+            ...outcome.tags,
+          ],
           filters: {
             courseId: equals<LearningOutcome>((outcome) => outcome.courseId),
             level: inList<LearningOutcome>((outcome) => outcome.level),
@@ -172,16 +178,26 @@ export class OutcomesService {
               .map((id) => outcomes.find((item) => item.id === id)?.code ?? id)
               .join(', ');
             throw businessRule(
-              `Bu kazanım ${dependents.length} kazanımın önkoşulu (${codes}). Silmeden önce bu bağlantıları kaldırın.`,
+              tx(
+                'server.errors.outcomes.isPrerequisite',
+                `Bu kazanım ${dependents.length} kazanımın önkoşulu (${codes}). Silmeden önce bu bağlantıları kaldırın.`,
+                { dependentsCount: dependents.length, codes },
+              ),
               { dependents },
             );
           }
 
           // Mock ile aynı: yumuşak silinmiş sorular da sayılır (geçmiş sınavlar onlara bağlı olabilir).
-          const questionCount = await prisma.question.count({ where: { outcomeIds: { has: outcome.id } } });
+          const questionCount = await prisma.question.count({
+            where: { outcomeIds: { has: outcome.id } },
+          });
           if (questionCount > 0) {
             throw businessRule(
-              `Bu kazanıma bağlı ${questionCount} soru var. Kazanımı silmeden önce soruları başka bir kazanıma taşıyın.`,
+              tx(
+                'server.errors.outcomes.hasQuestions',
+                `Bu kazanıma bağlı ${questionCount} soru var. Kazanımı silmeden önce soruları başka bir kazanıma taşıyın.`,
+                { questionCount },
+              ),
               { questionCount },
             );
           }
@@ -190,7 +206,11 @@ export class OutcomesService {
           const contentCount = await prisma.contentItem.count({ where: { outcomeId: outcome.id } });
           if (contentCount > 0) {
             throw businessRule(
-              `Bu kazanıma bağlı ${contentCount} içerik var. Kazanımı silmeden önce içerikleri başka bir kazanıma taşıyın.`,
+              tx(
+                'server.errors.outcomes.hasContents',
+                `Bu kazanıma bağlı ${contentCount} içerik var. Kazanımı silmeden önce içerikleri başka bir kazanıma taşıyın.`,
+                { contentCount },
+              ),
               { contentCount },
             );
           }
@@ -208,7 +228,11 @@ export class OutcomesService {
 
           if (unpublished.length > 0) {
             throw businessRule(
-              `Önkoşulları henüz yayınlanmamış: ${unpublished.map((item) => item!.code).join(', ')}. Önce önkoşul kazanımları yayına alın.`,
+              tx(
+                'server.errors.outcomes.unpublishedPrerequisites',
+                `Önkoşulları henüz yayınlanmamış: ${unpublished.map((item) => item!.code).join(', ')}. Önce önkoşul kazanımları yayına alın.`,
+                { codes: unpublished.map((item) => item!.code).join(', ') },
+              ),
               { unpublished: unpublished.map((item) => item!.id) },
             );
           }
@@ -264,7 +288,7 @@ export class OutcomesService {
     const outcomes = await this.store.all();
     const byId = new Map(outcomes.map((outcome) => [outcome.id, outcome]));
     const outcome = byId.get(id);
-    if (!outcome) throw notFound('Kazanım');
+    if (!outcome) throw notFound(tx('server.entities.outcome', 'Kazanım'));
 
     return {
       prerequisites: outcome.prerequisiteIds
@@ -280,17 +304,26 @@ export class OutcomesService {
     const outcomes = await this.store.all();
     const byId = new Map(outcomes.map((outcome) => [outcome.id, outcome]));
     const outcome = byId.get(id);
-    if (!outcome) throw notFound('Kazanım');
+    if (!outcome) throw notFound(tx('server.entities.outcome', 'Kazanım'));
 
     const prerequisiteIds = readStringArray(body, 'prerequisiteIds');
 
     if (prerequisiteIds.length > OUTCOME_LIMITS.prerequisiteCount.max) {
       throw validation(
-        `Bir kazanıma en fazla ${OUTCOME_LIMITS.prerequisiteCount.max} önkoşul tanımlanabilir.`,
+        tx(
+          'server.errors.outcomes.prerequisiteMax',
+          `Bir kazanıma en fazla ${OUTCOME_LIMITS.prerequisiteCount.max} önkoşul tanımlanabilir.`,
+          { max: OUTCOME_LIMITS.prerequisiteCount.max },
+        ),
       );
     }
     if (prerequisiteIds.some((prerequisiteId) => !byId.has(prerequisiteId))) {
-      throw validation('Seçilen önkoşullardan bazıları bulunamadı.');
+      throw validation(
+        tx(
+          'server.errors.outcomes.prerequisiteMissing',
+          'Seçilen önkoşullardan bazıları bulunamadı.',
+        ),
+      );
     }
 
     this.assertNoCycleIn(outcomes, outcome.id, prerequisiteIds);
@@ -304,7 +337,10 @@ export class OutcomesService {
     };
     if (!(await this.store.replace(updated, outcome.version))) {
       throw conflict(
-        'Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın.',
+        tx(
+          'server.errors.records.conflict',
+          'Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın.',
+        ),
         { actualVersion: outcome.version },
       );
     }
@@ -313,7 +349,11 @@ export class OutcomesService {
     await this.audit.write({
       actor: { userId: caller.userId, role: caller.role },
       action: 'outcome.prerequisites.updated',
-      target: { type: 'LearningOutcome', id: outcome.id, label: `${outcome.code} · ${outcome.title}` },
+      target: {
+        type: 'LearningOutcome',
+        id: outcome.id,
+        label: `${outcome.code} · ${outcome.title}`,
+      },
       changes: [
         {
           field: 'prerequisiteIds',
@@ -330,7 +370,10 @@ export class OutcomesService {
 
   /* ── Yardımcılar ─────────────────────────────────────────────────────── */
 
-  private async assertNoCycle(outcomeId: string, prerequisiteIds: readonly string[]): Promise<void> {
+  private async assertNoCycle(
+    outcomeId: string,
+    prerequisiteIds: readonly string[],
+  ): Promise<void> {
     this.assertNoCycleIn(await this.store.all(), outcomeId, prerequisiteIds);
   }
 
@@ -351,7 +394,11 @@ export class OutcomesService {
       if (!path) continue;
 
       throw businessRule(
-        `Önkoşul döngüsü oluşuyor: ${path.map(codeOf).join(' → ')}. Bir kazanım doğrudan veya dolaylı olarak kendi önkoşulu olamaz.`,
+        tx(
+          'server.errors.outcomes.cycle',
+          `Önkoşul döngüsü oluşuyor: ${path.map(codeOf).join(' → ')}. Bir kazanım doğrudan veya dolaylı olarak kendi önkoşulu olamaz.`,
+          { path: path.map(codeOf).join(' → ') },
+        ),
         { cyclePath: path },
       );
     }
@@ -364,21 +411,37 @@ export class OutcomesService {
     ]);
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('code', 'Kazanım kodu', OUTCOME_LIMITS.code)
-      .unique('code', 'Kazanım kodu', (value) =>
+      .text('code', tx('server.fields.outcomeCode', 'Kazanım kodu'), OUTCOME_LIMITS.code)
+      .unique('code', tx('server.fields.outcomeCode', 'Kazanım kodu'), (value) =>
         outcomes.some((outcome) => outcome.id !== currentId && sameCode(outcome.code, value)),
       )
-      .text('title', 'Kazanım adı', OUTCOME_LIMITS.title)
-      .text('description', 'Açıklama', OUTCOME_LIMITS.description, { required: false })
-      .reference('courseId', 'Ders', () => course !== null)
-      .oneOf('level', 'Bilişsel seviye', COGNITIVE_LEVELS)
-      .oneOf('difficulty', 'Zorluk', DIFFICULTIES)
-      .integer('estimatedDurationMinutes', 'Tahmini süre', OUTCOME_LIMITS.estimatedDurationMinutes)
-      .integer('weight', 'Ağırlık', OUTCOME_LIMITS.weight)
-      .tags('tags', 'Etiket', { max: OUTCOME_LIMITS.tagCount.max, itemMax: OUTCOME_LIMITS.tag.max })
+      .text('title', tx('server.fields.outcomeName', 'Kazanım adı'), OUTCOME_LIMITS.title)
+      .text(
+        'description',
+        tx('server.fields.description', 'Açıklama'),
+        OUTCOME_LIMITS.description,
+        { required: false },
+      )
+      .reference('courseId', tx('server.fields.course', 'Ders'), () => course !== null)
+      .oneOf('level', tx('server.fields.cognitiveLevel', 'Bilişsel seviye'), COGNITIVE_LEVELS)
+      .oneOf('difficulty', tx('server.fields.difficulty', 'Zorluk'), DIFFICULTIES)
+      .integer(
+        'estimatedDurationMinutes',
+        tx('server.fields.estimatedDuration', 'Tahmini süre'),
+        OUTCOME_LIMITS.estimatedDurationMinutes,
+      )
+      .integer('weight', tx('server.fields.weight', 'Ağırlık'), OUTCOME_LIMITS.weight)
+      .tags('tags', tx('server.fields.tag', 'Etiket'), {
+        max: OUTCOME_LIMITS.tagCount.max,
+        itemMax: OUTCOME_LIMITS.tag.max,
+      })
       .custom(
         'prerequisiteIds',
-        `En fazla ${OUTCOME_LIMITS.prerequisiteCount.max} önkoşul seçilebilir.`,
+        tx(
+          'server.errors.outcomes.prerequisiteSelectMax',
+          `En fazla ${OUTCOME_LIMITS.prerequisiteCount.max} önkoşul seçilebilir.`,
+          { max: OUTCOME_LIMITS.prerequisiteCount.max },
+        ),
         readStringArray(body, 'prerequisiteIds').length <= OUTCOME_LIMITS.prerequisiteCount.max,
       )
       .assert();
@@ -415,7 +478,9 @@ function buildGraph(
 
   const { cycles } = detectCycles(graph);
   const cycleEdges = new Set(
-    cycles.flatMap((cycle) => cycle.map((id, index) => `${cycle[(index + 1) % cycle.length]}->${id}`)),
+    cycles.flatMap((cycle) =>
+      cycle.map((id, index) => `${cycle[(index + 1) % cycle.length]}->${id}`),
+    ),
   );
   const depths = computeDepths(graph);
 

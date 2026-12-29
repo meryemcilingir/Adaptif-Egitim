@@ -8,7 +8,9 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { ApiErrorCode, HttpError } from './api-exception.js';
+import { tx } from '../../shared/core/api/server-text.js';
+import { serverError } from '../../shared/core/api/mock/mock-errors.js';
+import { ApiErrorCode, HttpError, notFound } from './api-exception.js';
 
 const STATUS_CODES: Readonly<Record<number, ApiErrorCode>> = {
   400: 'VALIDATION',
@@ -54,11 +56,19 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
+      if (status === HttpStatus.NOT_FOUND) {
+        return {
+          status,
+          body: notFound(
+            tx('server.entities.endpoint', 'Uç nokta'),
+          ).toBody() as unknown as ErrorBody,
+        };
+      }
       return {
         status,
         body: {
           code: STATUS_CODES[status] ?? 'UNKNOWN',
-          message: status === HttpStatus.NOT_FOUND ? 'Uç nokta bulunamadı.' : exception.message,
+          message: exception.message,
           details: {},
           fieldErrors: [],
         },
@@ -69,12 +79,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
     return {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
-      body: {
-        code: 'UNKNOWN',
-        message: 'Sunucu geçici olarak yanıt veremiyor.',
-        details: {},
-        fieldErrors: [],
-      },
+      body: serverError().toBody() as unknown as ErrorBody,
     };
   }
 }
