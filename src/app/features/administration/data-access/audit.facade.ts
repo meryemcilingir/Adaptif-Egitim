@@ -3,7 +3,8 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiError } from '../../../core/api/api-error';
 import { FilterValue } from '../../../core/api/page-request';
 import { EntityStore } from '../../../core/state/entity-store';
-import { AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
+import { AuditEvent } from '../../../core/observability/audit.model';
+import { auditModuleLabel } from '../../../shared/i18n/enum-labels';
 import { AuditRow } from '../models/admin.model';
 import { AdminRepository } from './admin.repository';
 import { LoadState } from './user-admin.facade';
@@ -56,7 +57,7 @@ export class AuditFacade {
       id: event.id,
       action: event.action,
       actionLabel: AUDIT_ACTION_LABELS[event.action] ?? event.action,
-      module: auditModuleOf(event.action),
+      module: auditModuleLabel(event.action),
       actorName: event.actorName,
       actorRole: event.actorRole,
       targetLabel: event.targetLabel,

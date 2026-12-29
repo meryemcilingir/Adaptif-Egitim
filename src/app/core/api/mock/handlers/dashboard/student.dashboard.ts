@@ -417,6 +417,11 @@ const ACTIVITY_VERBS: Readonly<Record<ContentType, { started: string; completed:
   },
 };
 
+/** "Kısa sınav tamamlandı · %78" — fiil ve yüzde etkin dilde ("Finished a quiz · 78%"). */
+function withPercent(verb: string, percent: number): string {
+  return tx('server.activity.withPercent', `${verb} · %${percent}`, { verb, percent });
+}
+
 /**
  * Öğrencinin etkinlik akışı.
  *
@@ -442,15 +447,18 @@ function buildStudentActivity(
       {
         id: `act_${item.id}`,
         title: content.title,
+        // Fiil kodlu kalsın diye cümle şablonla birleştirilmez: `verb · yüzde` ayrı bir koddur.
         description: completed
-          ? `${verbs.completed}${item.scorePercent !== null ? ` · %${item.scorePercent}` : ''}`
-          : `${verbs.started} · %${item.completionPercent}`,
+          ? item.scorePercent === null
+            ? verbs.completed
+            : withPercent(verbs.completed, item.scorePercent)
+          : withPercent(verbs.started, item.completionPercent),
         at,
         icon: (completed
           ? 'circle-check-big'
           : CONTENT_TYPE_ICONS[content.type]) as ActivityEntry['icon'],
         tone: completed ? ('success' as const) : ('info' as const),
-        actor: 'Sen',
+        actor: tx('server.activity.you', 'Sen'),
       },
     ];
   });

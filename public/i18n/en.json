@@ -935,7 +935,8 @@
       "role": "Roles",
       "term": "Academic terms",
       "settings": "System settings",
-      "notification": "Notifications"
+      "notification": "Notifications",
+      "other": "Other"
     },
     "examWizardStepHint": {
       "information": "Title, course, duration, date range and instructions.",
@@ -1722,7 +1723,9 @@
         "started": "Started watching a video"
       },
       "noChangeDetails": "No change details.",
-      "change": "{{label}}: {{from}} → {{to}}"
+      "change": "{{label}}: {{from}} → {{to}}",
+      "withPercent": "{{verb}} · {{percent}}%",
+      "you": "You"
     },
     "units": {
       "minutesShort": "min",

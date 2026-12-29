@@ -893,7 +893,8 @@
       "role": "Roller",
       "term": "Akademik dönem",
       "settings": "Sistem ayarları",
-      "notification": "Bildirimler"
+      "notification": "Bildirimler",
+      "other": "Diğer"
     },
     "questionType": {
       "single_choice": {
@@ -1722,7 +1723,9 @@
         "started": "Video izlenmeye başlandı"
       },
       "noChangeDetails": "Değişiklik ayrıntısı yok.",
-      "change": "{{label}}: {{from}} → {{to}}"
+      "change": "{{label}}: {{from}} → {{to}}",
+      "withPercent": "{{verb}} · %{{percent}}",
+      "you": "Sen"
     },
     "units": {
       "minutesShort": "dk",
