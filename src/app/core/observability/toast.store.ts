@@ -63,7 +63,7 @@ export class ToastStore {
   /** `ApiError`'ı doğrudan bildirime çevirir — çağıran yerde tekrar mesaj yazılmaz. */
   fromApiError(error: ApiError, title?: string, retry?: () => void): string {
     return this.push({
-      tone: error.code === 'FORBIDDEN' ? 'warning' : 'error',
+      tone: error.code === 'FORBIDDEN' || error.code === 'DEMO_DISABLED' ? 'warning' : 'error',
       title: title ?? this.i18n.t('toast.actionFailed'),
       message: error.message,
       correlationId: error.correlationId,

@@ -11,6 +11,7 @@ import { CampaignsService } from './campaigns.service.js';
 import { RolesAdminService } from './roles-admin.service.js';
 import { TermsSettingsService } from './terms-settings.service.js';
 import { UsersAdminService, type LifecycleAction } from './users-admin.service.js';
+import { DemoBlocked } from '../common/demo/demo-mode.js';
 
 /* ── Kullanıcılar ───────────────────────────────────────────────────────── */
 
@@ -46,12 +47,14 @@ export class UsersAdminController {
 
   @Delete(':id')
   @HttpCode(204)
+  @DemoBlocked('demo-user')
   remove(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
     return this.users.remove(caller, id, body, request);
   }
 
   @Post(':id/reset-password')
   @HttpCode(200)
+  @DemoBlocked('demo-user')
   resetPassword(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
     return this.users.resetPassword(caller, id, body, request);
   }
@@ -66,6 +69,7 @@ export class UsersAdminController {
 
   @Post(':id/disable')
   @HttpCode(200)
+  @DemoBlocked('demo-user')
   disable(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
     return this.lifecycle(caller, id, 'disable', body, request);
   }
@@ -78,6 +82,7 @@ export class UsersAdminController {
 
   @Post(':id/archive')
   @HttpCode(200)
+  @DemoBlocked('demo-user')
   archive(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
     return this.lifecycle(caller, id, 'archive', body, request);
   }
@@ -118,6 +123,7 @@ export class AdminController {
 
   @Put('roles/:id')
   @RequirePermissions('admin:manage')
+  @DemoBlocked('system-role')
   updateRole(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
     return this.roles.update(caller, id, body, request);
   }
@@ -131,6 +137,7 @@ export class AdminController {
   @Post('roles/:id/archive')
   @HttpCode(200)
   @RequirePermissions('admin:manage')
+  @DemoBlocked('system-role')
   archiveRole(@CurrentCaller() caller: Caller, @Param('id') id: string, @Req() request: Request) {
     return this.roles.toggleArchive(caller, id, request);
   }
@@ -169,6 +176,7 @@ export class AdminController {
 
   @Put('settings')
   @RequirePermissions('admin:manage')
+  @DemoBlocked('always')
   updateSettings(@CurrentCaller() caller: Caller, @Body() body: unknown, @Req() request: Request) {
     return this.config.updateSettings(caller, body, request);
   }
@@ -201,6 +209,7 @@ export class AdminController {
   @Post('notification-campaigns/:id/send')
   @HttpCode(200)
   @RequirePermissions('admin:manage')
+  @DemoBlocked('always')
   sendCampaign(@CurrentCaller() caller: Caller, @Param('id') id: string, @Req() request: Request) {
     return this.campaigns.send(caller, id, request);
   }

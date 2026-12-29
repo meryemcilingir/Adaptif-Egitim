@@ -14,11 +14,13 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { QuestionsModule } from './questions/questions.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { SystemModule } from './system/system.module.js';
+import { DemoModule } from './common/demo/demo-mode.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    DemoModule,
     SystemModule,
     AuditModule,
     AuthModule,

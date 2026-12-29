@@ -27,9 +27,13 @@ interface ErrorMessageInput {
  * Öncelik: 1) `errors.server.<messageKey>` çevirisi, 2) ham sunucu mesajı
  * (dil uyuyorsa), 3) `errors.codes.<code>` genel mesajı.
  */
+/** Kodu tek başına anlam taşıyan hatalar: sunucu metni yerine her zaman kodun çevirisi. */
+const SELF_DESCRIBING_CODES: ReadonlySet<ApiErrorCode> = new Set<ApiErrorCode>(['DEMO_DISABLED']);
+
 export function localizeErrorMessage(input: ErrorMessageInput): string {
   const keyed = translateKey(input.messageKey, input.messageParams);
   if (keyed) return keyed;
+  if (SELF_DESCRIBING_CODES.has(input.code)) return translate(`errors.codes.${input.code}`);
   if (input.serverMessage && activeLang() === SERVER_MESSAGE_LANG) return input.serverMessage;
   return translate(`errors.codes.${input.code}`);
 }

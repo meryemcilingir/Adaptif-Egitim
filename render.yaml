@@ -31,6 +31,9 @@ services:
         value: '12'
       - key: CORS_ORIGIN
         value: https://adaptif-web.onrender.com
+      # Herkese açık demo: demo hesaplarını bozan yönetim işlemleri kapalı (README → Demo mode).
+      - key: DEMO_MODE
+        value: 'true'
 
   - type: web
     name: adaptif-web

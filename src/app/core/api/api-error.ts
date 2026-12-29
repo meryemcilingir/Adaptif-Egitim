@@ -14,6 +14,8 @@ export type ApiErrorCode =
   | 'VERSION_CONFLICT'
   | 'RATE_LIMITED'
   | 'BUSINESS_RULE'
+  /** Canlı demoda kapatılmış işlem (backend `DEMO_MODE`). */
+  | 'DEMO_DISABLED'
   | 'UNKNOWN';
 
 /** Alan bazlı doğrulama hatası (form'a geri yazmak için). */
@@ -56,6 +58,7 @@ const DEFAULT_MESSAGES: Readonly<Record<ApiErrorCode, string>> = {
   VERSION_CONFLICT: 'Bu kayıt siz düzenlerken başka bir yerde değiştirildi.',
   RATE_LIMITED: 'Çok fazla istek gönderildi. Kısa bir süre sonra tekrar deneyin.',
   BUSINESS_RULE: 'İşlem iş kuralları nedeniyle tamamlanamadı.',
+  DEMO_DISABLED: 'Demoda kapalı.',
   UNKNOWN: 'Beklenmeyen bir hata oluştu.',
 };
 

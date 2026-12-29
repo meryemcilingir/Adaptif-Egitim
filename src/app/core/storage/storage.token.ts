@@ -26,4 +26,5 @@ export const STORAGE_KEYS = {
   networkSimulation: 'adaptif.network-simulation',
   theme: 'adaptif.theme',
   language: 'adaptif.lang',
+  demoNoteDismissed: 'adaptif.demo-note-dismissed',
 } as const;

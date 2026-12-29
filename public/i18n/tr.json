@@ -452,7 +452,8 @@
       "VERSION_CONFLICT": "Bu kayıt siz düzenlerken başka bir yerde değiştirildi.",
       "RATE_LIMITED": "Çok fazla istek gönderildi. Kısa bir süre sonra tekrar deneyin.",
       "BUSINESS_RULE": "İşlem iş kuralları nedeniyle tamamlanamadı.",
-      "UNKNOWN": "Beklenmeyen bir hata oluştu."
+      "UNKNOWN": "Beklenmeyen bir hata oluştu.",
+      "DEMO_DISABLED": "Demoda kapalı."
     },
     "server": {
       "simulation": {
@@ -1323,5 +1324,9 @@
     "analytics": "Analitik ve raporlama",
     "administration": "Yönetim",
     "other": "Diğer"
+  },
+  "demo": {
+    "note": "Demo: bazı yönetim işlemleri kapalı.",
+    "dismiss": "Kapat"
   }
 }

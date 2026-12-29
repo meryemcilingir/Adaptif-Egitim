@@ -312,6 +312,20 @@ npm run i18n:check                           # every translation key exists in b
 cd backend && npm run build && npm test      # backend
 ```
 
+## Demo mode
+
+The live demo shares six accounts and one public password, so the API can run in demo mode:
+set `DEMO_MODE=true` (default: off; `render.yaml` turns it on for `adaptif-api`). In demo mode:
+
+- failed sign-ins on the six demo accounts are not counted, so nobody can lock them;
+- deleting, suspending, archiving or resetting the password of a demo account is blocked;
+- changing or archiving the six system roles is blocked;
+- saving system settings and sending notifications are blocked.
+
+Blocked actions return HTTP 403 with the error code `DEMO_DISABLED` (shown as "Disabled in the
+demo"). Everything else, including creating and editing programs, courses, questions, exams and
+users, works as usual. The app shows a small dismissible note when the API reports demo mode.
+
 ## Deploying to Render
 
 The database runs on [Neon](https://neon.tech) (free, no time limit); the API and the app run on
