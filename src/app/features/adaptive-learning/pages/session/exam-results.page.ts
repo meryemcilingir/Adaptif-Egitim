@@ -10,9 +10,9 @@ import { AppLoadingStateComponent } from '../../../../shared/components/app-load
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { StatusPresentation } from '../../../../shared/utils/status-tone';
-import { ATTEMPT_STATE_LABELS } from '../../models/attempt.model';
 import { formatDuration } from '../../domain/exam-clock';
 import { ExamHistoryRow, SessionRepository } from '../../data-access/session.repository';
+import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Öğrencinin sınav sonuçları sayfası.

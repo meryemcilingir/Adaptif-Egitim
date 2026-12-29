@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
-import { QUESTION_TYPE_META, Question } from '../../models/question.model';
+import { Question } from '../../models/question.model';
+import { QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Soru önizlemesi — öğrencinin göreceği hâle yakın gösterim.

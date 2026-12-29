@@ -8,13 +8,13 @@ import { CatalogFacade } from './catalog.facade';
 import { QuestionRepository } from './question.repository';
 import { compareVersions } from '../domain/question.rules';
 import {
-  QUESTION_BULK_ACTION_LABELS,
   Question,
   QuestionBulkAction,
   QuestionCreateRequest,
   QuestionDetail,
   VersionComparison,
 } from '../models/question.model';
+import { QUESTION_BULK_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
 
 /**
  * Soru bankası orkestrasyonu.

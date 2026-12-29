@@ -455,5 +455,448 @@
     "message": "Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolacak. Devam edilsin mi?",
     "leave": "Ayrıl",
     "stay": "Sayfada kal"
+  },
+  "enums": {
+    "outcomeStatus": {
+      "strong": "Güçlü",
+      "average": "Orta",
+      "needs_improvement": "Geliştirilmeli"
+    },
+    "compareKind": {
+      "student": "Öğrenci",
+      "cohort": "Grup",
+      "course": "Ders",
+      "exam": "Sınav"
+    },
+    "reportWidget": {
+      "kpi": "KPI kartı",
+      "chart": "Grafik",
+      "table": "Tablo",
+      "heatmap": "Isı haritası",
+      "trend": "Trend"
+    },
+    "reportFrequency": {
+      "weekly": "Haftalık",
+      "monthly": "Aylık"
+    },
+    "attemptState": {
+      "SUBMITTED": "Gönderildi",
+      "AUTO_GRADED": "Otomatik puanlandı",
+      "PENDING_MANUAL": "Değerlendirme bekliyor",
+      "GRADED": "Puanlandı",
+      "RELEASED": "Sonuç açıklandı",
+      "UNDER_REVIEW": "İtiraz incelemesi"
+    },
+    "regradeState": {
+      "REQUESTED": "Talep edildi",
+      "IN_REVIEW": "İnceleniyor",
+      "RESOLVED": "Sonuçlandı",
+      "REJECTED": "Reddedildi"
+    },
+    "cognitiveLevel": {
+      "remember": "Hatırlama",
+      "understand": "Anlama",
+      "apply": "Uygulama",
+      "analyze": "Analiz",
+      "evaluate": "Değerlendirme"
+    },
+    "difficulty": {
+      "easy": "Kolay",
+      "medium": "Orta",
+      "hard": "Zor"
+    },
+    "publishState": {
+      "DRAFT": "Taslak",
+      "REVIEW": "İncelemede",
+      "PUBLISHED": "Yayında",
+      "ARCHIVED": "Arşiv"
+    },
+    "contentType": {
+      "video": "Video",
+      "pdf": "PDF",
+      "presentation": "Sunum",
+      "quiz": "Kısa sınav",
+      "assignment": "Ödev",
+      "external_link": "Dış bağlantı"
+    },
+    "contentProgress": {
+      "not_started": "Başlanmadı",
+      "in_progress": "Devam ediyor",
+      "completed": "Tamamlandı",
+      "locked": "Kilitli",
+      "recommended": "Önerilen"
+    },
+    "contentBulkAction": {
+      "publish": "Yayına al",
+      "archive": "Arşivle",
+      "draft": "Taslağa al",
+      "delete": "Sil"
+    },
+    "courseCategory": {
+      "core": "Zorunlu",
+      "elective": "Seçmeli",
+      "laboratory": "Laboratuvar",
+      "seminar": "Seminer",
+      "project": "Proje"
+    },
+    "courseLevel": {
+      "introductory": "Giriş",
+      "intermediate": "Orta",
+      "advanced": "İleri"
+    },
+    "sessionState": {
+      "NOT_STARTED": "Başlamadı",
+      "IN_PROGRESS": "Devam ediyor",
+      "PAUSED": "Bağlantı bekleniyor",
+      "SUBMITTED": "Gönderildi",
+      "EXPIRED": "Süresi doldu",
+      "TERMINATED": "Sonlandırıldı"
+    },
+    "timeline": {
+      "started": "Sınav başlatıldı",
+      "answered": "Soru cevaplandı",
+      "updated": "Cevap güncellendi",
+      "flagged": "Soru işaretlendi",
+      "unflagged": "İşaret kaldırıldı",
+      "autosave": "Otomatik kayıt",
+      "offline": "Bağlantı kesildi",
+      "reconnected": "Yeniden bağlanıldı",
+      "warning": "Uyarı verildi",
+      "submitted": "Sınav teslim edildi",
+      "expired": "Süre doldu"
+    },
+    "examRuntime": {
+      "not_ready": "Yayında değil",
+      "scheduled": "Planlandı",
+      "active": "Devam ediyor",
+      "closed": "Kapandı"
+    },
+    "examWizardStep": {
+      "information": "Sınav bilgisi",
+      "blueprint": "Blueprint",
+      "constraints": "Kısıtlar",
+      "questions": "Soru seçimi",
+      "validation": "Doğrulama",
+      "preview": "Önizleme",
+      "publish": "Yayınla"
+    },
+    "itemFlag": {
+      "too_easy": "Çok kolay",
+      "too_hard": "Çok zor",
+      "low_discrimination": "Düşük ayırt edicilik",
+      "weak_distractor": "Etkisiz çeldirici"
+    },
+    "masteryBand": {
+      "critical": "Kritik",
+      "weak": "Zayıf",
+      "developing": "Gelişiyor",
+      "proficient": "Yeterli",
+      "mastered": "Ustalaşmış"
+    },
+    "notification": {
+      "exam_scheduled": {
+        "label": "Sınav planlandı"
+      },
+      "exam_reminder": {
+        "label": "Sınav hatırlatması"
+      },
+      "grading_pending": {
+        "label": "Değerlendirme bekliyor"
+      },
+      "result_released": {
+        "label": "Sonuç açıklandı"
+      },
+      "recommendation_ready": {
+        "label": "Yeni öneri"
+      },
+      "item_flagged": {
+        "label": "Madde incelemesi"
+      },
+      "outcome_published": {
+        "label": "Kazanım yayınlandı"
+      },
+      "session_terminated": {
+        "label": "Oturum sonlandırıldı"
+      }
+    },
+    "questionReviewStatus": {
+      "NONE": "—",
+      "UNDER_REVIEW": "İncelemede",
+      "REVISION_REQUESTED": "Revizyon istendi",
+      "APPROVED": "Onaylandı"
+    },
+    "attachmentKind": {
+      "image": "Görsel",
+      "link": "Bağlantı"
+    },
+    "questionBulkAction": {
+      "publish": "Yayına al",
+      "archive": "Arşivle",
+      "restore": "Taslağa al",
+      "delete": "Sil"
+    },
+    "recommendationRule": {
+      "low_mastery_watch": "Temel eksiği",
+      "mid_mastery_practice": "Pekiştirme",
+      "high_mastery_advance": "Sonraki adım",
+      "next_in_sequence": "Sıradaki içerik",
+      "prerequisite_gap": "Önkoşul eksiği",
+      "spaced_repetition": "Aralıklı tekrar",
+      "failed_assessment": "Başarısız değerlendirme",
+      "exam_upcoming": "Yaklaşan sınav",
+      "incomplete_content": "Yarım kalan içerik"
+    },
+    "userState": {
+      "ACTIVE": "Aktif",
+      "INVITED": "Davet edildi",
+      "SUSPENDED": "Askıya alındı",
+      "ARCHIVED": "Arşiv"
+    },
+    "semester": {
+      "FALL": "Güz",
+      "SPRING": "Bahar",
+      "SUMMER": "Yaz"
+    },
+    "termStatus": {
+      "UPCOMING": "Yaklaşan",
+      "ACTIVE": "Aktif",
+      "COMPLETED": "Tamamlandı",
+      "ARCHIVED": "Arşiv"
+    },
+    "rangePreset": {
+      "last7": "Son 7 gün",
+      "last30": "Son 30 gün",
+      "last90": "Son 90 gün",
+      "custom": "Özel aralık"
+    },
+    "timerThreshold": {
+      "600000": "Sınavın bitmesine 10 dakika kaldı.",
+      "300000": "Sınavın bitmesine 5 dakika kaldı.",
+      "60000": "Son 1 dakika. Süre dolunca sınav otomatik teslim edilecek."
+    },
+    "notificationAudience": {
+      "all": "Tüm kullanıcılar",
+      "role": "Role göre",
+      "program": "Programa göre",
+      "course": "Derse göre",
+      "cohort": "Gruba göre",
+      "user": "Tek kullanıcı"
+    },
+    "navigator": {
+      "not_visited": "Görülmedi",
+      "visited": "Görüldü, boş",
+      "answered": "Cevaplandı",
+      "flagged": "İşaretlendi",
+      "current": "Şu anki soru"
+    },
+    "language": {
+      "tr": "Türkçe",
+      "en": "İngilizce"
+    },
+    "healthState": {
+      "healthy": "Sağlıklı",
+      "degraded": "Yavaş",
+      "down": "Kapalı"
+    },
+    "campaignKind": {
+      "system": "Sistem bildirimi",
+      "course": "Ders bildirimi",
+      "exam": "Sınav bildirimi",
+      "announcement": "Duyuru",
+      "warning": "Uyarı",
+      "success": "Bilgilendirme"
+    },
+    "campaignState": {
+      "DRAFT": "Taslak",
+      "SCHEDULED": "Zamanlanmış",
+      "SENT": "Gönderildi"
+    },
+    "auditAction": {
+      "program": {
+        "created": "Program oluşturuldu",
+        "updated": "Program güncellendi",
+        "deleted": "Program silindi",
+        "published": "Program yayınlandı",
+        "archived": "Program arşivlendi",
+        "restored": "Program arşivden çıkarıldı"
+      },
+      "course": {
+        "created": "Ders oluşturuldu",
+        "updated": "Ders güncellendi",
+        "deleted": "Ders silindi",
+        "published": "Ders yayınlandı",
+        "archived": "Ders arşivlendi",
+        "restored": "Ders arşivden çıkarıldı"
+      },
+      "outcome": {
+        "created": "Kazanım oluşturuldu",
+        "deleted": "Kazanım silindi",
+        "published": "Kazanım yayınlandı",
+        "archived": "Kazanım arşivlendi",
+        "restored": "Kazanım arşivden çıkarıldı",
+        "prerequisites": {
+          "updated": "Önkoşullar güncellendi"
+        },
+        "updated": "Kazanım güncellendi",
+        "graph": {
+          "updated": "Kazanım haritası güncellendi"
+        }
+      },
+      "content": {
+        "created": "İçerik oluşturuldu",
+        "updated": "İçerik güncellendi",
+        "deleted": "İçerik silindi",
+        "published": "İçerik yayınlandı",
+        "archived": "İçerik arşivlendi",
+        "restored": "İçerik arşivden çıkarıldı"
+      },
+      "question": {
+        "created": "Soru oluşturuldu",
+        "updated": "Soru güncellendi",
+        "deleted": "Soru silindi",
+        "restored": "Soru geri alındı",
+        "archived": "Soru arşivlendi",
+        "duplicated": "Soru kopyalandı",
+        "published": "Soru yayınlandı",
+        "versioned": "Soru yeni versiyona alındı",
+        "submitted_review": "Soru incelemeye gönderildi",
+        "resubmitted": "Soru yeniden incelemeye gönderildi",
+        "approved": "Soru onaylandı",
+        "revision_requested": "Soru için revizyon istendi",
+        "rejected": "Soru reddedildi"
+      },
+      "blueprint": {
+        "created": "Blueprint oluşturuldu",
+        "updated": "Blueprint güncellendi",
+        "deleted": "Blueprint silindi",
+        "published": "Blueprint yayınlandı",
+        "archived": "Blueprint arşivlendi",
+        "restored": "Blueprint arşivden çıkarıldı"
+      },
+      "exam": {
+        "created": "Sınav oluşturuldu",
+        "updated": "Sınav güncellendi",
+        "deleted": "Sınav silindi",
+        "duplicated": "Sınav kopyalandı",
+        "review_requested": "Sınav incelemeye gönderildi",
+        "published": "Sınav yayınlandı",
+        "archived": "Sınav arşivlendi",
+        "restored": "Sınav taslağa alındı",
+        "closed": "Sınav kapatıldı"
+      },
+      "session": {
+        "started": "Sınav oturumu başlatıldı",
+        "terminated": "Sınav oturumu sonlandırıldı",
+        "submitted": "Sınav gönderildi"
+      },
+      "attempt": {
+        "graded": "Değerlendirme yapıldı",
+        "score": {
+          "overridden": "Puan geçersiz kılındı"
+        },
+        "released": "Sonuç açıklandı"
+      },
+      "permission": {
+        "denied": "Yetkisiz erişim denemesi"
+      },
+      "auth": {
+        "login": "Giriş yapıldı",
+        "login_failed": "Giriş denemesi başarısız",
+        "logout": "Çıkış yapıldı"
+      },
+      "user": {
+        "created": "Kullanıcı oluşturuldu",
+        "updated": "Kullanıcı güncellendi",
+        "disabled": "Kullanıcı askıya alındı",
+        "enabled": "Kullanıcı yeniden etkinleştirildi",
+        "archived": "Kullanıcı arşivlendi",
+        "restored": "Kullanıcı arşivden çıkarıldı",
+        "deleted": "Kullanıcı silindi",
+        "password_reset": "Parola sıfırlandı",
+        "unlocked": "Hesap kilidi açıldı",
+        "roles_changed": "Kullanıcı rolleri değiştirildi"
+      },
+      "role": {
+        "created": "Rol oluşturuldu",
+        "updated": "Rol güncellendi",
+        "duplicated": "Rol kopyalandı",
+        "archived": "Rol arşivlendi",
+        "restored": "Rol arşivden çıkarıldı"
+      },
+      "term": {
+        "created": "Dönem oluşturuldu",
+        "updated": "Dönem güncellendi",
+        "archived": "Dönem arşivlendi"
+      },
+      "settings": {
+        "updated": "Sistem ayarları güncellendi"
+      },
+      "notification": {
+        "created": "Bildirim taslağı oluşturuldu",
+        "updated": "Bildirim güncellendi",
+        "sent": "Bildirim gönderildi",
+        "deleted": "Bildirim silindi"
+      }
+    },
+    "auditModule": {
+      "program": "Programlar",
+      "course": "Dersler",
+      "outcome": "Kazanımlar",
+      "content": "İçerikler",
+      "question": "Soru bankası",
+      "blueprint": "Blueprint",
+      "exam": "Sınavlar",
+      "session": "Sınav oturumu",
+      "attempt": "Değerlendirme",
+      "permission": "Yetkilendirme",
+      "auth": "Kimlik doğrulama",
+      "user": "Kullanıcılar",
+      "role": "Roller",
+      "term": "Akademik dönem",
+      "settings": "Sistem ayarları",
+      "notification": "Bildirimler"
+    },
+    "questionType": {
+      "single_choice": {
+        "label": "Çoktan seçmeli",
+        "description": "Tek doğru cevabı olan klasik çoktan seçmeli soru.",
+        "shortLabel": "ÇS"
+      },
+      "multiple_choice": {
+        "label": "Çoklu seçim",
+        "description": "Birden fazla doğru cevabın işaretlendiği soru.",
+        "shortLabel": "ÇOK"
+      },
+      "true_false": {
+        "label": "Doğru / Yanlış",
+        "description": "İki seçenekli doğruluk yargısı.",
+        "shortLabel": "D/Y"
+      },
+      "numeric": {
+        "label": "Sayısal",
+        "description": "Tolerans aralığıyla değerlendirilen sayısal cevap.",
+        "shortLabel": "SAY"
+      },
+      "short_answer": {
+        "label": "Kısa cevap",
+        "description": "Bir cümlelik serbest cevap; elle değerlendirilir.",
+        "shortLabel": "KC"
+      },
+      "open_ended": {
+        "label": "Açık uçlu",
+        "description": "Rubrikle puanlanan uzun cevaplı soru.",
+        "shortLabel": "AU"
+      },
+      "matching": {
+        "label": "Eşleştirme",
+        "description": "Sol ve sağ sütundaki öğelerin eşleştirilmesi.",
+        "shortLabel": "EŞL"
+      },
+      "ordering": {
+        "label": "Sıralama",
+        "description": "Öğelerin doğru sıraya dizilmesi.",
+        "shortLabel": "SIR"
+      }
+    }
   }
 }

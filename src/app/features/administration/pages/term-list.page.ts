@@ -21,9 +21,7 @@ import { AppStatusBadgeComponent } from '../../../shared/components/app-status-b
 import { PermissionService } from '../../../core/auth/permission.service';
 import {
   SEMESTERS,
-  SEMESTER_LABELS,
   Semester,
-  TERM_STATUS_LABELS,
   TermRecord,
   TermStatus,
   isEditable,
@@ -32,6 +30,7 @@ import {
 } from '../../adaptive-learning/domain/academic-term.rules';
 import { Term } from '../../adaptive-learning/models/common.model';
 import { AdminFacade } from '../data-access/admin.facade';
+import { SEMESTER_LABELS, TERM_STATUS_LABELS } from '../../../shared/i18n/enum-labels';
 
 const STATUS_TONES: Readonly<Record<TermStatus, 'success' | 'warning' | 'neutral' | 'danger'>> = {
   ACTIVE: 'success',

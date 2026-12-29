@@ -22,27 +22,16 @@ import { AppLoadingStateComponent } from '../../../shared/components/app-loading
 import { AppSelectComponent } from '../../../shared/components/app-select/app-select.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTextareaComponent } from '../../../shared/components/app-textarea/app-textarea.component';
-import {
-  CAMPAIGN_LIMITS,
-  NOTIFICATION_AUDIENCES,
-  NOTIFICATION_AUDIENCE_LABELS,
-  NotificationAudience,
-} from '../../adaptive-learning/domain/notification-targeting';
+import { CAMPAIGN_LIMITS, NOTIFICATION_AUDIENCES, NotificationAudience } from '../../adaptive-learning/domain/notification-targeting';
 import {
   CourseRepository,
   ProgramRepository,
   ReferenceRepository,
 } from '../../adaptive-learning/data-access/catalog.repository';
 import { CohortSummary } from '../../adaptive-learning/models/common.model';
-import {
-  CAMPAIGN_KINDS,
-  CAMPAIGN_KIND_LABELS,
-  CAMPAIGN_STATE_LABELS,
-  CampaignKind,
-  CampaignState,
-  NotificationCampaign,
-} from '../models/admin.model';
+import { CAMPAIGN_KINDS, CampaignKind, CampaignState, NotificationCampaign } from '../models/admin.model';
 import { NotificationAdminFacade } from '../data-access/notification-admin.facade';
+import { CAMPAIGN_KIND_LABELS, CAMPAIGN_STATE_LABELS, NOTIFICATION_AUDIENCE_LABELS } from '../../../shared/i18n/enum-labels';
 
 const STATE_TONES: Readonly<Record<CampaignState, 'success' | 'warning' | 'neutral'>> = {
   DRAFT: 'neutral',

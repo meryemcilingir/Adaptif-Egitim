@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppDialogComponent } from './app-dialog.component';
 import { DialogService } from './dialog.service';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 const DEFAULT_MIN_REASON_LENGTH = 10;
 
@@ -14,7 +15,7 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
 @Component({
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppDialogComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, AppDialogComponent, TranslocoPipe],
   template: `
     @if (pending(); as current) {
       <app-dialog
@@ -24,7 +25,7 @@ const DEFAULT_MIN_REASON_LENGTH = 10;
         [closeOnBackdrop]="!requiresReason()"
         (closed)="onCancel()"
       >
-        <p class="text-sm">{{ current.request.message }}</p>
+        <p class="text-sm">{{ current.request.message | appLabel }}</p>
 
         @if (requiresReason()) {
           <label class="confirm__label text-sm" for="confirm-reason">

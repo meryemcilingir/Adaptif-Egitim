@@ -38,19 +38,12 @@ import { AppTextareaComponent } from '../../../../shared/components/app-textarea
 import { httpUrl, tagList } from '../../../../shared/validators/domain.validators';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
 import { richTextLength } from '../../../../shared/utils/rich-text.util';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES } from '../../models/common.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import {
   ATTACHMENT_KINDS,
-  ATTACHMENT_KIND_LABELS,
   QUESTION_LIMITS,
   QUESTION_TYPES,
-  QUESTION_TYPE_META,
   Question,
   QuestionCreateRequest,
   QuestionType,
@@ -60,6 +53,7 @@ import { QuestionPreviewComponent } from '../../components/question/question-pre
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { QuestionFacade } from '../../data-access/question.facade';
 import { QuestionRepository } from '../../data-access/question.repository';
+import { ATTACHMENT_KIND_LABELS, COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Soru editörü.

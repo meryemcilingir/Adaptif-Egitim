@@ -15,14 +15,7 @@ import {
   emptyAnswerValue,
   isAnswered,
 } from '../models/exam-session.model';
-import {
-  ClockReading,
-  TIMER_THRESHOLD_LABELS,
-  crossedThreshold,
-  readClock,
-  serverOffset,
-  serverTime,
-} from '../domain/exam-clock';
+import { ClockReading, crossedThreshold, readClock, serverOffset, serverTime } from '../domain/exam-clock';
 import {
   NavigatorState,
   buildSubmitSummary,
@@ -30,6 +23,7 @@ import {
   sameAnswer,
 } from '../domain/session.rules';
 import { SessionRepository } from './session.repository';
+import { TIMER_THRESHOLD_LABELS } from '../../../shared/i18n/enum-labels';
 
 /** Autosave gecikmesi — her tuş vuruşunda istek atılmaz. */
 const AUTOSAVE_DEBOUNCE_MS = 900;

@@ -24,7 +24,6 @@ import { AppTabsComponent, TabItem } from '../../../../shared/components/app-tab
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PublishState } from '../../models/common.model';
-import { EXAM_RUNTIME_LABELS } from '../../models/exam.model';
 import { availableActions } from '../../domain/publish-workflow';
 import {
   PublishActionsComponent,
@@ -33,6 +32,7 @@ import {
 import { ConstraintPanelComponent } from '../../components/exam/constraint-panel.component';
 import { ExamPreviewComponent } from '../../components/exam/exam-preview.component';
 import { ExamFacade } from '../../data-access/exam.facade';
+import { EXAM_RUNTIME_LABELS } from '../../../../shared/i18n/enum-labels';
 
 type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 

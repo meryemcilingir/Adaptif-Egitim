@@ -5,7 +5,8 @@ import { AppCardComponent } from '../../../shared/components/app-card/app-card.c
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../shared/components/app-progress-bar/app-progress-bar.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
-import { HEALTH_STATE_LABELS, HealthState, SystemHealth } from '../models/admin.model';
+import { HealthState, SystemHealth } from '../models/admin.model';
+import { HEALTH_STATE_LABELS } from '../../../shared/i18n/enum-labels';
 
 /**
  * Sistem sağlığı kartı (Sprint 9 §14).

@@ -4,7 +4,8 @@ import { AppButtonComponent } from '../../../../shared/components/app-button/app
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
-import { RECOMMENDATION_RULE_LABELS, Recommendation } from '../../models/recommendation.model';
+import { Recommendation } from '../../models/recommendation.model';
+import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * "Neden önerildi" kartı (BR-16).

@@ -18,15 +18,11 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
-import {
-  ITEM_FLAGS,
-  ITEM_FLAG_LABELS,
-  ItemAnalysis,
-  ItemFlag,
-} from '../../models/item-analysis.model';
-import { QUESTION_TYPES, QUESTION_TYPE_LABELS } from '../../models/question.model';
+import { ITEM_FLAGS, ItemAnalysis, ItemFlag } from '../../models/item-analysis.model';
+import { QUESTION_TYPES } from '../../models/question.model';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
+import { ITEM_FLAG_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Madde analizi (§5).

@@ -12,6 +12,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -24,7 +25,7 @@ export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
 @Component({
   selector: 'app-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, TranslocoPipe],
   templateUrl: './app-dialog.component.html',
   styleUrl: './app-dialog.component.scss',
 })

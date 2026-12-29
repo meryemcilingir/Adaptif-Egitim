@@ -25,20 +25,10 @@ import { AppTagInputComponent } from '../../../../shared/components/app-tag-inpu
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { httpUrl, tagList } from '../../../../shared/validators/domain.validators';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-} from '../../models/common.model';
-import {
-  CONTENT_LIMITS,
-  CONTENT_TYPES,
-  CONTENT_TYPE_LABELS,
-  ContentCreateRequest,
-  ContentItem,
-} from '../../models/content-item.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES } from '../../models/common.model';
+import { CONTENT_LIMITS, CONTENT_TYPES, ContentCreateRequest, ContentItem } from '../../models/content-item.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
+import { COGNITIVE_LEVEL_LABELS, CONTENT_TYPE_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * İçerik oluşturma/düzenleme formu.

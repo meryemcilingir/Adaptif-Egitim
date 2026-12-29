@@ -20,14 +20,10 @@ import {
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTableComponent } from '../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../shared/components/app-table/column-def';
-import {
-  USER_STATES,
-  USER_STATE_LABELS,
-  User,
-  UserState,
-} from '../../adaptive-learning/models/user.model';
+import { USER_STATES, User, UserState } from '../../adaptive-learning/models/user.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { LifecycleAction, UserAdminFacade } from '../data-access/user-admin.facade';
+import { USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
 
 /** Durum → rozet tonu. Tek yerde tanımlanır, üç ekran aynı renkleri kullanır. */
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {

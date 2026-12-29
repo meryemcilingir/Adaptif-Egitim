@@ -5,6 +5,7 @@ import { Toast, ToastStore, ToastTone } from '../../../core/observability/toast.
 import { AppIconName } from '../../icons/app-icons';
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
   success: 'circle-check-big',
@@ -20,7 +21,7 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
 @Component({
   selector: 'app-toast',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <div class="toast__stack" role="status" aria-live="polite">
       @for (toast of toasts(); track toast.id) {
@@ -28,9 +29,9 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
           <app-icon class="toast__icon" [name]="iconFor(toast)" [size]="17" />
 
           <div class="toast__content">
-            <p class="toast__title text-body-strong">{{ toast.title }}</p>
+            <p class="toast__title text-body-strong">{{ toast.title | appLabel }}</p>
             @if (toast.message) {
-              <p class="toast__message text-sm text-muted">{{ toast.message }}</p>
+              <p class="toast__message text-sm text-muted">{{ toast.message | appLabel }}</p>
             }
             @if (toast.correlationId) {
               <p class="text-mono text-subtle">
@@ -44,7 +45,7 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
                 size="sm"
                 (pressed)="runAction(toast)"
               >
-                {{ action.label }}
+                {{ action.label | appLabel }}
               </app-button>
             }
           </div>

@@ -1,12 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, TemplateRef, computed, inject, signal, viewChild } from '@angular/core';
 
 import { FilterValue } from '../../../core/api/page-request';
-import {
-  AUDIT_ACTION_LABELS,
-  AUDIT_MODULE_LABELS,
-  AUDIT_MODULES,
-  AuditAction,
-} from '../../../core/observability/audit.model';
+import { AUDIT_MODULES, AuditAction } from '../../../core/observability/audit.model';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { AppFilterBarComponent } from '../../../shared/components/app-filter-bar/app-filter-bar.component';
@@ -23,6 +18,7 @@ import { AppTabsComponent, TabItem } from '../../../shared/components/app-tabs/a
 import { ActivityTimelineComponent } from '../components/activity-timeline.component';
 import { AuditRow } from '../models/admin.model';
 import { AuditFacade } from '../data-access/audit.facade';
+import { AUDIT_ACTION_LABELS, AUDIT_MODULE_LABELS } from '../../../shared/i18n/enum-labels';
 
 const VIEWS: readonly TabItem[] = [
   { id: 'table', label: 'Liste', icon: 'layout-list' },

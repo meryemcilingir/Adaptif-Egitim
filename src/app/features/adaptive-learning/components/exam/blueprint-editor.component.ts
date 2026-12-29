@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
-import { DIFFICULTY_LABELS, Difficulty } from '../../models/common.model';
+import { Difficulty } from '../../models/common.model';
 import { BLUEPRINT_LIMITS, BlueprintOutcomeRow } from '../../models/blueprint.model';
 import { rowTotal, summarizeBlueprint } from '../../domain/blueprint.rules';
+import { DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 export interface OutcomeRef {
   readonly id: string;

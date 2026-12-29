@@ -23,17 +23,10 @@ import {
   ReportBuilderComponent,
   ReportDraft,
 } from '../../components/analytics/report-builder.component';
-import {
-  REPORT_FREQUENCY_LABELS,
-  REPORT_WIDGET_LABELS,
-  SavedReport,
-} from '../../models/analytics.model';
-import {
-  RANGE_PRESETS,
-  RANGE_PRESET_LABELS,
-  RangePreset,
-} from '../../domain/analytics-range';
+import { SavedReport } from '../../models/analytics.model';
+import { RANGE_PRESETS, RangePreset } from '../../domain/analytics-range';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { RANGE_PRESET_LABELS, REPORT_FREQUENCY_LABELS, REPORT_WIDGET_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** Tarih aralığı, boyut filtrelerinden AYRI saklanır; ikisi karışmamalı. */
 const RANGE_KEYS = ['preset', 'from', 'to'] as const;

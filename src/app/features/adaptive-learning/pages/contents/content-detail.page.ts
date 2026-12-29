@@ -30,11 +30,9 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, PublishState } from '../../models/common.model';
+import { PublishState } from '../../models/common.model';
 import {
-  CONTENT_PROGRESS_LABELS,
   CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
   ContentCreateRequest,
   ContentItem,
   ContentProgressState,
@@ -48,6 +46,7 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ContentFacade } from '../../data-access/content.facade';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import { ContentFormComponent } from './content-form.component';
+import { COGNITIVE_LEVEL_LABELS, CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * İçerik detayı.

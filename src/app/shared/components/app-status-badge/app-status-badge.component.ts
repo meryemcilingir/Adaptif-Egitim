@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { AppIconName } from '../../icons/app-icons';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'primary';
 
@@ -14,14 +15,14 @@ export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppLabelPipe, AppIconComponent],
   template: `
     @if (dot()) {
       <span class="badge__dot" aria-hidden="true"></span>
     } @else if (icon(); as name) {
       <app-icon [name]="name" [size]="12" [strokeWidth]="2" />
     }
-    <span class="badge__label">{{ label() }}</span>
+    <span class="badge__label">{{ label() | appLabel }}</span>
   `,
   styleUrl: './app-status-badge.component.scss',
   host: {

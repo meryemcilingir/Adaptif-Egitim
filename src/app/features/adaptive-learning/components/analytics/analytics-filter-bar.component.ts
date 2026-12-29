@@ -4,13 +4,13 @@ import { AppButtonComponent } from '../../../../shared/components/app-button/app
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import {
   RANGE_PRESETS,
-  RANGE_PRESET_LABELS,
   RangePreset,
   RangeSelection,
   formatRange,
   resolveRange,
   validateRange,
 } from '../../domain/analytics-range';
+import { RANGE_PRESET_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** Filtre çubuğunda gösterilecek bir açılır liste. */
 export interface AnalyticsFilterOption {

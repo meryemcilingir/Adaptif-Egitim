@@ -17,9 +17,10 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { ATTEMPT_STATES, ATTEMPT_STATE_LABELS, GradingQueueItem } from '../../models/attempt.model';
+import { ATTEMPT_STATES, GradingQueueItem } from '../../models/attempt.model';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { ATTEMPT_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Değerlendirme kuyruğu.

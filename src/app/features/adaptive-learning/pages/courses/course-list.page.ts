@@ -27,19 +27,13 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { PUBLISH_STATES, PUBLISH_STATE_LABELS, PublishState } from '../../models/common.model';
-import {
-  COURSE_CATEGORIES,
-  COURSE_CATEGORY_LABELS,
-  COURSE_LEVELS,
-  COURSE_LEVEL_LABELS,
-  Course,
-  CourseCreateRequest,
-} from '../../models/course.model';
+import { PUBLISH_STATES, PublishState } from '../../models/common.model';
+import { COURSE_CATEGORIES, COURSE_LEVELS, Course, CourseCreateRequest } from '../../models/course.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { CourseFacade } from '../../data-access/course.facade';
 import { ProgramRepository, ReferenceRepository } from '../../data-access/catalog.repository';
 import { CourseFormComponent } from './course-form.component';
+import { COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Ders listesi — arama, çoklu filtre (durum, program, kategori, seviye, eğitmen),

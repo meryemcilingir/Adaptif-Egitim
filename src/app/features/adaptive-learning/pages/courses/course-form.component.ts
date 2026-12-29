@@ -24,13 +24,12 @@ import { AppTextareaComponent } from '../../../../shared/components/app-textarea
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
 import {
   COURSE_CATEGORIES,
-  COURSE_CATEGORY_LABELS,
   COURSE_LEVELS,
-  COURSE_LEVEL_LABELS,
   COURSE_LIMITS,
   Course,
   CourseCreateRequest,
 } from '../../models/course.model';
+import { COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Ders oluşturma/düzenleme formu.

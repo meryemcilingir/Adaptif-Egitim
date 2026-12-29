@@ -4,7 +4,6 @@ import { Observable, tap } from 'rxjs';
 import { ApiError } from '../../../core/api/api-error';
 import { ToastStore } from '../../../core/observability/toast.store';
 import {
-  CONTENT_BULK_ACTION_LABELS,
   ContentBulkAction,
   ContentCreateRequest,
   ContentDetail,
@@ -14,6 +13,7 @@ import {
 } from '../models/content-item.model';
 import { CatalogFacade } from './catalog.facade';
 import { ContentRepository } from './content.repository';
+import { CONTENT_BULK_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
 
 export type ContentViewMode = 'grid' | 'list';
 

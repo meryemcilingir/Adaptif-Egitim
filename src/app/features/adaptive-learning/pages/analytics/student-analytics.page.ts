@@ -35,12 +35,9 @@ import {
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
-import {
-  OUTCOME_STATUS_LABELS,
-  OutcomeStatus,
-  StudentAnalytics,
-} from '../../models/analytics.model';
+import { OutcomeStatus, StudentAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Öğrenci analitiği (§2).

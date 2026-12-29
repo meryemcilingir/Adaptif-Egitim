@@ -13,6 +13,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export interface MultiSelectOption {
   readonly value: string;
@@ -32,7 +33,7 @@ export interface MultiSelectOption {
 @Component({
   selector: 'app-multi-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppIconComponent, TranslocoPipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

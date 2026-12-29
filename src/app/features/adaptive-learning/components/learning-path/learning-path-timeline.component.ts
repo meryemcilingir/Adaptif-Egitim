@@ -5,13 +5,9 @@ import { AppProgressBarComponent } from '../../../../shared/components/app-progr
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { BadgeTone } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
-import {
-  CONTENT_PROGRESS_LABELS,
-  CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
-  ContentProgressState,
-} from '../../models/content-item.model';
+import { CONTENT_TYPE_ICONS, ContentProgressState } from '../../models/content-item.model';
 import { LearningPath, LearningPathStep } from '../../models/learning-path.model';
+import { CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Öğrenme yolu zaman çizelgesi (stepper).

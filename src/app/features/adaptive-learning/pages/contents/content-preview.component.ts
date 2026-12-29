@@ -6,12 +6,8 @@ import { AppIconComponent } from '../../../../shared/components/app-icon/app-ico
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
-import {
-  CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
-  ContentItem,
-} from '../../models/content-item.model';
+import { CONTENT_TYPE_ICONS, ContentItem } from '../../models/content-item.model';
+import { COGNITIVE_LEVEL_LABELS, CONTENT_TYPE_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Hızlı önizleme.

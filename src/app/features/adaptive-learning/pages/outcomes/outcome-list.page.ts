@@ -29,21 +29,14 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-  PUBLISH_STATES,
-  PUBLISH_STATE_LABELS,
-  PublishState,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES, PUBLISH_STATES, PublishState } from '../../models/common.model';
 import { LearningOutcome, OutcomeCreateRequest } from '../../models/learning-outcome.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { buildPrerequisiteOptions } from '../../domain/prerequisite-options';
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { OutcomeFacade } from '../../data-access/outcome.facade';
 import { OutcomeFormComponent } from './outcome-form.component';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Kazanım listesi — arama, çoklu filtre (durum, seviye, zorluk, ders, etiket),

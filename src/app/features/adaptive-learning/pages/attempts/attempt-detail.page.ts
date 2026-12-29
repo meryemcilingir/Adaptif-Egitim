@@ -26,10 +26,11 @@ import {
 } from '../../../../shared/components/app-timeline/app-timeline.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { TIMELINE_LABELS, TimelineKind } from '../../models/exam-session.model';
+import { TimelineKind } from '../../models/exam-session.model';
 import { formatDuration } from '../../domain/exam-clock';
 import { IntegrityPanelComponent } from '../../components/session/integrity-panel.component';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { TIMELINE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 

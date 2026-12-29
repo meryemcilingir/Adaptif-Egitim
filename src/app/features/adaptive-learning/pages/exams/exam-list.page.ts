@@ -28,14 +28,15 @@ import { AppTableComponent } from '../../../../shared/components/app-table/app-t
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { SelectOption } from '../../../../shared/components/app-select/app-select.component';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { PUBLISH_STATES, PUBLISH_STATE_LABELS, PublishState } from '../../models/common.model';
+import { PUBLISH_STATES, PublishState } from '../../models/common.model';
 import { ExamBlueprint } from '../../models/blueprint.model';
-import { EXAM_RUNTIME_LABELS, Exam, ExamRuntimeStatus } from '../../models/exam.model';
+import { Exam, ExamRuntimeStatus } from '../../models/exam.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { examRuntimeStatus } from '../../domain/exam-runtime';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { ExamFacade } from '../../data-access/exam.facade';
 import { BlueprintRepository } from '../../data-access/exam.repository';
+import { EXAM_RUNTIME_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Sınav listesi.

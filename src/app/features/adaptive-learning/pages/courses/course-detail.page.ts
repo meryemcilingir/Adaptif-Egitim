@@ -34,16 +34,11 @@ import {
   ReferenceRepository,
 } from '../../data-access/catalog.repository';
 import { CourseFacade } from '../../data-access/course.facade';
-import {
-  COURSE_CATEGORY_LABELS,
-  COURSE_LEVEL_LABELS,
-  Course,
-  CourseCreateRequest,
-} from '../../models/course.model';
+import { Course, CourseCreateRequest } from '../../models/course.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
 import { isEditable } from '../../domain/publish-workflow';
 import { CourseFormComponent } from './course-form.component';
+import { COGNITIVE_LEVEL_LABELS, COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** Ders detayı: künye, yayın iş akışı ve derse bağlı kazanımlar. */
 @Component({

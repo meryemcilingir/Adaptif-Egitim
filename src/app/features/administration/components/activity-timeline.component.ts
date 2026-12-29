@@ -1,15 +1,11 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import {
-  AUDIT_ACTION_LABELS,
-  AuditAction,
-  AuditEvent,
-  auditModuleOf,
-} from '../../../core/observability/audit.model';
+import { AuditAction, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../shared/icons/app-icons';
 import { TimelineDay } from '../data-access/audit.facade';
+import { AUDIT_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
 
 /**
  * Denetim kayıtlarının zaman çizelgesi görünümü (Sprint 9 §11).

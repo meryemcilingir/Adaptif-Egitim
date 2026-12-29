@@ -23,13 +23,9 @@ import {
   AnalyticsFilterValue,
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
-import {
-  OUTCOME_STATUSES,
-  OUTCOME_STATUS_LABELS,
-  OutcomeAnalytics,
-  OutcomeStatus,
-} from '../../models/analytics.model';
+import { OUTCOME_STATUSES, OutcomeAnalytics, OutcomeStatus } from '../../models/analytics.model';
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
+import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Kazanım analitiği (§4).

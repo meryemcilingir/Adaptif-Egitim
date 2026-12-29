@@ -28,22 +28,12 @@ import { SelectOption } from '../../../../shared/components/app-select/app-selec
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { toPlainText } from '../../../../shared/utils/rich-text.util';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-  PUBLISH_STATES,
-  PUBLISH_STATE_LABELS,
-  PublishState,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES, PUBLISH_STATES, PublishState } from '../../models/common.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import {
   QUESTION_LIMITS,
   QUESTION_REVIEW_STATUSES,
-  QUESTION_REVIEW_STATUS_LABELS,
   QUESTION_TYPES,
-  QUESTION_TYPE_LABELS,
   Question,
   QuestionBulkAction,
 } from '../../models/question.model';
@@ -58,6 +48,7 @@ import { QuestionBadgesComponent } from '../../components/question/question-badg
 import { QuestionPreviewDialogComponent } from '../../components/question/question-preview-dialog.component';
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { QuestionFacade } from '../../data-access/question.facade';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, PUBLISH_STATE_LABELS, QUESTION_REVIEW_STATUS_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Kolon görünürlüğü menüsündeki anahtarlanabilir kolonlar.

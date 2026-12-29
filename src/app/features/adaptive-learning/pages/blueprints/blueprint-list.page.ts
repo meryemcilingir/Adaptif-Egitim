@@ -26,12 +26,13 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { PUBLISH_STATES, PUBLISH_STATE_LABELS, PublishState } from '../../models/common.model';
+import { PUBLISH_STATES, PublishState } from '../../models/common.model';
 import { ExamBlueprint } from '../../models/blueprint.model';
 import { blueprintTotalQuestions } from '../../domain/blueprint.rules';
 import { availableActions } from '../../domain/publish-workflow';
 import { CourseRepository, ReferenceRepository } from '../../data-access/catalog.repository';
 import { BlueprintFacade } from '../../data-access/blueprint.facade';
+import { PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 interface Reference {
   readonly id: string;

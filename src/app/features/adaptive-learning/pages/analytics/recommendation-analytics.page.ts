@@ -28,9 +28,9 @@ import {
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
-import { RECOMMENDATION_RULE_LABELS } from '../../models/recommendation.model';
 import { RecommendationAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Öneri motoru analitiği (§9).

@@ -31,12 +31,12 @@ import {
 } from '../../components/publish-actions/publish-actions.component';
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { OutcomeFacade } from '../../data-access/outcome.facade';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
 import { LearningOutcome, OutcomeCreateRequest } from '../../models/learning-outcome.model';
 import { buildPrerequisiteOptions } from '../../domain/prerequisite-options';
 import { isEditable } from '../../domain/publish-workflow';
 import { OutcomeFormComponent } from './outcome-form.component';
 import { PrerequisiteEditorComponent } from './prerequisite-editor.component';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** Kazanım detayı: künye, yayın iş akışı ve önkoşul yönetimi. */
 @Component({

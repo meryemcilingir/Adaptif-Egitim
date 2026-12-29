@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
-import { NAVIGATOR_LABELS, NavigatorState } from '../../domain/session.rules';
+import { NavigatorState } from '../../domain/session.rules';
 import { NavigatorEntry } from '../../data-access/session.facade';
+import { NAVIGATOR_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Soru navigatörü.

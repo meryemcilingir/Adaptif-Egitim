@@ -39,12 +39,7 @@ import {
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { availableActions } from '../../domain/publish-workflow';
 import { ExamBlueprint } from '../../models/blueprint.model';
-import {
-  EXAM_LIMITS,
-  EXAM_WIZARD_STEP_HINTS,
-  EXAM_WIZARD_STEP_LABELS,
-  ExamWizardStep,
-} from '../../models/exam.model';
+import { EXAM_LIMITS, EXAM_WIZARD_STEP_HINTS, ExamWizardStep } from '../../models/exam.model';
 import { Question } from '../../models/question.model';
 import { BlueprintEditorComponent } from '../../components/exam/blueprint-editor.component';
 import { ConstraintPanelComponent } from '../../components/exam/constraint-panel.component';
@@ -55,6 +50,7 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ExamFacade } from '../../data-access/exam.facade';
 import { BlueprintRepository, ExamRepository } from '../../data-access/exam.repository';
 import { QuestionRepository } from '../../data-access/question.repository';
+import { EXAM_WIZARD_STEP_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Sınav oluşturma sihirbazı (7 adım).

@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AppIconName } from '../../icons/app-icons';
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 /**
  * Boş durum.
@@ -13,14 +14,14 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <div class="empty__icon">
       <app-icon [name]="icon()" [size]="22" />
     </div>
-    <h3 class="text-h3">{{ title() ?? ('states.empty.title' | transloco) }}</h3>
+    <h3 class="text-h3">{{ (title() | appLabel) || ('states.empty.title' | transloco) }}</h3>
     <p class="empty__description text-sm text-muted">
-      {{ description() ?? ('states.empty.description' | transloco) }}
+      {{ (description() | appLabel) || ('states.empty.description' | transloco) }}
     </p>
 
     <div class="empty__actions">
@@ -31,7 +32,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
       }
       @if (actionLabel(); as label) {
         <app-button variant="primary" [icon]="actionIcon()" (pressed)="action.emit()">
-          {{ label }}
+          {{ label | appLabel }}
         </app-button>
       }
     </div>

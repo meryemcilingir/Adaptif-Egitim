@@ -27,17 +27,13 @@ import {
 import { AppTagInputComponent } from '../../../../shared/components/app-tag-input/app-tag-input.component';
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import { applyServerFieldErrors } from '../../../../shared/validators/server-errors';
-import {
-  COGNITIVE_LEVELS,
-  COGNITIVE_LEVEL_LABELS,
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-} from '../../models/common.model';
+import { COGNITIVE_LEVELS, DIFFICULTIES } from '../../models/common.model';
 import {
   OUTCOME_LIMITS,
   LearningOutcome,
   OutcomeCreateRequest,
 } from '../../models/learning-outcome.model';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Kazanım oluşturma/düzenleme formu.

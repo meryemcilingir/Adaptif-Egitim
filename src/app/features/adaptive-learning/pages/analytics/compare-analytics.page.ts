@@ -26,13 +26,9 @@ import {
 } from '../../components/analytics/analytics-filter-bar.component';
 import { ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
-import {
-  COMPARE_KINDS,
-  COMPARE_KIND_LABELS,
-  CompareKind,
-  ComparisonResult,
-} from '../../models/analytics.model';
+import { COMPARE_KINDS, CompareKind, ComparisonResult } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { COMPARE_KIND_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** En az iki, en fazla dört taraf — sunucu tarafındaki kuralla aynı. */
 const MIN_SUBJECTS = 2;

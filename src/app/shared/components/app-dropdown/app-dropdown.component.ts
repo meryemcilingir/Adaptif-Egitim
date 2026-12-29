@@ -17,6 +17,7 @@ import { AppIconName } from '../../icons/app-icons';
 import { AppButtonComponent } from '../app-button/app-button.component';
 import { AppIconComponent } from '../app-icon/app-icon.component';
 import { PanelPlacement, placePanel } from '../../utils/panel-position';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export interface DropdownItem {
   readonly id: string;
@@ -45,16 +46,16 @@ export interface DropdownItem {
 @Component({
   selector: 'app-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
+  imports: [AppLabelPipe, AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <app-button
       [variant]="triggerVariant()"
       [size]="triggerSize()"
       [icon]="triggerIcon()"
-      [ariaLabel]="triggerLabel() ?? ('common.actions' | transloco)"
+      [ariaLabel]="(triggerLabel() | appLabel) || ('common.actions' | transloco)"
       (pressed)="toggle()"
     >
-      {{ triggerText() }}
+      {{ triggerText() | appLabel }}
     </app-button>
 
     @if (isOpen()) {
@@ -90,9 +91,9 @@ export interface DropdownItem {
               <app-icon [name]="icon" [size]="14" />
             }
             <span class="dropdown__text">
-              {{ item.label }}
+              {{ item.label | appLabel }}
               @if (item.hint; as hint) {
-                <span class="dropdown__hint text-xs">{{ hint }}</span>
+                <span class="dropdown__hint text-xs">{{ hint | appLabel }}</span>
               }
             </span>
           </button>

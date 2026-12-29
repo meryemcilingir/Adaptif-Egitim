@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { Router } from '@angular/router';
 
 import { ROLE_LABELS, Role } from '../../../core/auth/permission.model';
-import { AUDIT_ACTION_LABELS, AuditAction } from '../../../core/observability/audit.model';
+import { AuditAction } from '../../../core/observability/audit.model';
 import { AppButtonComponent } from '../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../shared/components/app-card/app-card.component';
 import { DialogService } from '../../../shared/components/app-dialog/dialog.service';
@@ -13,9 +13,10 @@ import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.c
 import { AppLoadingStateComponent } from '../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTabsComponent, TabItem } from '../../../shared/components/app-tabs/app-tabs.component';
-import { USER_STATE_LABELS, UserState } from '../../adaptive-learning/models/user.model';
+import { UserState } from '../../adaptive-learning/models/user.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { UserAdminFacade } from '../data-access/user-admin.facade';
+import { AUDIT_ACTION_LABELS, USER_STATE_LABELS } from '../../../shared/i18n/enum-labels';
 
 const STATE_TONES: Readonly<Record<UserState, 'success' | 'warning' | 'danger' | 'neutral'>> = {
   ACTIVE: 'success',

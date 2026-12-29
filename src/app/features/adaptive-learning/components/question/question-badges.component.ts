@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../models/common.model';
-import { QUESTION_TYPE_META, Question } from '../../models/question.model';
+import { Question } from '../../models/question.model';
 import { questionStatusPresentation } from '../../domain/question.rules';
+import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Soru bilgi rozetleri: tür · zorluk · durum · Bloom · kazanım · versiyon.

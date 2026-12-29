@@ -18,15 +18,14 @@ import { AppTagInputComponent } from '../../../../shared/components/app-tag-inpu
 import { AppTextareaComponent } from '../../../../shared/components/app-textarea/app-textarea.component';
 import {
   REPORT_FREQUENCIES,
-  REPORT_FREQUENCY_LABELS,
   REPORT_LIMITS,
   REPORT_WIDGET_KINDS,
-  REPORT_WIDGET_LABELS,
   ReportFrequency,
   ReportWidget,
   ReportWidgetKind,
   SavedReport,
 } from '../../models/analytics.model';
+import { REPORT_FREQUENCY_LABELS, REPORT_WIDGET_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /** Widget'ın besleneceği veri kaynakları — analitik ekranlarıyla birebir. */
 export const REPORT_SOURCES: readonly { value: string; label: string }[] = [

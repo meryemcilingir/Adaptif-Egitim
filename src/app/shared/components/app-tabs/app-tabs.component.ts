@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 
 import { AppIconName } from '../../icons/app-icons';
 import { AppIconComponent } from '../app-icon/app-icon.component';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 
 export interface TabItem {
   readonly id: string;
@@ -15,7 +16,7 @@ export interface TabItem {
 @Component({
   selector: 'app-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  imports: [AppLabelPipe, AppIconComponent],
   template: `
     <div class="tabs" role="tablist" (keydown)="onKeydown($event)">
       @for (tab of tabs(); track tab.id) {
@@ -32,7 +33,7 @@ export interface TabItem {
           @if (tab.icon; as icon) {
             <app-icon [name]="icon" [size]="15" />
           }
-          {{ tab.label }}
+          {{ tab.label | appLabel }}
           @if (tab.count !== undefined) {
             <span class="tabs__count tabular">{{ tab.count }}</span>
           }

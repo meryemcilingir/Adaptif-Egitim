@@ -1,12 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
-import {
-  EXAM_WIZARD_STEPS,
-  EXAM_WIZARD_STEP_HINTS,
-  EXAM_WIZARD_STEP_LABELS,
-  ExamWizardStep,
-} from '../../models/exam.model';
+import { EXAM_WIZARD_STEPS, EXAM_WIZARD_STEP_HINTS, ExamWizardStep } from '../../models/exam.model';
+import { EXAM_WIZARD_STEP_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Wizard adım göstergesi.

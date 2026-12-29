@@ -26,12 +26,13 @@ import {
 import { DialogService } from '../../../../shared/components/app-dialog/dialog.service';
 import { SelectOption } from '../../../../shared/components/app-select/app-select.component';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { PUBLISH_STATE_LABELS, PUBLISH_STATES } from '../../models/common.model';
+import { PUBLISH_STATES } from '../../models/common.model';
 import { Program, ProgramCreateRequest } from '../../models/program.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { ProgramFacade } from '../../data-access/program.facade';
 import { ReferenceRepository } from '../../data-access/catalog.repository';
 import { ProgramFormComponent } from './program-form.component';
+import { PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * Program listesi.

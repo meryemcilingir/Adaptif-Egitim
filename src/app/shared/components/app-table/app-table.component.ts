@@ -11,6 +11,7 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 import { AppLoadingStateComponent } from '../app-loading-state/app-loading-state.component';
 import { AppPaginationComponent } from '../app-pagination/app-pagination.component';
 import { ColumnDef, columnValue } from './column-def';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
 import { inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
@@ -24,7 +25,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 @Component({
   selector: 'app-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [AppLabelPipe, 
     AppEmptyStateComponent,
     AppErrorStateComponent,
     AppIconComponent,

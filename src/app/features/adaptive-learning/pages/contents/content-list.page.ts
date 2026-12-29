@@ -35,17 +35,10 @@ import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { SelectOption } from '../../../../shared/components/app-select/app-select.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import {
-  DIFFICULTIES,
-  DIFFICULTY_LABELS,
-  PUBLISH_STATES,
-  PUBLISH_STATE_LABELS,
-  PublishState,
-} from '../../models/common.model';
+import { DIFFICULTIES, PUBLISH_STATES, PublishState } from '../../models/common.model';
 import {
   CONTENT_TYPES,
   CONTENT_TYPE_ICONS,
-  CONTENT_TYPE_LABELS,
   ContentBulkAction,
   ContentCreateRequest,
   ContentItem,
@@ -56,6 +49,7 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ContentFacade, ContentViewMode } from '../../data-access/content.facade';
 import { ContentFormComponent } from './content-form.component';
 import { ContentPreviewComponent } from './content-preview.component';
+import { CONTENT_TYPE_LABELS, DIFFICULTY_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
 
 /**
  * İçerik listesi.

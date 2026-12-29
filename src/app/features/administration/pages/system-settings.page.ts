@@ -22,13 +22,13 @@ import { AppNumberInputComponent } from '../../../shared/components/app-number-i
 import { AppSelectComponent } from '../../../shared/components/app-select/app-select.component';
 import {
   LANGUAGES,
-  LANGUAGE_LABELS,
   SETTING_LIMITS,
   TIME_ZONES,
   describePolicy,
   validateSettings,
 } from '../../adaptive-learning/domain/system-settings.rules';
 import { AdminFacade } from '../data-access/admin.facade';
+import { LANGUAGE_LABELS } from '../../../shared/i18n/enum-labels';
 
 /**
  * Sistem ayarları (Sprint 9 §6).

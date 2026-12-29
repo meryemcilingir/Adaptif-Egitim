@@ -16,12 +16,12 @@
     <span class="select__chips">
       @for (option of selectedOptions(); track option.value) {
         <span class="select__chip">
-          {{ option.label }}
+          {{ option.label | appLabel }}
           <span
             class="select__remove"
             role="button"
             tabindex="-1"
-            [attr.aria-label]="'multiSelect.remove' | transloco: { label: option.label }"
+            [attr.aria-label]="'multiSelect.remove' | transloco: { label: (option.label | appLabel) }"
             (click)="remove(option.value, $event)"
           >
             <app-icon name="x" [size]="11" [strokeWidth]="2.5" />
@@ -71,11 +71,11 @@
               </span>
 
               <span class="select__labels">
-                <span class="truncate">{{ option.label }}</span>
+                <span class="truncate">{{ option.label | appLabel }}</span>
                 @if (option.disabledReason && isOptionLocked(option)) {
                   <span class="text-xs text-danger">{{ option.disabledReason }}</span>
                 } @else if (option.hint) {
-                  <span class="text-xs text-subtle truncate">{{ option.hint }}</span>
+                  <span class="text-xs text-subtle truncate">{{ option.hint | appLabel }}</span>
                 }
               </span>
             </button>

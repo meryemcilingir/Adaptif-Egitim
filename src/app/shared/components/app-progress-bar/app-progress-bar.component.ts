@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { I18n } from '../../../core/i18n/i18n.service';
 import { formatPercentIn } from '../../utils/locale-format';
+import { AppLabelPipe } from '../../pipes/app-label.pipe';
+import { labelOf } from '../../pipes/app-label.pipe';
 
 export type ProgressTone = 'primary' | 'success' | 'warning' | 'danger';
 
@@ -39,7 +41,10 @@ export class AppProgressBarComponent {
   readonly max = input(100);
   readonly tone = input<ProgressTone>('primary');
   readonly label = input<string | null>(null);
-  readonly labelText = computed(() => this.label() ?? this.i18n.t('progress.label'));
+  readonly labelText = computed(() => {
+    const label = this.label();
+    return label ? labelOf(this.i18n, label) : this.i18n.t('progress.label');
+  });
   readonly showLabel = input(false);
   /** Yüzde (`42%` / `%42`) yerine `18 / 42` biçiminde gösterim. */
   readonly showFraction = input(false);
