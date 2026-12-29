@@ -92,13 +92,33 @@
   color: var(--color-success-text);
 }
 
-/* Dar ekranda yalnızca numara/tik görünür; şerit taşmaz. */
+/*
+ * Dar ekranda yalnızca numara/tik görünür; etkin adım kalan genişliği alır ve
+ * adı sığmazsa "…" ile kesilir. Önceden her adım eşit pay alıyordu ve etkin
+ * adımın adı komşu adımların üzerine taşıyordu.
+ */
 @media (max-width: t.$bp-lg) {
+  .steps__item {
+    flex: none;
+  }
+
+  .steps__item:has(.step.is-current) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .step {
+    padding-inline: var(--space-2);
+  }
+
   .step__label {
     display: none;
   }
 
   .step.is-current .step__label {
     display: inline;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
