@@ -50,7 +50,8 @@
       "seconds": "sn",
       "hours": "saat"
     },
-    "minChars": "En az {{min}} karakter."
+    "minChars": "En az {{min}} karakter.",
+    "minChars3": "En az 3 karakter."
   },
   "nav": {
     "ariaLabel": "Ana gezinme",
@@ -1225,6 +1226,25 @@
       "lessThanHour": "1 saatten az",
       "hours": "{{count}} saat",
       "days": "{{count}} gün"
+    }
+  },
+  "analytics": {
+    "filters": {
+      "program": "Program",
+      "allPrograms": "Tüm programlar",
+      "course": "Ders",
+      "allCourses": "Tüm dersler",
+      "cohort": "Grup",
+      "allCohorts": "Tüm gruplar",
+      "student": "Öğrenci",
+      "allStudents": "Tüm öğrenciler",
+      "exam": "Sınav",
+      "allExams": "Tüm sınavlar"
+    },
+    "toast": {
+      "reportUpdated": "Rapor güncellendi.",
+      "reportCreated": "Rapor oluşturuldu.",
+      "reportDeleted": "Rapor silindi."
     }
   }
 }

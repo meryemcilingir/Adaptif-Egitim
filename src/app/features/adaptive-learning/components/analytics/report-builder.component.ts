@@ -1,11 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
-import {
-  FormArray,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppDialogComponent } from '../../../../shared/components/app-dialog/app-dialog.component';
@@ -26,17 +21,18 @@ import {
   SavedReport,
 } from '../../models/analytics.model';
 import { REPORT_FREQUENCY_LABELS, REPORT_WIDGET_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /** Widget'ın besleneceği veri kaynakları — analitik ekranlarıyla birebir. */
 export const REPORT_SOURCES: readonly { value: string; label: string }[] = [
-  { value: 'overview', label: 'Genel bakış göstergeleri' },
-  { value: 'trends', label: 'Trend serileri' },
-  { value: 'outcomes', label: 'Kazanım analitiği' },
-  { value: 'difficulty', label: 'Soru zorluk analizi' },
-  { value: 'mastery-matrix', label: 'Ustalık ısı haritası' },
-  { value: 'recommendations', label: 'Öneri motoru' },
-  { value: 'velocity', label: 'Öğrenme hızı' },
-  { value: 'performers', label: 'Başarı panosu' },
+  { value: 'overview', label: 'analytics.sources.overview' },
+  { value: 'trends', label: 'analytics.sources.trends' },
+  { value: 'outcomes', label: 'analytics.sources.outcomes' },
+  { value: 'difficulty', label: 'analytics.sources.difficulty' },
+  { value: 'mastery-matrix', label: 'analytics.sources.mastery' },
+  { value: 'recommendations', label: 'analytics.sources.recommendations' },
+  { value: 'velocity', label: 'analytics.sources.velocity' },
+  { value: 'performers', label: 'analytics.sources.performers' },
 ];
 
 /** Kaydetme yükü — id sunucuda üretilir. */
@@ -61,7 +57,9 @@ export interface ReportDraft {
 @Component({
   selector: 'app-report-builder',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppFormFieldComponent,
@@ -98,8 +96,8 @@ export class ReportBuilderComponent {
     label: REPORT_FREQUENCY_LABELS[frequency],
   }));
   readonly spanOptions = [
-    { value: '1', label: 'Yarım genişlik' },
-    { value: '2', label: 'Tam genişlik' },
+    { value: '1', label: 'analytics.builder.halfWidth' },
+    { value: '2', label: 'analytics.builder.fullWidth' },
   ];
 
   readonly form = new FormGroup({
@@ -128,7 +126,7 @@ export class ReportBuilderComponent {
   }
 
   readonly title = computed(() =>
-    this.report() ? 'Raporu düzenle' : 'Yeni rapor oluştur',
+    this.report() ? t('analytics.builder.editTitle') : t('analytics.builder.newTitle'),
   );
 
   /** Gün alanının sınırı sıklığa göre değişir. */
@@ -147,7 +145,7 @@ export class ReportBuilderComponent {
           nonNullable: true,
         }),
         kind: new FormControl<ReportWidgetKind>('kpi', { nonNullable: true }),
-        title: new FormControl('Yeni bileşen', {
+        title: new FormControl(t('analytics.builder.newWidget'), {
           nonNullable: true,
           validators: [Validators.required, Validators.maxLength(60)],
         }),

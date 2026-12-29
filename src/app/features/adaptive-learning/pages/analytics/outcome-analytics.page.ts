@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { EMPTY_PAGE_REQUEST, PageRequest } from '../../../../core/api/page-request';
@@ -30,6 +31,8 @@ import { OUTCOME_STATUSES, OutcomeAnalytics, OutcomeStatus } from '../../models/
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
 import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { activeLocale, t } from '../../../../core/i18n/active-lang';
+import { formatPercentIn } from '../../../../shared/utils/locale-format';
 
 /**
  * Kazanım analitiği (§4).
@@ -45,7 +48,9 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-outcome-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppFilterBarComponent,
@@ -99,24 +104,29 @@ export class OutcomeAnalyticsPage implements OnInit {
   );
 
   readonly columns = computed<readonly ColumnDef<OutcomeAnalytics>[]>(() => [
-    { key: 'outcomeCode', header: 'Kazanım', sortable: true, cell: this.codeCell() },
+    {
+      key: 'outcomeCode',
+      header: t('analytics.common.outcome'),
+      sortable: true,
+      cell: this.codeCell(),
+    },
     {
       key: 'courseCode',
-      header: 'Ders',
+      header: t('analytics.common.course'),
       width: '110px',
       hideBelow: 'tablet',
       value: (row) => row.courseCode,
     },
     {
       key: 'masteryPercent',
-      header: 'Ustalık',
+      header: t('analytics.outcomes.mastery'),
       sortable: true,
       width: '160px',
       cell: this.masteryCell(),
     },
     {
       key: 'coveragePercent',
-      header: 'Kapsama',
+      header: t('analytics.outcomes.coverage'),
       sortable: true,
       width: '160px',
       hideBelow: 'laptop',
@@ -124,17 +134,17 @@ export class OutcomeAnalyticsPage implements OnInit {
     },
     {
       key: 'examAveragePercent',
-      header: 'Sınav başarısı',
+      header: t('analytics.outcomes.examSuccess'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '120px',
       hideBelow: 'laptop',
-      value: (row) => `%${row.examAveragePercent}`,
+      value: (row) => formatPercentIn(row.examAveragePercent, activeLocale(), 1),
     },
     {
       key: 'questionCount',
-      header: 'Soru',
+      header: t('analytics.outcomes.questions'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -144,20 +154,20 @@ export class OutcomeAnalyticsPage implements OnInit {
     },
     {
       key: 'recommendationCount',
-      header: 'Öneri',
+      header: t('analytics.outcomes.recommendations'),
       align: 'end',
       numeric: true,
       width: '80px',
       hideBelow: 'laptop',
       value: (row) => row.recommendationCount,
     },
-    { key: 'status', header: 'Durum', width: '140px', cell: this.statusCell() },
+    { key: 'status', header: t('common.status'), width: '140px', cell: this.statusCell() },
   ]);
 
   readonly tableFilters: readonly FilterDefinition[] = [
     {
       key: 'status',
-      label: 'Durum',
+      label: 'common.status',
       kind: 'multi',
       options: OUTCOME_STATUSES.map((status) => ({
         value: status,
@@ -169,15 +179,15 @@ export class OutcomeAnalyticsPage implements OnInit {
   readonly exportTable = computed<ExportTable>(() => ({
     fileName: 'kazanim-analizi',
     columns: [
-      'Kazanım',
-      'Başlık',
-      'Ders',
-      'Ustalık %',
+      t('analytics.common.outcome'),
+      t('analytics.export.title'),
+      t('analytics.common.course'),
+      t('analytics.export.masteryPercent'),
       'Kapsama %',
-      'Sınav %',
-      'Soru',
-      'Öneri',
-      'Durum',
+      t('analytics.export.examPercent'),
+      t('analytics.outcomes.questions'),
+      t('analytics.outcomes.recommendations'),
+      t('common.status'),
     ],
     rows: this.rows().map((row) => [
       row.outcomeCode,

@@ -10,6 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AuthStore } from '../../../../core/auth/auth.store';
@@ -40,6 +41,7 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Öğrenci analitiği (§2).
@@ -51,7 +53,9 @@ import { activeLocale } from '../../../../core/i18n/active-lang';
 @Component({
   selector: 'app-student-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppBreadcrumbComponent,
@@ -97,10 +101,10 @@ export class StudentAnalyticsPage implements OnInit {
 
   readonly breadcrumbs = computed(() =>
     this.isSelf()
-      ? [{ label: 'Gelişimim' }]
+      ? [{ label: t('analytics.student.myProgress') }]
       : [
-          { label: 'Analitik', link: '/analytics' },
-          { label: this.data()?.studentName ?? 'Öğrenci' },
+          { label: t('analytics.overview.title'), link: '/analytics' },
+          { label: this.data()?.studentName ?? t('analytics.common.student') },
         ],
   );
 
@@ -111,18 +115,20 @@ export class StudentAnalyticsPage implements OnInit {
   /* ── Grafik serileri ───────────────────────────────────────────────────── */
 
   readonly weeklySeries = computed(() =>
-    toTimeSeries('Haftalık çalışma (dk)', this.data()?.weeklyStudyMinutes ?? []),
+    toTimeSeries(t('analytics.student.weeklyStudyMinutes'), this.data()?.weeklyStudyMinutes ?? []),
   );
   readonly weeklyCategories = computed(() =>
     toTimeCategories(this.data()?.weeklyStudyMinutes ?? []),
   );
 
   readonly dailySeries = computed(() =>
-    toTimeSeries('Günlük çalışma (dk)', this.data()?.dailyStudyMinutes ?? []),
+    toTimeSeries(t('analytics.student.dailyStudyMinutes'), this.data()?.dailyStudyMinutes ?? []),
   );
   readonly dailyCategories = computed(() => toTimeCategories(this.data()?.dailyStudyMinutes ?? []));
 
-  readonly timeSeries = computed(() => toBarSeries('Süre (dk)', this.data()?.timePerCourse ?? []));
+  readonly timeSeries = computed(() =>
+    toBarSeries(t('analytics.student.durationMinutes'), this.data()?.timePerCourse ?? []),
+  );
   readonly timeCategories = computed(() => toBarCategories(this.data()?.timePerCourse ?? []));
 
   readonly exportTable = computed<ExportTable | null>(() => {
@@ -131,7 +137,14 @@ export class StudentAnalyticsPage implements OnInit {
 
     return {
       fileName: `ogrenci-analizi-${report.studentId}`,
-      columns: ['Kazanım', 'Başlık', 'Ders', 'Ustalık %', 'Cevap sayısı', 'Durum'],
+      columns: [
+        t('analytics.common.outcome'),
+        t('analytics.export.title'),
+        t('analytics.common.course'),
+        t('analytics.export.masteryPercent'),
+        t('analytics.export.answerCount'),
+        t('common.status'),
+      ],
       rows: report.outcomeProgress.map((row) => [
         row.outcomeCode,
         row.outcomeTitle,
@@ -196,7 +209,9 @@ export class StudentAnalyticsPage implements OnInit {
   formatMinutes(minutes: number): string {
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    return hours > 0 ? `${hours} sa ${rest} dk` : `${rest} dk`;
+    return hours > 0
+      ? `${t('time.hours', { n: hours })} ${t('time.minutes', { n: rest })}`
+      : t('time.minutes', { n: rest });
   }
 
   formatDate(iso: string): string {

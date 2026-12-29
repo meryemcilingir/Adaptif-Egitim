@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
@@ -32,6 +33,7 @@ import { ExportTable } from '../../../../shared/components/app-export-menu/app-e
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
 import { DifficultyAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Soru zorluk analizi (§6).
@@ -46,7 +48,9 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-difficulty-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AnalyticsFilterBarComponent,
     AppButtonComponent,
     AppChartCardComponent,
@@ -80,9 +84,7 @@ export class DifficultyAnalyticsPage implements OnInit {
 
   /* ── Grafik serileri ───────────────────────────────────────────────────── */
 
-  readonly distributionSeries = computed(() =>
-    toDonutSeries(this.data()?.distribution ?? []),
-  );
+  readonly distributionSeries = computed(() => toDonutSeries(this.data()?.distribution ?? []));
   readonly distributionLabels = computed(() =>
     (this.data()?.distribution ?? []).map((item) => item.label),
   );
@@ -100,13 +102,11 @@ export class DifficultyAnalyticsPage implements OnInit {
   readonly courseCategories = computed(() => toMultiCategories(this.data()?.byCourse ?? []));
 
   readonly outcomeSeries = computed(() =>
-    toBarSeries('Doğru cevap oranı (%)', this.data()?.byOutcome ?? []),
+    toBarSeries(t('analytics.difficulty.correctRate'), this.data()?.byOutcome ?? []),
   );
   readonly outcomeCategories = computed(() => toBarCategories(this.data()?.byOutcome ?? []));
 
-  readonly scatterSeries = computed(() =>
-    toScatterSeries('Maddeler', this.data()?.scatter ?? []),
-  );
+  readonly scatterSeries = computed(() => toScatterSeries('Maddeler', this.data()?.scatter ?? []));
 
   readonly exportTable = computed<ExportTable | null>(() => {
     const report = this.data();
@@ -114,7 +114,11 @@ export class DifficultyAnalyticsPage implements OnInit {
 
     return {
       fileName: 'zorluk-analizi',
-      columns: ['Soru kodu', 'Ölçülen zorluk %', 'Ayırt edicilik %'],
+      columns: [
+        t('analytics.export.questionCode'),
+        t('analytics.export.measuredDifficulty'),
+        t('analytics.export.discrimination'),
+      ],
       rows: report.scatter.map((point) => [point.label, point.x, point.y]),
     };
   });

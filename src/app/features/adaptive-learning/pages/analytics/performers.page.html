@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Başarı panosu ve risk listesi</h1>
+      <h1 class="text-h1">{{ 'analytics.performers.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Bileşik skor; ustalık (%40), sınav ortalaması (%40) ve tamamlama (%20) birleşiminden
-        hesaplanır. Risk listesine girmek için en az iki ölçümün eşiğin altında olması gerekir.
+        {{ 'analytics.performers.subtitle' | transloco }}
       </p>
     </div>
 
@@ -23,61 +22,87 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Pano hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.performers.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Pano yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.performers.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (board(); as data) {
     @if (isEmpty()) {
       <app-empty-state
         icon="users"
-        title="Kapsamda öğrenci yok"
-        description="Seçili program, ders veya grupta öğrenci bulunmuyor."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.performers.noStudentsTitle' | transloco"
+        [description]="'analytics.performers.noStudentsDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
-      <section class="summary" aria-label="Özet">
+      <section class="summary" [attr.aria-label]="'analytics.performers.summary' | transloco">
         <div class="metric">
-          <span class="metric__label text-xs">Kapsamdaki öğrenci</span>
+          <span class="metric__label text-xs">{{
+            'analytics.performers.inScope' | transloco
+          }}</span>
           <span class="metric__value tabular">{{ data.studentCount }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Ölçüm yapılabilen</span>
+          <span class="metric__label text-xs">{{
+            'analytics.performers.measurable' | transloco
+          }}</span>
           <span class="metric__value tabular">{{ data.measuredCount }}</span>
-          <span class="metric__hint text-xs">en az bir ustalık, deneme veya içerik kaydı</span>
+          <span class="metric__hint text-xs">{{
+            'analytics.performers.measurableHint' | transloco
+          }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Risk altındaki öğrenci</span>
+          <span class="metric__label text-xs">{{ 'analytics.performers.atRisk' | transloco }}</span>
           <span class="metric__value tabular" [class.is-warn]="data.atRiskCount > 0">
             {{ data.atRiskCount }}
           </span>
           <span class="metric__hint text-xs">
-            ölçülebilen öğrencilerin {{ riskShare() | appPercent: 1 }} kadarı
+            {{
+              'analytics.performers.riskShare'
+                | transloco: { riskShare: (riskShare() | appPercent: 1) }
+            }}
           </span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Ölçüm yok</span>
+          <span class="metric__label text-xs">{{
+            'analytics.performers.unmeasured' | transloco
+          }}</span>
           <span class="metric__value tabular is-muted">{{ data.unmeasuredCount }}</span>
-          <span class="metric__hint text-xs">hiç etkinliği olmayan öğrenci — riskli sayılmaz</span>
+          <span class="metric__hint text-xs">{{
+            'analytics.performers.unmeasuredHint' | transloco
+          }}</span>
         </div>
       </section>
 
       @if (data.unmeasuredCount > 0) {
         <p class="notice text-sm">
           <app-icon name="info" [size]="15" />
-          {{ data.unmeasuredCount }} öğrencinin seçili kapsamda hiç ölçümü yok. Bu öğrenciler
-          başarısız değil, ölçülmemiştir; hiçbir listeye alınmadı.
+          {{
+            'analytics.performers.unmeasuredNotice'
+              | transloco: { unmeasuredCount: data.unmeasuredCount }
+          }}
         </p>
       }
 
       <div class="boards">
-        <app-card title="En başarılı öğrenciler" description="Bileşik skora göre ilk sıradakiler">
+        <app-card
+          [title]="'analytics.performers.top' | transloco"
+          [description]="'analytics.performers.topDescription' | transloco"
+        >
           @if (data.topPerformers.length === 0) {
             <app-empty-state
               icon="trophy"
-              title="Sıralanacak öğrenci yok"
-              description="Seçili kapsamda ölçülebilir etkinlik bulunmuyor."
+              [title]="'analytics.performers.noRankingTitle' | transloco"
+              [description]="'analytics.performers.noRankingDescription' | transloco"
             />
           } @else {
             <ol class="rows">
@@ -96,7 +121,7 @@
                         [value]="row.compositeScore"
                         [max]="100"
                         tone="success"
-                        label="Bileşik skor"
+                        [label]="'analytics.performers.composite' | transloco"
                       />
                     </span>
 
@@ -110,14 +135,14 @@
         </app-card>
 
         <app-card
-          title="Risk altındaki öğrenciler"
-          description="Her satır hangi ölçümün eşiğin altında kaldığını gösterir"
+          [title]="'analytics.performers.riskTitle' | transloco"
+          [description]="'analytics.performers.riskDescription' | transloco"
         >
           @if (data.atRisk.length === 0) {
             <app-empty-state
               icon="circle-check"
-              title="Risk sinyali yok"
-              description="Seçili kapsamda iki veya daha fazla eşiği aşan öğrenci bulunmuyor."
+              [title]="'analytics.performers.noRiskTitle' | transloco"
+              [description]="'analytics.performers.noRiskDescription' | transloco"
             />
           } @else {
             <ul class="rows">
@@ -136,15 +161,19 @@
                     </span>
 
                     <span class="row__stats">
-                      <span class="text-xs tabular"
-                        >Ustalık {{ row.masteryPercent | appPercent: 1 }}</span
-                      >
-                      <span class="text-xs tabular"
-                        >Sınav {{ row.examAveragePercent | appPercent: 1 }}</span
-                      >
-                      <span class="text-xs tabular"
-                        >Tamamlama {{ row.completionRate | appPercent: 1 }}</span
-                      >
+                      <span class="text-xs tabular">{{
+                        'analytics.performers.mastery'
+                          | transloco: { masteryPercent: (row.masteryPercent | appPercent: 1) }
+                      }}</span>
+                      <span class="text-xs tabular">{{
+                        'analytics.performers.exam'
+                          | transloco
+                            : { examAveragePercent: (row.examAveragePercent | appPercent: 1) }
+                      }}</span>
+                      <span class="text-xs tabular">{{
+                        'analytics.performers.completion'
+                          | transloco: { completionRate: (row.completionRate | appPercent: 1) }
+                      }}</span>
                     </span>
 
                     <app-icon name="chevron-right" [size]="15" />

@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Öneri motoru analizi</h1>
+      <h1 class="text-h1">{{ 'analytics.recommendations.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Kabul oranı, önerinin ardından içeriğin açılıp açılmadığından ölçülür — motorun kendi
-        verdiği bir not değildir.
+        {{ 'analytics.recommendations.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -19,41 +18,59 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Öneri analizi hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.recommendations.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Analiz yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.analysisFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="sparkles"
-        title="Seçili dönemde öneri yok"
-        description="Bu tarih aralığında öneri üretilmemiş. Aralığı genişletmeyi deneyin."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.recommendations.noDataTitle' | transloco"
+        [description]="'analytics.recommendations.noDataDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
-      <section class="metrics" aria-label="Öneri göstergeleri">
+      <section class="metrics" [attr.aria-label]="'analytics.recommendations.kpis' | transloco">
         <div class="metric">
-          <span class="metric__label text-xs">Toplam öneri</span>
+          <span class="metric__label text-xs">{{
+            'analytics.recommendations.total' | transloco
+          }}</span>
           <span class="metric__value tabular">{{ data.total }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Açıldı</span>
+          <span class="metric__label text-xs">{{
+            'analytics.recommendations.opened' | transloco
+          }}</span>
           <span class="metric__value tabular is-good">{{ data.accepted }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Tamamlandı</span>
+          <span class="metric__label text-xs">{{
+            'analytics.recommendations.completed' | transloco
+          }}</span>
           <span class="metric__value tabular is-good">{{ data.completed }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Yok sayıldı</span>
+          <span class="metric__label text-xs">{{
+            'analytics.recommendations.ignored' | transloco
+          }}</span>
           <span class="metric__value tabular is-muted">{{ data.ignored }}</span>
         </div>
         <div class="metric metric--wide">
-          <span class="metric__label text-xs">Kabul oranı</span>
+          <span class="metric__label text-xs">{{
+            'analytics.recommendations.acceptance' | transloco
+          }}</span>
           <span class="metric__value tabular">{{
             data.acceptanceRate.current | appPercent: 1
           }}</span>
@@ -61,8 +78,8 @@
         </div>
         <div class="metric metric--wide">
           <span class="metric__label text-xs">
-            İsabet
-            <span class="hint">açılanların tamamlanma oranı</span>
+            {{ 'analytics.recommendations.accuracy' | transloco }}
+            <span class="hint">{{ 'analytics.recommendations.accuracyHint' | transloco }}</span>
           </span>
           <span class="metric__value tabular">{{ data.accuracyPercent | appPercent: 1 }}</span>
           <app-progress-bar [value]="data.accuracyPercent" [max]="100" tone="success" />
@@ -71,16 +88,16 @@
 
       <div class="charts">
         <app-chart-card
-          title="Öneri akıbetleri"
-          description="Açıldı / tamamlandı / yok sayıldı dağılımı"
+          [title]="'analytics.recommendations.outcomes' | transloco"
+          [description]="'analytics.recommendations.outcomesDescription' | transloco"
           type="donut"
           [series]="stateSeries()"
           [labels]="stateLabels()"
         />
 
         <app-chart-card
-          title="Öneri üretimi"
-          description="Günlük üretilen öneri sayısı"
+          [title]="'analytics.recommendations.production' | transloco"
+          [description]="'analytics.recommendations.productionDescription' | transloco"
           type="area"
           [series]="trendSeries()"
           [categories]="trendCategories()"
@@ -88,8 +105,8 @@
       </div>
 
       <app-chart-card
-        title="Hangi kural kaç öneri üretti"
-        description="Öneri motorunun gerekçe dağılımı"
+        [title]="'analytics.recommendations.byRule' | transloco"
+        [description]="'analytics.recommendations.byRuleDescription' | transloco"
         type="bar"
         [series]="reasonSeries()"
         [categories]="reasonCategories()"
@@ -97,14 +114,14 @@
       />
 
       <app-card
-        title="En çok önerilen içerikler"
-        description="Motorun öne çıkardığı içerikler ve açılma oranları"
+        [title]="'analytics.recommendations.topContent' | transloco"
+        [description]="'analytics.recommendations.topContentDescription' | transloco"
       >
         @if (data.mostRecommended.length === 0) {
           <app-empty-state
             icon="sparkles"
-            title="Öneri kaydı yok"
-            description="Bu dönemde içerik önerisi üretilmemiş."
+            [title]="'analytics.recommendations.noRecordsTitle' | transloco"
+            [description]="'analytics.recommendations.noRecordsDescription' | transloco"
           />
         } @else {
           <ul class="ranked">
@@ -128,7 +145,7 @@
 
           <p class="note text-xs">
             <app-icon name="info" [size]="14" />
-            En çok öneri üreten kural: <strong>{{ topReason() }}</strong>
+            {{ 'analytics.recommendations.topRule' | transloco }} <strong>{{ topReason() }}</strong>
           </p>
         }
       </app-card>

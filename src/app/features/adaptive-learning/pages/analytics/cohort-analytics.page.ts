@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -30,6 +31,7 @@ import { ReportHeaderComponent } from '../../components/analytics/report-header.
 import { CohortAnalytics, PerformerRow } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Grup analitiği (§3).
@@ -45,7 +47,9 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-cohort-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
@@ -86,28 +90,31 @@ export class CohortAnalyticsPage implements OnInit {
   /* ── Grafik serileri ───────────────────────────────────────────────────── */
 
   readonly scoreDistSeries = computed(() =>
-    toDistributionSeries('Öğrenci sayısı', this.data()?.scoreDistribution ?? []),
+    toDistributionSeries(t('analytics.common.studentCount'), this.data()?.scoreDistribution ?? []),
   );
   readonly scoreDistCategories = computed(() =>
     toDistributionCategories(this.data()?.scoreDistribution ?? []),
   );
 
   readonly gradeDistSeries = computed(() =>
-    toDistributionSeries('Öğrenci sayısı', this.data()?.gradeDistribution ?? []),
+    toDistributionSeries(t('analytics.common.studentCount'), this.data()?.gradeDistribution ?? []),
   );
   readonly gradeDistCategories = computed(() =>
     toDistributionCategories(this.data()?.gradeDistribution ?? []),
   );
 
   readonly masteryDistSeries = computed(() =>
-    toDistributionSeries('Öğrenci sayısı', this.data()?.masteryDistribution ?? []),
+    toDistributionSeries(
+      t('analytics.common.studentCount'),
+      this.data()?.masteryDistribution ?? [],
+    ),
   );
   readonly masteryDistCategories = computed(() =>
     toDistributionCategories(this.data()?.masteryDistribution ?? []),
   );
 
   readonly trendSeries = computed(() =>
-    toTimeSeries('Haftalık ortalama', this.data()?.weeklyTrend ?? []),
+    toTimeSeries(t('analytics.cohort.weeklyAverage'), this.data()?.weeklyTrend ?? []),
   );
   readonly trendCategories = computed(() => toTimeCategories(this.data()?.weeklyTrend ?? []));
 
@@ -117,7 +124,13 @@ export class CohortAnalyticsPage implements OnInit {
 
     return {
       fileName: `grup-analizi-${report.cohortId}`,
-      columns: ['Öğrenci', 'Ustalık %', 'Sınav ortalaması %', 'Tamamlama %', 'Risk gerekçeleri'],
+      columns: [
+        t('analytics.common.student'),
+        t('analytics.export.masteryPercent'),
+        t('analytics.export.examAveragePercent'),
+        'Tamamlama %',
+        t('analytics.export.riskReasons'),
+      ],
       rows: report.students.map((row) => [
         row.studentName,
         row.masteryPercent,
@@ -174,8 +187,8 @@ export class CohortAnalyticsPage implements OnInit {
    * sayının ne anlama geldiği yazılır.
    */
   spreadNote(standardDeviation: number): string {
-    if (standardDeviation < 10) return 'Grup homojen; puanlar birbirine yakın.';
-    if (standardDeviation < 20) return 'Orta düzeyde dağılım.';
-    return 'Yüksek dağılım; grup içinde belirgin seviye farkı var.';
+    if (standardDeviation < 10) return t('analytics.cohort.spreadLow');
+    if (standardDeviation < 20) return t('analytics.cohort.spreadMedium');
+    return t('analytics.cohort.spreadHigh');
   }
 }

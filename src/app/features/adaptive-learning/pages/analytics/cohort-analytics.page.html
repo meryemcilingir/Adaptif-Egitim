@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Grup analitiği</h1>
+      <h1 class="text-h1">{{ 'analytics.cohort.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Puan dağılımı, başarı bantları ve grup içi seviye farkı. Öğrenci satırına tıklayarak
-        bireysel analize inebilirsiniz.
+        {{ 'analytics.cohort.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -21,68 +20,78 @@
   @if (!hasSelection()) {
     <app-empty-state
       icon="users"
-      title="Bir grup seçin"
-      description="Grup analizini görüntülemek için yukarıdaki filtreden bir grup seçmeniz gerekiyor."
+      [title]="'analytics.cohort.pickTitle' | transloco"
+      [description]="'analytics.cohort.pickDescription' | transloco"
     />
   } @else if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Grup analizi hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'analytics.cohort.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Analiz yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.analysisFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="chart-column"
-        title="Seçili dönemde deneme yok"
-        description="Bu grup için seçilen tarih aralığında sınav denemesi bulunmuyor."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.cohort.noAttemptsTitle' | transloco"
+        [description]="'analytics.cohort.noAttemptsDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
       <!-- ── Özet ────────────────────────────────────────────────────── -->
-      <section class="summary" aria-label="Grup özeti">
+      <section class="summary" [attr.aria-label]="'analytics.cohort.summary' | transloco">
         <div class="metric">
-          <span class="metric__label text-xs">Ortalama puan</span>
+          <span class="metric__label text-xs">{{
+            'analytics.common.averageScore' | transloco
+          }}</span>
           <span class="metric__value tabular">{{ data.averageScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Medyan</span>
+          <span class="metric__label text-xs">{{ 'analytics.cohort.median' | transloco }}</span>
           <span class="metric__value tabular">{{ data.medianScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">En yüksek</span>
+          <span class="metric__label text-xs">{{ 'analytics.cohort.highest' | transloco }}</span>
           <span class="metric__value tabular is-good">{{ data.highestScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">En düşük</span>
+          <span class="metric__label text-xs">{{ 'analytics.cohort.lowest' | transloco }}</span>
           <span class="metric__value tabular is-bad">{{ data.lowestScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Standart sapma</span>
+          <span class="metric__label text-xs">{{ 'analytics.cohort.stdDev' | transloco }}</span>
           <span class="metric__value tabular">{{ data.standardDeviation }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Öğrenci</span>
+          <span class="metric__label text-xs">{{ 'analytics.common.students' | transloco }}</span>
           <span class="metric__value tabular">{{ data.studentCount }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Geçme oranı</span>
+          <span class="metric__label text-xs">{{ 'analytics.common.passRate' | transloco }}</span>
           <span class="metric__value tabular is-good">{{ data.passRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Kalma oranı</span>
+          <span class="metric__label text-xs">{{ 'analytics.cohort.failRate' | transloco }}</span>
           <span class="metric__value tabular is-bad">{{ data.failRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Tamamlama</span>
+          <span class="metric__label text-xs">{{ 'analytics.common.completion' | transloco }}</span>
           <span class="metric__value tabular">{{ data.completionRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">
-            Katılım
-            <span class="badge-mock">örnek</span>
+            {{ 'analytics.cohort.attendance' | transloco }}
+            <span class="badge-mock">{{ 'analytics.cohort.sample' | transloco }}</span>
           </span>
           <span class="metric__value tabular">{{ data.attendancePercent | appPercent: 1 }}</span>
         </div>
@@ -96,32 +105,32 @@
       <!-- ── Dağılımlar ──────────────────────────────────────────────── -->
       <div class="charts">
         <app-chart-card
-          title="Puan dağılımı"
-          description="Öğrencilerin puan bantlarına göre dağılımı"
+          [title]="'analytics.cohort.scoreDistribution' | transloco"
+          [description]="'analytics.cohort.scoreDistributionDescription' | transloco"
           type="bar"
           [series]="scoreDistSeries()"
           [categories]="scoreDistCategories()"
         />
 
         <app-chart-card
-          title="Harf notu dağılımı"
-          description="Yaygın 4'lük sisteme yakın bantlama"
+          [title]="'analytics.cohort.gradeDistribution' | transloco"
+          [description]="'analytics.cohort.gradeDistributionDescription' | transloco"
           type="bar"
           [series]="gradeDistSeries()"
           [categories]="gradeDistCategories()"
         />
 
         <app-chart-card
-          title="Ustalık dağılımı"
-          description="Kazanım bazlı ustalık skorları"
+          [title]="'analytics.cohort.masteryDistribution' | transloco"
+          [description]="'analytics.cohort.masteryDistributionDescription' | transloco"
           type="bar"
           [series]="masteryDistSeries()"
           [categories]="masteryDistCategories()"
         />
 
         <app-chart-card
-          title="Haftalık eğilim"
-          description="Haftalık ortalama sınav puanı"
+          [title]="'analytics.cohort.weeklyTrend' | transloco"
+          [description]="'analytics.cohort.weeklyTrendDescription' | transloco"
           type="line"
           [series]="trendSeries()"
           [categories]="trendCategories()"
@@ -129,12 +138,15 @@
       </div>
 
       <!-- ── Öğrenciler ──────────────────────────────────────────────── -->
-      <app-card title="Öğrenciler" description="En başarılı ve risk altındaki öğrenciler bir arada">
+      <app-card
+        [title]="'analytics.common.studentsTitle' | transloco"
+        [description]="'analytics.cohort.studentsDescription' | transloco"
+      >
         @if (data.students.length === 0) {
           <app-empty-state
             icon="users"
-            title="Öğrenci kaydı yok"
-            description="Bu grupta gösterilecek öğrenci bulunmuyor."
+            [title]="'analytics.cohort.noStudentsTitle' | transloco"
+            [description]="'analytics.cohort.noStudentsDescription' | transloco"
           />
         } @else {
           <ul class="students">
@@ -155,15 +167,19 @@
 
                 <div class="student__metrics">
                   <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
-                  <span class="text-xs text-subtle">ustalık</span>
+                  <span class="text-xs text-subtle">{{
+                    'analytics.common.mastery' | transloco
+                  }}</span>
                 </div>
                 <div class="student__metrics">
                   <span class="tabular">{{ row.examAveragePercent | appPercent: 1 }}</span>
-                  <span class="text-xs text-subtle">sınav</span>
+                  <span class="text-xs text-subtle">{{ 'analytics.cohort.exam' | transloco }}</span>
                 </div>
                 <div class="student__metrics">
                   <span class="tabular">{{ row.completionRate | appPercent: 1 }}</span>
-                  <span class="text-xs text-subtle">tamamlama</span>
+                  <span class="text-xs text-subtle">{{
+                    'analytics.cohort.completion' | transloco
+                  }}</span>
                 </div>
               </li>
             }

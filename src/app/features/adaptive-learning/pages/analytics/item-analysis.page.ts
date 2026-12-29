@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import {
@@ -32,6 +33,7 @@ import { AnalyticsFacade } from '../../data-access/analytics.facade';
 import { ITEM_FLAG_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
 import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 import { activeLocale } from '../../../../core/i18n/active-lang';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Madde analizi (§5).
@@ -44,7 +46,9 @@ import { activeLocale } from '../../../../core/i18n/active-lang';
 @Component({
   selector: 'app-item-analysis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AppFilterBarComponent,
     AppStatusBadgeComponent,
@@ -95,35 +99,45 @@ export class ItemAnalysisPage implements OnInit {
   );
 
   readonly columns = computed<readonly ColumnDef<ItemAnalysis>[]>(() => [
-    { key: 'questionCode', header: 'Soru', sortable: true, cell: this.questionCell() },
+    {
+      key: 'questionCode',
+      header: t('analytics.items.question'),
+      sortable: true,
+      cell: this.questionCell(),
+    },
     {
       key: 'outcomeCode',
-      header: 'Kazanım',
+      header: t('analytics.common.outcome'),
       width: '120px',
       hideBelow: 'tablet',
       value: (row) => row.outcomeCode,
     },
-    { key: 'rates', header: 'Doğru / Yanlış', width: '170px', cell: this.ratesCell() },
+    {
+      key: 'rates',
+      header: t('analytics.items.correctWrong'),
+      width: '170px',
+      cell: this.ratesCell(),
+    },
     {
       key: 'averageTimeSeconds',
-      header: 'Ort. süre',
+      header: t('analytics.items.avgTime'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '100px',
       hideBelow: 'laptop',
-      value: (row) => `${row.averageTimeSeconds} sn`,
+      value: (row) => t('common.seconds', { n: row.averageTimeSeconds }),
     },
     {
       key: 'discrimination',
-      header: 'Madde kalitesi',
+      header: t('analytics.items.quality'),
       sortable: true,
       width: '180px',
       cell: this.qualityCell(),
     },
     {
       key: 'sampleSize',
-      header: 'Örneklem',
+      header: t('analytics.items.sample'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -131,13 +145,13 @@ export class ItemAnalysisPage implements OnInit {
       hideBelow: 'laptop',
       value: (row) => row.sampleSize,
     },
-    { key: 'flags', header: 'Uyarı', width: '150px', cell: this.flagsCell() },
+    { key: 'flags', header: t('analytics.items.flag'), width: '150px', cell: this.flagsCell() },
   ]);
 
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('analytics.common.course'),
       kind: 'single',
       options: this.courseOptions().map((option) => ({
         value: option.value,
@@ -146,7 +160,7 @@ export class ItemAnalysisPage implements OnInit {
     },
     {
       key: 'type',
-      label: 'Soru türü',
+      label: t('analytics.items.questionType'),
       kind: 'multi',
       options: QUESTION_TYPES.map((type) => ({
         value: type,
@@ -155,7 +169,7 @@ export class ItemAnalysisPage implements OnInit {
     },
     {
       key: 'flags',
-      label: 'Uyarı',
+      label: t('analytics.items.flag'),
       kind: 'multi',
       options: ITEM_FLAGS.map((flag) => ({ value: flag, label: ITEM_FLAG_LABELS[flag] })),
     },
@@ -164,15 +178,15 @@ export class ItemAnalysisPage implements OnInit {
   readonly exportTable = computed<ExportTable>(() => ({
     fileName: 'madde-analizi',
     columns: [
-      'Soru kodu',
-      'Kazanım',
-      'Doğru %',
-      'Yanlış %',
-      'Ort. süre (sn)',
-      'Zorluk indeksi',
-      'Ayırt edicilik',
-      'Örneklem',
-      'Uyarılar',
+      t('analytics.export.questionCode'),
+      t('analytics.common.outcome'),
+      t('analytics.items.correctPercent'),
+      t('analytics.items.wrongPercent'),
+      t('analytics.items.avgTimeSeconds'),
+      t('analytics.items.difficultyIndex'),
+      t('analytics.items.discrimination'),
+      t('analytics.items.sample'),
+      t('analytics.items.flags'),
     ],
     rows: this.rows().map((row) => [
       row.questionCode,
@@ -265,11 +279,11 @@ export class ItemAnalysisPage implements OnInit {
    * gözden geçirilmeli. Ham sayı tek başına çoğu okuyucuya bir şey söylemez.
    */
   qualityLabel(discrimination: number): string {
-    if (discrimination >= 0.4) return 'Çok iyi';
-    if (discrimination >= 0.3) return 'İyi';
-    if (discrimination >= 0.2) return 'Kabul edilebilir';
-    if (discrimination >= 0.1) return 'Sınırda';
-    return 'Zayıf';
+    if (discrimination >= 0.4) return t('analytics.items.qualityExcellent');
+    if (discrimination >= 0.3) return t('analytics.items.qualityGood');
+    if (discrimination >= 0.2) return t('analytics.items.qualityAcceptable');
+    if (discrimination >= 0.1) return t('analytics.items.qualityBorderline');
+    return t('analytics.items.qualityPoor');
   }
 
   qualityTone(discrimination: number): 'success' | 'warning' | 'danger' {

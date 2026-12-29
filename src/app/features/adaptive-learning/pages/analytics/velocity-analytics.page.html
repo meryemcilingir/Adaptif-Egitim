@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Öğrenme hızı</h1>
+      <h1 class="text-h1">{{ 'analytics.velocity.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Hız, harcanan süre değil birim zamanda tamamlanan içeriktir. Çok çalışan öğrenci ile hızlı
-        ilerleyen öğrenci farklı desteklere ihtiyaç duyar.
+        {{ 'analytics.velocity.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -19,57 +18,75 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Hız analizi hesaplanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.velocity.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Analiz yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.analysisFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="gauge"
-        title="Hız ölçümü için veri yok"
-        description="Seçili kapsamda tamamlanmış içerik bulunmuyor. Filtreleri genişletin."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.velocity.noDataTitle' | transloco"
+        [description]="'analytics.velocity.noDataDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
-      <section class="metrics" aria-label="Hız göstergeleri">
+      <section class="metrics" [attr.aria-label]="'analytics.velocity.kpis' | transloco">
         <div class="metric">
-          <span class="metric__label text-xs">Haftalık ortalama içerik</span>
+          <span class="metric__label text-xs">{{
+            'analytics.velocity.weeklyAverage' | transloco
+          }}</span>
           <span class="metric__value tabular">{{ data.averageItemsPerWeek }}</span>
-          <span class="metric__hint text-xs">öğrenci başına tamamlanan</span>
+          <span class="metric__hint text-xs">{{
+            'analytics.velocity.weeklyAverageHint' | transloco
+          }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">İçerik başına süre</span>
-          <span class="metric__value tabular">{{ data.averageMinutesPerItem }} dk</span>
-          <span class="metric__hint text-xs">ortalama çalışma süresi</span>
+          <span class="metric__label text-xs">{{
+            'analytics.velocity.timePerItem' | transloco
+          }}</span>
+          <span class="metric__value tabular">{{
+            'common.minutes' | transloco: { n: data.averageMinutesPerItem }
+          }}</span>
+          <span class="metric__hint text-xs">{{
+            'analytics.velocity.timePerItemHint' | transloco
+          }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Hızlı ilerleyen</span>
+          <span class="metric__label text-xs">{{ 'analytics.velocity.fast' | transloco }}</span>
           <span class="metric__value tabular is-good">{{ data.fastLearners.length }}</span>
-          <span class="metric__hint text-xs">haftada 4+ içerik</span>
+          <span class="metric__hint text-xs">{{ 'analytics.velocity.fastHint' | transloco }}</span>
         </div>
         <div class="metric">
-          <span class="metric__label text-xs">Yavaş ilerleyen</span>
+          <span class="metric__label text-xs">{{ 'analytics.velocity.slow' | transloco }}</span>
           <span class="metric__value tabular is-warn">{{ data.slowLearners.length }}</span>
-          <span class="metric__hint text-xs">haftada 1,5 içerikten az</span>
+          <span class="metric__hint text-xs">{{ 'analytics.velocity.slowHint' | transloco }}</span>
         </div>
       </section>
 
       <div class="charts">
         <app-chart-card
-          title="Haftalık ilerleme"
-          description="Haftalara göre tamamlanan içerik sayısı"
+          [title]="'analytics.velocity.weekly' | transloco"
+          [description]="'analytics.velocity.weeklyDescription' | transloco"
           type="area"
           [series]="weeklySeries()"
           [categories]="weeklyCategories()"
         />
 
         <app-chart-card
-          title="Aylık ilerleme"
-          description="Aylara göre tamamlanan içerik sayısı"
+          [title]="'analytics.velocity.monthly' | transloco"
+          [description]="'analytics.velocity.monthlyDescription' | transloco"
           type="bar"
           [series]="monthlySeries()"
           [categories]="monthlyCategories()"
@@ -78,14 +95,14 @@
 
       <div class="lists">
         <app-card
-          title="Hızlı ilerleyenler"
-          description="Kısa sürede çok kazanım tamamlayan öğrenciler"
+          [title]="'analytics.velocity.fastTitle' | transloco"
+          [description]="'analytics.velocity.fastDescription' | transloco"
         >
           @if (data.fastLearners.length === 0) {
             <app-empty-state
               icon="gauge"
-              title="Bu eşiği geçen öğrenci yok"
-              description="Seçili dönemde haftada 4 içerik ve üzeri tamamlayan öğrenci bulunmuyor."
+              [title]="'analytics.velocity.noFastTitle' | transloco"
+              [description]="'analytics.velocity.noFastDescription' | transloco"
             />
           } @else {
             <ul class="rows">
@@ -95,9 +112,14 @@
                     <span class="row__name text-sm text-body-strong truncate">
                       {{ row.studentName }}
                     </span>
-                    <span class="row__stat tabular">{{ row.itemsPerWeek }} /hafta</span>
+                    <span class="row__stat tabular">{{
+                      'analytics.velocity.perWeek' | transloco: { itemsPerWeek: row.itemsPerWeek }
+                    }}</span>
                     <span class="row__stat text-xs text-subtle">
-                      {{ row.masteryPercent | appPercent: 1 }} ustalık
+                      {{
+                        'analytics.velocity.mastery'
+                          | transloco: { masteryPercent: (row.masteryPercent | appPercent: 1) }
+                      }}
                     </span>
                     <app-icon name="chevron-right" [size]="15" />
                   </button>
@@ -108,14 +130,14 @@
         </app-card>
 
         <app-card
-          title="Yavaş ilerleyenler"
-          description="Tempo düşük — içerik ağırlığı veya destek ihtiyacı gözden geçirilmeli"
+          [title]="'analytics.velocity.slowTitle' | transloco"
+          [description]="'analytics.velocity.slowDescription' | transloco"
         >
           @if (data.slowLearners.length === 0) {
             <app-empty-state
               icon="circle-check"
-              title="Yavaş ilerleyen öğrenci yok"
-              description="Seçili kapsamdaki tüm öğrenciler beklenen tempoda ilerliyor."
+              [title]="'analytics.velocity.noSlowTitle' | transloco"
+              [description]="'analytics.velocity.noSlowDescription' | transloco"
             />
           } @else {
             <ul class="rows">
@@ -125,9 +147,14 @@
                     <span class="row__name text-sm text-body-strong truncate">
                       {{ row.studentName }}
                     </span>
-                    <span class="row__stat tabular">{{ row.itemsPerWeek }} /hafta</span>
+                    <span class="row__stat tabular">{{
+                      'analytics.velocity.perWeek' | transloco: { itemsPerWeek: row.itemsPerWeek }
+                    }}</span>
                     <span class="row__stat text-xs text-subtle">
-                      {{ row.averageMinutesPerItem }} dk/içerik
+                      {{
+                        'analytics.velocity.minutesPerItem'
+                          | transloco: { averageMinutesPerItem: row.averageMinutesPerItem }
+                      }}
                     </span>
                     <app-icon name="chevron-right" [size]="15" />
                   </button>

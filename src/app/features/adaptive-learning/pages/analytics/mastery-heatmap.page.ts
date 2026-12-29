@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -26,6 +27,7 @@ import {
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
 import { MatrixData } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Ustalık ısı haritası (§7).
@@ -39,7 +41,9 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-mastery-heatmap-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -75,9 +79,7 @@ export class MasteryHeatmapPage implements OnInit {
   );
 
   /** Ölçülmüş en az bir hücre yoksa matris yerine boş durum gösterilir. */
-  readonly hasData = computed(() =>
-    (this.data()?.cells ?? []).some((cell) => cell.value !== null),
-  );
+  readonly hasData = computed(() => (this.data()?.cells ?? []).some((cell) => cell.value !== null));
 
   /** Sayfalanacak toplam kazanım (satır) sayısı — filtreden sonra kalan. */
   readonly rowCount = computed(() => this.data()?.rows.length ?? 0);
@@ -112,9 +114,9 @@ export class MasteryHeatmapPage implements OnInit {
       generatedAt: new Date().toISOString(),
       rangeFrom: '',
       rangeTo: '',
-      rangeLabel: 'Tüm zamanlar',
+      rangeLabel: t('analytics.mastery.allTime'),
       sampleSize: measured.reduce((sum, cell) => sum + cell.sampleSize, 0),
-      scopeNote: 'Ustalık skorları anlık hesaplanır; tarih aralığından etkilenmez.',
+      scopeNote: t('analytics.mastery.rangeNote'),
     };
   });
 
@@ -124,7 +126,7 @@ export class MasteryHeatmapPage implements OnInit {
 
     return {
       fileName: 'ustalik-matrisi',
-      columns: ['Kazanım', 'Başlık', ...matrix.columns],
+      columns: [t('analytics.common.outcome'), t('analytics.export.title'), ...matrix.columns],
       rows: matrix.rows.map((row) => [
         row.label,
         row.title,

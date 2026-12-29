@@ -20,7 +20,7 @@ import { AnalyticsInsight } from '../../models/analytics.model';
 })
 export class InsightListComponent {
   readonly insights = input.required<readonly AnalyticsInsight[]>();
-  readonly emptyMessage = input('Bu filtrede öne çıkan bir bulgu yok.');
+  readonly emptyMessage = input('analytics.insights.empty');
 
   readonly select = output<AnalyticsInsight>();
 

@@ -4,13 +4,17 @@
   <header class="page-header">
     <div>
       <h1 class="text-h1">
-        {{ isSelf() ? 'Gelişimim' : (report()?.studentName ?? 'Öğrenci analizi') }}
+        {{
+          isSelf()
+            ? ('analytics.student.myProgress' | transloco)
+            : (report()?.studentName ?? ('analytics.student.title' | transloco))
+        }}
       </h1>
       <p class="text-sm text-muted">
         @if (report(); as data) {
-          {{ data.cohortName }} · Kazanım, çalışma süresi ve sınav başarısının bütünsel görünümü
+          {{ 'analytics.student.subtitleCohort' | transloco: { cohortName: data.cohortName } }}
         } @else {
-          Kazanım, çalışma süresi ve sınav başarısının bütünsel görünümü
+          {{ 'analytics.student.subtitle' | transloco }}
         }
       </p>
     </div>
@@ -26,68 +30,80 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Analiz hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'analytics.student.loading' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Analiz yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.analysisFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="chart-line"
-        title="Seçili dönemde etkinlik yok"
-        description="Bu tarih aralığında çalışma veya sınav kaydı bulunmuyor."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.student.noActivityTitle' | transloco"
+        [description]="'analytics.student.noActivityDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
       <!-- ── Özet göstergeler ────────────────────────────────────────── -->
-      <section class="stats" aria-label="Özet göstergeler">
+      <section class="stats" [attr.aria-label]="'analytics.student.kpis' | transloco">
         <div class="stat">
-          <span class="stat__label text-xs">Genel ustalık</span>
+          <span class="stat__label text-xs">{{
+            'analytics.student.overallMastery' | transloco
+          }}</span>
           <span class="stat__value tabular">{{ data.masteryPercent | appPercent: 1 }}</span>
           <app-progress-bar [value]="data.masteryPercent" [max]="100" tone="primary" />
         </div>
 
         <div class="stat">
-          <span class="stat__label text-xs">Tamamlama oranı</span>
+          <span class="stat__label text-xs">{{
+            'analytics.student.completionRate' | transloco
+          }}</span>
           <span class="stat__value tabular">{{ data.completionRate | appPercent: 1 }}</span>
           <app-progress-bar [value]="data.completionRate" [max]="100" tone="success" />
         </div>
 
         <div class="stat">
-          <span class="stat__label text-xs">Sınav ortalaması</span>
+          <span class="stat__label text-xs">{{ 'analytics.student.examAverage' | transloco }}</span>
           <span class="stat__value tabular">
             @if (data.examAveragePercent !== null) {
               {{ data.examAveragePercent | appPercent: 1 }}
             } @else {
-              <span class="text-subtle">Sınava girilmedi</span>
+              <span class="text-subtle">{{ 'analytics.student.noExams' | transloco }}</span>
             }
           </span>
         </div>
 
         <div class="stat">
-          <span class="stat__label text-xs">Quiz ortalaması</span>
+          <span class="stat__label text-xs">{{ 'analytics.student.quizAverage' | transloco }}</span>
           <span class="stat__value tabular">
             @if (data.quizAveragePercent !== null) {
               {{ data.quizAveragePercent | appPercent: 1 }}
             } @else {
-              <span class="text-subtle">Quiz çözülmedi</span>
+              <span class="text-subtle">{{ 'analytics.student.noQuizzes' | transloco }}</span>
             }
           </span>
         </div>
 
         <div class="stat">
-          <span class="stat__label text-xs">Çalışma serisi</span>
+          <span class="stat__label text-xs">{{ 'analytics.student.streak' | transloco }}</span>
           <span class="stat__value tabular">
             <app-icon name="zap" [size]="18" />
-            {{ data.streakDays }} gün
+            {{ 'analytics.student.streakDays' | transloco: { streakDays: data.streakDays } }}
           </span>
         </div>
 
         <div class="stat">
-          <span class="stat__label text-xs">Toplam çalışma</span>
+          <span class="stat__label text-xs">{{ 'analytics.student.totalStudy' | transloco }}</span>
           <span class="stat__value tabular">{{ formatMinutes(data.totalStudyMinutes) }}</span>
         </div>
       </section>
@@ -95,16 +111,16 @@
       <!-- ── Çalışma süresi ──────────────────────────────────────────── -->
       <div class="charts">
         <app-chart-card
-          title="Haftalık çalışma süresi"
-          description="Seçili dönemdeki haftalık toplam"
+          [title]="'analytics.student.weeklyStudy' | transloco"
+          [description]="'analytics.student.weeklyStudyDescription' | transloco"
           type="bar"
           [series]="weeklySeries()"
           [categories]="weeklyCategories()"
         />
 
         <app-chart-card
-          title="Günlük çalışma süresi"
-          description="Günlük dağılım"
+          [title]="'analytics.student.dailyStudy' | transloco"
+          [description]="'analytics.student.dailyStudyDescription' | transloco"
           type="area"
           [series]="dailySeries()"
           [categories]="dailyCategories()"
@@ -112,12 +128,12 @@
       </div>
 
       <!-- ── Ders ilerlemesi ─────────────────────────────────────────── -->
-      <app-card title="Ders ilerlemesi">
+      <app-card [title]="'analytics.student.courseProgress' | transloco">
         @if (data.courseProgress.length === 0) {
           <app-empty-state
             icon="library"
-            title="Ders kaydı yok"
-            description="Bu kapsamda ilerleme kaydı bulunmuyor."
+            [title]="'analytics.student.noCoursesTitle' | transloco"
+            [description]="'analytics.student.noCoursesDescription' | transloco"
           />
         } @else {
           <ul class="courses">
@@ -129,19 +145,26 @@
                     <span class="text-xs text-subtle">{{ row.courseName }}</span>
                   </div>
                   <span class="text-xs text-subtle tabular">
-                    {{ row.completedCount }} / {{ row.totalCount }} içerik ·
-                    {{ formatMinutes(row.minutesSpent) }}
+                    {{
+                      'analytics.student.courseMeta'
+                        | transloco
+                          : {
+                              completedCount: row.completedCount,
+                              totalCount: row.totalCount,
+                              formatMinutes: formatMinutes(row.minutesSpent),
+                            }
+                    }}
                   </span>
                 </div>
 
                 <div class="course__bars">
                   <div class="bar">
-                    <span class="text-xs">Tamamlama</span>
+                    <span class="text-xs">{{ 'analytics.common.completion' | transloco }}</span>
                     <app-progress-bar [value]="row.completionRate" [max]="100" tone="success" />
                     <span class="text-xs tabular">{{ row.completionRate | appPercent: 1 }}</span>
                   </div>
                   <div class="bar">
-                    <span class="text-xs">Ustalık</span>
+                    <span class="text-xs">{{ 'analytics.outcomes.mastery' | transloco }}</span>
                     <app-progress-bar [value]="row.masteryPercent" [max]="100" tone="primary" />
                     <span class="text-xs tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
                   </div>
@@ -154,12 +177,12 @@
 
       <!-- ── Güçlü / zayıf kazanımlar ────────────────────────────────── -->
       <div class="charts">
-        <app-card title="Geliştirilmesi gereken kazanımlar">
+        <app-card [title]="'analytics.student.toImprove' | transloco">
           @if (data.weakestOutcomes.length === 0) {
             <app-empty-state
               icon="target"
-              title="Kazanım verisi yok"
-              description="Bu kapsamda ustalık ölçümü bulunmuyor."
+              [title]="'analytics.student.noOutcomeDataTitle' | transloco"
+              [description]="'analytics.student.noOutcomeDataDescription' | transloco"
             />
           } @else {
             <ul class="ranked">
@@ -176,12 +199,12 @@
           }
         </app-card>
 
-        <app-card title="Güçlü kazanımlar">
+        <app-card [title]="'analytics.student.strong' | transloco">
           @if (data.strongestOutcomes.length === 0) {
             <app-empty-state
               icon="target"
-              title="Kazanım verisi yok"
-              description="Bu kapsamda ustalık ölçümü bulunmuyor."
+              [title]="'analytics.student.noOutcomeDataTitle' | transloco"
+              [description]="'analytics.student.noOutcomeDataDescription' | transloco"
             />
           } @else {
             <ul class="ranked">
@@ -202,12 +225,15 @@
       </div>
 
       <!-- ── Kazanım tablosu ─────────────────────────────────────────── -->
-      <app-card title="Kazanım ilerlemesi" description="Tüm kazanımlar ve durumları">
+      <app-card
+        [title]="'analytics.student.outcomeProgress' | transloco"
+        [description]="'analytics.student.outcomeProgressDescription' | transloco"
+      >
         @if (data.outcomeProgress.length === 0) {
           <app-empty-state
             icon="target"
-            title="Kazanım kaydı yok"
-            description="Bu kapsamda ölçülmüş kazanım bulunmuyor."
+            [title]="'analytics.student.noOutcomesTitle' | transloco"
+            [description]="'analytics.student.noOutcomesDescription' | transloco"
           />
         } @else {
           <ul class="outcomes">
@@ -229,8 +255,8 @@
       <!-- ── Ders başına süre ────────────────────────────────────────── -->
       @if (data.timePerCourse.length > 0) {
         <app-chart-card
-          title="Ders başına harcanan süre"
-          description="Dakika cinsinden"
+          [title]="'analytics.student.timePerCourse' | transloco"
+          [description]="'analytics.student.inMinutes' | transloco"
           type="bar"
           [series]="timeSeries()"
           [categories]="timeCategories()"
@@ -239,12 +265,15 @@
 
       <!-- ── Öneri geçmişi ve başarımlar ─────────────────────────────── -->
       <div class="charts">
-        <app-card title="Öneri geçmişi" description="Öneriler ve akıbetleri">
+        <app-card
+          [title]="'analytics.student.recommendationHistory' | transloco"
+          [description]="'analytics.student.recommendationHistoryDescription' | transloco"
+        >
           @if (data.recommendationHistory.length === 0) {
             <app-empty-state
               icon="sparkles"
-              title="Öneri yok"
-              description="Bu öğrenci için henüz öneri üretilmedi."
+              [title]="'analytics.student.noRecommendationsTitle' | transloco"
+              [description]="'analytics.student.noRecommendationsDescription' | transloco"
             />
           } @else {
             <ul class="history">
@@ -266,12 +295,15 @@
           }
         </app-card>
 
-        <app-card title="Başarım zaman çizelgesi" description="Gerçek ilerlemeden türetilir">
+        <app-card
+          [title]="'analytics.student.achievements' | transloco"
+          [description]="'analytics.student.achievementsDescription' | transloco"
+        >
           @if (data.achievements.length === 0) {
             <app-empty-state
               icon="award"
-              title="Henüz başarım yok"
-              description="İçerik tamamladıkça başarımlar burada görünecek."
+              [title]="'analytics.student.noAchievementsTitle' | transloco"
+              [description]="'analytics.student.noAchievementsDescription' | transloco"
             />
           } @else {
             <ul class="achievements">

@@ -50,7 +50,8 @@
       "seconds": "s",
       "hours": "h"
     },
-    "minChars": "At least {{min}} characters."
+    "minChars": "At least {{min}} characters.",
+    "minChars3": "At least 3 characters."
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -1225,6 +1226,25 @@
       "lessThanHour": "less than an hour",
       "hours": "{count, plural, one {# hour} other {# hours}}",
       "days": "{count, plural, one {# day} other {# days}}"
+    }
+  },
+  "analytics": {
+    "filters": {
+      "program": "Program",
+      "allPrograms": "All programs",
+      "course": "Course",
+      "allCourses": "All courses",
+      "cohort": "Cohort",
+      "allCohorts": "All cohorts",
+      "student": "Student",
+      "allStudents": "All students",
+      "exam": "Exam",
+      "allExams": "All exams"
+    },
+    "toast": {
+      "reportUpdated": "Report updated.",
+      "reportCreated": "Report created.",
+      "reportDeleted": "Report deleted."
     }
   }
 }

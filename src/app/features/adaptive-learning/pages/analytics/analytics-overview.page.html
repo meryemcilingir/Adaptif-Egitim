@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Analitik</h1>
+      <h1 class="text-h1">{{ 'analytics.overview.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Öğrenme, ölçme ve öneri süreçlerinin bütünsel görünümü. Kartlara tıklayarak ayrıntıya
-        inebilirsiniz.
+        {{ 'analytics.overview.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -19,24 +18,32 @@
   />
 
   @if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="4" message="Rapor hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="4"
+      [message]="'analytics.common.preparing' | transloco"
+    />
   } @else if (hasError()) {
-    <app-error-state [error]="error()" title="Rapor yüklenemedi" (retry)="load()" />
+    <app-error-state
+      [error]="error()"
+      [title]="'analytics.common.loadFailed' | transloco"
+      (retry)="load()"
+    />
   } @else if (report(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
     @if (isEmpty()) {
       <app-empty-state
         icon="chart-column"
-        title="Seçili dönemde veri yok"
-        description="Bu filtrelerle rapor üretilemedi. Tarih aralığını genişletmeyi veya filtreleri temizlemeyi deneyin."
-        actionLabel="Filtreleri temizle"
+        [title]="'analytics.common.noDataTitle' | transloco"
+        [description]="'analytics.overview.noDataDescription' | transloco"
+        [actionLabel]="'common.clearFilters' | transloco"
         actionIcon="x"
         (action)="onReset()"
       />
     } @else {
       <!-- ── KPI ızgarası ────────────────────────────────────────────── -->
-      <section class="kpis" aria-label="Temel göstergeler">
+      <section class="kpis" [attr.aria-label]="'analytics.overview.kpis' | transloco">
         @for (metric of data.metrics; track metric.key) {
           <button
             type="button"
@@ -65,9 +72,10 @@
               }
               <span class="kpi__caption text-xs">{{ metric.caption }}</span>
               @if (metric.peerAverage !== null) {
-                <span class="kpi__peer text-xs"
-                  >Grup ortalaması {{ metric.peerAverage | appPercent: 1 }}</span
-                >
+                <span class="kpi__peer text-xs">{{
+                  'analytics.overview.peerAverage'
+                    | transloco: { peerAverage: (metric.peerAverage | appPercent: 1) }
+                }}</span>
               }
             </span>
           </button>
@@ -76,8 +84,8 @@
 
       <!-- ── Kural tabanlı bulgular ──────────────────────────────────── -->
       <app-card
-        title="Öne çıkan bulgular"
-        description="Ölçülen verilerden kural tabanlı olarak üretilir; yapay zekâ kullanılmaz"
+        [title]="'analytics.overview.insights' | transloco"
+        [description]="'analytics.overview.insightsDescription' | transloco"
       >
         <app-insight-list [insights]="data.insights" (select)="openInsight($event)" />
       </app-card>
@@ -91,16 +99,16 @@
         <!-- ── Trendler ────────────────────────────────────────────────── -->
         <div class="charts">
           <app-chart-card
-            title="Sınav puanı eğilimi"
-            description="Seçili dönemdeki günlük ortalama"
+            [title]="'analytics.overview.scoreTrend' | transloco"
+            [description]="'analytics.overview.scoreTrendDescription' | transloco"
             type="area"
             [series]="scoreSeries()"
             [categories]="scoreCategories()"
           />
 
           <app-chart-card
-            title="Ustalık eğilimi"
-            description="O güne kadar hesaplanmış skorların ortalaması"
+            [title]="'analytics.overview.masteryTrend' | transloco"
+            [description]="'analytics.overview.masteryTrendDescription' | transloco"
             type="line"
             [series]="masterySeries()"
             [categories]="masteryCategories()"
@@ -110,14 +118,14 @@
         <!-- ── Performans panoları ─────────────────────────────────────── -->
         <div class="boards">
           <app-card
-            title="En başarılı öğrenciler"
-            description="Ustalık, sınav ve tamamlama birlikte"
+            [title]="'analytics.overview.topStudents' | transloco"
+            [description]="'analytics.overview.topStudentsDescription' | transloco"
           >
             @if (data.topPerformers.length === 0) {
               <app-empty-state
                 icon="users"
-                title="Henüz sıralama yok"
-                description="Bu dönemde yeterli veri bulunmuyor."
+                [title]="'analytics.overview.noRankingTitle' | transloco"
+                [description]="'analytics.overview.noRankingDescription' | transloco"
               />
             } @else {
               <ul class="people">
@@ -129,7 +137,9 @@
                     </div>
                     <div class="person__stats">
                       <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
-                      <span class="text-xs text-subtle">ustalık</span>
+                      <span class="text-xs text-subtle">{{
+                        'analytics.common.mastery' | transloco
+                      }}</span>
                     </div>
                   </li>
                 }
@@ -138,14 +148,14 @@
           </app-card>
 
           <app-card
-            title="Risk altındaki öğrenciler"
-            description="En az iki uyarı sinyali taşıyanlar"
+            [title]="'analytics.overview.atRisk' | transloco"
+            [description]="'analytics.overview.atRiskDescription' | transloco"
           >
             @if (data.atRisk.length === 0) {
               <app-empty-state
                 icon="circle-check-big"
-                title="Risk sinyali yok"
-                description="Bu dönemde eşiklerin altına düşen öğrenci bulunmuyor."
+                [title]="'analytics.overview.noRiskTitle' | transloco"
+                [description]="'analytics.overview.noRiskDescription' | transloco"
               />
             } @else {
               <ul class="people">
@@ -157,7 +167,9 @@
                     </div>
                     <div class="person__stats">
                       <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
-                      <span class="text-xs text-subtle">ustalık</span>
+                      <span class="text-xs text-subtle">{{
+                        'analytics.common.mastery' | transloco
+                      }}</span>
                     </div>
                   </li>
                 }

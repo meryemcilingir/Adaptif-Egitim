@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AppChartCardComponent } from '../../../../shared/components/app-chart-card/app-chart-card.component';
@@ -21,6 +22,7 @@ import { ExportTable } from '../../../../shared/components/app-export-menu/app-e
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
 import { TimeSeriesPoint, TrendBundle } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Trend analizleri (§8).
@@ -34,7 +36,9 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
 @Component({
   selector: 'app-trend-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('analytics')],
   imports: [
+    TranslocoPipe,
     AnalyticsFilterBarComponent,
     AppChartCardComponent,
     AppEmptyStateComponent,
@@ -68,19 +72,19 @@ export class TrendAnalyticsPage implements OnInit {
   readonly categories = computed(() => toTimeCategories(this.data()?.studyTime ?? []));
 
   readonly studySeries = computed(() =>
-    toTimeSeries('Çalışma süresi (dk)', this.data()?.studyTime ?? []),
+    toTimeSeries(t('analytics.trends.studyMinutes'), this.data()?.studyTime ?? []),
   );
   readonly scoreSeries = computed(() =>
-    toTimeSeries('Ortalama puan (%)', this.data()?.examScore ?? []),
+    toTimeSeries(t('analytics.trends.averageScore'), this.data()?.examScore ?? []),
   );
   readonly completionSeries = computed(() =>
-    toTimeSeries('Tamamlanan içerik', this.data()?.completion ?? []),
+    toTimeSeries(t('analytics.trends.completedContent'), this.data()?.completion ?? []),
   );
   readonly recommendationSeries = computed(() =>
-    toTimeSeries('Üretilen öneri', this.data()?.recommendations ?? []),
+    toTimeSeries(t('analytics.recommendations.generated'), this.data()?.recommendations ?? []),
   );
   readonly masterySeries = computed(() =>
-    toTimeSeries('Ortalama ustalık (%)', this.data()?.mastery ?? []),
+    toTimeSeries(t('analytics.trends.averageMastery'), this.data()?.mastery ?? []),
   );
 
   readonly exportTable = computed<ExportTable | null>(() => {
@@ -91,7 +95,14 @@ export class TrendAnalyticsPage implements OnInit {
 
     return {
       fileName: 'trend-analizi',
-      columns: ['Tarih', 'Çalışma (dk)', 'Sınav %', 'Tamamlanan', 'Öneri', 'Ustalık %'],
+      columns: [
+        t('analytics.export.date'),
+        t('analytics.export.studyMinutes'),
+        t('analytics.export.examPercent'),
+        'Tamamlanan',
+        t('analytics.outcomes.recommendations'),
+        t('analytics.export.masteryPercent'),
+      ],
       rows: report.studyTime.map((point, index) => [
         point.date,
         point.value,

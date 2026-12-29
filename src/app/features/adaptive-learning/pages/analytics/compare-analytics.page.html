@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Karşılaştırmalı analiz</h1>
+      <h1 class="text-h1">{{ 'analytics.compare.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        İki ile dört kaydı yan yana koyar. Farklar her zaman ilk seçilen kayda
-        göre hesaplanır; ilk kayıt referanstır.
+        {{ 'analytics.compare.subtitle' | transloco }}
       </p>
     </div>
   </header>
@@ -18,9 +17,9 @@
     (reset)="onReset()"
   />
 
-  <app-card title="Karşılaştırılacak kayıtlar">
+  <app-card [title]="'analytics.compare.subjects' | transloco">
     <div class="selector">
-      <app-form-field fieldId="compare-kind" label="Karşılaştırma türü">
+      <app-form-field fieldId="compare-kind" [label]="'analytics.compare.kind' | transloco">
         <app-select
           selectId="compare-kind"
           [options]="kindOptions"
@@ -31,19 +30,19 @@
 
       <app-form-field
         fieldId="compare-subjects"
-        label="Kayıtlar"
+        [label]="'analytics.compare.records' | transloco"
         [hint]="selectionHint()"
       >
         <app-multi-select
           inputId="compare-subjects"
           [options]="subjectOptions()"
           [maxSelected]="maxSubjects"
-          placeholder="Karşılaştırılacak kayıtları seçin"
-          searchPlaceholder="Listede ara…"
+          [placeholder]="'analytics.compare.recordsPlaceholder' | transloco"
+          [searchPlaceholder]="'analytics.compare.search' | transloco"
           [emptyMessage]="
             studentsMissing()
-              ? 'Kapsamda listelenebilir öğrenci bulunamadı.'
-              : 'Seçenek bulunamadı.'
+              ? ('analytics.compare.noStudents' | transloco)
+              : ('multiSelect.noOptions' | transloco)
           "
           [formControl]="subjectsControl"
         />
@@ -56,7 +55,7 @@
         [loading]="isLoading()"
         (pressed)="compare()"
       >
-        Karşılaştır
+        {{ 'analytics.compare.compare' | transloco }}
       </app-button>
     </div>
   </app-card>
@@ -64,33 +63,44 @@
   @if (isIdle()) {
     <app-empty-state
       icon="git-compare"
-      title="Henüz karşılaştırma yapılmadı"
-      description="Yukarıdan bir tür ve en az iki kayıt seçip Karşılaştır düğmesine basın."
+      [title]="'analytics.compare.notYetTitle' | transloco"
+      [description]="'analytics.compare.notYetDescription' | transloco"
     />
   } @else if (isLoading()) {
-    <app-loading-state variant="skeleton-card" [rows]="3" message="Karşılaştırma hazırlanıyor…" />
+    <app-loading-state
+      variant="skeleton-card"
+      [rows]="3"
+      [message]="'analytics.compare.loading' | transloco"
+    />
   } @else if (hasError()) {
     <app-error-state
       [error]="error()"
-      title="Karşılaştırma yapılamadı"
+      [title]="'analytics.compare.failed' | transloco"
       (retry)="compare()"
     />
   } @else if (result(); as data) {
     <app-report-header [meta]="data.meta" [exportTable]="exportTable()" />
 
-    <app-card title="Ölçüm karşılaştırması" description="Farklar ilk kayda göredir">
+    <app-card
+      [title]="'analytics.compare.metrics' | transloco"
+      [description]="'analytics.compare.metricsDescription' | transloco"
+    >
       <div class="table-scroll">
         <table class="compare">
           <thead>
             <tr>
-              <th scope="col" class="compare__metric">Ölçüm</th>
+              <th scope="col" class="compare__metric">
+                {{ 'analytics.compare.metric' | transloco }}
+              </th>
               @for (subject of data.subjects; track subject.id; let index = $index) {
                 <th scope="col">
                   <span class="head">
                     <span class="text-sm text-body-strong truncate">{{ subject.label }}</span>
                     <span class="text-xs text-subtle truncate">{{ subject.sublabel }}</span>
                     @if (index === 0) {
-                      <span class="text-xs baseline">referans</span>
+                      <span class="text-xs baseline">{{
+                        'analytics.compare.reference' | transloco
+                      }}</span>
                     }
                   </span>
                 </th>
@@ -118,7 +128,9 @@
                       </span>
                     } @else {
                       <span class="value tabular is-empty">—</span>
-                      <span class="diff text-xs">bu dönemde ölçüm yok</span>
+                      <span class="diff text-xs">{{
+                        'analytics.compare.noMeasurement' | transloco
+                      }}</span>
                     }
                   </td>
                 }
@@ -130,13 +142,13 @@
     </app-card>
 
     <app-chart-card
-      title="Dönem içi seyir"
-      description="Seçilen kayıtların aynı dönemdeki eğilimi"
+      [title]="'analytics.compare.trend' | transloco"
+      [description]="'analytics.compare.trendDescription' | transloco"
       type="line"
       [series]="trendSeries()"
       [categories]="trendCategories()"
       [height]="320"
-      emptyMessage="Seçilen kayıtlar için bu dönemde ölçüm yok."
+      [emptyMessage]="'analytics.compare.trendEmpty' | transloco"
     />
   }
 </div>

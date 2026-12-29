@@ -1,10 +1,9 @@
 <div class="page">
   <header class="page-header">
     <div>
-      <h1 class="text-h1">Madde analizi</h1>
+      <h1 class="text-h1">{{ 'analytics.items.title' | transloco }}</h1>
       <p class="text-sm text-muted">
-        Soru bankasındaki her maddenin doğru cevaplanma oranı, çözüm süresi ve ayırt ediciliği. En
-        sorunlu maddeler üstte listelenir.
+        {{ 'analytics.items.subtitle' | transloco }}
       </p>
     </div>
 
@@ -14,7 +13,7 @@
   <app-filter-bar
     [query]="query()"
     [filters]="filters()"
-    searchPlaceholder="Soru kodu veya gövdesinde ara…"
+    [searchPlaceholder]="'analytics.items.searchPlaceholder' | transloco"
     (searchChange)="onSearch($event)"
     (filterChange)="onFilter($event.key, $event.value)"
     (clearAll)="onClearFilters()"
@@ -29,8 +28,8 @@
     [error]="error()"
     [filtered]="isFiltered()"
     [rowClickable]="true"
-    emptyTitle="Analiz edilmiş madde yok"
-    emptyDescription="Bu filtrelerle görüntülenecek madde analizi bulunmuyor. Analiz için sorunun yeterli sayıda cevaplanmış olması gerekir."
+    [emptyTitle]="'analytics.items.emptyTitle' | transloco"
+    [emptyDescription]="'analytics.items.emptyDescription' | transloco"
     (sortChange)="onSort($event)"
     (pageChange)="onPage($event)"
     (sizeChange)="onSize($event)"
@@ -49,7 +48,11 @@
 
 <ng-template #ratesCell let-row>
   <div class="rates">
-    <div class="rates__bar" role="img" [attr.aria-label]="'Doğru %' + correctRate(row)">
+    <div
+      class="rates__bar"
+      role="img"
+      [attr.aria-label]="('analytics.items.correctPercent' | transloco) + correctRate(row)"
+    >
       <span class="rates__correct" [style.inline-size.%]="correctRate(row)"></span>
     </div>
     <span class="text-xs tabular">

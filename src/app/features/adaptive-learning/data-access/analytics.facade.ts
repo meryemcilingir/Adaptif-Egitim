@@ -14,6 +14,7 @@ import { CourseRepository, ReferenceRepository } from './catalog.repository';
 import { ExamRepository } from './exam.repository';
 import { ProgramRepository } from './catalog.repository';
 import { AnalyticsQuery, AnalyticsRepository } from './analytics.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /** Rapor yükleme durumu — her ekran aynı üç durumu gösterir. */
 export type ReportStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -82,33 +83,33 @@ export class AnalyticsFacade {
     const catalog: Readonly<Record<string, AnalyticsFilterDefinition>> = {
       programId: {
         key: 'programId',
-        label: 'Program',
+        label: t('analytics.filters.program'),
         options: refs.programs,
-        placeholder: 'Tüm programlar',
+        placeholder: t('analytics.filters.allPrograms'),
       },
       courseId: {
         key: 'courseId',
-        label: 'Ders',
+        label: t('analytics.filters.course'),
         options: refs.courses,
-        placeholder: 'Tüm dersler',
+        placeholder: t('analytics.filters.allCourses'),
       },
       cohortId: {
         key: 'cohortId',
-        label: 'Grup',
+        label: t('analytics.filters.cohort'),
         options: refs.cohorts,
-        placeholder: 'Tüm gruplar',
+        placeholder: t('analytics.filters.allCohorts'),
       },
       studentId: {
         key: 'studentId',
-        label: 'Öğrenci',
+        label: t('analytics.filters.student'),
         options: refs.students,
-        placeholder: 'Tüm öğrenciler',
+        placeholder: t('analytics.filters.allStudents'),
       },
       examId: {
         key: 'examId',
-        label: 'Sınav',
+        label: t('analytics.filters.exam'),
         options: refs.exams,
-        placeholder: 'Tüm sınavlar',
+        placeholder: t('analytics.filters.allExams'),
       },
     };
 
