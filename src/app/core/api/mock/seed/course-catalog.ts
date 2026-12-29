@@ -1,4 +1,6 @@
 import { CognitiveLevel } from '../../../../features/adaptive-learning/models/common.model';
+import { COURSE_TEXT_EN, PROGRAM_NAMES_EN } from './course-catalog.en';
+import { SeedLang } from './seed-lang';
 
 /**
  * Program ve ders katalogu — demo veri setinin iskeleti.
@@ -931,3 +933,43 @@ export const COURSE_CATALOG: readonly CourseBlueprint[] = [
     ],
   },
 ];
+
+/* ── Dil seçimi (`SEED_LANG`) ───────────────────────────────────────────── */
+
+/** Program katalogu seçilen dilde. Kodlar ve sıra değişmez. */
+export function programCatalog(lang: SeedLang): readonly ProgramBlueprint[] {
+  if (lang === 'tr') return PROGRAM_CATALOG;
+  return PROGRAM_CATALOG.map((program) => ({
+    ...program,
+    name: required(PROGRAM_NAMES_EN[program.code], `program ${program.code}`),
+  }));
+}
+
+/**
+ * Ders katalogu seçilen dilde. Yalnızca ad ve açıklamalar değişir; kod, renk,
+ * bilişsel seviye ve önkoşul bağlantıları Türkçe katalogdan gelir.
+ */
+export function courseCatalog(lang: SeedLang): readonly CourseBlueprint[] {
+  if (lang === 'tr') return COURSE_CATALOG;
+  return COURSE_CATALOG.map((course) => {
+    const text = required(COURSE_TEXT_EN[course.code], `course ${course.code}`);
+    if (text.outcomes.length !== course.outcomes.length) {
+      throw new Error(`course-catalog.en: ${course.code} must list ${course.outcomes.length} outcomes.`);
+    }
+    return {
+      ...course,
+      name: text.name,
+      description: text.description,
+      outcomes: course.outcomes.map((outcome, index) => ({
+        ...outcome,
+        title: text.outcomes[index]![0],
+        description: text.outcomes[index]![1],
+      })),
+    };
+  });
+}
+
+function required<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`course-catalog.en: missing English text for ${what}.`);
+  return value;
+}

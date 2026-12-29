@@ -24,6 +24,7 @@ import {
 import { Rubric } from '../../../../features/adaptive-learning/models/rubric.model';
 import { selectQuestions } from '../../../../features/adaptive-learning/domain/question-selector';
 import { SeedContext } from './seed-context';
+import { SeedLang } from './seed-lang';
 
 /** Soru yazarı/favori dağıtımı için gereken asgari kullanıcı bilgisi. */
 export interface UserSeedRef {
@@ -45,70 +46,270 @@ const QUESTIONS_PER_COURSE = 15;
 /** 20 ders × 3 sınav = 60 sınav. */
 const EXAMS_PER_COURSE = 3;
 
-const STEM_TEMPLATES: Readonly<Record<QuestionType, string>> = {
-  single_choice: '{title} konusunda aşağıdakilerden hangisi doğrudur?',
-  multiple_choice: '{title} ile ilgili aşağıdaki ifadelerden hangileri doğrudur?',
-  true_false: '"{description}" ifadesi doğru mudur?',
-  numeric: '{title} uygulamasında verilen değerlere göre sonucu hesaplayınız.',
-  short_answer: '{title} kavramını bir cümleyle tanımlayınız.',
-  open_ended: '{title} konusunu bir uygulama örneği üzerinden açıklayınız ve gerekçelendiriniz.',
-  matching: '{title} ile ilgili kavramları doğru karşılıklarıyla eşleştiriniz.',
-  ordering: '{title} sürecindeki adımları doğru sıraya diziniz.',
+/**
+ * Soru bankası metinleri, dile göre. Havuzlar iki dilde AYNI uzunluktadır:
+ * rastgele seçimler (karıştırma, örnekleme) iki dilde aynı sırayı üretir.
+ */
+interface AssessmentText {
+  readonly stems: Readonly<Record<QuestionType, string>>;
+  /** Soru başlığı — listede görünen kısa ad. */
+  readonly titles: Readonly<Record<QuestionType, string>>;
+  readonly matchTerms: readonly (readonly [string, string])[];
+  readonly sequenceSteps: readonly string[];
+  readonly options: readonly string[];
+  readonly rationales: readonly string[];
+  readonly tags: readonly string[];
+  readonly trueLabel: string;
+  readonly falseLabel: string;
+  readonly unknownAuthor: string;
+  readonly explanation: (title: string, description: string) => string;
+  readonly rubricCriteria: readonly { title: string; description: string; weight: number }[];
+  readonly rubricLevels: readonly (readonly [string, string])[];
+  readonly rubricName: (code: string) => string;
+  readonly rubricDescription: string;
+  readonly previousVersion: string;
+  readonly firstVersion: string;
+  readonly firstPublishNote: string;
+  readonly changeNotes: readonly string[];
+  readonly generalBlueprint: (code: string) => string;
+  readonly cohortBlueprint: (code: string) => string;
+  readonly blueprintDescription: string;
+  readonly exams: {
+    readonly live: string;
+    readonly practiceDraft: string;
+    readonly midtermReview: string;
+    readonly final: string;
+    readonly midterm1: string;
+    readonly midterm2: string;
+  };
+  readonly examDescription: (courseName: string, suffix: string) => string;
+  readonly examInstructions: string;
+}
+
+const TEXT: Readonly<Record<SeedLang, AssessmentText>> = {
+  tr: {
+    stems: {
+      single_choice: '{title} konusunda aşağıdakilerden hangisi doğrudur?',
+      multiple_choice: '{title} ile ilgili aşağıdaki ifadelerden hangileri doğrudur?',
+      true_false: '"{description}" ifadesi doğru mudur?',
+      numeric: '{title} uygulamasında verilen değerlere göre sonucu hesaplayınız.',
+      short_answer: '{title} kavramını bir cümleyle tanımlayınız.',
+      open_ended:
+        '{title} konusunu bir uygulama örneği üzerinden açıklayınız ve gerekçelendiriniz.',
+      matching: '{title} ile ilgili kavramları doğru karşılıklarıyla eşleştiriniz.',
+      ordering: '{title} sürecindeki adımları doğru sıraya diziniz.',
+    },
+    titles: {
+      single_choice: '{title} — kavram kontrolü',
+      multiple_choice: '{title} — çoklu doğru',
+      true_false: '{title} — doğru/yanlış',
+      numeric: '{title} — hesaplama',
+      short_answer: '{title} — kısa tanım',
+      open_ended: '{title} — uygulama ve gerekçe',
+      matching: '{title} — kavram eşleştirme',
+      ordering: '{title} — adım sıralama',
+    },
+    matchTerms: [
+      ['Tanım', 'Kavramın sınırlarını belirler'],
+      ['Örnek', 'Kavramın somut bir örneğidir'],
+      ['Karşı örnek', 'Kavramın dışında kalan durum'],
+      ['Ölçüt', 'Doğruluğun değerlendirildiği kural'],
+      ['Uygulama', 'Kavramın kullanıldığı bağlam'],
+    ],
+    sequenceSteps: [
+      'Problemi tanımla',
+      'Verileri topla',
+      'Modeli kur',
+      'Çözümü uygula',
+      'Sonucu doğrula',
+    ],
+    options: [
+      'Tanımın tüm koşulları sağlanmalıdır.',
+      'Yalnızca tek yönlü koşul yeterlidir.',
+      'Koşul yalnızca özel durumlarda geçerlidir.',
+      'Koşul ile sonuç arasında ilişki yoktur.',
+      'Sonuç, başlangıç değerinden bağımsızdır.',
+    ],
+    rationales: [
+      'Tanımdaki koşullardan biri göz ardı edilmiştir.',
+      'Genel kural özel duruma yanlış genellenmiştir.',
+      'İşlem sırası hatalı uygulanmıştır.',
+      'Kavram, yakın anlamlı başka bir kavramla karıştırılmıştır.',
+    ],
+    tags: [
+      'temel',
+      'uygulama',
+      'kavramsal',
+      'işlem',
+      'yorum',
+      'grafik',
+      'modelleme',
+      'sınav-klasiği',
+    ],
+    trueLabel: 'Doğru',
+    falseLabel: 'Yanlış',
+    unknownAuthor: 'Bilinmiyor',
+    explanation: (title, description) =>
+      `${title} kazanımının tanımından hareketle çözülür. ${description}`,
+    rubricCriteria: [
+      {
+        title: 'Kavramsal doğruluk',
+        description: 'Kullanılan kavramlar doğru ve yerinde mi?',
+        weight: 2,
+      },
+      {
+        title: 'Çözüm yaklaşımı',
+        description: 'Adımlar mantıklı bir sırayla ilerliyor mu?',
+        weight: 2,
+      },
+      { title: 'Gerekçelendirme', description: 'Sonuç kanıtlarla desteklenmiş mi?', weight: 1 },
+      { title: 'Anlatım netliği', description: 'İfade açık ve anlaşılır mı?', weight: 1 },
+    ],
+    rubricLevels: [
+      ['Yetersiz', 'Ölçüt karşılanmamış.'],
+      ['Kısmen', 'Ölçüt kısmen karşılanmış.'],
+      ['Yeterli', 'Ölçüt karşılanmış.'],
+      ['Örnek', 'Ölçüt beklentinin üzerinde.'],
+    ],
+    rubricName: (code) => `${code} Açık Uçlu Değerlendirme Rubriği`,
+    rubricDescription: 'Açık uçlu sorularda kriter bazlı puanlama için kullanılır.',
+    previousVersion: '(önceki sürüm)',
+    firstVersion: '(ilk sürüm)',
+    firstPublishNote: 'İlk yayın.',
+    changeNotes: [
+      'Soru kökü sadeleştirildi.',
+      'Çeldirici metni netleştirildi.',
+      'Puan değeri güncellendi.',
+      'Kazanım eşleştirmesi düzeltildi.',
+    ],
+    generalBlueprint: (code) => `${code} Dönem Sonu Blueprint`,
+    cohortBlueprint: (code) => `${code} Ara Sınav Blueprint (grup planı)`,
+    blueprintDescription:
+      'Kazanım kapsaması ve zorluk dengesi bu plana göre denetlenir. Sorular plandaki hücrelere göre otomatik seçilir.',
+    exams: {
+      live: 'Alıştırma Sınavı (Açık)',
+      practiceDraft: 'Deneme Sınavı (Taslak)',
+      midtermReview: 'Ara Sınav (İncelemede)',
+      final: 'Dönem Sonu Sınavı',
+      midterm1: '1. Ara Sınav',
+      midterm2: '2. Ara Sınav',
+    },
+    examDescription: (courseName, suffix) =>
+      `${courseName} dersi için ${suffix.toLocaleLowerCase('tr-TR')}.`,
+    examInstructions:
+      'Sınav süresince sekme değiştirmeyiniz. Tüm soruları yanıtladıktan sonra "Gönder" butonuna basınız.',
+  },
+  en: {
+    stems: {
+      single_choice: 'Which of the following is correct for the outcome "{title}"?',
+      multiple_choice: 'Which of the following statements are correct for "{title}"?',
+      true_false: 'Is the following statement true: "{description}"',
+      numeric: 'For "{title}", calculate the result from the given values.',
+      short_answer: 'In one sentence, state the key idea behind "{title}".',
+      open_ended: 'Explain "{title}" with an applied example and justify your answer.',
+      matching: 'Match the concepts related to "{title}" with their counterparts.',
+      ordering: 'Put the steps for "{title}" in the correct order.',
+    },
+    titles: {
+      single_choice: '{title} — concept check',
+      multiple_choice: '{title} — multiple correct',
+      true_false: '{title} — true/false',
+      numeric: '{title} — calculation',
+      short_answer: '{title} — short definition',
+      open_ended: '{title} — application and reasoning',
+      matching: '{title} — concept matching',
+      ordering: '{title} — step ordering',
+    },
+    matchTerms: [
+      ['Definition', 'Sets the boundaries of the concept'],
+      ['Example', 'A concrete instance of the concept'],
+      ['Counterexample', 'A case outside the concept'],
+      ['Criterion', 'The rule used to judge correctness'],
+      ['Application', 'The context where the concept is used'],
+    ],
+    sequenceSteps: [
+      'Define the problem',
+      'Collect the data',
+      'Build the model',
+      'Apply the solution',
+      'Verify the result',
+    ],
+    options: [
+      'All conditions of the definition must hold.',
+      'A one-way condition is enough.',
+      'The condition holds only in special cases.',
+      'There is no relation between the condition and the result.',
+      'The result does not depend on the initial value.',
+    ],
+    rationales: [
+      'One of the conditions in the definition was ignored.',
+      'A general rule was wrongly applied to a special case.',
+      'The steps were applied in the wrong order.',
+      'The concept was confused with a closely related one.',
+    ],
+    tags: [
+      'fundamentals',
+      'application',
+      'conceptual',
+      'calculation',
+      'interpretation',
+      'graph',
+      'modeling',
+      'exam-classic',
+    ],
+    trueLabel: 'True',
+    falseLabel: 'False',
+    unknownAuthor: 'Unknown',
+    explanation: (title, description) =>
+      `Solve it from the definition of the outcome "${title}". ${description}`,
+    rubricCriteria: [
+      {
+        title: 'Conceptual accuracy',
+        description: 'Are the concepts used correct and appropriate?',
+        weight: 2,
+      },
+      {
+        title: 'Solution approach',
+        description: 'Do the steps follow a logical order?',
+        weight: 2,
+      },
+      { title: 'Justification', description: 'Is the result supported by evidence?', weight: 1 },
+      { title: 'Clarity', description: 'Is the answer clear and easy to follow?', weight: 1 },
+    ],
+    rubricLevels: [
+      ['Insufficient', 'The criterion is not met.'],
+      ['Partial', 'The criterion is partly met.'],
+      ['Sufficient', 'The criterion is met.'],
+      ['Exemplary', 'The criterion is exceeded.'],
+    ],
+    rubricName: (code) => `${code} Open-Ended Grading Rubric`,
+    rubricDescription: 'Used for criterion-based grading of open-ended questions.',
+    previousVersion: '(previous version)',
+    firstVersion: '(first version)',
+    firstPublishNote: 'First release.',
+    changeNotes: [
+      'Simplified the question stem.',
+      'Clarified the distractor text.',
+      'Updated the point value.',
+      'Fixed the outcome mapping.',
+    ],
+    generalBlueprint: (code) => `${code} Final Exam Blueprint`,
+    cohortBlueprint: (code) => `${code} Midterm Blueprint (group plan)`,
+    blueprintDescription:
+      'Outcome coverage and difficulty balance are checked against this plan. Questions are picked automatically from its cells.',
+    exams: {
+      live: 'Practice Exam (Open)',
+      practiceDraft: 'Mock Exam (Draft)',
+      midtermReview: 'Midterm (In Review)',
+      final: 'Final Exam',
+      midterm1: 'Midterm 1',
+      midterm2: 'Midterm 2',
+    },
+    examDescription: (courseName, suffix) => `${suffix} for ${courseName}.`,
+    examInstructions:
+      'Do not switch tabs during the exam. Press "Submit" after answering all questions.',
+  },
 };
-
-/** Soru başlığı — listede görünen kısa ad. */
-const TITLE_TEMPLATES: Readonly<Record<QuestionType, string>> = {
-  single_choice: '{title} — kavram kontrolü',
-  multiple_choice: '{title} — çoklu doğru',
-  true_false: '{title} — doğru/yanlış',
-  numeric: '{title} — hesaplama',
-  short_answer: '{title} — kısa tanım',
-  open_ended: '{title} — uygulama ve gerekçe',
-  matching: '{title} — kavram eşleştirme',
-  ordering: '{title} — adım sıralama',
-};
-
-const MATCH_TERMS: readonly (readonly [string, string])[] = [
-  ['Tanım', 'Kavramın sınırlarını belirler'],
-  ['Örnek', 'Kavramın somut bir örneğidir'],
-  ['Karşı örnek', 'Kavramın dışında kalan durum'],
-  ['Ölçüt', 'Doğruluğun değerlendirildiği kural'],
-  ['Uygulama', 'Kavramın kullanıldığı bağlam'],
-];
-
-const SEQUENCE_STEPS: readonly string[] = [
-  'Problemi tanımla',
-  'Verileri topla',
-  'Modeli kur',
-  'Çözümü uygula',
-  'Sonucu doğrula',
-];
-
-const OPTION_TEMPLATES: readonly string[] = [
-  'Tanımın tüm koşulları sağlanmalıdır.',
-  'Yalnızca tek yönlü koşul yeterlidir.',
-  'Koşul yalnızca özel durumlarda geçerlidir.',
-  'Koşul ile sonuç arasında ilişki yoktur.',
-  'Sonuç, başlangıç değerinden bağımsızdır.',
-];
-
-const RATIONALES: readonly string[] = [
-  'Tanımdaki koşullardan biri göz ardı edilmiştir.',
-  'Genel kural özel duruma yanlış genellenmiştir.',
-  'İşlem sırası hatalı uygulanmıştır.',
-  'Kavram, yakın anlamlı başka bir kavramla karıştırılmıştır.',
-];
-
-const TAG_POOL: readonly string[] = [
-  'temel',
-  'uygulama',
-  'kavramsal',
-  'işlem',
-  'yorum',
-  'grafik',
-  'modelleme',
-  'sınav-klasiği',
-];
 
 const QUESTION_TYPE_WEIGHTS: readonly (readonly [QuestionType, number])[] = [
   ['single_choice', 32],
@@ -154,6 +355,7 @@ export function seedAssessment(
   outcomes: readonly LearningOutcome[],
   users: readonly UserSeedRef[],
 ): AssessmentSeed {
+  const text = TEXT[ctx.lang];
   const rubrics = courses.map((course) => buildRubric(ctx, course));
   const questions: Question[] = [];
   const questionVersions: QuestionVersion[] = [];
@@ -182,7 +384,7 @@ export function seedAssessment(
 
       if (question.state === 'PUBLISHED') {
         const latest = question.publishedVersion ?? 1;
-        const authorName = nameById.get(question.updatedBy) ?? 'Bilinmiyor';
+        const authorName = nameById.get(question.updatedBy) ?? text.unknownAuthor;
 
         // En yeniden en eskiye tüm versiyonlar üretilir → karşılaştırma yapılabilir.
         for (let versionNumber = latest; versionNumber >= 1; versionNumber--) {
@@ -211,34 +413,22 @@ export function seedAssessment(
 /* ── Rubrik ──────────────────────────────────────────────────────────────── */
 
 function buildRubric(ctx: SeedContext, course: Course): Rubric {
-  const criteria = [
-    {
-      title: 'Kavramsal doğruluk',
-      description: 'Kullanılan kavramlar doğru ve yerinde mi?',
-      weight: 2,
-    },
-    {
-      title: 'Çözüm yaklaşımı',
-      description: 'Adımlar mantıklı bir sırayla ilerliyor mu?',
-      weight: 2,
-    },
-    { title: 'Gerekçelendirme', description: 'Sonuç kanıtlarla desteklenmiş mi?', weight: 1 },
-    { title: 'Anlatım netliği', description: 'İfade açık ve anlaşılır mı?', weight: 1 },
-  ].map((criterion) => ({
+  const text = TEXT[ctx.lang];
+  const criteria = text.rubricCriteria.map((criterion) => ({
     id: ctx.id('crt'),
     ...criterion,
-    levels: [
-      { id: ctx.id('lvl'), label: 'Yetersiz', description: 'Ölçüt karşılanmamış.', points: 0 },
-      { id: ctx.id('lvl'), label: 'Kısmen', description: 'Ölçüt kısmen karşılanmış.', points: 1 },
-      { id: ctx.id('lvl'), label: 'Yeterli', description: 'Ölçüt karşılanmış.', points: 2 },
-      { id: ctx.id('lvl'), label: 'Örnek', description: 'Ölçüt beklentinin üzerinde.', points: 3 },
-    ],
+    levels: text.rubricLevels.map(([label, description], points) => ({
+      id: ctx.id('lvl'),
+      label,
+      description,
+      points,
+    })),
   }));
 
   return {
     id: ctx.id('rbr'),
-    name: `${course.code} Açık Uçlu Değerlendirme Rubriği`,
-    description: 'Açık uçlu sorularda kriter bazlı puanlama için kullanılır.',
+    name: text.rubricName(course.code),
+    description: text.rubricDescription,
     courseId: course.id,
     criteria,
     maxPoints: criteria.reduce((total, criterion) => total + 3 * criterion.weight, 0),
@@ -260,6 +450,7 @@ function buildQuestion(
   indexInCourse: number,
   specialistIds: readonly string[],
 ): Question {
+  const text = TEXT[ctx.lang];
   const type = ctx.rng.weighted(QUESTION_TYPE_WEIGHTS);
   const difficulty = ctx.rng.weighted(DIFFICULTY_WEIGHTS);
   const meta = QUESTION_TYPE_META[type];
@@ -285,8 +476,8 @@ function buildQuestion(
   return {
     id: ctx.id('qst'),
     code: `${outcome.code}-S${indexInCourse + 1}`,
-    title: TITLE_TEMPLATES[type].replace('{title}', outcome.title),
-    stem: `<p>${STEM_TEMPLATES[type]
+    title: text.titles[type].replace('{title}', outcome.title),
+    stem: `<p>${text.stems[type]
       .replace('{title}', outcome.title)
       .replace('{description}', outcome.description)}</p>`,
     type,
@@ -306,9 +497,9 @@ function buildQuestion(
           ? outcome.title
           : null,
     numericTolerance: type === 'numeric' ? ctx.rng.pick([0, 0.01, 0.1, 0.5]) : null,
-    explanation: `${outcome.title} kazanımının tanımından hareketle çözülür. ${outcome.description}`,
+    explanation: text.explanation(outcome.title, outcome.description),
     attachments: [],
-    tags: ctx.rng.sample(TAG_POOL, ctx.rng.int(1, 3)),
+    tags: ctx.rng.sample(text.tags, ctx.rng.int(1, 3)),
     state,
     // İncelemedeki sorular varsayılan olarak "İncelemede" başlar (BR mock verisi).
     reviewStatus: state === 'REVIEW' ? 'UNDER_REVIEW' : 'NONE',
@@ -334,35 +525,37 @@ function buildQuestion(
 function buildOptions(ctx: SeedContext, type: QuestionType): QuestionOption[] {
   const meta = QUESTION_TYPE_META[type];
   if (meta.answerShape !== 'options') return [];
+  const text = TEXT[ctx.lang];
 
   if (type === 'true_false') {
     const correctIsTrue = ctx.rng.bool();
     return [
-      { id: ctx.id('opt'), text: 'Doğru', correct: correctIsTrue, rationale: '' },
+      // Sıra sabittir: ilk seçenek "doğru", ikincisi "yanlış" (seed-activity buna dayanır).
+      { id: ctx.id('opt'), text: text.trueLabel, correct: correctIsTrue, rationale: '' },
       {
         id: ctx.id('opt'),
-        text: 'Yanlış',
+        text: text.falseLabel,
         correct: !correctIsTrue,
-        rationale: correctIsTrue ? ctx.rng.pick(RATIONALES) : '',
+        rationale: correctIsTrue ? ctx.rng.pick(text.rationales) : '',
       },
     ];
   }
 
   const correctCount = meta.multipleCorrect ? 2 : 1;
-  const texts = ctx.rng.shuffle(OPTION_TEMPLATES).slice(0, 4);
+  const texts = ctx.rng.shuffle(text.options).slice(0, 4);
 
-  return texts.map((text, index) => ({
+  return texts.map((option, index) => ({
     id: ctx.id('opt'),
-    text,
+    text: option,
     correct: index < correctCount,
-    rationale: index < correctCount ? '' : ctx.rng.pick(RATIONALES),
+    rationale: index < correctCount ? '' : ctx.rng.pick(text.rationales),
   }));
 }
 
 function buildMatchPairs(ctx: SeedContext, type: QuestionType): QuestionMatchPair[] {
   if (QUESTION_TYPE_META[type].answerShape !== 'pairs') return [];
 
-  return ctx.rng.sample(MATCH_TERMS, 4).map(([left, right]) => ({
+  return ctx.rng.sample(TEXT[ctx.lang].matchTerms, 4).map(([left, right]) => ({
     id: ctx.id('mtc'),
     left,
     right,
@@ -373,9 +566,9 @@ function buildSequenceItems(ctx: SeedContext, type: QuestionType): QuestionSeque
   if (QUESTION_TYPE_META[type].answerShape !== 'sequence') return [];
 
   // Sıra numaraları daima 1..n; karıştırma öğrenciye gösterim anında yapılır.
-  return SEQUENCE_STEPS.slice(0, 4).map((text, index) => ({
+  return TEXT[ctx.lang].sequenceSteps.slice(0, 4).map((step, index) => ({
     id: ctx.id('seq'),
-    text,
+    text: step,
     order: index + 1,
   }));
 }
@@ -393,6 +586,7 @@ function buildVersion(
   versionNumber: number,
   authorName: string,
 ): QuestionVersion {
+  const text = TEXT[ctx.lang];
   const { usageCount: _usageCount, favoritedBy: _favoritedBy, ...current } = question;
   const isLatest = versionNumber >= (question.publishedVersion ?? 1);
 
@@ -401,7 +595,7 @@ function buildVersion(
     : {
         ...current,
         versionNumber,
-        title: `${current.title} (önceki sürüm)`,
+        title: `${current.title} ${text.previousVersion}`,
         difficulty: downgradeDifficulty(current.difficulty),
         level: downgradeLevel(current.level),
         points: Math.max(1, current.points - 1),
@@ -409,7 +603,7 @@ function buildVersion(
           10,
           Math.round(current.estimatedSolveTimeSeconds * 0.8),
         ),
-        stem: current.stem.replace('</p>', ' (ilk sürüm)</p>'),
+        stem: current.stem.replace('</p>', ` ${text.firstVersion}</p>`),
       };
 
   return {
@@ -419,13 +613,8 @@ function buildVersion(
     snapshot,
     changeNote:
       versionNumber <= 1
-        ? 'İlk yayın.'
-        : ctx.rng.pick([
-            'Soru kökü sadeleştirildi.',
-            'Çeldirici metni netleştirildi.',
-            'Puan değeri güncellendi.',
-            'Kazanım eşleştirmesi düzeltildi.',
-          ]),
+        ? text.firstPublishNote
+        : ctx.rng.pick(text.changeNotes),
     publishedBy: question.updatedBy,
     publishedByName: authorName,
     publishedAt: ctx.pastDate(5 + (isLatest ? 0 : 30), 90),
@@ -468,7 +657,7 @@ function buildBlueprints(
     selected,
     pool,
     null,
-    `${course.code} Dönem Sonu Blueprint`,
+    TEXT[ctx.lang].generalBlueprint(course.code),
   );
   const cohortId = course.cohortIds[0];
 
@@ -482,7 +671,7 @@ function buildBlueprints(
       selected.slice(0, Math.max(2, selected.length - 1)),
       pool,
       cohortId,
-      `${course.code} Ara Sınav Blueprint (grup planı)`,
+      TEXT[ctx.lang].cohortBlueprint(course.code),
     ),
   ];
 }
@@ -530,8 +719,7 @@ function blueprintOf(
   return {
     id: ctx.id('blp'),
     name,
-    description:
-      'Kazanım kapsaması ve zorluk dengesi bu plana göre denetlenir. Sorular plandaki hücrelere göre otomatik seçilir.',
+    description: TEXT[ctx.lang].blueprintDescription,
     courseId: course.id,
     cohortId,
     rows,
@@ -588,6 +776,7 @@ function buildExams(
   versions: readonly QuestionVersion[],
 ): Exam[] {
   const exams: Exam[] = [];
+  const text = TEXT[ctx.lang];
 
   courses.forEach((course, courseIndex) => {
     // Ders geneli plan (cohort'a özel olan sınavda kullanılmaz).
@@ -603,7 +792,7 @@ function buildExams(
 
     const livePlan: ExamPlan = {
       state: 'PUBLISHED',
-      titleSuffix: 'Alıştırma Sınavı (Açık)',
+      titleSuffix: text.exams.live,
       opensInDays: 0,
       windowHours: 0,
       maxAttempts: 2,
@@ -614,14 +803,14 @@ function buildExams(
       ? [
           {
             state: 'DRAFT',
-            titleSuffix: 'Deneme Sınavı (Taslak)',
+            titleSuffix: text.exams.practiceDraft,
             opensInDays: 30,
             windowHours: 4,
             maxAttempts: 1,
           },
           {
             state: 'REVIEW',
-            titleSuffix: 'Ara Sınav (İncelemede)',
+            titleSuffix: text.exams.midtermReview,
             opensInDays: 38,
             windowHours: 4,
             maxAttempts: 1,
@@ -629,7 +818,7 @@ function buildExams(
           {
             // Yayında ve tarihi gelecekte → çalışma durumu "planlandı".
             state: 'PUBLISHED',
-            titleSuffix: 'Dönem Sonu Sınavı',
+            titleSuffix: text.exams.final,
             opensInDays: ctx.rng.int(5, 25),
             windowHours: 4,
             maxAttempts: 1,
@@ -639,21 +828,21 @@ function buildExams(
           {
             // Yayında ve penceresi kapanmış → çalışma durumu "kapandı".
             state: 'PUBLISHED',
-            titleSuffix: '1. Ara Sınav',
+            titleSuffix: text.exams.midterm1,
             opensInDays: -ctx.rng.int(60, 95),
             windowHours: 4,
             maxAttempts: 1,
           },
           {
             state: 'PUBLISHED',
-            titleSuffix: '2. Ara Sınav',
+            titleSuffix: text.exams.midterm2,
             opensInDays: -ctx.rng.int(20, 55),
             windowHours: 4,
             maxAttempts: 2,
           },
           {
             state: 'PUBLISHED',
-            titleSuffix: 'Dönem Sonu Sınavı',
+            titleSuffix: text.exams.final,
             opensInDays: ctx.rng.int(2, 26),
             windowHours: 4,
             maxAttempts: 1,
@@ -725,9 +914,8 @@ function buildExams(
       exams.push({
         id: ctx.id('exm'),
         title: `${course.code} ${plan.titleSuffix}`,
-        description: `${course.name} dersi için ${plan.titleSuffix.toLocaleLowerCase('tr-TR')}.`,
-        instructions:
-          'Sınav süresince sekme değiştirmeyiniz. Tüm soruları yanıtladıktan sonra "Gönder" butonuna basınız.',
+        description: text.examDescription(course.name, plan.titleSuffix),
+        instructions: text.examInstructions,
         courseId: course.id,
         blueprintId: blueprint?.id ?? null,
         cohortIds: course.cohortIds,

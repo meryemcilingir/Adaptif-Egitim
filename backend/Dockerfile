@@ -12,6 +12,8 @@ WORKDIR /app
 
 # Frontend kaynağı: ortak kod ve seed için (yalnızca src/app gerekir).
 COPY src/app ./src/app
+# Kök çeviri tabloları: `SEED_LANG=en` seed'i, kuralların ürettiği metni (öneri gerekçeleri) bunlardan yazar.
+COPY public/i18n/en.json public/i18n/tr.json ./public/i18n/
 
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
@@ -36,6 +38,7 @@ WORKDIR /app
 # Seed frontend demo verisini kullandığı için src/app ve tsx (devDependency) da imajdadır.
 # Bu, imajı büyütür ama tek imajla migration, seed ve sunucu çalıştırılabilir.
 COPY --from=build --chown=node:node /app/src/app ./src/app
+COPY --from=build --chown=node:node /app/public/i18n ./public/i18n
 COPY --from=build --chown=node:node /app/backend ./backend
 
 WORKDIR /app/backend

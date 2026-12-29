@@ -25,16 +25,18 @@ export function seedSavedReports(ctx: SeedContext, users: readonly MockUser[]): 
   if (instructor) {
     reports.push({
       id: ctx.id('rpt'),
-      name: 'Haftalık ders sağlığı',
-      description:
+      name: ctx.text('Haftalık ders sağlığı', 'Weekly course health'),
+      description: ctx.text(
         'Derslerimdeki tamamlama, sınav ortalaması ve risk altındaki öğrenciler.',
+        'Completion, exam average and at-risk students in my courses.',
+      ),
       ownerId: instructor.id,
       filters: { preset: 'last7' },
       widgets: [
-        widget(ctx, 'kpi', 'Özet göstergeler', 'overview.metrics', 2),
-        widget(ctx, 'trend', 'Sınav puanı eğilimi', 'trends.examScore', 2),
-        widget(ctx, 'table', 'Risk altındaki öğrenciler', 'performers.atRisk', 1),
-        widget(ctx, 'chart', 'Tamamlama eğilimi', 'trends.completion', 1),
+        widget(ctx, 'kpi', ctx.text('Özet göstergeler', 'Key metrics'), 'overview.metrics', 2),
+        widget(ctx, 'trend', ctx.text('Sınav puanı eğilimi', 'Exam score trend'), 'trends.examScore', 2),
+        widget(ctx, 'table', ctx.text('Risk altındaki öğrenciler', 'At-risk students'), 'performers.atRisk', 1),
+        widget(ctx, 'chart', ctx.text('Tamamlama eğilimi', 'Completion trend'), 'trends.completion', 1),
       ],
       schedule: {
         frequency: 'weekly',
@@ -52,15 +54,18 @@ export function seedSavedReports(ctx: SeedContext, users: readonly MockUser[]): 
   if (manager) {
     reports.push({
       id: ctx.id('rpt'),
-      name: 'Program karnesi',
-      description: 'Program genelinde ustalık, kazanım kapsaması ve grup karşılaştırması.',
+      name: ctx.text('Program karnesi', 'Program scorecard'),
+      description: ctx.text(
+        'Program genelinde ustalık, kazanım kapsaması ve grup karşılaştırması.',
+        'Program-wide mastery, outcome coverage and group comparison.',
+      ),
       ownerId: manager.id,
       filters: { preset: 'last30' },
       widgets: [
-        widget(ctx, 'kpi', 'Program göstergeleri', 'overview.metrics', 2),
-        widget(ctx, 'heatmap', 'Kazanım × ders ustalığı', 'mastery.matrix', 2),
-        widget(ctx, 'chart', 'Ustalık eğilimi', 'trends.mastery', 1),
-        widget(ctx, 'table', 'En başarılı öğrenciler', 'performers.top', 1),
+        widget(ctx, 'kpi', ctx.text('Program göstergeleri', 'Program metrics'), 'overview.metrics', 2),
+        widget(ctx, 'heatmap', ctx.text('Kazanım × ders ustalığı', 'Outcome × course mastery'), 'mastery.matrix', 2),
+        widget(ctx, 'chart', ctx.text('Ustalık eğilimi', 'Mastery trend'), 'trends.mastery', 1),
+        widget(ctx, 'table', ctx.text('En başarılı öğrenciler', 'Top students'), 'performers.top', 1),
       ],
       schedule: {
         frequency: 'monthly',
@@ -78,14 +83,17 @@ export function seedSavedReports(ctx: SeedContext, users: readonly MockUser[]): 
   if (specialist) {
     reports.push({
       id: ctx.id('rpt'),
-      name: 'Madde kalitesi izleme',
-      description: 'Zorluk dağılımı, ayırt edicilik ve gözden geçirilmesi gereken maddeler.',
+      name: ctx.text('Madde kalitesi izleme', 'Item quality monitoring'),
+      description: ctx.text(
+        'Zorluk dağılımı, ayırt edicilik ve gözden geçirilmesi gereken maddeler.',
+        'Difficulty distribution, discrimination and items to review.',
+      ),
       ownerId: specialist.id,
       filters: { preset: 'last90' },
       widgets: [
-        widget(ctx, 'chart', 'Zorluk dağılımı', 'difficulty.distribution', 1),
-        widget(ctx, 'chart', 'Zorluk × ayırt edicilik', 'difficulty.scatter', 1),
-        widget(ctx, 'table', 'İşaretli maddeler', 'items.flagged', 2),
+        widget(ctx, 'chart', ctx.text('Zorluk dağılımı', 'Difficulty distribution'), 'difficulty.distribution', 1),
+        widget(ctx, 'chart', ctx.text('Zorluk × ayırt edicilik', 'Difficulty × discrimination'), 'difficulty.scatter', 1),
+        widget(ctx, 'table', ctx.text('İşaretli maddeler', 'Flagged items'), 'items.flagged', 2),
       ],
       // Zamanlaması kapalı bir rapor: ekranın iki durumu da görülebilsin.
       schedule: null,

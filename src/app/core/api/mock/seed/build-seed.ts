@@ -18,6 +18,9 @@ import { seedSavedReports } from './seed-reports';
 import { seedNotifications } from './seed-notifications';
 import { seedOrganization } from './seed-organization';
 import { seedAdministration } from './seed-administration';
+import { useClientTranslator } from '../../server-text';
+import { DEFAULT_SEED_LANG, SeedLang } from './seed-lang';
+import { TranslationTable, tableTranslator } from './seed-translate';
 
 /** Öğrenci başına saklanan en fazla öneri — liste ekranları için fazlası gereksiz. */
 const MAX_RECOMMENDATIONS_PER_STUDENT = 6;
@@ -28,9 +31,30 @@ const MAX_RECOMMENDATIONS_PER_STUDENT = 6;
  * Üretim sırası bağımlılık yönünü izler:
  * organizasyon → katalog → ölçme → etkinlik → öneriler → bildirimler.
  * Tüm ilişkiler gerçek kimliklerle kurulur; kopuk kayıt bırakılmaz.
+ *
+ * `lang` yalnızca metinlerin dilini seçer (`SEED_LANG`, bkz. `seed-lang.ts`):
+ * kimlikler ve kayıtlar iki dilde de aynıdır.
+ *
+ * `translations` verilirse (o dilin kök çeviri tablosu), uygulama kurallarının
+ * `tx()` ile ürettiği metinler (öneri gerekçeleri) de bu tablodan yazılır.
+ * Verilmezse `tx()` her zamanki gibi davranır: sunucuda Türkçe yedek, tarayıcıda
+ * arayüzün etkin dili.
  */
-export function buildSeed(): DbSchema {
-  const ctx = new SeedContext();
+export function buildSeed(
+  lang: SeedLang = DEFAULT_SEED_LANG,
+  options: { readonly translations?: TranslationTable } = {},
+): DbSchema {
+  if (!options.translations) return build(lang);
+  useClientTranslator(tableTranslator(options.translations, lang));
+  try {
+    return build(lang);
+  } finally {
+    useClientTranslator(null);
+  }
+}
+
+function build(lang: SeedLang): DbSchema {
+  const ctx = new SeedContext(lang);
 
   const organization = seedOrganization(ctx);
   const catalog = seedCatalog(ctx, organization);

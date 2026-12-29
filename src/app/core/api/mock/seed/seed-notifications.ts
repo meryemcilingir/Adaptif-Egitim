@@ -26,6 +26,7 @@ export function seedNotifications(
   itemAnalyses: readonly ItemAnalysis[],
 ): Notification[] {
   const notifications: Notification[] = [];
+  const t = ctx.text.bind(ctx);
   const courseById = new Map(courses.map((course) => [course.id, course]));
 
   const push = (
@@ -64,7 +65,10 @@ export function seedNotifications(
         student.id,
         'exam_scheduled',
         exam.title,
-        `${courseById.get(exam.courseId)?.name ?? 'Ders'} · ${exam.questions.length} soru, ${exam.durationMinutes} dakika.`,
+        t(
+          `${courseById.get(exam.courseId)?.name ?? 'Ders'} · ${exam.questions.length} soru, ${exam.durationMinutes} dakika.`,
+          `${courseById.get(exam.courseId)?.name ?? 'Course'} · ${exam.questions.length} questions, ${exam.durationMinutes} minutes.`,
+        ),
         // Öğrenci kendi sınav ekranına gider; `/exams` sınav YAZIM ekranıdır.
         '/my-exams',
         ctx.pastDate(1, 8),
@@ -79,8 +83,11 @@ export function seedNotifications(
       push(
         student.id,
         'result_released',
-        'Sınav sonucun açıklandı',
-        `${attempt.examTitle} · ${attempt.totalScore}/${attempt.maxScore} puan.`,
+        t('Sınav sonucun açıklandı', 'Your exam result is out'),
+        t(
+          `${attempt.examTitle} · ${attempt.totalScore}/${attempt.maxScore} puan.`,
+          `${attempt.examTitle} · ${attempt.totalScore}/${attempt.maxScore} points.`,
+        ),
         `/student/${student.id}/analytics`,
         attempt.releasedAt ?? attempt.submittedAt,
         ctx.rng.bool(0.6),
@@ -90,8 +97,11 @@ export function seedNotifications(
     push(
       student.id,
       'recommendation_ready',
-      'Çalışma planın güncellendi',
-      'Son sınav sonuçlarına göre önerilen içerik sıran yeniden hesaplandı.',
+      t('Çalışma planın güncellendi', 'Your study plan was updated'),
+      t(
+        'Son sınav sonuçlarına göre önerilen içerik sıran yeniden hesaplandı.',
+        'Your recommended content order was recalculated from your latest exam results.',
+      ),
       '/learning/dashboard',
       ctx.pastDate(0, 3),
       ctx.rng.bool(0.3),
@@ -109,8 +119,14 @@ export function seedNotifications(
       push(
         instructor.id,
         'grading_pending',
-        `${pending.length} deneme değerlendirme bekliyor`,
-        'Açık uçlu cevaplar rubrik üzerinden puanlanmalı.',
+        t(
+          `${pending.length} deneme değerlendirme bekliyor`,
+          pending.length === 1 ? '1 attempt is waiting to be graded' : `${pending.length} attempts are waiting to be graded`,
+        ),
+        t(
+          'Açık uçlu cevaplar rubrik üzerinden puanlanmalı.',
+          'Open-ended answers need to be graded with the rubric.',
+        ),
         '/grading',
         ctx.pastDate(0, 4),
       );
@@ -123,8 +139,11 @@ export function seedNotifications(
       push(
         instructor.id,
         'exam_reminder',
-        `${exam.title} yaklaşıyor`,
-        'Sınav ayarlarını ve soru dağılımını son kez gözden geçirin.',
+        t(`${exam.title} yaklaşıyor`, `${exam.title} is coming up`),
+        t(
+          'Sınav ayarlarını ve soru dağılımını son kez gözden geçirin.',
+          'Give the exam settings and question mix a final check.',
+        ),
         '/exams',
         ctx.pastDate(1, 6),
         ctx.rng.bool(0.5),
@@ -139,8 +158,14 @@ export function seedNotifications(
       push(
         specialist.id,
         'item_flagged',
-        `${flagged.length} madde inceleme bekliyor`,
-        'Zorluk veya ayırt edicilik eşiği dışında kalan sorular tespit edildi.',
+        t(
+          `${flagged.length} madde inceleme bekliyor`,
+          flagged.length === 1 ? '1 item needs review' : `${flagged.length} items need review`,
+        ),
+        t(
+          'Zorluk veya ayırt edicilik eşiği dışında kalan sorular tespit edildi.',
+          'Some questions fall outside the difficulty or discrimination thresholds.',
+        ),
         '/item-analysis',
         ctx.pastDate(0, 5),
       );
@@ -150,8 +175,11 @@ export function seedNotifications(
       push(
         specialist.id,
         'item_flagged',
-        `${analysis.questionCode} gözden geçirilmeli`,
-        `Ayırt edicilik ${analysis.discrimination}, zorluk ${analysis.difficultyIndex}.`,
+        t(`${analysis.questionCode} gözden geçirilmeli`, `${analysis.questionCode} should be reviewed`),
+        t(
+          `Ayırt edicilik ${analysis.discrimination}, zorluk ${analysis.difficultyIndex}.`,
+          `Discrimination ${analysis.discrimination}, difficulty ${analysis.difficultyIndex}.`,
+        ),
         '/item-analysis',
         ctx.pastDate(1, 12),
         ctx.rng.bool(0.5),
@@ -165,8 +193,11 @@ export function seedNotifications(
       push(
         manager.id,
         'outcome_published',
-        `${course.code} yayın onayı bekliyor`,
-        `${course.name} incelemede; kazanım kapsaması kontrol edilmeli.`,
+        t(`${course.code} yayın onayı bekliyor`, `${course.code} is waiting for publish approval`),
+        t(
+          `${course.name} incelemede; kazanım kapsaması kontrol edilmeli.`,
+          `${course.name} is in review; check its outcome coverage.`,
+        ),
         '/courses',
         ctx.pastDate(1, 10),
       );
@@ -175,8 +206,11 @@ export function seedNotifications(
     push(
       manager.id,
       'system',
-      'Cohort raporu hazır',
-      'Dönem ortası cohort karşılaştırma raporu güncellendi.',
+      t('Cohort raporu hazır', 'Cohort report ready'),
+      t(
+        'Dönem ortası cohort karşılaştırma raporu güncellendi.',
+        'The mid-term cohort comparison report was updated.',
+      ),
       '/cohort-analytics',
       ctx.pastDate(0, 2),
     );
@@ -186,8 +220,11 @@ export function seedNotifications(
     push(
       observer.id,
       'system',
-      'İzleme raporu güncellendi',
-      'Yetkili olduğunuz cohort’ların ilerleme özeti yenilendi.',
+      t('İzleme raporu güncellendi', 'Monitoring report updated'),
+      t(
+        'Yetkili olduğunuz cohort’ların ilerleme özeti yenilendi.',
+        'The progress summary of the cohorts you can view was refreshed.',
+      ),
       '/cohort-analytics',
       ctx.pastDate(0, 3),
     );
@@ -198,16 +235,22 @@ export function seedNotifications(
     push(
       admin.id,
       'system',
-      'Denetim kaydı arşivlendi',
-      'Son 30 günün denetim kayıtları başarıyla arşivlendi.',
+      t('Denetim kaydı arşivlendi', 'Audit log archived'),
+      t(
+        'Son 30 günün denetim kayıtları başarıyla arşivlendi.',
+        'Audit records from the last 30 days were archived.',
+      ),
       '/audit-log',
       ctx.pastDate(0, 2),
     );
     push(
       admin.id,
       'session_terminated',
-      'Bir sınav oturumu sonlandırıldı',
-      'Bağlantı kaybı nedeniyle sonlandırılan oturum incelenmeli.',
+      t('Bir sınav oturumu sonlandırıldı', 'An exam session was terminated'),
+      t(
+        'Bağlantı kaybı nedeniyle sonlandırılan oturum incelenmeli.',
+        'A session ended by a lost connection should be reviewed.',
+      ),
       '/audit-log',
       ctx.pastDate(1, 5),
       true,
