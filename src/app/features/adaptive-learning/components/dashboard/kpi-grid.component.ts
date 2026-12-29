@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { AppMetricCardComponent } from '../../../../shared/components/app-metric-card/app-metric-card.component';
 import { KpiCard } from '../../models/dashboard.model';
+import { AppLabelPipe } from '../../../../shared/pipes/app-label.pipe';
 
 /**
  * KPI satırı.
@@ -12,9 +13,9 @@ import { KpiCard } from '../../models/dashboard.model';
 @Component({
   selector: 'app-kpi-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppMetricCardComponent],
+  imports: [AppLabelPipe, AppMetricCardComponent],
   template: `
-    <div class="grid grid-4" role="list" [attr.aria-label]="ariaLabel()">
+    <div class="grid grid-4" role="list" [attr.aria-label]="ariaLabel() | appLabel">
       @for (card of cards(); track card.key) {
         <app-metric-card
           role="listitem"
@@ -39,5 +40,5 @@ import { KpiCard } from '../../models/dashboard.model';
 })
 export class KpiGridComponent {
   readonly cards = input.required<readonly KpiCard[]>();
-  readonly ariaLabel = input('Temel göstergeler');
+  readonly ariaLabel = input('learning.kpi.label');
 }

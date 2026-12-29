@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -6,6 +7,7 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
 import { Recommendation } from '../../models/recommendation.model';
 import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * "Neden önerildi" kartı (BR-16).
@@ -16,7 +18,14 @@ import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels'
 @Component({
   selector: 'app-recommendation-reason-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent, AppStatusBadgeComponent, DurationPipe],
+  providers: [provideTranslocoScope('learning')],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppIconComponent,
+    AppStatusBadgeComponent,
+    DurationPipe,
+  ],
   templateUrl: './recommendation-reason-card.component.html',
   styleUrl: './recommendation-reason-card.component.scss',
 })
@@ -54,9 +63,9 @@ export class RecommendationReasonCardComponent {
 
   readonly priorityLabel = computed(() => {
     const priority = this.recommendation().priority;
-    if (priority >= 60) return 'Yüksek öncelik';
-    if (priority >= 35) return 'Orta öncelik';
-    return 'Düşük öncelik';
+    if (priority >= 60) return t('learning.recommendation.priorityHigh');
+    if (priority >= 35) return t('learning.recommendation.priorityMedium');
+    return t('learning.recommendation.priorityLow');
   });
 
   /** Kanıt nesnesini okunabilir "etiket: değer" listesine çevirir. */
@@ -64,7 +73,7 @@ export class RecommendationReasonCardComponent {
     evidence: Readonly<Record<string, number | string>>,
   ): { key: string; value: string }[] {
     return Object.entries(evidence).map(([key, value]) => ({
-      key: EVIDENCE_LABELS[key] ?? key,
+      key: EVIDENCE_LABELS[key] ? t(EVIDENCE_LABELS[key]) : key,
       value: String(value),
     }));
   }
@@ -76,18 +85,18 @@ export class RecommendationReasonCardComponent {
  * bulunamazsa ham anahtar gösterilir (bilgi kaybolmaz).
  */
 const EVIDENCE_LABELS: Readonly<Record<string, string>> = {
-  masteryScore: 'Ustalık skoru',
-  threshold: 'Eşik',
-  lowerBound: 'Alt eşik',
-  upperBound: 'Üst eşik',
-  scorePercent: 'Alınan puan',
-  passingScore: 'Geçme puanı',
+  masteryScore: 'learning.evidence.masteryScore',
+  threshold: 'learning.evidence.threshold',
+  lowerBound: 'learning.evidence.lowerBound',
+  upperBound: 'learning.evidence.upperBound',
+  scorePercent: 'learning.evidence.scorePercent',
+  passingScore: 'learning.evidence.passingScore',
   completionPercent: 'Tamamlanma',
-  contentType: 'İçerik türü',
-  daysSinceLastStudy: 'Son çalışmadan bu yana (gün)',
-  daysUntilExam: 'Sınava kalan gün',
-  completedOutcome: 'Tamamlanan kazanım',
-  missingPrerequisites: 'Eksik önkoşullar',
-  requiredMastery: 'Gereken ustalık',
-  outcome: 'Kazanım',
+  contentType: 'learning.evidence.contentType',
+  daysSinceLastStudy: 'learning.evidence.daysSinceLastStudy',
+  daysUntilExam: 'learning.evidence.daysUntilExam',
+  completedOutcome: 'learning.evidence.completedOutcome',
+  missingPrerequisites: 'learning.evidence.missingPrerequisites',
+  requiredMastery: 'learning.evidence.requiredMastery',
+  outcome: 'learning.evidence.outcome',
 };

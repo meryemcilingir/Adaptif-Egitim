@@ -3,10 +3,9 @@
 <div class="observer__notice" role="note">
   <app-icon name="eye" [size]="16" />
   <div>
-    <p class="text-body-strong">Salt okunur görünüm</p>
+    <p class="text-body-strong">{{ 'learning.observer.readOnly' | transloco }}</p>
     <p class="text-sm text-muted">
-      Yalnızca yetkilendirildiğiniz cohort'ların özet verilerini görüntüleyebilirsiniz. Öğrenci
-      sayısı {{ dashboard.minCohortSize }} altındaki gruplar gizlilik gereği raporlanmaz.
+      {{ 'learning.observer.notice' | transloco: { minCohortSize: dashboard.minCohortSize } }}
     </p>
   </div>
 </div>
@@ -15,46 +14,46 @@
 
 <app-quick-actions [actions]="dashboard.quickActions" />
 
-<section class="grid grid-2" aria-label="Cohort karşılaştırması ve trend">
+<section class="grid grid-2" [attr.aria-label]="'learning.observer.compareAndTrend' | transloco">
   <app-chart-card
-    title="Cohort ustalık karşılaştırması"
-    description="Yetkili olduğunuz gruplar"
+    [title]="'learning.observer.masteryCompare' | transloco"
+    [description]="'learning.observer.masteryCompareDescription' | transloco"
     type="bar"
     [series]="cohortSeries()"
     [categories]="cohortCategories()"
     valueSuffix="%"
     [height]="300"
     [showLegend]="false"
-    emptyMessage="Gizlilik eşiğini geçen cohort bulunmuyor."
+    [emptyMessage]="'learning.observer.noCohorts' | transloco"
   />
 
   <app-chart-card
-    title="Başarı trendi"
-    description="İzlenen grupların zaman içindeki ortalaması"
+    [title]="'learning.observer.trend' | transloco"
+    [description]="'learning.observer.trendDescription' | transloco"
     type="area"
     [series]="completionSeries()"
     [categories]="completionCategories()"
     valueSuffix="%"
     [height]="300"
     [showLegend]="false"
-    emptyMessage="Trend için yeterli sınav sonucu yok."
+    [emptyMessage]="'learning.observer.trendEmpty' | transloco"
   />
 </section>
 
-<section class="grid grid-2" aria-label="Kazanım kapsaması ve sınavlar">
+<section class="grid grid-2" [attr.aria-label]="'learning.observer.coverageAndExams' | transloco">
   <app-card
-    title="Kazanım kapsaması"
-    description="Ortalaması en düşük kazanımlar"
+    [title]="'learning.observer.coverage' | transloco"
+    [description]="'learning.observer.coverageDescription' | transloco"
     padding="compact"
   >
     <app-ranked-list
       [entries]="dashboard.outcomeCoverage"
-      emptyTitle="Kazanım verisi yok"
-      emptyDescription="İzlenen gruplarda yeterli ölçüm bulunmuyor."
+      [emptyTitle]="'learning.instructor.noOutcomeDataTitle' | transloco"
+      [emptyDescription]="'learning.observer.noOutcomeDataDescription' | transloco"
     />
   </app-card>
 
-  <app-card title="Yaklaşan sınavlar" padding="compact">
+  <app-card [title]="'learning.common.upcomingExams' | transloco" padding="compact">
     <app-upcoming-exams
       [exams]="dashboard.upcomingExams"
       [showCohorts]="true"
@@ -64,10 +63,10 @@
 </section>
 
 @if (dashboard.suppressedCohorts.length > 0) {
-  <section aria-label="Gizlenen gruplar">
+  <section [attr.aria-label]="'learning.observer.hidden' | transloco">
     <app-card
-      title="Gizlilik eşiği nedeniyle gizlenen gruplar"
-      description="Bu gruplar için bireysel karşılaştırma verisi gönderilmez"
+      [title]="'learning.observer.hiddenTitle' | transloco"
+      [description]="'learning.observer.hiddenDescription' | transloco"
       padding="compact"
     >
       <ul class="observer__suppressed">

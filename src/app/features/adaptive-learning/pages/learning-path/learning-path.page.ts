@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
@@ -28,7 +29,9 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-learning-path-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AppButtonComponent,
     AppCardComponent,

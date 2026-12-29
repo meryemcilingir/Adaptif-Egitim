@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
@@ -13,21 +14,27 @@ import { DailyGoal, DailyGoalTask } from '../../models/dashboard.model';
 @Component({
   selector: 'app-daily-goal-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent],
+  providers: [provideTranslocoScope('learning')],
+  imports: [TranslocoPipe, AppIconComponent, AppProgressBarComponent],
   template: `
     @let data = goal();
 
     <div class="goal__head">
       <div>
         <p class="goal__value tabular">
-          {{ data.completedMinutes }}<span class="goal__unit">/ {{ data.targetMinutes }} dk</span>
+          {{ data.completedMinutes
+          }}<span class="goal__unit">{{
+            'learning.goal.of' | transloco: { targetMinutes: data.targetMinutes }
+          }}</span>
         </p>
-        <p class="text-xs text-subtle">Bugün tamamlanan {{ data.completedTasks }} içerik</p>
+        <p class="text-xs text-subtle">
+          {{ 'learning.goal.completedToday' | transloco: { completedTasks: data.completedTasks } }}
+        </p>
       </div>
       @if (isReached()) {
         <span class="goal__badge">
           <app-icon name="circle-check-big" [size]="14" />
-          Hedef tamam
+          {{ 'learning.goal.done' | transloco }}
         </span>
       }
     </div>
@@ -36,12 +43,12 @@ import { DailyGoal, DailyGoalTask } from '../../models/dashboard.model';
       [value]="data.completedMinutes"
       [max]="data.targetMinutes"
       [tone]="isReached() ? 'success' : 'primary'"
-      label="Günlük hedef"
+      [label]="'learning.goal.label' | transloco"
     />
 
     @if (data.tasks.length === 0) {
       <p class="text-sm text-subtle">
-        Bugün için planlanmış görev yok. Öğrenme yolundan yeni bir adım seçebilirsin.
+        {{ 'learning.goal.empty' | transloco }}
       </p>
     } @else {
       <ul class="goal__tasks">
@@ -55,7 +62,9 @@ import { DailyGoal, DailyGoalTask } from '../../models/dashboard.model';
             >
               <app-icon [name]="task.completed ? 'circle-check-big' : task.icon" [size]="16" />
               <span class="goal__task-title text-sm">{{ task.title }}</span>
-              <span class="text-xs text-subtle">{{ task.estimatedDurationMinutes }} dk</span>
+              <span class="text-xs text-subtle">{{
+                'common.minutes' | transloco: { n: task.estimatedDurationMinutes }
+              }}</span>
             </button>
           </li>
         }

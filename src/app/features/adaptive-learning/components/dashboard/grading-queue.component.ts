@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { GradingQueueEntry } from '../../models/dashboard.model';
+import { t } from '../../../../core/i18n/active-lang';
 
 /** Bekleme süresi arttıkça uyarı tonu yükselir — gecikmiş işler görünür olur. */
 const WARNING_DAYS = 3;
@@ -13,13 +15,20 @@ const DANGER_DAYS = 7;
 @Component({
   selector: 'app-grading-queue',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppEmptyStateComponent, AppStatusBadgeComponent, RelativeTimePipe],
+  providers: [provideTranslocoScope('learning')],
+  imports: [
+    TranslocoPipe,
+    AppButtonComponent,
+    AppEmptyStateComponent,
+    AppStatusBadgeComponent,
+    RelativeTimePipe,
+  ],
   template: `
     @if (entries().length === 0) {
       <app-empty-state
         icon="circle-check-big"
-        title="Değerlendirme kuyruğu boş"
-        description="Bekleyen açık uçlu cevap bulunmuyor."
+        [title]="'learning.gradingQueue.emptyTitle' | transloco"
+        [description]="'learning.gradingQueue.emptyDescription' | transloco"
       />
     } @else {
       <ul class="queue">
@@ -35,10 +44,22 @@ const DANGER_DAYS = 7;
                 />
               </div>
               <p class="text-xs text-muted truncate">
-                {{ entry.courseCode }} · {{ entry.examTitle }} · {{ entry.pendingAnswers }} cevap
-                bekliyor
+                {{
+                  'learning.gradingQueue.meta'
+                    | transloco
+                      : {
+                          courseCode: entry.courseCode,
+                          examTitle: entry.examTitle,
+                          pendingAnswers: entry.pendingAnswers,
+                        }
+                }}
               </p>
-              <p class="text-xs text-subtle">Gönderim: {{ entry.submittedAt | appRelativeTime }}</p>
+              <p class="text-xs text-subtle">
+                {{
+                  'learning.gradingQueue.submitted'
+                    | transloco: { submittedAt: (entry.submittedAt | appRelativeTime) }
+                }}
+              </p>
             </div>
 
             <app-button
@@ -47,7 +68,7 @@ const DANGER_DAYS = 7;
               trailingIcon="arrow-right"
               (pressed)="gradeSelect.emit(entry)"
             >
-              Puanla
+              {{ 'learning.gradingQueue.grade' | transloco }}
             </app-button>
           </li>
         }
@@ -61,7 +82,9 @@ export class GradingQueueComponent {
   readonly gradeSelect = output<GradingQueueEntry>();
 
   waitingLabel(entry: GradingQueueEntry): string {
-    return entry.waitingDays === 0 ? 'Bugün geldi' : `${entry.waitingDays} gündür bekliyor`;
+    return entry.waitingDays === 0
+      ? t('learning.gradingQueue.today')
+      : t('learning.gradingQueue.waitingDays', { waitingDays: entry.waitingDays });
   }
 
   waitingTone(entry: GradingQueueEntry): 'neutral' | 'warning' | 'danger' {

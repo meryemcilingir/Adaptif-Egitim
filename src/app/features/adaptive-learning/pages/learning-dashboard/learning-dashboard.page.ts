@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AuthFacade } from '../../../../core/auth/auth.facade';
 import { PermissionService } from '../../../../core/auth/permission.service';
@@ -28,6 +29,7 @@ import { MeasurementDashboardComponent } from './dashboards/measurement-dashboar
 import { ObserverDashboardComponent } from './dashboards/observer-dashboard.component';
 import { ProgramManagerDashboardComponent } from './dashboards/program-manager-dashboard.component';
 import { StudentDashboardComponent } from './dashboards/student-dashboard.component';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Dashboard giriş noktası.
@@ -39,7 +41,9 @@ import { StudentDashboardComponent } from './dashboards/student-dashboard.compon
 @Component({
   selector: 'app-learning-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AdminDashboardComponent,
     AppButtonComponent,
     AppErrorStateComponent,
@@ -76,9 +80,9 @@ export class LearningDashboardPage implements OnInit {
 
   readonly greeting = computed(() => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Günaydın';
-    if (hour < 18) return 'İyi günler';
-    return 'İyi akşamlar';
+    if (hour < 12) return t('learning.dashboard.morning');
+    if (hour < 18) return t('learning.dashboard.afternoon');
+    return t('learning.dashboard.evening');
   });
 
   ngOnInit(): void {
@@ -107,8 +111,8 @@ export class LearningDashboardPage implements OnInit {
   onRecommendationStart(recommendation: Recommendation): void {
     // İçerik oynatıcı sonraki sprintte gelecek; şimdilik kullanıcı bilgilendirilir.
     this.toast.info(
-      'Çalışma planına eklendi',
-      `"${recommendation.targetTitle}" öğrenme yolunun başına alındı.`,
+      t('learning.dashboard.addedToPlan'),
+      t('learning.dashboard.addedToPlanMessage', { targetTitle: recommendation.targetTitle }),
     );
   }
 

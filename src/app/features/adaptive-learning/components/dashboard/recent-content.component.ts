@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -11,7 +12,9 @@ import { RecentContentEntry } from '../../models/dashboard.model';
 @Component({
   selector: 'app-recent-content',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppEmptyStateComponent,
     AppIconComponent,
     AppProgressBarComponent,
@@ -22,8 +25,8 @@ import { RecentContentEntry } from '../../models/dashboard.model';
     @if (entries().length === 0) {
       <app-empty-state
         icon="book-open"
-        title="Henüz içerik açmadın"
-        description="Çalışmaya başladığında son açtığın içerikler burada listelenir."
+        [title]="'learning.recent.emptyTitle' | transloco"
+        [description]="'learning.recent.emptyDescription' | transloco"
       />
     } @else {
       <ul class="recent">

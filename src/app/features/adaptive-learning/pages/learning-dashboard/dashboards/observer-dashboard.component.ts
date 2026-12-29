@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
 import { AppChartCardComponent } from '../../../../../shared/components/app-chart-card/app-chart-card.component';
@@ -17,6 +18,7 @@ import { RankedListComponent } from '../../../components/dashboard/ranked-list.c
 import { UpcomingExamsComponent } from '../../../components/dashboard/upcoming-exams.component';
 import { ObserverDashboard, UpcomingExamCard } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
+import { t } from '../../../../../core/i18n/active-lang';
 
 /**
  * Gözlemci paneli — salt okunur.
@@ -25,7 +27,9 @@ import { Notification } from '../../../models/notification.model';
 @Component({
   selector: 'app-observer-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppCardComponent,
     AppChartCardComponent,
     AppIconComponent,
@@ -45,12 +49,12 @@ export class ObserverDashboardComponent {
   readonly notificationRead = output<Notification>();
 
   readonly cohortSeries = computed(() =>
-    toBarSeries('Ortalama ustalık', this.data().cohortComparison),
+    toBarSeries(t('learning.fields.averageMastery'), this.data().cohortComparison),
   );
   readonly cohortCategories = computed(() => toBarCategories(this.data().cohortComparison));
 
   readonly completionSeries = computed(() =>
-    toTimeSeries('Ortalama başarı', this.data().completionTrend),
+    toTimeSeries(t('learning.observer.averageSuccess'), this.data().completionTrend),
   );
   readonly completionCategories = computed(() => toTimeCategories(this.data().completionTrend));
 

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
@@ -22,6 +23,7 @@ import { UpcomingExamsComponent } from '../../../components/dashboard/upcoming-e
 import { GradingQueueEntry, InstructorDashboard } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
 import { AppPercentPipe } from '../../../../../shared/pipes/locale-format.pipes';
+import { t } from '../../../../../core/i18n/active-lang';
 
 /** Değerlendirme kuyruğundaki bir denemenin "geciktiği" sayılacağı gün sayısı. */
 const OVERDUE_WAITING_DAYS = 7;
@@ -33,7 +35,9 @@ const OVERDUE_WAITING_DAYS = 7;
 @Component({
   selector: 'app-instructor-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppPercentPipe,
     AppButtonComponent,
     AppCardComponent,
@@ -79,7 +83,7 @@ export class InstructorDashboardComponent {
   readonly performanceCategories = computed(() => toMultiCategories(this.data().classPerformance));
 
   readonly questionStateSeries = computed(() =>
-    toDistributionSeries('Soru sayısı', this.data().questionStates),
+    toDistributionSeries(t('learning.fields.questionCount'), this.data().questionStates),
   );
   readonly questionStateCategories = computed(() =>
     toDistributionCategories(this.data().questionStates),

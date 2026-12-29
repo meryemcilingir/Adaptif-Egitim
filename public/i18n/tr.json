@@ -260,7 +260,12 @@
   "notifications": {
     "emptyTitle": "Bildirim yok",
     "emptyDescription": "Yeni bir gelişme olduğunda burada göreceksin.",
-    "unread": "Okunmadı"
+    "unread": "Okunmadı",
+    "toast": {
+      "loadFailed": "Bildirimler yüklenemedi",
+      "allRead": "Tüm bildirimler okundu olarak işaretlendi",
+      "updateFailed": "Bildirimler güncellenemedi"
+    }
   },
   "status": {
     "DRAFT": "Taslak",

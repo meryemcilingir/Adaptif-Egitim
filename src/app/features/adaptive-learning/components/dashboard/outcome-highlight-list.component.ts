@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -16,7 +17,14 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-outcome-highlight-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppPercentPipe, AppEmptyStateComponent, AppIconComponent, AppProgressBarComponent],
+  providers: [provideTranslocoScope('learning')],
+  imports: [
+    TranslocoPipe,
+    AppPercentPipe,
+    AppEmptyStateComponent,
+    AppIconComponent,
+    AppProgressBarComponent,
+  ],
   template: `
     @if (entries().length === 0) {
       <app-empty-state
@@ -48,7 +56,7 @@ import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
               <app-progress-bar
                 [value]="entry.masteryScore"
                 [tone]="tone()"
-                [label]="entry.outcomeCode + ' ustalık'"
+                [label]="'learning.outcomes.masteryFor' | transloco: { code: entry.outcomeCode }"
               />
 
               <span class="highlight__advice text-xs">
@@ -67,10 +75,8 @@ export class OutcomeHighlightListComponent {
   readonly entries = input.required<readonly OutcomeHighlight[]>();
   readonly tone = input<'primary' | 'success' | 'warning' | 'danger'>('warning');
   readonly emptyIcon = input<AppIconName>('target');
-  readonly emptyTitle = input('Kazanım ölçümü yok');
-  readonly emptyDescription = input(
-    'Sınav sonuçların işlendiğinde kazanım kırılımın burada görünecek.',
-  );
+  readonly emptyTitle = input('learning.outcomes.emptyTitle');
+  readonly emptyDescription = input('learning.outcomes.emptyDescription');
 
   readonly select = output<OutcomeHighlight>();
 }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../../shared/components/app-card/app-card.component';
@@ -24,6 +25,7 @@ import { RankedListComponent } from '../../../components/dashboard/ranked-list.c
 import { RankedEntry } from '../../../models/analytics.model';
 import { MeasurementDashboard } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
+import { t } from '../../../../../core/i18n/active-lang';
 
 /**
  * Ölçme uzmanı paneli.
@@ -32,7 +34,9 @@ import { Notification } from '../../../models/notification.model';
 @Component({
   selector: 'app-measurement-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppCardComponent,
     AppChartCardComponent,
     AppButtonComponent,
@@ -53,14 +57,17 @@ export class MeasurementDashboardComponent {
   readonly notificationRead = output<Notification>();
 
   readonly difficultySeries = computed(() =>
-    toDistributionSeries('Madde sayısı', this.data().difficultyDistribution),
+    toDistributionSeries(t('learning.measurement.itemCount'), this.data().difficultyDistribution),
   );
   readonly difficultyCategories = computed(() =>
     toDistributionCategories(this.data().difficultyDistribution),
   );
 
   readonly discriminationSeries = computed(() =>
-    toDistributionSeries('Madde sayısı', this.data().discriminationDistribution),
+    toDistributionSeries(
+      t('learning.measurement.itemCount'),
+      this.data().discriminationDistribution,
+    ),
   );
   readonly discriminationCategories = computed(() =>
     toDistributionCategories(this.data().discriminationDistribution),
@@ -74,7 +81,7 @@ export class MeasurementDashboardComponent {
   readonly typeLabels = computed(() => this.data().typeDistribution.map((entry) => entry.label));
 
   readonly questionDifficultySeries = computed(() =>
-    toBarSeries('Soru sayısı', this.data().questionDifficultyDistribution),
+    toBarSeries(t('learning.fields.questionCount'), this.data().questionDifficultyDistribution),
   );
   readonly questionDifficultyCategories = computed(() =>
     toBarCategories(this.data().questionDifficultyDistribution),
@@ -115,7 +122,7 @@ export class MeasurementDashboardComponent {
   }
 
   readonly qualitySeries = computed(() =>
-    toTimeSeries('Ortalama ayırt edicilik', this.data().qualityTrend),
+    toTimeSeries(t('learning.measurement.avgDiscrimination'), this.data().qualityTrend),
   );
   readonly qualityCategories = computed(() => toTimeCategories(this.data().qualityTrend));
 

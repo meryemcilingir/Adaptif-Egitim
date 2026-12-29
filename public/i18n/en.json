@@ -260,7 +260,12 @@
   "notifications": {
     "emptyTitle": "No notifications",
     "emptyDescription": "You'll see new updates here.",
-    "unread": "Unread"
+    "unread": "Unread",
+    "toast": {
+      "loadFailed": "Could not load notifications",
+      "allRead": "All notifications marked as read",
+      "updateFailed": "Could not update notifications"
+    }
   },
   "status": {
     "DRAFT": "Draft",

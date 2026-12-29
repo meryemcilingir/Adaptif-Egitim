@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { StreakCard } from '../../models/dashboard.model';
@@ -13,7 +14,8 @@ import { StreakCard } from '../../models/dashboard.model';
 @Component({
   selector: 'app-streak-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent],
+  providers: [provideTranslocoScope('learning')],
+  imports: [TranslocoPipe, AppIconComponent],
   template: `
     @let data = streak();
 
@@ -24,19 +26,30 @@ import { StreakCard } from '../../models/dashboard.model';
 
       <div class="streak__body">
         <p class="streak__value tabular">
-          {{ data.currentStreak }}<span class="streak__unit">gün</span>
+          {{ data.currentStreak
+          }}<span class="streak__unit">{{ 'learning.streak.days' | transloco }}</span>
         </p>
-        <p class="text-xs text-subtle">Çalışma serisi · en uzun {{ data.longestStreak }} gün</p>
+        <p class="text-xs text-subtle">
+          {{ 'learning.streak.caption' | transloco: { longestStreak: data.longestStreak } }}
+        </p>
       </div>
     </div>
 
-    <div class="streak__week" role="list" aria-label="Son yedi gün">
+    <div
+      class="streak__week"
+      role="list"
+      [attr.aria-label]="'learning.streak.lastSeven' | transloco"
+    >
       @for (day of week(); track day.index) {
         <span
           class="streak__day"
           role="listitem"
           [class.is-active]="day.active"
-          [attr.title]="day.active ? 'Seri içinde' : 'Çalışma yok'"
+          [attr.title]="
+            day.active
+              ? ('learning.streak.inStreak' | transloco)
+              : ('learning.streak.noStudy' | transloco)
+          "
         ></span>
       }
     </div>
@@ -44,11 +57,11 @@ import { StreakCard } from '../../models/dashboard.model';
     @if (data.atRisk) {
       <p class="streak__note text-xs">
         <app-icon name="triangle-alert" [size]="13" />
-        Bugün çalışmazsan serin bozulacak.
+        {{ 'learning.streak.atRisk' | transloco }}
       </p>
     } @else if (data.currentStreak === 0) {
       <p class="streak__note text-xs text-subtle">
-        Bugün bir içerik tamamlayarak yeni bir seri başlat.
+        {{ 'learning.streak.startNew' | transloco }}
       </p>
     }
   `,

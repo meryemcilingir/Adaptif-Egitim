@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
@@ -12,7 +13,9 @@ import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
 @Component({
   selector: 'app-upcoming-exams',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('learning')],
   imports: [
+    TranslocoPipe,
     AppDatePipe,
     AppEmptyStateComponent,
     AppIconComponent,
@@ -23,8 +26,8 @@ import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
     @if (exams().length === 0) {
       <app-empty-state
         icon="calendar"
-        title="Planlanmış sınav yok"
-        description="Takvimde yaklaşan bir sınav bulunmuyor."
+        [title]="'learning.upcoming.emptyTitle' | transloco"
+        [description]="'learning.upcoming.emptyDescription' | transloco"
       />
     } @else {
       <ul class="exams">
@@ -47,7 +50,10 @@ import { AppDatePipe } from '../../../../shared/pipes/locale-format.pipes';
                   {{ exam.durationMinutes | appDuration }}
                 </span>
                 <span
-                  ><app-icon name="circle-help" [size]="12" /> {{ exam.questionCount }} soru</span
+                  ><app-icon name="circle-help" [size]="12" />
+                  {{
+                    'learning.upcoming.questions' | transloco: { questionCount: exam.questionCount }
+                  }}</span
                 >
               </span>
 

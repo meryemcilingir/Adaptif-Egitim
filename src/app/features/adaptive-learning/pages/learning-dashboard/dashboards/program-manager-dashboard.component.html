@@ -6,21 +6,21 @@
 
 <app-progress-group [cards]="dashboard.progress" />
 
-<section class="grid grid-2-1" aria-label="Katalog dağılımı">
+<section class="grid grid-2-1" [attr.aria-label]="'learning.manager.catalog' | transloco">
   <app-chart-card
-    title="Program dağılımı"
-    description="Program başına ders sayısı"
+    [title]="'learning.manager.programs' | transloco"
+    [description]="'learning.manager.programsDescription' | transloco"
     type="bar"
     [series]="programDistributionSeries()"
     [categories]="programDistributionCategories()"
     [height]="300"
     [showLegend]="false"
-    emptyMessage="Henüz program tanımlanmamış."
+    [emptyMessage]="'learning.manager.noPrograms' | transloco"
   />
 
   <app-chart-card
-    title="Ders dağılımı"
-    description="Derslerin yayın durumu"
+    [title]="'learning.manager.courses' | transloco"
+    [description]="'learning.manager.coursesDescription' | transloco"
     type="donut"
     [series]="pipelineSeries()"
     [labels]="pipelineCategories()"
@@ -28,23 +28,23 @@
   />
 </section>
 
-<section aria-label="Kazanım istatistikleri">
+<section [attr.aria-label]="'learning.manager.outcomeStats' | transloco">
   <app-chart-card
-    title="Kazanım istatistikleri"
-    description="Kazanımların zorluk dağılımı"
+    [title]="'learning.manager.outcomeStats' | transloco"
+    [description]="'learning.manager.outcomeStatsDescription' | transloco"
     type="bar"
     [series]="outcomeStatisticsSeries()"
     [categories]="outcomeStatisticsCategories()"
     [height]="240"
     [showLegend]="false"
-    emptyMessage="Henüz kazanım tanımlanmamış."
+    [emptyMessage]="'learning.manager.noOutcomes' | transloco"
   />
 </section>
 
-<section aria-label="Cohort karşılaştırması">
+<section [attr.aria-label]="'learning.manager.cohortCompare' | transloco">
   <app-chart-card
-    title="Cohort karşılaştırması"
-    description="Gizlilik eşiği altındaki gruplar sıfır olarak raporlanır"
+    [title]="'learning.manager.cohortCompare' | transloco"
+    [description]="'learning.manager.cohortCompareDescription' | transloco"
     type="bar"
     [series]="cohortSeries()"
     [categories]="cohortCategories()"
@@ -54,31 +54,31 @@
   />
 </section>
 
-<section aria-label="Cohort × kazanım matrisi">
+<section [attr.aria-label]="'learning.manager.matrix' | transloco">
   <app-chart-card
-    title="Cohort × kazanım ustalık matrisi"
-    description="Gizlilik eşiğini geçen gruplar gösterilir"
+    [title]="'learning.manager.matrixTitle' | transloco"
+    [description]="'learning.manager.matrixDescription' | transloco"
     type="heatmap"
     [series]="matrixSeries()"
     [height]="360"
     [showGrid]="false"
-    emptyMessage="Matris için yeterli ölçüm bulunmuyor."
+    [emptyMessage]="'learning.manager.matrixEmpty' | transloco"
   />
 </section>
 
-<section class="grid grid-2-1" aria-label="Program trendi ve sınavlar">
+<section class="grid grid-2-1" [attr.aria-label]="'learning.manager.trendAndExams' | transloco">
   <app-chart-card
-    title="Cohort başarı trendi"
-    description="Zaman içinde grup ortalamaları"
+    [title]="'learning.manager.cohortTrend' | transloco"
+    [description]="'learning.manager.cohortTrendDescription' | transloco"
     type="line"
     [series]="trendSeries()"
     [categories]="trendCategories()"
     valueSuffix="%"
     [height]="300"
-    emptyMessage="Trend için yeterli sınav sonucu yok."
+    [emptyMessage]="'learning.observer.trendEmpty' | transloco"
   />
 
-  <app-card title="Yaklaşan sınavlar" padding="compact">
+  <app-card [title]="'learning.common.upcomingExams' | transloco" padding="compact">
     <app-upcoming-exams
       [exams]="dashboard.upcomingExams"
       [showCohorts]="true"
@@ -87,10 +87,10 @@
   </app-card>
 </section>
 
-<section aria-label="Ders sağlığı">
+<section [attr.aria-label]="'learning.manager.courseHealth' | transloco">
   <app-card
-    title="Ders sağlığı"
-    description="Ustalık ortalaması en düşük dersler önce listelenir"
+    [title]="'learning.manager.courseHealth' | transloco"
+    [description]="'learning.manager.courseHealthDescription' | transloco"
     padding="none"
   >
     <div class="health">
@@ -107,19 +107,23 @@
           />
 
           <div class="health__metric">
-            <span class="text-xs text-muted">Eğitmen</span>
+            <span class="text-xs text-muted">{{ 'learning.fields.instructor' | transloco }}</span>
             <span class="text-sm truncate">{{ course.instructorName }}</span>
           </div>
 
           <div class="health__metric">
-            <span class="text-xs text-muted">Yayındaki kazanım</span>
+            <span class="text-xs text-muted">{{
+              'learning.manager.publishedOutcomes' | transloco
+            }}</span>
             <span class="text-body-strong tabular">
               {{ course.publishedOutcomeCount }} / {{ course.outcomeCount }}
             </span>
           </div>
 
           <div class="health__metric">
-            <span class="text-xs text-muted">Risk altındaki öğrenci</span>
+            <span class="text-xs text-muted">{{
+              'learning.manager.studentsAtRisk' | transloco
+            }}</span>
             <span class="text-body-strong tabular">{{ course.atRiskCount }}</span>
           </div>
 
@@ -128,7 +132,7 @@
               [value]="course.averageMastery"
               [max]="100"
               [tone]="course.averageMastery >= 60 ? 'success' : 'warning'"
-              [label]="course.courseCode + ' ortalama ustalık'"
+              [label]="'learning.manager.masteryFor' | transloco: { code: course.courseCode }"
               [showLabel]="true"
             />
           </div>

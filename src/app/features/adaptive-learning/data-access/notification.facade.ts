@@ -7,6 +7,7 @@ import { ToastStore } from '../../../core/observability/toast.store';
 import { EventBus } from '../../../core/state/event-bus';
 import { Notification } from '../models/notification.model';
 import { NotificationRepository } from './notification.repository';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Bildirim akışı yönetimi.
@@ -63,7 +64,7 @@ export class NotificationFacade {
         this.loadingState.set(false);
         // Bildirim akışı ikincil bir özelliktir; oturum hatasında sessiz kalır.
         if (error.code !== 'UNAUTHORIZED') {
-          this.toast.fromApiError(error, 'Bildirimler yüklenemedi');
+          this.toast.fromApiError(error, t('notifications.toast.loadFailed'));
         }
       },
     });
@@ -99,11 +100,11 @@ export class NotificationFacade {
     this.unreadState.set(0);
 
     this.repository.markAllRead().subscribe({
-      next: () => this.toast.success('Tüm bildirimler okundu olarak işaretlendi'),
+      next: () => this.toast.success(t('notifications.toast.allRead')),
       error: (error: ApiError) => {
         this.itemsState.set(snapshot);
         this.unreadState.set(previousUnread);
-        this.toast.fromApiError(error, 'Bildirimler güncellenemedi');
+        this.toast.fromApiError(error, t('notifications.toast.updateFailed'));
       },
     });
   }
