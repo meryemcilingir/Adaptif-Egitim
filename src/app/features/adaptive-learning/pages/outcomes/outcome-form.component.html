@@ -2,7 +2,7 @@
   [open]="true"
   size="xl"
   [title]="title2()"
-  description="Kazanım bilgileri. Yeni kazanımlar taslak olarak oluşturulur."
+  [description]="'outcomes.form.description' | transloco"
   [closeOnBackdrop]="false"
   (closed)="onCancel()"
 >
@@ -10,8 +10,8 @@
     <div class="form__row">
       <app-form-field
         fieldId="outcome-code"
-        label="Kazanım kodu"
-        hint="Benzersiz olmalıdır. Örn. MAT101.K1"
+        [label]="'outcomes.form.code' | transloco"
+        [hint]="'outcomes.form.codeHint' | transloco"
         [required]="true"
         [control]="codeControl"
         [maxLength]="limits.code.max"
@@ -19,7 +19,7 @@
       >
         <app-input
           inputId="outcome-code"
-          placeholder="Örn. MAT101.K1"
+          [placeholder]="'outcomes.form.codePlaceholder' | transloco"
           formControlName="code"
           [invalid]="codeControl.invalid && (codeControl.touched || submitted())"
         />
@@ -27,7 +27,7 @@
 
       <app-form-field
         fieldId="outcome-course"
-        label="Ders"
+        [label]="'outcomes.fields.course' | transloco"
         [required]="true"
         [control]="courseControl"
         [forceShowError]="submitted()"
@@ -35,7 +35,7 @@
         <app-select
           selectId="outcome-course"
           [options]="courses()"
-          placeholder="Ders seçin"
+          [placeholder]="'outcomes.form.coursePlaceholder' | transloco"
           formControlName="courseId"
           [invalid]="courseControl.invalid && (courseControl.touched || submitted())"
         />
@@ -44,8 +44,8 @@
 
     <app-form-field
       fieldId="outcome-title"
-      label="Kazanım adı"
-      hint="Ölçülebilir bir eylem ifadesi kullanın."
+      [label]="'outcomes.form.name' | transloco"
+      [hint]="'outcomes.form.nameHint' | transloco"
       [required]="true"
       [control]="titleControl"
       [maxLength]="limits.title.max"
@@ -53,7 +53,7 @@
     >
       <app-input
         inputId="outcome-title"
-        placeholder="Örn. Türev kurallarını uygular"
+        [placeholder]="'outcomes.form.namePlaceholder' | transloco"
         formControlName="title"
         [invalid]="titleControl.invalid && (titleControl.touched || submitted())"
       />
@@ -61,14 +61,14 @@
 
     <app-form-field
       fieldId="outcome-description"
-      label="Açıklama"
+      [label]="'common.description' | transloco"
       [control]="descriptionControl"
       [maxLength]="limits.description.max"
       [forceShowError]="submitted()"
     >
       <app-textarea
         inputId="outcome-description"
-        placeholder="Kazanımın kapsamı ve ölçütü…"
+        [placeholder]="'outcomes.form.descriptionPlaceholder' | transloco"
         [rows]="3"
         [maxLength]="limits.description.max"
         formControlName="description"
@@ -79,7 +79,7 @@
     <div class="form__row form__row--three">
       <app-form-field
         fieldId="outcome-level"
-        label="Bilişsel seviye"
+        [label]="'outcomes.fields.cognitiveLevel' | transloco"
         [required]="true"
         [control]="levelControl"
         [forceShowError]="submitted()"
@@ -95,7 +95,7 @@
 
       <app-form-field
         fieldId="outcome-difficulty"
-        label="Zorluk"
+        [label]="'outcomes.fields.difficulty' | transloco"
         [required]="true"
         [control]="difficultyControl"
         [forceShowError]="submitted()"
@@ -111,12 +111,14 @@
 
       <app-form-field
         fieldId="outcome-duration"
-        label="Tahmini süre"
+        [label]="'outcomes.fields.duration' | transloco"
         [hint]="
-          limits.estimatedDurationMinutes.min +
-          '–' +
-          limits.estimatedDurationMinutes.max +
-          ' dakika'
+          'outcomes.form.durationHint'
+            | transloco
+              : {
+                  min: limits.estimatedDurationMinutes.min,
+                  max: limits.estimatedDurationMinutes.max,
+                }
         "
         [required]="true"
         [control]="durationControl"
@@ -136,9 +138,9 @@
     <div class="form__row">
       <app-form-field
         fieldId="outcome-weight"
-        label="Ağırlık"
+        [label]="'outcomes.fields.weight' | transloco"
         [hint]="
-          'Sınav kapsamındaki göreli önemi (' + limits.weight.min + '–' + limits.weight.max + ')'
+          'outcomes.form.weightHint' | transloco: { min: limits.weight.min, max: limits.weight.max }
         "
         [required]="true"
         [control]="weightControl"
@@ -155,13 +157,9 @@
 
       <app-form-field
         fieldId="outcome-tags"
-        label="Etiketler"
+        [label]="'outcomes.form.tags' | transloco"
         [hint]="
-          'Her etiket en fazla ' +
-          limits.tag.max +
-          ' karakter, en çok ' +
-          limits.tagCount.max +
-          ' etiket.'
+          'outcomes.form.tagsHint' | transloco: { max: limits.tag.max, count: limits.tagCount.max }
         "
         [control]="tagsControl"
         [forceShowError]="submitted()"
@@ -179,12 +177,8 @@
 
     <app-form-field
       fieldId="outcome-prerequisites"
-      label="Önkoşullar"
-      [hint]="
-        'Bu kazanımdan önce edinilmesi gereken kazanımlar. Döngü oluşturanlar seçilemez (en fazla ' +
-        limits.prerequisiteCount.max +
-        ').'
-      "
+      [label]="'outcomes.fields.prerequisites' | transloco"
+      [hint]="'outcomes.form.prerequisitesHint' | transloco: { max: limits.prerequisiteCount.max }"
       [control]="prerequisitesControl"
       [forceShowError]="submitted()"
     >
@@ -192,9 +186,9 @@
         inputId="outcome-prerequisites"
         [options]="prerequisiteOptions()"
         [maxSelected]="limits.prerequisiteCount.max"
-        placeholder="Önkoşul seçin"
-        searchPlaceholder="Kazanım kodu veya adı ara…"
-        emptyMessage="Seçilebilecek başka kazanım yok."
+        [placeholder]="'outcomes.form.prerequisitePlaceholder' | transloco"
+        [searchPlaceholder]="'outcomes.form.prerequisiteSearch' | transloco"
+        [emptyMessage]="'outcomes.form.prerequisiteEmpty' | transloco"
         formControlName="prerequisiteIds"
         [invalid]="prerequisitesControl.invalid && (prerequisitesControl.touched || submitted())"
       />
@@ -202,9 +196,11 @@
   </form>
 
   <div dialog-footer>
-    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">Vazgeç</app-button>
+    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">{{
+      'common.cancel' | transloco
+    }}</app-button>
     <app-button variant="primary" [loading]="saving()" (pressed)="submit()">
-      {{ isEditMode() ? 'Değişiklikleri kaydet' : 'Kazanımı oluştur' }}
+      {{ isEditMode() ? ('common.saveChanges' | transloco) : ('outcomes.form.create' | transloco) }}
     </app-button>
   </div>
 </app-dialog>

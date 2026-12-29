@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -28,12 +29,22 @@ import { AppTableComponent } from '../../../../shared/components/app-table/app-t
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PUBLISH_STATES, PublishState } from '../../models/common.model';
-import { COURSE_CATEGORIES, COURSE_LEVELS, Course, CourseCreateRequest } from '../../models/course.model';
+import {
+  COURSE_CATEGORIES,
+  COURSE_LEVELS,
+  Course,
+  CourseCreateRequest,
+} from '../../models/course.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { CourseFacade } from '../../data-access/course.facade';
 import { ProgramRepository, ReferenceRepository } from '../../data-access/catalog.repository';
 import { CourseFormComponent } from './course-form.component';
-import { COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import {
+  COURSE_CATEGORY_LABELS,
+  COURSE_LEVEL_LABELS,
+  PUBLISH_STATE_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Ders listesi — arama, çoklu filtre (durum, program, kategori, seviye, eğitmen),
@@ -42,7 +53,9 @@ import { COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS, PUBLISH_STATE_LABELS } fro
 @Component({
   selector: 'app-course-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('courses')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -84,29 +97,41 @@ export class CourseListPage implements OnInit {
   readonly canCreate = computed(() => this.canWrite() && this.programOptionsState().length > 0);
 
   readonly columns = computed<readonly ColumnDef<Course>[]>(() => [
-    { key: 'code', header: 'Kod', sortable: true, width: '110px', value: (row) => row.code },
-    { key: 'name', header: 'Ders', sortable: true, cell: this.nameCell() },
+    {
+      key: 'code',
+      header: t('common.code'),
+      sortable: true,
+      width: '110px',
+      value: (row) => row.code,
+    },
+    {
+      key: 'name',
+      header: t('courses.list.columns.course'),
+      sortable: true,
+      cell: this.nameCell(),
+    },
     {
       key: 'instructorName',
-      header: 'Eğitmen',
+      header: t('common.instructor'),
       sortable: true,
       hideBelow: 'laptop',
       value: (row) => row.instructorName,
     },
-    { key: 'category', header: 'Kategori / Seviye', width: '190px', cell: this.metaCell() },
+    { key: 'category', header: t('common.categoryLevel'), width: '190px', cell: this.metaCell() },
     {
       key: 'estimatedDurationHours',
-      header: 'Süre',
+      header: t('courses.list.columns.duration'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '90px',
       hideBelow: 'tablet',
-      value: (row) => `${row.estimatedDurationHours} sa`,
+      value: (row) =>
+        t('courses.detail.hours', { estimatedDurationHours: row.estimatedDurationHours }),
     },
     {
       key: 'outcomeCount',
-      header: 'Kazanım',
+      header: t('courses.detail.stats.outcomes'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -114,14 +139,20 @@ export class CourseListPage implements OnInit {
       hideBelow: 'tablet',
       value: (row) => row.outcomeCount,
     },
-    { key: 'state', header: 'Durum', sortable: true, width: '150px', cell: this.stateCell() },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '150px',
+      cell: this.stateCell(),
+    },
     { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
   ]);
 
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -130,7 +161,7 @@ export class CourseListPage implements OnInit {
     },
     {
       key: 'programId',
-      label: 'Program',
+      label: t('courses.form.program'),
       kind: 'single',
       options: this.programOptionsState().map((option) => ({
         value: option.value,
@@ -139,7 +170,7 @@ export class CourseListPage implements OnInit {
     },
     {
       key: 'category',
-      label: 'Kategori',
+      label: t('common.category'),
       kind: 'multi',
       options: COURSE_CATEGORIES.map((value) => ({
         value,
@@ -148,13 +179,13 @@ export class CourseListPage implements OnInit {
     },
     {
       key: 'level',
-      label: 'Seviye',
+      label: t('common.level'),
       kind: 'multi',
       options: COURSE_LEVELS.map((value) => ({ value, label: COURSE_LEVEL_LABELS[value] })),
     },
     {
       key: 'instructorId',
-      label: 'Eğitmen',
+      label: t('common.instructor'),
       kind: 'single',
       options: this.instructorOptionsState().map((option) => ({
         value: option.value,
@@ -203,12 +234,14 @@ export class CourseListPage implements OnInit {
   }
 
   rowActions(course: Course): readonly DropdownItem[] {
-    const items: DropdownItem[] = [{ id: 'detail', label: 'Detayı aç', icon: 'external-link' }];
+    const items: DropdownItem[] = [
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
+    ];
 
     if (this.canWrite()) {
       items.push({
         id: 'edit',
-        label: 'Düzenle',
+        label: t('common.edit'),
         icon: 'pencil-line',
         disabled: course.state === 'PUBLISHED' || course.state === 'ARCHIVED',
       });
@@ -223,7 +256,7 @@ export class CourseListPage implements OnInit {
     if (this.canWrite()) {
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'x',
         tone: 'danger',
         separatorBefore: true,
@@ -272,9 +305,9 @@ export class CourseListPage implements OnInit {
 
   private async confirmDelete(course: Course): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Dersi sil',
-      message: `"${course.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('courses.confirmDelete.title'),
+      message: t('courses.confirmDelete.message', { name: course.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -296,8 +329,8 @@ export class CourseListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('courses.reasonHint'),
     });
 
     if (result.confirmed) {

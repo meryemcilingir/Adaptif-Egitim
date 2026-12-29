@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -29,14 +30,24 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
-import { COGNITIVE_LEVELS, DIFFICULTIES, PUBLISH_STATES, PublishState } from '../../models/common.model';
+import {
+  COGNITIVE_LEVELS,
+  DIFFICULTIES,
+  PUBLISH_STATES,
+  PublishState,
+} from '../../models/common.model';
 import { LearningOutcome, OutcomeCreateRequest } from '../../models/learning-outcome.model';
 import { availableActions } from '../../domain/publish-workflow';
 import { buildPrerequisiteOptions } from '../../domain/prerequisite-options';
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { OutcomeFacade } from '../../data-access/outcome.facade';
 import { OutcomeFormComponent } from './outcome-form.component';
-import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, PUBLISH_STATE_LABELS } from '../../../../shared/i18n/enum-labels';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  DIFFICULTY_LABELS,
+  PUBLISH_STATE_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Kazanım listesi — arama, çoklu filtre (durum, seviye, zorluk, ders, etiket),
@@ -45,7 +56,9 @@ import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, PUBLISH_STATE_LABELS } from 
 @Component({
   selector: 'app-outcome-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDropdownComponent,
     AppFilterBarComponent,
@@ -113,26 +126,40 @@ export class OutcomeListPage implements OnInit {
    * nedeni yazılır — kontrol istemcide de sunucudakiyle AYNI saf fonksiyonla yapılır.
    */
   readonly prerequisiteOptions = computed<readonly MultiSelectOption[]>(() =>
-    buildPrerequisiteOptions(this.allOutcomesState(), this.editingState()?.id ?? null),
+    buildPrerequisiteOptions(this.allOutcomesState(), this.editingState()?.id ?? null, (path) =>
+      t('outcomes.form.cycleReason', { path }),
+    ),
   );
 
   readonly columns = computed<readonly ColumnDef<LearningOutcome>[]>(() => [
-    { key: 'code', header: 'Kod', sortable: true, width: '140px', value: (row) => row.code },
-    { key: 'title', header: 'Kazanım', sortable: true, cell: this.titleCell() },
-    { key: 'level', header: 'Seviye / Zorluk', width: '170px', cell: this.metaCell() },
+    {
+      key: 'code',
+      header: t('common.code'),
+      sortable: true,
+      width: '140px',
+      value: (row) => row.code,
+    },
+    {
+      key: 'title',
+      header: t('outcomes.list.columns.outcome'),
+      sortable: true,
+      cell: this.titleCell(),
+    },
+    { key: 'level', header: t('common.levelDifficulty'), width: '170px', cell: this.metaCell() },
     {
       key: 'estimatedDurationMinutes',
-      header: 'Süre',
+      header: t('outcomes.list.columns.duration'),
       sortable: true,
       align: 'end',
       numeric: true,
       width: '90px',
       hideBelow: 'tablet',
-      value: (row) => `${row.estimatedDurationMinutes} dk`,
+      value: (row) =>
+        t('outcomes.list.minutes', { estimatedDurationMinutes: row.estimatedDurationMinutes }),
     },
     {
       key: 'prerequisiteCount',
-      header: 'Önkoşul',
+      header: t('outcomes.list.columns.prerequisites'),
       sortable: true,
       align: 'end',
       numeric: true,
@@ -142,19 +169,25 @@ export class OutcomeListPage implements OnInit {
     },
     {
       key: 'tags',
-      header: 'Etiketler',
+      header: t('common.tags'),
       width: '200px',
       hideBelow: 'laptop',
       cell: this.tagsCell(),
     },
-    { key: 'state', header: 'Durum', sortable: true, width: '150px', cell: this.stateCell() },
+    {
+      key: 'state',
+      header: t('common.status'),
+      sortable: true,
+      width: '150px',
+      cell: this.stateCell(),
+    },
     { key: 'actions', header: '', align: 'end', width: '60px', cell: this.actionsCell() },
   ]);
 
   readonly filters = computed<readonly FilterDefinition[]>(() => [
     {
       key: 'state',
-      label: 'Durum',
+      label: t('common.status'),
       kind: 'multi',
       options: PUBLISH_STATES.map((state) => ({
         value: state,
@@ -163,7 +196,7 @@ export class OutcomeListPage implements OnInit {
     },
     {
       key: 'courseId',
-      label: 'Ders',
+      label: t('outcomes.fields.course'),
       kind: 'single',
       options: this.courseOptionsState().map((option) => ({
         value: option.value,
@@ -172,19 +205,19 @@ export class OutcomeListPage implements OnInit {
     },
     {
       key: 'difficulty',
-      label: 'Zorluk',
+      label: t('common.difficulty'),
       kind: 'multi',
       options: DIFFICULTIES.map((value) => ({ value, label: DIFFICULTY_LABELS[value] })),
     },
     {
       key: 'level',
-      label: 'Bilişsel seviye',
+      label: t('outcomes.fields.cognitiveLevel'),
       kind: 'multi',
       options: COGNITIVE_LEVELS.map((value) => ({ value, label: COGNITIVE_LEVEL_LABELS[value] })),
     },
     {
       key: 'tags',
-      label: 'Etiket',
+      label: t('common.tag'),
       kind: 'multi',
       options: this.tagPool().map((tag) => ({ value: tag, label: tag })),
     },
@@ -203,12 +236,14 @@ export class OutcomeListPage implements OnInit {
   }
 
   rowActions(outcome: LearningOutcome): readonly DropdownItem[] {
-    const items: DropdownItem[] = [{ id: 'detail', label: 'Detayı aç', icon: 'external-link' }];
+    const items: DropdownItem[] = [
+      { id: 'detail', label: t('common.openDetails'), icon: 'external-link' },
+    ];
 
     if (this.canWrite()) {
       items.push({
         id: 'edit',
-        label: 'Düzenle',
+        label: t('common.edit'),
         icon: 'pencil-line',
         disabled: outcome.state === 'PUBLISHED' || outcome.state === 'ARCHIVED',
       });
@@ -219,7 +254,7 @@ export class OutcomeListPage implements OnInit {
 
       items.push({
         id: 'delete',
-        label: 'Sil',
+        label: t('common.delete'),
         icon: 'x',
         tone: 'danger',
         separatorBefore: true,
@@ -281,9 +316,9 @@ export class OutcomeListPage implements OnInit {
 
   private async confirmDelete(outcome: LearningOutcome): Promise<void> {
     const confirmed = await this.dialogs.confirm({
-      title: 'Kazanımı sil',
-      message: `"${outcome.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('outcomes.confirmDelete.title'),
+      message: t('outcomes.confirmDelete.message', { title: outcome.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 
@@ -310,8 +345,8 @@ export class OutcomeListPage implements OnInit {
       confirmLabel: action.label,
       tone: action.tone === 'warning' ? 'warning' : 'primary',
       requireReason: true,
-      reasonLabel: 'Gerekçe',
-      reasonHint: 'Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.',
+      reasonLabel: t('common.reason'),
+      reasonHint: t('outcomes.reasonHint'),
     });
 
     if (result.confirmed) {

@@ -32,7 +32,18 @@
     "code": "Kod",
     "status": "Durum",
     "openDetails": "Detayı aç",
-    "reason": "Gerekçe"
+    "reason": "Gerekçe",
+    "instructor": "Eğitmen",
+    "category": "Kategori",
+    "level": "Seviye",
+    "minutes": "{{n}} dk",
+    "durationMinutesHint": "{{min}}–{{max}} dakika",
+    "tagsHint": "Her etiket en fazla {{max}} karakter, en çok {{count}} etiket.",
+    "difficulty": "Zorluk",
+    "tag": "Etiket",
+    "categoryLevel": "Kategori / Seviye",
+    "levelDifficulty": "Seviye / Zorluk",
+    "tags": "Etiketler"
   },
   "nav": {
     "ariaLabel": "Ana gezinme",
@@ -933,5 +944,27 @@
     },
     "confirm": "{{description}} Devam etmek istiyor musunuz?",
     "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
+  },
+  "outcomes": {
+    "form": {
+      "cycleReason": "Döngü oluşur: {{path}}"
+    },
+    "toast": {
+      "prerequisitesLoadFailed": "Önkoşullar yüklenemedi",
+      "prerequisitesUpdated": "Önkoşullar güncellendi",
+      "prerequisitesUpdatedMessage": "\"{{title}}\" için {{count}} önkoşul tanımlı.",
+      "prerequisitesSaveFailed": "Önkoşullar kaydedilemedi"
+    }
+  },
+  "contents": {
+    "toast": {
+      "bulkDone": "{{label}} tamamlandı",
+      "bulkDoneMessage": "{{succeededCount}} içerik güncellendi.",
+      "bulkPartial": "{{label}}: {{failedCount}} içerik atlandı",
+      "bulkFailed": "Toplu işlem tamamlanamadı",
+      "completed": "İçerik tamamlandı",
+      "progressSaved": "İlerlemen kaydedildi.",
+      "progressFailed": "İlerleme kaydedilemedi"
+    }
   }
 }

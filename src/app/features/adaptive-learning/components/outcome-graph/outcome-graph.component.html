@@ -7,7 +7,7 @@
     [attr.height]="data.height"
     [attr.viewBox]="'0 0 ' + data.width + ' ' + data.height"
     role="img"
-    aria-label="Kazanım önkoşul grafiği"
+    [attr.aria-label]="'outcomes.graph.label' | transloco"
   >
     <defs>
       <marker
@@ -63,7 +63,14 @@
           <text class="graph__node-code" x="12" y="22">{{ node.code }}</text>
           <text class="graph__node-title" x="12" y="40">{{ shortTitle(node.title) }}</text>
           <text class="graph__node-meta" x="12" y="55">
-            {{ node.prerequisiteCount }} önkoşul · {{ node.dependentCount }} bağımlı
+            {{
+              'outcomes.graph.nodeMeta'
+                | transloco
+                  : {
+                      prerequisiteCount: node.prerequisiteCount,
+                      dependentCount: node.dependentCount,
+                    }
+            }}
           </text>
 
           <circle

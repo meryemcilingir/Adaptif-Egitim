@@ -32,7 +32,18 @@
     "code": "Code",
     "status": "Status",
     "openDetails": "Open details",
-    "reason": "Reason"
+    "reason": "Reason",
+    "instructor": "Instructor",
+    "category": "Category",
+    "level": "Level",
+    "minutes": "{{n}} min",
+    "durationMinutesHint": "{{min}}–{{max}} minutes",
+    "tagsHint": "Each tag up to {{max}} characters, at most {{count}} tags.",
+    "difficulty": "Difficulty",
+    "tag": "Tag",
+    "categoryLevel": "Category / Level",
+    "levelDifficulty": "Level / Difficulty",
+    "tags": "Tags"
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -933,5 +944,27 @@
     },
     "confirm": "{{description}} Do you want to continue?",
     "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+  },
+  "outcomes": {
+    "form": {
+      "cycleReason": "Would create a cycle: {{path}}"
+    },
+    "toast": {
+      "prerequisitesLoadFailed": "Could not load prerequisites",
+      "prerequisitesUpdated": "Prerequisites updated",
+      "prerequisitesUpdatedMessage": "“{{title}}” now has {count, plural, =0 {no prerequisites} one {# prerequisite} other {# prerequisites}}.",
+      "prerequisitesSaveFailed": "Could not save prerequisites"
+    }
+  },
+  "contents": {
+    "toast": {
+      "bulkDone": "{{label}} complete",
+      "bulkDoneMessage": "{succeededCount, plural, one {# item updated.} other {# items updated.}}",
+      "bulkPartial": "{{label}}: {failedCount, plural, one {# item skipped} other {# items skipped}}",
+      "bulkFailed": "The bulk action could not be completed",
+      "completed": "Content completed",
+      "progressSaved": "Your progress has been saved.",
+      "progressFailed": "Could not save progress"
+    }
   }
 }

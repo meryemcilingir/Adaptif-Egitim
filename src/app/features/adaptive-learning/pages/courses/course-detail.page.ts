@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -38,13 +39,21 @@ import { Course, CourseCreateRequest } from '../../models/course.model';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import { isEditable } from '../../domain/publish-workflow';
 import { CourseFormComponent } from './course-form.component';
-import { COGNITIVE_LEVEL_LABELS, COURSE_CATEGORY_LABELS, COURSE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  COURSE_CATEGORY_LABELS,
+  COURSE_LEVEL_LABELS,
+  DIFFICULTY_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /** Ders detayı: künye, yayın iş akışı ve derse bağlı kazanımlar. */
 @Component({
   selector: 'app-course-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('courses')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,
@@ -186,9 +195,9 @@ export class CourseDetailPage implements OnInit {
     if (!course) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Dersi sil',
-      message: `"${course.name}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('courses.confirmDelete.title'),
+      message: t('courses.confirmDelete.message', { name: course.name }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

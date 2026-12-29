@@ -1,0 +1,99 @@
+{
+  "graph": {
+    "label": "Kazanım önkoşul grafiği",
+    "nodeMeta": "{{prerequisiteCount}} önkoşul · {{dependentCount}} bağımlı"
+  },
+  "detail": {
+    "loadFailed": "Kazanım yüklenemedi",
+    "viewOnMap": "Haritada gör",
+    "summary": "Kazanım özeti",
+    "info": "Kazanım bilgileri",
+    "noDescription": "Bu kazanım için açıklama girilmemiş.",
+    "details": "Künye",
+    "questionCount": "Soru sayısı",
+    "contentCount": "İçerik sayısı",
+    "prerequisitesDescription": "Bu kazanımdan önce edinilmesi gereken kazanımlar. Döngü oluşturan seçimler engellenir."
+  },
+  "list": {
+    "title": "Kazanımlar",
+    "subtitle": "Kazanımları tanımlayın, önkoşul ilişkilerini kurun ve yayın durumlarını yönetin.",
+    "searchPlaceholder": "Kazanım kodu, adı, açıklaması veya etiketinde ara…",
+    "emptyTitle": "Kazanım bulunamadı",
+    "emptyDescription": "Bu kapsamda görüntülenecek kazanım yok.",
+    "rowActions": "Kazanım işlemleri",
+    "columns": {
+      "outcome": "Kazanım",
+      "duration": "Süre",
+      "prerequisites": "Önkoşul"
+    },
+    "minutes": "{{estimatedDurationMinutes}} dk"
+  },
+  "fields": {
+    "cognitiveLevel": "Bilişsel seviye",
+    "difficulty": "Zorluk",
+    "duration": "Tahmini süre",
+    "weight": "Ağırlık",
+    "course": "Ders",
+    "prerequisites": "Önkoşullar"
+  },
+  "confirmDelete": {
+    "title": "Kazanımı sil",
+    "message": "\"{{title}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz."
+  },
+  "form": {
+    "description": "Kazanım bilgileri. Yeni kazanımlar taslak olarak oluşturulur.",
+    "code": "Kazanım kodu",
+    "codeHint": "Benzersiz olmalıdır. Örn. MAT101.K1",
+    "codePlaceholder": "Örn. MAT101.K1",
+    "coursePlaceholder": "Ders seçin",
+    "name": "Kazanım adı",
+    "nameHint": "Ölçülebilir bir eylem ifadesi kullanın.",
+    "namePlaceholder": "Örn. Türev kurallarını uygular",
+    "descriptionPlaceholder": "Kazanımın kapsamı ve ölçütü…",
+    "tags": "Etiketler",
+    "prerequisitePlaceholder": "Önkoşul seçin",
+    "prerequisiteSearch": "Kazanım kodu veya adı ara…",
+    "prerequisiteEmpty": "Seçilebilecek başka kazanım yok.",
+    "create": "Kazanımı oluştur",
+    "editTitle": "Kazanımı düzenle",
+    "newTitle": "Yeni kazanım",
+    "durationHint": "{{min}}–{{max}} dakika",
+    "weightHint": "Sınav kapsamındaki göreli önemi ({{min}}–{{max}})",
+    "tagsHint": "Her etiket en fazla {{max}} karakter, en çok {{count}} etiket.",
+    "prerequisitesHint": "Bu kazanımdan önce edinilmesi gereken kazanımlar. Döngü oluşturanlar seçilemez (en fazla {{max}})."
+  },
+  "map": {
+    "title": "Kazanım haritası",
+    "subtitle": "Önkoşul ilişkileri soldan sağa akar. Bir düğüme tıklayarak komşularına odaklanın.",
+    "outcomeList": "Kazanım listesi",
+    "cycleTitle": "Önkoşul döngüsü tespit edildi",
+    "cycleDescription": "Aşağıdaki zincirler kendi üzerine kapanıyor. Bu kazanımlar sırayla edinilemez; önkoşul bağlantılarından birini kaldırın.",
+    "mapAndSelection": "Harita ve seçim",
+    "graphTitle": "Önkoşul grafiği",
+    "loadFailed": "Harita yüklenemedi",
+    "emptyTitle": "Gösterilecek kazanım yok",
+    "emptyDescription": "Seçili derste tanımlı kazanım bulunmuyor.",
+    "goToList": "Kazanım listesine git",
+    "selected": "Seçili kazanım",
+    "prerequisite": "Önkoşul",
+    "dependent": "Bağımlı",
+    "layer": "Katman",
+    "openDetail": "Kazanım detayını aç",
+    "pickNodeTitle": "Bir düğüm seçin",
+    "pickNodeDescription": "Haritadaki bir kazanıma tıklayarak ayrıntılarını burada görebilirsiniz.",
+    "legend": "Gösterim",
+    "cycleEdge": "Döngüye dâhil bağlantı",
+    "allCourses": "Tüm dersler",
+    "graphStats": "{{nodes}} kazanım · {{edges}} bağlantı"
+  },
+  "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin.",
+  "editor": {
+    "hint": "Döngü oluşturacak kazanımlar listede devre dışıdır. En fazla {{maxPrerequisites}} önkoşul seçilebilir.",
+    "emptyTitle": "Önkoşul tanımlı değil",
+    "emptyDescription": "Bu kazanım doğrudan çalışılabilir.",
+    "add": "Önkoşul ekle",
+    "remove": "Önkoşulu kaldır",
+    "edit": "Önkoşulları düzenle",
+    "dependents": "Bu kazanımı önkoşul gösterenler"
+  }
+}

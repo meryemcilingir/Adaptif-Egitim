@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -37,12 +38,15 @@ import { isEditable } from '../../domain/publish-workflow';
 import { OutcomeFormComponent } from './outcome-form.component';
 import { PrerequisiteEditorComponent } from './prerequisite-editor.component';
 import { COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /** Kazanım detayı: künye, yayın iş akışı ve önkoşul yönetimi. */
 @Component({
   selector: 'app-outcome-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppCardComponent,
     AppErrorStateComponent,
@@ -103,7 +107,9 @@ export class OutcomeDetailPage {
   );
 
   readonly prerequisiteOptions = computed<readonly MultiSelectOption[]>(() =>
-    buildPrerequisiteOptions(this.allOutcomesState(), this.facade.detail()?.id ?? null),
+    buildPrerequisiteOptions(this.allOutcomesState(), this.facade.detail()?.id ?? null, (path) =>
+      t('outcomes.form.cycleReason', { path }),
+    ),
   );
 
   constructor() {
@@ -187,9 +193,9 @@ export class OutcomeDetailPage {
     if (!outcome) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'Kazanımı sil',
-      message: `"${outcome.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('outcomes.confirmDelete.title'),
+      message: t('outcomes.confirmDelete.message', { title: outcome.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

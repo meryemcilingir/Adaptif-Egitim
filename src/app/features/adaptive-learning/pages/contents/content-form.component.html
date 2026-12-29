@@ -2,14 +2,14 @@
   [open]="true"
   size="xl"
   [title]="dialogTitle()"
-  description="İçerik bilgileri. Yeni içerikler taslak olarak oluşturulur."
+  [description]="'contents.form.description' | transloco"
   [closeOnBackdrop]="false"
   (closed)="onCancel()"
 >
   <form class="form" [formGroup]="form" (ngSubmit)="submit()">
     <app-form-field
       fieldId="content-title"
-      label="Başlık"
+      [label]="'contents.form.title' | transloco"
       [hint]="'En az ' + limits.title.min + ', en fazla ' + limits.title.max + ' karakter.'"
       [required]="true"
       [control]="titleControl"
@@ -18,7 +18,7 @@
     >
       <app-input
         inputId="content-title"
-        placeholder="Örn. Döngüler: while ve for"
+        [placeholder]="'contents.form.titlePlaceholder' | transloco"
         formControlName="title"
         [invalid]="titleControl.invalid && (titleControl.touched || submitted())"
       />
@@ -26,14 +26,14 @@
 
     <app-form-field
       fieldId="content-description"
-      label="Açıklama"
+      [label]="'common.description' | transloco"
       [control]="descriptionControl"
       [maxLength]="limits.description.max"
       [forceShowError]="submitted()"
     >
       <app-textarea
         inputId="content-description"
-        placeholder="İçeriğin kapsamı ve öğrenciye katkısı…"
+        [placeholder]="'contents.form.descriptionPlaceholder' | transloco"
         [rows]="3"
         [maxLength]="limits.description.max"
         formControlName="description"
@@ -44,7 +44,7 @@
     <div class="form__row">
       <app-form-field
         fieldId="content-type"
-        label="İçerik türü"
+        [label]="'contents.form.type' | transloco"
         [required]="true"
         [control]="typeControl"
         [forceShowError]="submitted()"
@@ -60,12 +60,14 @@
 
       <app-form-field
         fieldId="content-duration"
-        label="Tahmini süre"
+        [label]="'contents.fields.duration' | transloco"
         [hint]="
-          limits.estimatedDurationMinutes.min +
-          '–' +
-          limits.estimatedDurationMinutes.max +
-          ' dakika'
+          'common.durationMinutesHint'
+            | transloco
+              : {
+                  min: limits.estimatedDurationMinutes.min,
+                  max: limits.estimatedDurationMinutes.max,
+                }
         "
         [required]="true"
         [control]="durationControl"
@@ -85,7 +87,7 @@
     <div class="form__row">
       <app-form-field
         fieldId="content-course"
-        label="Ders"
+        [label]="'contents.fields.course' | transloco"
         [required]="true"
         [control]="courseControl"
         [forceShowError]="submitted()"
@@ -93,7 +95,7 @@
         <app-select
           selectId="content-course"
           [options]="courses()"
-          placeholder="Ders seçin"
+          [placeholder]="'contents.form.coursePlaceholder' | transloco"
           formControlName="courseId"
           [invalid]="courseControl.invalid && (courseControl.touched || submitted())"
         />
@@ -101,8 +103,8 @@
 
       <app-form-field
         fieldId="content-outcome"
-        label="Kazanım"
-        hint="İçerik tek bir kazanıma bağlanır; öğrenme yolu bu ilişkiden kurulur."
+        [label]="'contents.fields.outcome' | transloco"
+        [hint]="'contents.form.outcomeHint' | transloco"
         [required]="true"
         [control]="outcomeControl"
         [forceShowError]="submitted()"
@@ -110,7 +112,11 @@
         <app-select
           selectId="content-outcome"
           [options]="outcomeOptions()"
-          [placeholder]="outcomeOptions().length ? 'Kazanım seçin' : 'Bu derste kazanım yok'"
+          [placeholder]="
+            outcomeOptions().length
+              ? ('contents.form.outcomePlaceholder' | transloco)
+              : ('contents.form.noOutcomes' | transloco)
+          "
           formControlName="outcomeId"
           [invalid]="outcomeControl.invalid && (outcomeControl.touched || submitted())"
         />
@@ -120,7 +126,7 @@
     <div class="form__row">
       <app-form-field
         fieldId="content-difficulty"
-        label="Zorluk"
+        [label]="'contents.fields.difficulty' | transloco"
         [required]="true"
         [control]="difficultyControl"
         [forceShowError]="submitted()"
@@ -136,7 +142,7 @@
 
       <app-form-field
         fieldId="content-level"
-        label="Bilişsel seviye"
+        [label]="'contents.fields.cognitiveLevel' | transloco"
         [required]="true"
         [control]="levelControl"
         [forceShowError]="submitted()"
@@ -153,14 +159,8 @@
 
     <app-form-field
       fieldId="content-tags"
-      label="Etiketler"
-      [hint]="
-        'Her etiket en fazla ' +
-        limits.tag.max +
-        ' karakter, en çok ' +
-        limits.tagCount.max +
-        ' etiket.'
-      "
+      [label]="'contents.form.tags' | transloco"
+      [hint]="'common.tagsHint' | transloco: { max: limits.tag.max, count: limits.tagCount.max }"
       [control]="tagsControl"
       [forceShowError]="submitted()"
     >
@@ -176,11 +176,11 @@
 
     <app-form-field
       fieldId="content-resource"
-      label="Kaynak adresi"
+      [label]="'contents.form.resourceUrl' | transloco"
       [hint]="
         isResourceRequired()
-          ? 'Dış bağlantı türünde zorunludur.'
-          : 'İsteğe bağlı. http:// veya https:// ile başlamalıdır.'
+          ? ('contents.form.resourceRequired' | transloco)
+          : ('contents.form.resourceOptional' | transloco)
       "
       [required]="isResourceRequired()"
       [control]="resourceControl"
@@ -198,8 +198,8 @@
 
     <app-form-field
       fieldId="content-thumbnail"
-      label="Kapak görseli"
-      hint="İsteğe bağlı. Liste kartlarında görsel olarak gösterilir."
+      [label]="'contents.form.coverImage' | transloco"
+      [hint]="'contents.form.coverHint' | transloco"
       [control]="thumbnailControl"
       [maxLength]="limits.url.max"
       [forceShowError]="submitted()"
@@ -215,9 +215,11 @@
   </form>
 
   <div dialog-footer>
-    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">Vazgeç</app-button>
+    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">{{
+      'common.cancel' | transloco
+    }}</app-button>
     <app-button variant="primary" [loading]="saving()" (pressed)="submit()">
-      {{ isEditMode() ? 'Değişiklikleri kaydet' : 'İçeriği oluştur' }}
+      {{ isEditMode() ? ('common.saveChanges' | transloco) : ('contents.form.create' | transloco) }}
     </app-button>
   </div>
 </app-dialog>

@@ -1,0 +1,99 @@
+{
+  "graph": {
+    "label": "Learning outcome prerequisite graph",
+    "nodeMeta": "{prerequisiteCount, plural, one {# prerequisite} other {# prerequisites}} · {dependentCount, plural, one {# dependent} other {# dependents}}"
+  },
+  "detail": {
+    "loadFailed": "Could not load the learning outcome",
+    "viewOnMap": "View on map",
+    "summary": "Learning outcome summary",
+    "info": "Learning outcome information",
+    "noDescription": "No description has been entered for this learning outcome.",
+    "details": "Details",
+    "questionCount": "Questions",
+    "contentCount": "Content items",
+    "prerequisitesDescription": "Learning outcomes that must be achieved before this one. Choices that would create a cycle are blocked."
+  },
+  "list": {
+    "title": "Learning outcomes",
+    "subtitle": "Define learning outcomes, set up prerequisite relationships and manage their publishing status.",
+    "searchPlaceholder": "Search learning outcome code, name, description or tag…",
+    "emptyTitle": "No learning outcomes found",
+    "emptyDescription": "There are no learning outcomes to show in this scope.",
+    "rowActions": "Learning outcome actions",
+    "columns": {
+      "outcome": "Learning outcome",
+      "duration": "Duration",
+      "prerequisites": "Prerequisites"
+    },
+    "minutes": "{{estimatedDurationMinutes}} min"
+  },
+  "fields": {
+    "cognitiveLevel": "Cognitive level",
+    "difficulty": "Difficulty",
+    "duration": "Estimated duration",
+    "weight": "Weight",
+    "course": "Course",
+    "prerequisites": "Prerequisites"
+  },
+  "confirmDelete": {
+    "title": "Delete learning outcome",
+    "message": "“{{title}}” will be permanently deleted. This cannot be undone."
+  },
+  "form": {
+    "description": "Learning outcome details. New learning outcomes are created as drafts.",
+    "code": "Learning outcome code",
+    "codeHint": "Must be unique, e.g. MAT101.K1",
+    "codePlaceholder": "e.g. MAT101.K1",
+    "coursePlaceholder": "Select a course",
+    "name": "Learning outcome",
+    "nameHint": "Use a measurable action verb.",
+    "namePlaceholder": "e.g. Applies the rules of differentiation",
+    "descriptionPlaceholder": "The scope and success criterion of the learning outcome…",
+    "tags": "Tags",
+    "prerequisitePlaceholder": "Select prerequisites",
+    "prerequisiteSearch": "Search learning outcome code or name…",
+    "prerequisiteEmpty": "There are no other learning outcomes to choose.",
+    "create": "Create learning outcome",
+    "editTitle": "Edit learning outcome",
+    "newTitle": "New learning outcome",
+    "durationHint": "{{min}}–{{max}} minutes",
+    "weightHint": "Relative importance in exam coverage ({{min}}–{{max}})",
+    "tagsHint": "Each tag up to {{max}} characters, at most {{count}} tags.",
+    "prerequisitesHint": "Learning outcomes that must be achieved before this one. Ones that would create a cycle cannot be selected (at most {{max}})."
+  },
+  "map": {
+    "title": "Learning outcome map",
+    "subtitle": "Prerequisite relationships flow from left to right. Click a node to focus on its neighbours.",
+    "outcomeList": "Learning outcome list",
+    "cycleTitle": "Prerequisite cycle detected",
+    "cycleDescription": "The chains below loop back on themselves. These learning outcomes cannot be achieved in order; remove one of the prerequisite links.",
+    "mapAndSelection": "Map and selection",
+    "graphTitle": "Prerequisite graph",
+    "loadFailed": "Could not load the map",
+    "emptyTitle": "No learning outcomes to show",
+    "emptyDescription": "The selected course has no learning outcomes.",
+    "goToList": "Go to the learning outcome list",
+    "selected": "Selected learning outcome",
+    "prerequisite": "Prerequisites",
+    "dependent": "Dependents",
+    "layer": "Layer",
+    "openDetail": "Open learning outcome details",
+    "pickNodeTitle": "Select a node",
+    "pickNodeDescription": "Click a learning outcome on the map to see its details here.",
+    "legend": "Legend",
+    "cycleEdge": "Link that is part of a cycle",
+    "allCourses": "All courses",
+    "graphStats": "{nodes, plural, one {# learning outcome} other {# learning outcomes}} · {edges, plural, one {# link} other {# links}}"
+  },
+  "reasonHint": "This note is written to the audit log. Enter at least 10 characters.",
+  "editor": {
+    "hint": "Learning outcomes that would create a cycle are disabled. You can choose at most {{maxPrerequisites}} prerequisites.",
+    "emptyTitle": "No prerequisites defined",
+    "emptyDescription": "This learning outcome can be studied directly.",
+    "add": "Add prerequisite",
+    "remove": "Remove prerequisite",
+    "edit": "Edit prerequisites",
+    "dependents": "Learning outcomes that list this one as a prerequisite"
+  }
+}

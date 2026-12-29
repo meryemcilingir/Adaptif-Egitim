@@ -2,7 +2,7 @@
   [open]="true"
   size="lg"
   [title]="title()"
-  description="Ders bilgileri. Yeni dersler taslak olarak oluşturulur."
+  [description]="'courses.form.description' | transloco"
   [closeOnBackdrop]="false"
   (closed)="onCancel()"
 >
@@ -10,8 +10,8 @@
     <div class="form__row">
       <app-form-field
         fieldId="course-code"
-        label="Ders kodu"
-        hint="Benzersiz olmalıdır."
+        [label]="'courses.form.code' | transloco"
+        [hint]="'courses.form.codeHint' | transloco"
         [required]="true"
         [control]="codeControl"
         [maxLength]="limits.code.max"
@@ -19,7 +19,7 @@
       >
         <app-input
           inputId="course-code"
-          placeholder="Örn. BIL203"
+          [placeholder]="'courses.form.codePlaceholder' | transloco"
           formControlName="code"
           [invalid]="codeControl.invalid && (codeControl.touched || submitted())"
         />
@@ -27,7 +27,7 @@
 
       <app-form-field
         fieldId="course-program"
-        label="Program"
+        [label]="'courses.form.program' | transloco"
         [required]="true"
         [control]="programControl"
         [forceShowError]="submitted()"
@@ -35,7 +35,7 @@
         <app-select
           selectId="course-program"
           [options]="programs()"
-          placeholder="Program seçin"
+          [placeholder]="'courses.form.programPlaceholder' | transloco"
           formControlName="programId"
           [invalid]="programControl.invalid && (programControl.touched || submitted())"
         />
@@ -44,7 +44,7 @@
 
     <app-form-field
       fieldId="course-name"
-      label="Ders adı"
+      [label]="'courses.form.name' | transloco"
       [required]="true"
       [control]="nameControl"
       [maxLength]="limits.name.max"
@@ -52,7 +52,7 @@
     >
       <app-input
         inputId="course-name"
-        placeholder="Örn. Veri Yapıları ve Algoritmalar"
+        [placeholder]="'courses.form.namePlaceholder' | transloco"
         formControlName="name"
         [invalid]="nameControl.invalid && (nameControl.touched || submitted())"
       />
@@ -60,15 +60,15 @@
 
     <app-form-field
       fieldId="course-description"
-      label="Açıklama"
-      hint="Dersin kapsamını kısaca anlatın."
+      [label]="'common.description' | transloco"
+      [hint]="'courses.form.descriptionHint' | transloco"
       [control]="descriptionControl"
       [maxLength]="limits.description.max"
       [forceShowError]="submitted()"
     >
       <app-textarea
         inputId="course-description"
-        placeholder="Dersin amacı ve içeriği…"
+        [placeholder]="'courses.form.descriptionPlaceholder' | transloco"
         [rows]="3"
         [maxLength]="limits.description.max"
         formControlName="description"
@@ -79,7 +79,7 @@
     <div class="form__row">
       <app-form-field
         fieldId="course-instructor"
-        label="Eğitmen"
+        [label]="'common.instructor' | transloco"
         [required]="true"
         [control]="instructorControl"
         [forceShowError]="submitted()"
@@ -87,7 +87,7 @@
         <app-select
           selectId="course-instructor"
           [options]="instructors()"
-          placeholder="Eğitmen seçin"
+          [placeholder]="'courses.form.instructorPlaceholder' | transloco"
           formControlName="instructorId"
           [invalid]="instructorControl.invalid && (instructorControl.touched || submitted())"
         />
@@ -95,7 +95,7 @@
 
       <app-form-field
         fieldId="course-term"
-        label="Dönem"
+        [label]="'courses.form.term' | transloco"
         [required]="true"
         [control]="termControl"
         [forceShowError]="submitted()"
@@ -103,7 +103,7 @@
         <app-select
           selectId="course-term"
           [options]="terms()"
-          placeholder="Dönem seçin"
+          [placeholder]="'courses.form.termPlaceholder' | transloco"
           formControlName="termId"
           [invalid]="termControl.invalid && (termControl.touched || submitted())"
         />
@@ -113,7 +113,7 @@
     <div class="form__row form__row--three">
       <app-form-field
         fieldId="course-category"
-        label="Kategori"
+        [label]="'common.category' | transloco"
         [required]="true"
         [control]="categoryControl"
         [forceShowError]="submitted()"
@@ -129,7 +129,7 @@
 
       <app-form-field
         fieldId="course-level"
-        label="Seviye"
+        [label]="'common.level' | transloco"
         [required]="true"
         [control]="levelControl"
         [forceShowError]="submitted()"
@@ -145,9 +145,11 @@
 
       <app-form-field
         fieldId="course-duration"
-        label="Tahmini süre"
+        [label]="'courses.detail.stats.duration' | transloco"
         [hint]="
-          limits.estimatedDurationHours.min + '–' + limits.estimatedDurationHours.max + ' saat'
+          'courses.form.durationHint'
+            | transloco
+              : { min: limits.estimatedDurationHours.min, max: limits.estimatedDurationHours.max }
         "
         [required]="true"
         [control]="durationControl"
@@ -166,9 +168,11 @@
   </form>
 
   <div dialog-footer>
-    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">Vazgeç</app-button>
+    <app-button variant="ghost" [disabled]="saving()" (pressed)="onCancel()">{{
+      'common.cancel' | transloco
+    }}</app-button>
     <app-button variant="primary" [loading]="saving()" (pressed)="submit()">
-      {{ isEditMode() ? 'Değişiklikleri kaydet' : 'Dersi oluştur' }}
+      {{ isEditMode() ? ('common.saveChanges' | transloco) : ('courses.form.create' | transloco) }}
     </app-button>
   </div>
 </app-dialog>

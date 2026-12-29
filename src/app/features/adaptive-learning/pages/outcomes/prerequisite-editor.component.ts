@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-state/app-empty-state.component';
@@ -22,7 +23,9 @@ import { LearningOutcome } from '../../models/learning-outcome.model';
 @Component({
   selector: 'app-prerequisite-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('outcomes')],
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppEmptyStateComponent,
     AppIconComponent,

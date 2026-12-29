@@ -1,0 +1,62 @@
+{
+  "detail": {
+    "loadFailed": "Ders yüklenemedi",
+    "summary": "Ders özeti",
+    "stats": {
+      "outcomes": "Kazanım",
+      "contents": "İçerik",
+      "students": "Öğrenci",
+      "duration": "Tahmini süre"
+    },
+    "manageContents": "İçerikleri yönet",
+    "hours": "{{estimatedDurationHours}} sa",
+    "info": "Ders bilgileri",
+    "noDescription": "Bu ders için açıklama girilmemiş.",
+    "details": "Künye",
+    "outcomesSection": "Derse bağlı kazanımlar",
+    "outcomesTitle": "Kazanımlar",
+    "viewOnMap": "Haritada gör",
+    "manageAll": "Tümünü yönet",
+    "outcomesEmptyTitle": "Bu derste kazanım yok",
+    "outcomesEmptyDescription": "Derse kazanım eklendiğinde burada listelenir.",
+    "addOutcome": "Kazanım ekle",
+    "prerequisiteCount": "{{prerequisiteIdsCount}} önkoşul",
+    "outcomesCount": "{{count}} kazanım bu derse bağlı"
+  },
+  "list": {
+    "title": "Dersler",
+    "subtitle": "Ders katalogunu yönetin; eğitmen, kategori, seviye ve yayın durumunu izleyin.",
+    "searchPlaceholder": "Ders kodu, adı veya eğitmen adında ara…",
+    "emptyTitle": "Ders bulunamadı",
+    "emptyDescription": "Bu kapsamda görüntülenecek ders yok.",
+    "rowActions": "Ders işlemleri",
+    "columns": {
+      "course": "Ders",
+      "duration": "Süre"
+    }
+  },
+  "confirmDelete": {
+    "title": "Dersi sil",
+    "message": "\"{{name}}\" kalıcı olarak silinecek. Bu işlem geri alınamaz."
+  },
+  "form": {
+    "description": "Ders bilgileri. Yeni dersler taslak olarak oluşturulur.",
+    "code": "Ders kodu",
+    "codeHint": "Benzersiz olmalıdır.",
+    "codePlaceholder": "Örn. BIL203",
+    "program": "Program",
+    "programPlaceholder": "Program seçin",
+    "name": "Ders adı",
+    "namePlaceholder": "Örn. Veri Yapıları ve Algoritmalar",
+    "descriptionHint": "Dersin kapsamını kısaca anlatın.",
+    "descriptionPlaceholder": "Dersin amacı ve içeriği…",
+    "instructorPlaceholder": "Eğitmen seçin",
+    "term": "Dönem",
+    "termPlaceholder": "Dönem seçin",
+    "create": "Dersi oluştur",
+    "editTitle": "Dersi düzenle",
+    "newTitle": "Yeni ders",
+    "durationHint": "{{min}}–{{max}} saat"
+  },
+  "reasonHint": "Bu açıklama denetim kaydına yazılır. En az 10 karakter girin."
+}

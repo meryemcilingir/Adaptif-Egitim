@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -46,7 +47,13 @@ import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.r
 import { ContentFacade } from '../../data-access/content.facade';
 import { LearningOutcome } from '../../models/learning-outcome.model';
 import { ContentFormComponent } from './content-form.component';
-import { COGNITIVE_LEVEL_LABELS, CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS, DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
+import {
+  COGNITIVE_LEVEL_LABELS,
+  CONTENT_PROGRESS_LABELS,
+  CONTENT_TYPE_LABELS,
+  DIFFICULTY_LABELS,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * İçerik detayı.
@@ -59,7 +66,9 @@ import { COGNITIVE_LEVEL_LABELS, CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS, D
 @Component({
   selector: 'app-content-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('contents')],
   imports: [
+    TranslocoPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -143,8 +152,8 @@ export class ContentDetailPage implements OnInit, OnDestroy {
   });
 
   readonly breadcrumbs = computed(() => [
-    { label: 'İçerikler', link: '/contents' },
-    { label: this.content()?.title ?? 'İçerik' },
+    { label: 'contents.list.title', link: '/contents' },
+    { label: this.content()?.title ?? 'contents.detail.breadcrumbFallback' },
   ]);
 
   readonly relatedIcon = (type: string): AppIconName =>
@@ -226,9 +235,9 @@ export class ContentDetailPage implements OnInit, OnDestroy {
     if (!detail) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'İçeriği tamamla',
-      message: `"${detail.content.title}" tamamlandı olarak işaretlenecek ve öğrenme yolunuz güncellenecek.`,
-      confirmLabel: 'Tamamladım',
+      title: t('contents.completeDialog.title'),
+      message: t('contents.completeDialog.message', { title: detail.content.title }),
+      confirmLabel: t('contents.detail.markComplete'),
       tone: 'primary',
     });
 
@@ -310,9 +319,9 @@ export class ContentDetailPage implements OnInit, OnDestroy {
     if (!content) return;
 
     const confirmed = await this.dialogs.confirm({
-      title: 'İçeriği sil',
-      message: `"${content.title}" kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: 'Sil',
+      title: t('contents.confirmDelete.title'),
+      message: t('contents.confirmDelete.message', { title: content.title }),
+      confirmLabel: t('common.delete'),
       tone: 'danger',
     });
 

@@ -4,14 +4,14 @@
   } @else if (facade.hasDetailError()) {
     <app-error-state
       [error]="facade.detailError()"
-      title="Kazanım yüklenemedi"
+      [title]="'outcomes.detail.loadFailed' | transloco"
       (retry)="facade.loadDetail(id())"
     />
   } @else if (facade.detail(); as outcome) {
     <header class="page-header">
       <div class="detail__intro">
         <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="goBack()">
-          Kazanımlar
+          {{ 'outcomes.list.title' | transloco }}
         </app-button>
 
         <div class="detail__title">
@@ -37,53 +37,59 @@
         }
 
         <app-button variant="ghost" icon="workflow" (pressed)="openGraph(outcome)">
-          Haritada gör
+          {{ 'outcomes.detail.viewOnMap' | transloco }}
         </app-button>
 
         @if (canEdit()) {
           <app-button variant="secondary" icon="pencil-line" (pressed)="openForm()">
-            Düzenle
+            {{ 'common.edit' | transloco }}
           </app-button>
         }
         @if (canWrite() && outcome.state === 'DRAFT') {
-          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">Sil</app-button>
+          <app-button variant="ghost" icon="x" (pressed)="confirmDelete()">{{
+            'common.delete' | transloco
+          }}</app-button>
         }
       </div>
     </header>
 
-    <section class="grid grid-4" aria-label="Kazanım özeti">
+    <section class="grid grid-4" [attr.aria-label]="'outcomes.detail.summary' | transloco">
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Bilişsel seviye</span>
+          <span class="text-overline text-muted">{{
+            'outcomes.fields.cognitiveLevel' | transloco
+          }}</span>
           <span class="text-h3">{{ labels.level[outcome.level] }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Zorluk</span>
+          <span class="text-overline text-muted">{{
+            'outcomes.fields.difficulty' | transloco
+          }}</span>
           <span class="text-h3">{{ labels.difficulty[outcome.difficulty] }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Tahmini süre</span>
+          <span class="text-overline text-muted">{{ 'outcomes.fields.duration' | transloco }}</span>
           <span class="text-h3">{{ outcome.estimatedDurationMinutes | appDuration }}</span>
         </div>
       </app-card>
       <app-card padding="compact">
         <div class="stat">
-          <span class="text-overline text-muted">Ağırlık</span>
+          <span class="text-overline text-muted">{{ 'outcomes.fields.weight' | transloco }}</span>
           <span class="text-h3">{{ outcome.weight }}</span>
         </div>
       </app-card>
     </section>
 
-    <section class="grid grid-2-1" aria-label="Kazanım bilgileri">
-      <app-card title="Açıklama" padding="default">
+    <section class="grid grid-2-1" [attr.aria-label]="'outcomes.detail.info' | transloco">
+      <app-card [title]="'common.description' | transloco" padding="default">
         @if (outcome.description) {
           <p class="text-body">{{ outcome.description }}</p>
         } @else {
-          <p class="text-sm text-muted">Bu kazanım için açıklama girilmemiş.</p>
+          <p class="text-sm text-muted">{{ 'outcomes.detail.noDescription' | transloco }}</p>
         }
 
         @if (outcome.tags.length > 0) {
@@ -95,32 +101,32 @@
         }
       </app-card>
 
-      <app-card title="Künye" padding="default">
+      <app-card [title]="'outcomes.detail.details' | transloco" padding="default">
         <dl class="meta">
           <div class="meta__row">
-            <dt class="text-sm text-muted">Ders</dt>
+            <dt class="text-sm text-muted">{{ 'outcomes.fields.course' | transloco }}</dt>
             <dd class="text-body-strong truncate">{{ courseLabel() || '—' }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Soru sayısı</dt>
+            <dt class="text-sm text-muted">{{ 'outcomes.detail.questionCount' | transloco }}</dt>
             <dd class="text-body-strong tabular">{{ outcome.questionCount }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">İçerik sayısı</dt>
+            <dt class="text-sm text-muted">{{ 'outcomes.detail.contentCount' | transloco }}</dt>
             <dd class="text-body-strong tabular">{{ outcome.contentCount }}</dd>
           </div>
           <div class="meta__row">
-            <dt class="text-sm text-muted">Son güncelleme</dt>
+            <dt class="text-sm text-muted">{{ 'common.updatedAt' | transloco }}</dt>
             <dd class="text-body-strong">{{ outcome.updatedAt | appRelativeTime }}</dd>
           </div>
         </dl>
       </app-card>
     </section>
 
-    <section aria-label="Önkoşullar">
+    <section [attr.aria-label]="'outcomes.fields.prerequisites' | transloco">
       <app-card
-        title="Önkoşullar"
-        description="Bu kazanımdan önce edinilmesi gereken kazanımlar. Döngü oluşturan seçimler engellenir."
+        [title]="'outcomes.fields.prerequisites' | transloco"
+        [description]="'outcomes.detail.prerequisitesDescription' | transloco"
         padding="default"
       >
         <app-prerequisite-editor

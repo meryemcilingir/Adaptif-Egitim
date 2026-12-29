@@ -15,6 +15,8 @@ import { findCyclePath } from './outcome-graph.rules';
 export function buildPrerequisiteOptions(
   outcomes: readonly LearningOutcome[],
   currentOutcomeId: string | null,
+  /** Devre dışı seçeneğin gerekçesi; arayüz etkin dildeki metni verir. */
+  cycleReason: (path: string) => string = (path) => `Döngü oluşur: ${path}`,
 ): MultiSelectOption[] {
   const graph = new Map<string, readonly string[]>(
     outcomes.map((outcome) => [outcome.id, outcome.prerequisiteIds] as const),
@@ -35,7 +37,7 @@ export function buildPrerequisiteOptions(
           hint: outcome.description,
           disabled: cyclePath !== null,
           disabledReason: cyclePath
-            ? `Döngü oluşur: ${cyclePath.map((id) => codeOf.get(id) ?? id).join(' → ')}`
+            ? cycleReason(cyclePath.map((id) => codeOf.get(id) ?? id).join(' → '))
             : undefined,
         } satisfies MultiSelectOption;
       })

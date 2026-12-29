@@ -14,6 +14,7 @@ import {
 import { CatalogFacade } from './catalog.facade';
 import { ContentRepository } from './content.repository';
 import { CONTENT_BULK_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
+import { t } from '../../../core/i18n/active-lang';
 
 export type ContentViewMode = 'grid' | 'list';
 
@@ -113,12 +114,12 @@ export class ContentFacade extends CatalogFacade<ContentItem, ContentCreateReque
           const label = CONTENT_BULK_ACTION_LABELS[action];
           if (result.failed.length === 0) {
             this.toastStore.success(
-              `${label} tamamlandı`,
-              `${result.succeeded.length} içerik güncellendi.`,
+              t('contents.toast.bulkDone', { label: label }),
+              t('contents.toast.bulkDoneMessage', { succeededCount: result.succeeded.length }),
             );
           } else {
             this.toastStore.warning(
-              `${label}: ${result.failed.length} içerik atlandı`,
+              t('contents.toast.bulkPartial', { label: label, failedCount: result.failed.length }),
               result.failed
                 .slice(0, 3)
                 .map((item) => `${item.title}: ${item.reason}`)
@@ -128,7 +129,7 @@ export class ContentFacade extends CatalogFacade<ContentItem, ContentCreateReque
         },
         error: (error: ApiError) => {
           this.bulkBusyState.set(false);
-          this.toastStore.fromApiError(error, 'Toplu işlem tamamlanamadı');
+          this.toastStore.fromApiError(error, t('contents.toast.bulkFailed'));
         },
       }),
     );
@@ -174,10 +175,14 @@ export class ContentFacade extends CatalogFacade<ContentItem, ContentCreateReque
           }
 
           if (progress.state === 'completed') {
-            this.toastStore.success('İçerik tamamlandı', 'İlerlemen kaydedildi.');
+            this.toastStore.success(
+              t('contents.toast.completed'),
+              t('contents.toast.progressSaved'),
+            );
           }
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'İlerleme kaydedilemedi'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('contents.toast.progressFailed')),
       }),
     );
   }
