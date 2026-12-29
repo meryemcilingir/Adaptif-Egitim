@@ -1,4 +1,5 @@
 import { HttpError } from '../common/errors/api-exception.js';
+import type { DemoMode } from '../common/demo/demo-mode.js';
 import { AuthService } from './auth.service.js';
 import { createCaller } from './caller.js';
 import {
@@ -12,7 +13,7 @@ import {
   tokenService,
 } from './testing/auth-fakes.js';
 
-function setup(...users: ReturnType<typeof makeUser>[]) {
+function setupWith(demoMode: boolean, ...users: ReturnType<typeof makeUser>[]) {
   const deps = {
     users: new FakeUsers(...(users.length ? users : [makeUser()])),
     system: new FakeSystem(),
@@ -26,8 +27,13 @@ function setup(...users: ReturnType<typeof makeUser>[]) {
     deps.tokens,
     deps.audit as never,
     deps.prisma as never,
+    { enabled: demoMode } as DemoMode,
   );
   return { service, ...deps };
+}
+
+function setup(...users: ReturnType<typeof makeUser>[]) {
+  return setupWith(false, ...users);
 }
 
 async function expectApiError(promise: Promise<unknown>, status: number, message?: string) {
@@ -144,5 +150,47 @@ describe('AuthService.switchRole', () => {
   it('sahip olmadığı role geçişi reddeder', async () => {
     const { service } = setup();
     await expectApiError(service.switchRole(caller, { role: 'PLATFORM_ADMIN' }), 400, 'Bu role geçiş yetkiniz yok.');
+  });
+});
+
+describe('AuthService.login — demo modu', () => {
+  const demoAdmin = () => makeUser({ id: 'usr_demo', email: 'admin@adaptif.dev', username: 'admin' });
+
+  it('demo hesabında yanlış parola sayacı artırmaz (kilitlenme yok)', async () => {
+    const { service, users, prisma } = setupWith(true, demoAdmin());
+
+    for (let i = 0; i < 8; i++) {
+      await expectApiError(service.login({ email: 'admin@adaptif.dev', password: 'yanlis' }, fakeRequest()), 401);
+    }
+
+    expect(users.users.get('usr_demo')!.failedLoginCount).toBe(0);
+    // Denetim izi korunur: başarısız denemeler yine kaydedilir.
+    expect(prisma.loginEvents.filter((event) => !event.success)).toHaveLength(8);
+    const { session } = await service.login({ email: 'admin@adaptif.dev', password: PASSWORD }, fakeRequest());
+    expect(session.user.id).toBe('usr_demo');
+  });
+
+  it('daha önce kilitlenmiş demo hesabı demo modunda yine giriş yapabilir', async () => {
+    const { service } = setupWith(true, { ...demoAdmin(), failedLoginCount: 99 });
+    const { session } = await service.login({ email: 'admin@adaptif.dev', password: PASSWORD }, fakeRequest());
+    expect(session.user.id).toBe('usr_demo');
+  });
+
+  it('demo modunda demo olmayan hesap kilitlenmeye devam eder', async () => {
+    const { service, users } = setupWith(true);
+    await expectApiError(service.login({ email: 'ayse@adaptif.dev', password: 'yanlis' }, fakeRequest()), 401);
+    expect(users.users.get('usr_001')!.failedLoginCount).toBe(1);
+
+    const locked = setupWith(true, makeUser({ failedLoginCount: 5 }));
+    await expectApiError(locked.service.login({ email: 'ayse@adaptif.dev', password: PASSWORD }, fakeRequest()), 401);
+  });
+
+  it('demo modu kapalıyken demo hesabı da sayılır ve kilitlenir', async () => {
+    const { service, users } = setupWith(false, demoAdmin());
+    await expectApiError(service.login({ email: 'admin@adaptif.dev', password: 'yanlis' }, fakeRequest()), 401);
+    expect(users.users.get('usr_demo')!.failedLoginCount).toBe(1);
+
+    const locked = setupWith(false, { ...demoAdmin(), failedLoginCount: 5 });
+    await expectApiError(locked.service.login({ email: 'admin@adaptif.dev', password: PASSWORD }, fakeRequest()), 401);
   });
 });

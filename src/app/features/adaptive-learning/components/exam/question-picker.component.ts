@@ -70,6 +70,11 @@ export class QuestionPickerComponent {
     return QUESTION_TYPE_META[question.type].shortLabel;
   }
 
+  /** Kısa kodun (SC, MR, T/F…) tam adı — satırın ipucu metni. */
+  typeName(question: Question): string {
+    return QUESTION_TYPE_META[question.type].label;
+  }
+
   difficultyLabel(question: Question): string {
     return DIFFICULTY_LABELS[question.difficulty];
   }

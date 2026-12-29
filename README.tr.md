@@ -300,6 +300,21 @@ cd .. && npm install && npm start     # Uygulama: http://localhost:4200 (/api �
 Demo hesaplarının hepsinin parolası `demo1234` (ör. `student@adaptif.dev`, `instructor@adaptif.dev`,
 `specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`, `admin@adaptif.dev`).
 
+## Demo modu
+
+Canlı demo altı hesabı ve tek bir herkese açık parolayı paylaşır; bu yüzden API demo modunda
+çalışabilir: `DEMO_MODE=true` (varsayılan kapalı; `render.yaml` bunu `adaptif-api` için açar).
+Demo modunda:
+
+- altı demo hesabında başarısız giriş sayılmaz, kimse bu hesapları kilitleyemez;
+- demo hesaplarını silme, askıya alma, arşivleme ve parola sıfırlama kapalıdır;
+- altı sistem rolünü değiştirme ve arşivleme kapalıdır;
+- sistem ayarlarını kaydetme ve bildirim gönderme kapalıdır.
+
+Kapalı işlemler HTTP 403 ve `DEMO_DISABLED` hata koduyla döner ("Demoda kapalı" olarak
+gösterilir). Program, ders, soru, sınav ve kullanıcı oluşturma/düzenleme dahil diğer her şey
+olağan şekilde çalışır. API demo modunu bildirdiğinde uygulama küçük, kapatılabilir bir not gösterir.
+
 ## Render'a yayına alma
 
 Veritabanı [Neon](https://neon.tech)'dadır (ücretsiz, süre sınırı yok); API ve uygulama Render'dadır.

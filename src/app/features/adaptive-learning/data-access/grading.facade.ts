@@ -269,7 +269,7 @@ export class GradingFacade {
         },
         error: (error: ApiError) => {
           this.savingState.set(false);
-          this.toast.error(error.message);
+          this.toast.apiError(error);
         },
       }),
     );

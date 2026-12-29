@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, HttpCode, Module, Param, Post, Put, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Module,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
 import type { Request } from 'express';
 
 import type { PageRequest } from '../shared/core/api/page-request.js';
@@ -11,6 +23,7 @@ import { CampaignsService } from './campaigns.service.js';
 import { RolesAdminService } from './roles-admin.service.js';
 import { TermsSettingsService } from './terms-settings.service.js';
 import { UsersAdminService, type LifecycleAction } from './users-admin.service.js';
+import { DemoBlocked } from '../common/demo/demo-mode.js';
 
 /* ── Kullanıcılar ───────────────────────────────────────────────────────── */
 
@@ -40,25 +53,49 @@ export class UsersAdminController {
   }
 
   @Put(':id')
-  update(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  update(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.users.update(caller, id, body, request);
   }
 
   @Delete(':id')
   @HttpCode(204)
-  remove(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  remove(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.users.remove(caller, id, body, request);
   }
 
   @Post(':id/reset-password')
   @HttpCode(200)
-  resetPassword(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  resetPassword(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.users.resetPassword(caller, id, body, request);
   }
 
   @Post(':id/unlock')
   @HttpCode(200)
-  unlock(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  unlock(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.users.unlock(caller, id, body, request);
   }
 
@@ -66,29 +103,59 @@ export class UsersAdminController {
 
   @Post(':id/disable')
   @HttpCode(200)
-  disable(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  disable(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.lifecycle(caller, id, 'disable', body, request);
   }
 
   @Post(':id/enable')
   @HttpCode(200)
-  enable(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  enable(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.lifecycle(caller, id, 'enable', body, request);
   }
 
   @Post(':id/archive')
   @HttpCode(200)
-  archive(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  archive(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.lifecycle(caller, id, 'archive', body, request);
   }
 
   @Post(':id/restore')
   @HttpCode(200)
-  restore(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('demo-user')
+  restore(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.lifecycle(caller, id, 'restore', body, request);
   }
 
-  private lifecycle(caller: Caller, id: string, action: LifecycleAction, body: unknown, request: Request) {
+  private lifecycle(
+    caller: Caller,
+    id: string,
+    action: LifecycleAction,
+    body: unknown,
+    request: Request,
+  ) {
     return this.users.lifecycle(caller, id, action, body, request);
   }
 }
@@ -118,7 +185,13 @@ export class AdminController {
 
   @Put('roles/:id')
   @RequirePermissions('admin:manage')
-  updateRole(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  @DemoBlocked('system-role')
+  updateRole(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.roles.update(caller, id, body, request);
   }
 
@@ -131,6 +204,7 @@ export class AdminController {
   @Post('roles/:id/archive')
   @HttpCode(200)
   @RequirePermissions('admin:manage')
+  @DemoBlocked('system-role')
   archiveRole(@CurrentCaller() caller: Caller, @Param('id') id: string, @Req() request: Request) {
     return this.roles.toggleArchive(caller, id, request);
   }
@@ -150,7 +224,12 @@ export class AdminController {
 
   @Put('terms/:id')
   @RequirePermissions('admin:manage')
-  updateTerm(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  updateTerm(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.config.updateTerm(caller, id, body, request);
   }
 
@@ -169,6 +248,7 @@ export class AdminController {
 
   @Put('settings')
   @RequirePermissions('admin:manage')
+  @DemoBlocked('always')
   updateSettings(@CurrentCaller() caller: Caller, @Body() body: unknown, @Req() request: Request) {
     return this.config.updateSettings(caller, body, request);
   }
@@ -194,13 +274,19 @@ export class AdminController {
 
   @Put('notification-campaigns/:id')
   @RequirePermissions('admin:manage')
-  updateCampaign(@CurrentCaller() caller: Caller, @Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+  updateCampaign(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: Request,
+  ) {
     return this.campaigns.update(caller, id, body, request);
   }
 
   @Post('notification-campaigns/:id/send')
   @HttpCode(200)
   @RequirePermissions('admin:manage')
+  @DemoBlocked('always')
   sendCampaign(@CurrentCaller() caller: Caller, @Param('id') id: string, @Req() request: Request) {
     return this.campaigns.send(caller, id, request);
   }
@@ -208,7 +294,11 @@ export class AdminController {
   @Delete('notification-campaigns/:id')
   @HttpCode(204)
   @RequirePermissions('admin:manage')
-  deleteCampaign(@CurrentCaller() caller: Caller, @Param('id') id: string, @Req() request: Request) {
+  deleteCampaign(
+    @CurrentCaller() caller: Caller,
+    @Param('id') id: string,
+    @Req() request: Request,
+  ) {
     return this.campaigns.remove(caller, id, request);
   }
 
@@ -281,7 +371,18 @@ export class AuditEventsController {
 /** 8. adım — yönetim: kullanıcı, rol, dönem, ayarlar, kampanya, arama, bildirim, denetim kaydı. */
 @Module({
   imports: [AnalyticsModule],
-  controllers: [UsersAdminController, AdminController, NotificationsController, AuditEventsController],
-  providers: [UsersAdminService, RolesAdminService, TermsSettingsService, CampaignsService, AdminReadsService],
+  controllers: [
+    UsersAdminController,
+    AdminController,
+    NotificationsController,
+    AuditEventsController,
+  ],
+  providers: [
+    UsersAdminService,
+    RolesAdminService,
+    TermsSettingsService,
+    CampaignsService,
+    AdminReadsService,
+  ],
 })
 export class AdminModule {}

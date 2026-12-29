@@ -412,7 +412,7 @@ export class SessionFacade {
     }
 
     this.saveStatusState.set('error');
-    this.toast.error(error.message);
+    this.toast.apiError(error);
   }
 
   /**
@@ -431,7 +431,7 @@ export class SessionFacade {
 
     if (!questionId || !serverValue) {
       this.saveStatusState.set('error');
-      this.toast.error(error.message);
+      this.toast.apiError(error);
       return;
     }
 
@@ -620,7 +620,7 @@ export class SessionFacade {
       },
       error: (error: ApiError) => {
         this.submittingState.set(false);
-        this.toast.error(error.message);
+        this.toast.apiError(error);
       },
     });
 

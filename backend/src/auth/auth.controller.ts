@@ -4,11 +4,15 @@ import type { Request } from 'express';
 import { AuthService } from './auth.service.js';
 import type { Caller } from './caller.js';
 import { CurrentCaller, OptionalCaller, Public } from './decorators.js';
+import { DemoMode } from '../common/demo/demo-mode.js';
 
 /** `src/app/core/api/api-endpoints.ts → API.auth` */
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly demo: DemoMode,
+  ) {}
 
   @Public()
   @Post('login')
@@ -40,6 +44,7 @@ export class AuthController {
   @Public()
   @Get('server-time')
   serverTime() {
-    return { serverTime: new Date().toISOString() };
+    // `demoMode`: arayüz "bazı yönetim işlemleri kapalı" notunu gösterir.
+    return { serverTime: new Date().toISOString(), demoMode: this.demo.enabled };
   }
 }

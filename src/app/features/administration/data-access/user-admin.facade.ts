@@ -140,7 +140,11 @@ export class UserAdminFacade {
           this.toast.success(t('admin.toast.userCreated'));
           this.load();
         },
-        error: () => this.savingState.set(false),
+        error: (error: ApiError) => {
+          this.savingState.set(false);
+          // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+          if (error.code !== 'VALIDATION') this.toast.apiError(error);
+        },
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
@@ -160,7 +164,11 @@ export class UserAdminFacade {
           this.load();
           this.loadDetail(id);
         },
-        error: () => this.savingState.set(false),
+        error: (error: ApiError) => {
+          this.savingState.set(false);
+          // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+          if (error.code !== 'VALIDATION') this.toast.apiError(error);
+        },
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
@@ -176,7 +184,7 @@ export class UserAdminFacade {
         this.load();
         if (this.detailState()?.user.id === id) this.loadDetail(id);
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -195,7 +203,7 @@ export class UserAdminFacade {
           this.load();
           if (this.detailState()?.user.id === id) this.detailState.set(null);
         },
-        error: (error: ApiError) => this.toast.error(error.message),
+        error: (error: ApiError) => this.toast.apiError(error),
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
@@ -217,7 +225,7 @@ export class UserAdminFacade {
           this.toast.success(t('admin.toast.passwordReset'));
           if (this.detailState()?.user.id === id) this.loadDetail(id);
         },
-        error: (error: ApiError) => this.toast.error(error.message),
+        error: (error: ApiError) => this.toast.apiError(error),
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );

@@ -13,6 +13,7 @@ import { UsersService } from '../users/users.service.js';
 import { Caller } from './caller.js';
 import { DataScope, Permission, Role, isRole, permissionsFromDefinitions, widestScope } from './permissions.js';
 import { TokenService } from './token.service.js';
+import { DemoMode, isDemoAccountEmail } from '../common/demo/demo-mode.js';
 
 /** Frontend `AuthUser` (src/app/core/auth/session.model.ts). */
 export interface AuthUser {
@@ -56,6 +57,7 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly audit: AuditService,
     private readonly prisma: PrismaService,
+    private readonly demo: DemoMode,
   ) {}
 
   async login(body: unknown, request: Request): Promise<{ session: Session }> {
@@ -85,7 +87,9 @@ export class AuthService {
      */
     const settings = await this.system.settings();
 
-    if (account.failedLoginCount >= settings.loginAttempts) {
+    // Demo modunda demo hesapları kilitlenmez: yanlış parola deneyen ziyaretçi
+    // tek tıkla giriş düğmesini herkes için bozamasın.
+    if (!this.demoAccount(account) && account.failedLoginCount >= settings.loginAttempts) {
       throw unauthorized(
         'Hesabınız arka arkaya başarısız giriş nedeniyle kilitlendi. Yöneticinizle iletişime geçin.',
       );
@@ -168,6 +172,10 @@ export class AuthService {
     };
   }
 
+  private demoAccount(account: User): boolean {
+    return this.demo.enabled && isDemoAccountEmail(account.email);
+  }
+
   private async recordLogin(account: User, success: boolean, request: Request): Promise<void> {
     const now = new Date();
 
@@ -182,7 +190,10 @@ export class AuthService {
       },
     });
 
-    await this.users.recordLoginResult(account, success, now);
+    // Demo hesabında başarısız deneme sayılmaz (olay ve denetim kaydı yine yazılır).
+    if (success || !this.demoAccount(account)) {
+      await this.users.recordLoginResult(account, success, now);
+    }
 
     await this.audit.write({
       actor: { userId: account.id, role: account.roles[0] ?? 'STUDENT' },

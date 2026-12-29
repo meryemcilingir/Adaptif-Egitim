@@ -70,6 +70,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
   'VERSION_CONFLICT',
   'RATE_LIMITED',
   'BUSINESS_RULE',
+  'DEMO_DISABLED',
   'UNKNOWN',
 ]);
 

@@ -121,7 +121,7 @@
           <li class="row">
             <div class="row__body">
               <span class="text-sm text-body-strong truncate">{{ question.title }}</span>
-              <span class="row__meta text-xs text-subtle">
+              <span class="row__meta text-xs text-subtle" [title]="typeName(question)">
                 {{
                   'exams.picker.candidateMeta'
                     | transloco

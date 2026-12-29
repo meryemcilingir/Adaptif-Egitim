@@ -130,7 +130,7 @@ export class NotificationAdminFacade {
         );
         this.load();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -140,7 +140,7 @@ export class NotificationAdminFacade {
         this.toast.success(t('admin.toast.notificationDeleted'));
         this.load();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -157,7 +157,11 @@ export class NotificationAdminFacade {
           this.toast.success(message);
           this.load();
         },
-        error: () => this.savingState.set(false),
+        error: (error: ApiError) => {
+          this.savingState.set(false);
+          // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+          if (error.code !== 'VALIDATION') this.toast.apiError(error);
+        },
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );

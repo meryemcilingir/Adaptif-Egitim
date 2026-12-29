@@ -452,7 +452,8 @@
       "VERSION_CONFLICT": "This record was changed elsewhere while you were editing it.",
       "RATE_LIMITED": "Too many requests. Please try again shortly.",
       "BUSINESS_RULE": "The action could not be completed because of a business rule.",
-      "UNKNOWN": "An unexpected error occurred."
+      "UNKNOWN": "An unexpected error occurred.",
+      "DEMO_DISABLED": "Disabled in the demo."
     },
     "server": {
       "simulation": {
@@ -1323,5 +1324,9 @@
     "analytics": "Analytics and reporting",
     "administration": "Administration",
     "other": "Other"
+  },
+  "demo": {
+    "note": "Demo: some admin actions are disabled.",
+    "dismiss": "Dismiss"
   }
 }

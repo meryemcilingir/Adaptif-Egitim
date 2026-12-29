@@ -117,7 +117,7 @@ export class AdminFacade {
         this.toast.success(t('admin.toast.roleDuplicated'));
         this.loadRoles();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -129,7 +129,7 @@ export class AdminFacade {
         );
         this.loadRoles();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -143,7 +143,11 @@ export class AdminFacade {
           this.toast.success(message);
           this.loadRoles();
         },
-        error: () => this.savingState.set(false),
+        error: (error: ApiError) => {
+          this.savingState.set(false);
+          // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+          if (error.code !== 'VALIDATION') this.toast.apiError(error);
+        },
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
@@ -197,7 +201,7 @@ export class AdminFacade {
         );
         this.loadTerms();
       },
-      error: (error: ApiError) => this.toast.error(error.message),
+      error: (error: ApiError) => this.toast.apiError(error),
     });
   }
 
@@ -211,7 +215,11 @@ export class AdminFacade {
           this.toast.success(message);
           this.loadTerms();
         },
-        error: () => this.savingState.set(false),
+        error: (error: ApiError) => {
+          this.savingState.set(false);
+          // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+          if (error.code !== 'VALIDATION') this.toast.apiError(error);
+        },
       }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
@@ -259,7 +267,11 @@ export class AdminFacade {
             this.settingsState.set(settings);
             this.toast.success(t('admin.toast.settingsSaved'));
           },
-          error: () => this.savingState.set(false),
+          error: (error: ApiError) => {
+            this.savingState.set(false);
+            // Alan hataları formda gösterilir; diğerleri (çakışma, demoda kapalı...) bildirimle.
+            if (error.code !== 'VALIDATION') this.toast.apiError(error);
+          },
         }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
