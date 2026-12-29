@@ -39,7 +39,7 @@ import { AppLanguageSwitchComponent } from '../../shared/components/app-language
 import { AppStatusBadgeComponent } from '../../shared/components/app-status-badge/app-status-badge.component';
 import { AdminFacade } from '../../features/administration/data-access/admin.facade';
 import { GlobalSearchPanelComponent } from '../../features/administration/components/global-search-panel.component';
-import { ALL_NAV_ITEMS } from '../nav.config';
+import { ALL_NAV_ITEMS, NAV_GROUPS_BY_ROLE, NavItem, resolveNavLink } from '../nav.config';
 import { PanelPlacement, placePanel } from '../../shared/utils/panel-position';
 
 /**
@@ -145,19 +145,38 @@ export class HeaderComponent {
   readonly searchPlacement = this.searchPlacementState.asReadonly();
   readonly searchPanelWidth = this.searchPanelWidthState.asReadonly();
 
-  /** Menü tanımından türetilen kırılım — ayrı bir eşleme tablosu tutulmaz. */
+  /**
+   * Menü tanımından türetilen kırılım — ayrı bir eşleme tablosu tutulmaz.
+   *
+   * Önce ETKİN ROLÜN menüsünde aranır: aynı bağlantı farklı rollerde farklı
+   * grupta durur (`/learning/dashboard` öğrencide "Öğrenmem", program
+   * yöneticisinde "Panel" altında). Rolün menüsünde olmayan sayfalar için
+   * tüm menülerin birleşimine düşülür.
+   */
   readonly breadcrumb = computed<readonly BreadcrumbItem[]>(() => {
     const path = this.url().split('?')[0] ?? '';
+    const role = this.permissions.role();
+    const userId = this.auth.user()?.id ?? null;
 
-    const match = ALL_NAV_ITEMS.filter((entry) => this.permissions.canAny(entry.item.permissions))
-      // En uzun eşleşme kazanır: `/outcomes/map`, `/outcomes`ten önce gelmelidir.
-      .sort((a, b) => b.item.link.length - a.item.link.length)
-      .find((entry) => path.startsWith(entry.item.link.split('/:')[0] ?? entry.item.link));
+    const roleEntries = (role ? NAV_GROUPS_BY_ROLE[role] : []).flatMap((group) =>
+      group.items.map((item) => ({ group: group.title, item })),
+    );
+
+    const own = findNavMatch(roleEntries, path, userId);
+    // Rolün menüsünde olmayan sayfada başka bir rolün grup adı yanıltıcı olur;
+    // grup yerine ürün adı gösterilir.
+    const match =
+      own ??
+      findNavMatch(
+        ALL_NAV_ITEMS.filter((entry) => this.permissions.canAny(entry.item.permissions)),
+        path,
+        userId,
+      );
 
     if (!match) return [{ label: this.i18n.t('app.brand') }];
     return [
-      { label: this.i18n.t(match.group) },
-      { label: this.i18n.t(match.item.label), link: match.item.link },
+      { label: own ? this.i18n.t(match.group) : this.i18n.t('app.brand') },
+      { label: this.i18n.t(match.item.label), link: resolveNavLink(match.item.link, userId) },
     ];
   });
 
@@ -332,4 +351,19 @@ export class HeaderComponent {
     event.preventDefault();
     // Panel zaten sonuçları gösteriyor; gönderim yalnızca formun varsayılanını engeller.
   }
+}
+
+/** En uzun eşleşen bağlantı kazanır: `/outcomes/map`, `/outcomes`tan önce gelmelidir. */
+function findNavMatch(
+  entries: readonly { readonly group: string; readonly item: NavItem }[],
+  path: string,
+  userId: string | null,
+): { readonly group: string; readonly item: NavItem } | undefined {
+  return [...entries]
+    .sort((a, b) => b.item.link.length - a.item.link.length)
+    .find((entry) => {
+      const link = resolveNavLink(entry.item.link, userId);
+      const base = link.split('/:')[0] ?? link;
+      return path === base || path.startsWith(base + '/');
+    });
 }
