@@ -22,11 +22,8 @@ import { correlationInterceptor } from './core/api/interceptors/correlation.inte
 import { errorMappingInterceptor } from './core/api/interceptors/error-mapping.interceptor';
 import { loadingInterceptor } from './core/api/interceptors/loading.interceptor';
 import { retryInterceptor } from './core/api/interceptors/retry.interceptor';
-import { mockBackendInterceptor } from './core/api/mock/mock-backend.interceptor';
-import { FakeDb } from './core/api/mock/db/fake-db';
+import { networkSimulationInterceptor } from './core/api/network-simulation';
 import { AuthFacade } from './core/auth/auth.facade';
-import { ASYNC_STORE } from './core/storage/async-store.token';
-import { IndexedDbStore } from './core/storage/indexed-db.store';
 import { LocalStorageAdapter } from './core/storage/local-storage.adapter';
 import { STORAGE_ADAPTER } from './core/storage/storage.token';
 import { APP_ICONS } from './shared/icons/app-icons';
@@ -36,14 +33,16 @@ import { routes } from './app.routes';
  * Uygulama sağlayıcıları.
  *
  * INTERCEPTOR SIRASI ÖNEMLİDİR (ARCHITECTURE.md §4.1):
- *   auth → correlation → loading → retry → errorMapping → mockBackend
+ *   auth → correlation → loading → retry → errorMapping → networkSimulation
  *
  * İstek yukarıdan aşağı, yanıt aşağıdan yukarı akar. Bu sıralamayla:
  *   · `errorMapping` ham HTTP hatasını `ApiError`'a çevirir,
  *   · `retry` bu `ApiError`'ın `retryable` bayrağına bakarak karar verir,
- *   · `mockBackend` zincirin sonunda isteği yanıtlar (ağa çıkılmaz).
+ *   · `networkSimulation` zincirin sonunda, ağa çıkmadan önce (yalnızca geliştirici
+ *     panelinden açıldıysa) gecikme / hata / çevrimdışı üretir; varsayılan kapalıdır.
  *
- * Gerçek bir backend'e geçiş: `mockBackendInterceptor` listeden çıkarılır.
+ * İstekler gerçek backend'e gider (`/api` → NestJS; geliştirmede `proxy.conf.json`,
+ * üretimde nginx). Mock backend kaldırıldı — bkz. docs/BackendRoadmap.md.
  */
 // Tarih/sayı biçimlendirmesi Türkçe yapılır; `DatePipe` yerel veri olmadan hata verir.
 registerLocaleData(localeTr, 'tr');
@@ -67,7 +66,7 @@ export const appConfig: ApplicationConfig = {
         loadingInterceptor,
         retryInterceptor,
         errorMappingInterceptor,
-        mockBackendInterceptor,
+        networkSimulationInterceptor,
       ]),
     ),
 
@@ -75,19 +74,8 @@ export const appConfig: ApplicationConfig = {
 
     // Depolama somut sınıfa değil, arayüze bağlanır (DIP). Testte bellek gerçeklemesi verilir.
     { provide: STORAGE_ADAPTER, useClass: LocalStorageAdapter },
-    // Sahte veritabanı birkaç MB tuttuğu için localStorage değil IndexedDB kullanılır.
-    { provide: ASYNC_STORE, useClass: IndexedDbStore },
 
-    /*
-     * Açılış sırası önemlidir:
-     *  1. Sahte veritabanı yüklenir (asenkron) — aksi hâlde ilk istek boş veri görür.
-     *  2. Depodaki oturum doğrulanır; guard'lar doğru state ile çalışır.
-     */
-    provideAppInitializer(() => {
-      // `inject()` yalnızca senkron bağlamda çağrılabilir; bağımlılıklar await'ten ÖNCE alınır.
-      const db = inject(FakeDb);
-      const auth = inject(AuthFacade);
-      return db.init().then(() => firstValueFrom(auth.restoreSession()));
-    }),
+    // Açılışta depodaki oturum sunucuda doğrulanır; guard'lar doğru state ile çalışır.
+    provideAppInitializer(() => firstValueFrom(inject(AuthFacade).restoreSession())),
   ],
 };

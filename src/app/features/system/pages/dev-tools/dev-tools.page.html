@@ -3,17 +3,14 @@
     <div>
       <h1 class="text-h1">Geliştirici paneli</h1>
       <p class="text-sm text-muted">
-        Mock backend davranışını canlı olarak değiştirerek hata, gecikme ve çevrimdışı senaryolarını
-        test edin.
+        Bu tarayıcıda ağ gecikmesi, sunucu hatası ve çevrimdışı senaryolarını simüle edin. Gerçek
+        sunucu ve diğer kullanıcılar etkilenmez; simülasyon varsayılan olarak kapalıdır.
       </p>
     </div>
 
     <div class="row gap-2">
       <app-button variant="secondary" icon="refresh-cw" (pressed)="resetSettings()">
-        Ayarları sıfırla
-      </app-button>
-      <app-button variant="danger" icon="database" (pressed)="resetDatabase()">
-        Demo veriyi sıfırla
+        Simülasyonu kapat
       </app-button>
     </div>
   </header>
@@ -22,8 +19,8 @@
     <app-card title="Ağ simülasyonu" description="İstek gecikmesi ve hata oranı">
       <div class="dev__control">
         <div class="row-between">
-          <label class="text-sm" for="latency">Maksimum gecikme</label>
-          <span class="text-body-strong tabular">{{ settings().maxLatencyMs }} ms</span>
+          <label class="text-sm" for="latency">Ek gecikme</label>
+          <span class="text-body-strong tabular">{{ settings().latencyMs }} ms</span>
         </div>
         <input
           id="latency"
@@ -31,7 +28,7 @@
           min="0"
           max="4000"
           step="60"
-          [value]="settings().maxLatencyMs"
+          [value]="settings().latencyMs"
           (input)="setLatency($event)"
         />
         <p class="text-xs text-subtle">
@@ -66,9 +63,9 @@
     <app-card title="Bağlantı durumu" description="Çevrimdışı ve senkronizasyon kuyruğu">
       <div class="dev__status">
         <app-status-badge
-          [label]="settings().offline ? 'Çevrimdışı' : 'Çevrimiçi'"
-          [tone]="settings().offline ? 'danger' : 'success'"
-          [icon]="settings().offline ? 'wifi-off' : 'circle-check-big'"
+          [label]="simulation.isOffline() ? 'Çevrimdışı' : 'Çevrimiçi'"
+          [tone]="simulation.isOffline() ? 'danger' : 'success'"
+          [icon]="simulation.isOffline() ? 'wifi-off' : 'circle-check-big'"
         />
         <app-button
           [variant]="settings().offline ? 'primary' : 'secondary'"
@@ -83,14 +80,6 @@
         <div>
           <dt class="text-sm text-muted">Bekleyen senkronizasyon</dt>
           <dd class="text-body-strong tabular">{{ outbox.pendingCount() }} kayıt</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">Rate limit</dt>
-          <dd class="text-body-strong tabular">{{ settings().rateLimitPerSecond }} istek / sn</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">Veritabanı değişiklik sayacı</dt>
-          <dd class="text-body-strong tabular">{{ dbRevision() }}</dd>
         </div>
       </dl>
 

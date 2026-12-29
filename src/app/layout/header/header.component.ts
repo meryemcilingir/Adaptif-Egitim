@@ -13,7 +13,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 
-import { MockConfig } from '../../core/api/mock/mock-config';
+import { NetworkSimulation } from '../../core/api/network-simulation';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { ROLE_LABELS, Role } from '../../core/auth/permission.model';
 import { PermissionService } from '../../core/auth/permission.service';
@@ -75,7 +75,7 @@ export class HeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly adminSearch = inject(AdminFacade);
-  private readonly mockConfig = inject(MockConfig);
+  private readonly network = inject(NetworkSimulation);
   private readonly permissions = inject(PermissionService);
   private readonly router = inject(Router);
 
@@ -111,7 +111,7 @@ export class HeaderComponent {
     { initialValue: this.router.url },
   );
 
-  readonly isOffline = this.mockConfig.isOffline;
+  readonly isOffline = this.network.isOffline;
   readonly isLoading = this.ui.isLoading;
   readonly user = this.auth.user;
 

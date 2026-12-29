@@ -18,10 +18,11 @@ export const STORAGE_ADAPTER = new InjectionToken<StorageAdapter>('STORAGE_ADAPT
 /** Uygulama genelinde kullanılan depolama anahtarları. */
 export const STORAGE_KEYS = {
   session: 'adaptif.session',
+  /** Mock tarayıcı veritabanı — yalnızca `core/api/mock` (eşdeğerlik testi, seed) kullanır. */
   db: 'adaptif.db',
   dbSchemaVersion: 'adaptif.db.schema',
   outbox: 'adaptif.outbox',
   uiPreferences: 'adaptif.ui',
-  mockConfig: 'adaptif.mock-config',
+  networkSimulation: 'adaptif.network-simulation',
   theme: 'adaptif.theme',
 } as const;

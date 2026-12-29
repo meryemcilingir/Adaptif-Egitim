@@ -96,9 +96,16 @@ export class AttemptDetailPage implements OnInit, OnDestroy {
     { label: this.detail()?.attempt.studentName ?? 'Deneme' },
   ]);
 
-  /** Puan yalnızca değerlendirme bittiğinde gösterilir. */
+  /**
+   * Puan yalnızca değerlendirme bittiğinde gösterilir.
+   *
+   * Öğrenci için eşik daha yüksektir: sonuç AÇIKLANMADAN puan görünmez (BR-49).
+   * Sunucu da açıklanmamış denemede öğrenciye puan ve doğru cevap göndermez;
+   * bu koşul yalnızca ekranın "0 / 0" göstermemesi içindir.
+   */
   readonly hasScore = computed(() => {
     const state = this.detail()?.attempt.state;
+    if (this.permissions.hasRole('STUDENT')) return state === 'RELEASED';
     return state === 'GRADED' || state === 'RELEASED';
   });
 

@@ -1,0 +1,83 @@
+# Adaptif Eğitim — tam sistem: PostgreSQL + NestJS API + Angular/nginx.
+#
+#   cp .env.example .env              # JWT_SECRET'ı mutlaka değiştirin
+#   docker compose up -d --build      # http://localhost:8080
+#   docker compose --profile seed run --rm seed   # (isteğe bağlı) demo verisini yükle
+#
+# Temel imajlar Google aynasından çekilir (Docker Hub bazı ağlarda erişilemiyor).
+# Docker Hub kullanmak için .env'de POSTGRES_IMAGE / NODE_IMAGE / NGINX_IMAGE verin.
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-mirror.gcr.io/library/postgres:17-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-adaptif}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasında tanımlanmalı}
+      POSTGRES_DB: ${POSTGRES_DB:-adaptif}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-adaptif}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Veritabanı dışarıya açılmaz; yalnızca API erişir.
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-mirror.gcr.io/library/node:24-alpine}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-adaptif}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-adaptif}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET .env dosyasında tanımlanmalı (en az 32 karakter)}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-12}
+      # nginx aynı özel ağda: gerçek istemci IP'si X-Forwarded-For'dan okunur.
+      TRUST_PROXY: uniquelocal
+      CORS_ORIGIN: ${PUBLIC_URL:-http://localhost:8080}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/api/auth/server-time > /dev/null || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-mirror.gcr.io/library/node:24-alpine}
+        NGINX_IMAGE: ${NGINX_IMAGE:-mirror.gcr.io/library/nginx:1.27-alpine}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '${WEB_PORT:-8080}:80'
+
+  # Demo verisi: frontend'in seed'ini veritabanına yükler. VAR OLAN VERİYİ SİLER.
+  # Yalnızca istendiğinde çalışır: docker compose --profile seed run --rm seed
+  seed:
+    profiles: ['seed']
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-mirror.gcr.io/library/node:24-alpine}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-adaptif}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-adaptif}
+    command: ['sh', '-c', 'npx prisma migrate deploy && npx prisma db seed']
+
+volumes:
+  pgdata:

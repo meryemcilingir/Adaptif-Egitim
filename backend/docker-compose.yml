@@ -1,0 +1,23 @@
+# Imaj Google aynasından çekilir (Docker Hub bazı ağlarda erişilemiyor).
+# Docker Hub kullanmak için: POSTGRES_IMAGE=postgres:17-alpine docker compose up -d
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-mirror.gcr.io/library/postgres:17-alpine}
+    container_name: adaptif-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: adaptif
+      POSTGRES_PASSWORD: adaptif
+      POSTGRES_DB: adaptif
+    ports:
+      - '5432:5432'
+    volumes:
+      - adaptif-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U adaptif']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  adaptif-pgdata:

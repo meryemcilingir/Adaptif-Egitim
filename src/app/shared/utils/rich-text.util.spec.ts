@@ -38,6 +38,21 @@ describe('sanitizeRichText', () => {
     expect(result).not.toContain('javascript:');
   });
 
+  it('izin verilmeyen etiketin İÇİNDEKİ etiketleri de temizler', () => {
+    // Dış etiket sökülünce iç etiketler yukarı taşınır; onlar da temizlenmelidir.
+    const result = sanitizeRichText('<div><img src="x" onerror="alert(1)"></div>');
+    expect(result).not.toContain('onerror');
+  });
+
+  it('iç içe izin verilmeyen etiketlerde de öznitelik sızmaz', () => {
+    const result = sanitizeRichText(
+      '<section><span><a href="javascript:alert(1)" onclick="x()">Tık</a></span></section>',
+    );
+    expect(result).not.toContain('javascript:');
+    expect(result).not.toContain('onclick');
+    expect(result).toContain('Tık');
+  });
+
   it('dış bağlantıya güvenlik öznitelikleri ekler', () => {
     const result = sanitizeRichText('<a href="https://ornek.dev">Kaynak</a>');
     expect(result).toContain('rel="noopener noreferrer"');

@@ -3,7 +3,15 @@
  * Repository'ler string birleştirmez; buradaki fonksiyonları çağırır.
  */
 
-export const API_PREFIX = '/api';
+/**
+ * API'nin kökeni derlemede verilebilir: `ng build --define "API_ORIGIN='https://...'"`.
+ * Verilmezse (yerel geliştirme, Docker) istekler aynı kökene, `/api`'ye gider.
+ * Render'da uygulama API'ye doğrudan bağlanır: statik sitenin `/api` yönlendirmesi
+ * her isteğe ~0,4–0,8 sn ekliyordu (ölçüm: 2026-12-10).
+ */
+declare const API_ORIGIN: string | undefined;
+
+export const API_PREFIX = `${typeof API_ORIGIN === 'string' ? API_ORIGIN : ''}/api`;
 
 export const API = {
   auth: {

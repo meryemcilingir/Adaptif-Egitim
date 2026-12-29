@@ -29,9 +29,32 @@ export function issueToken(userId: string, role: Role): string {
   return `${MOCK_TOKEN_PREFIX}.${userId}.${role}`;
 }
 
+/**
+ * Jetondan kullanıcı kimliği.
+ *
+ * Geçiş dönemi (docs/BackendRoadmap.md): giriş artık gerçek backend'de yapılır
+ * ve jeton bir JWT'dir. Henüz taşınmamış uçlar mock'ta kaldığı için mock bu
+ * jetondan kullanıcıyı okuyabilmelidir. İmza burada DOĞRULANAMAZ (anahtar
+ * sunucudadır); bu yalnızca geliştirme amaçlı mock için kabul edilebilir —
+ * gerçek doğrulama backend'deki AuthGuard'dadır.
+ */
+function userIdFromToken(token: string | undefined): string | undefined {
+  if (!token) return undefined;
+  if (token.startsWith(`${MOCK_TOKEN_PREFIX}.`)) return token.split('.')[1];
+
+  try {
+    const payload = token.split('.')[1] ?? '';
+    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const sub = (JSON.parse(json) as { sub?: unknown }).sub;
+    return typeof sub === 'string' ? sub : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function resolveCaller(request: HttpRequest<unknown>, db: FakeDb): MockCaller | null {
   const token = request.headers.get('Authorization')?.replace('Bearer ', '');
-  const userId = token?.split('.')[1];
+  const userId = userIdFromToken(token);
   if (!userId) return null;
 
   const account = db.collection('users').findById(userId);

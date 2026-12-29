@@ -263,13 +263,67 @@ src/
 
 # 🛠️ Kullanılan Teknolojiler
 
-- Angular
-- TypeScript
-- Angular Material
-- RxJS
-- SCSS
-- Mock Data
+- **Frontend:** Angular 21 (standalone, zoneless, Signals), TypeScript, RxJS, SCSS
+- **Backend:** NestJS 12, PostgreSQL 17, Prisma 7 (`backend/`)
+- **Kimlik doğrulama:** JWT + bcrypt, rol/izin/veri kapsamı sunucuda denetlenir
+- **Çalıştırma:** Docker Compose (PostgreSQL + API + nginx)
 - Feature Based Architecture
+
+---
+
+# ▶️ Çalıştırma
+
+## Tek komutla (Docker)
+
+```bash
+cp .env.example .env                              # POSTGRES_PASSWORD ve JWT_SECRET'ı doldurun
+docker compose up -d --build                      # http://localhost:8080
+docker compose --profile seed run --rm seed       # demo verisini yükler (var olan veriyi siler)
+```
+
+`JWT_SECRET` için: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
+Zayıf ya da boş anahtarla API açılmaz.
+
+## Geliştirme ortamı
+
+```bash
+cd backend && cp .env.example .env && npm install   # .env önce: kurulum DATABASE_URL ister
+docker compose up -d                  # yalnızca PostgreSQL (backend/docker-compose.yml)
+npm run db:migrate && npm run db:seed
+npm run start:dev                     # API: http://localhost:3000/api
+
+cd .. && npm install && npm start     # Uygulama: http://localhost:4200 (/api → proxy → backend)
+```
+
+Demo hesaplarının hepsinin parolası `demo1234` (ör. `student@adaptif.dev`, `instructor@adaptif.dev`,
+`specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`, `admin@adaptif.dev`).
+
+## Render'a yayına alma
+
+Veritabanı [Neon](https://neon.tech)'dadır (ücretsiz, süre sınırı yok); API ve uygulama Render'dadır.
+Kök dizindeki [`render.yaml`](render.yaml) iki parçayı tanımlar: API (`adaptif-api`, Docker) ve
+uygulama (`adaptif-web`, statik site; `/api/*` API'ye vekil edilir).
+
+1. Neon'da bir proje açın (bölge: Frankfurt) ve **doğrudan** bağlantı adresini kopyalayın
+   (Connect → "Connection pooling" kapalı; `postgresql://...?sslmode=require`).
+2. Render panosu → **New → Blueprint** → bu depoyu ve dalı seçin. `DATABASE_URL` sorulduğunda
+   Neon adresini yapıştırın → **Apply**. `JWT_SECRET` Render tarafından rastgele üretilir;
+   migration'lar API her açıldığında otomatik uygulanır.
+3. API'nin adresi `https://adaptif-api.onrender.com` değilse (ad alınmışsa) `render.yaml`'daki
+   rewrite hedefini ve `CORS_ORIGIN`'i gerçek adreslerle güncelleyip push edin.
+4. Demo verisini **bir kez** yükleyin (var olan veriyi siler):
+
+   ```bash
+   cd backend
+   DATABASE_URL="<Neon bağlantı adresi>" npx prisma db seed
+   ```
+
+   (PowerShell: `$env:DATABASE_URL="<Neon bağlantı adresi>"; npx prisma db seed`)
+
+Ücretsiz planda API boşta uyur (ilk istek ~1 dk sürer); Neon veritabanı da boşta uyur ama saniyeler içinde uyanır.
+
+Backend ayrıntıları: [`backend/README.md`](backend/README.md) · Taşıma süreci ve mimari kararlar:
+[`docs/BackendRoadmap.md`](docs/BackendRoadmap.md).
 
 ---
 
