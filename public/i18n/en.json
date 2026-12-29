@@ -43,7 +43,8 @@
     "tag": "Tag",
     "categoryLevel": "Category / Level",
     "levelDifficulty": "Level / Difficulty",
-    "tags": "Tags"
+    "tags": "Tags",
+    "seconds": "{{n}} s"
   },
   "nav": {
     "ariaLabel": "Main navigation",
@@ -965,6 +966,105 @@
       "completed": "Content completed",
       "progressSaved": "Your progress has been saved.",
       "progressFailed": "Could not save progress"
+    }
+  },
+  "questions": {
+    "badges": {
+      "bloom": "Bloom: {{levelLabel}}",
+      "outcome": "Outcome: {{code}}"
+    },
+    "preview": {
+      "points": "{points, plural, one {# point} other {# points}}",
+      "numericAnswer": "Numeric answer",
+      "shortAnswer": "Short answer",
+      "openAnswerArea": "Open-ended answer area",
+      "openAnswerHint": "The student's answer is graded with a rubric.",
+      "explanation": "Explanation",
+      "title": "Question preview",
+      "description": "Close to what the student will see",
+      "studentView": "Student view",
+      "showAnswers": "Show answers"
+    },
+    "versions": {
+      "compareTitle": "Compare versions",
+      "noDiffTitle": "No differences found",
+      "noDiffDescription": "The compared fields are the same in the two selected versions.",
+      "emptyTitle": "No versions yet",
+      "emptyDescription": "A snapshot appears in this list when the question is first published.",
+      "selected": "{{selectionCount}} / 2 versions selected",
+      "compare": "Compare",
+      "addToCompare": "Add v{{version}} to the comparison"
+    },
+    "toast": {
+      "versionCreated": "New version created",
+      "versionCreatedMessage": "“{{title}}” v{{versionNumber}} can now be edited as a draft.",
+      "versionFailed": "Could not create a version",
+      "compareFailed": "Could not compare versions",
+      "favoriteFailed": "Could not update favorites",
+      "duplicated": "Question duplicated",
+      "duplicatedMessage": "“{{code}}” was created as a draft.",
+      "duplicateFailed": "Could not duplicate the question",
+      "deleted": "Question deleted",
+      "deletedMessage": "“{{code}}” was removed from the list.",
+      "deleteFailed": "Could not delete the question",
+      "bulkDone": "{{label}} complete",
+      "bulkDoneMessage": "{succeededCount, plural, one {# question updated.} other {# questions updated.}}",
+      "bulkPartial": "{{label}}: {failedCount, plural, one {# question skipped} other {# questions skipped}}",
+      "bulkFailed": "The bulk action could not be completed",
+      "submitted": "Submitted for review",
+      "submittedMessage": "“{{title}}” was sent to the assessment specialist for review.",
+      "submitFailed": "Could not submit the question for review",
+      "resubmitted": "Resubmitted for review",
+      "resubmittedMessage": "“{{title}}” was sent for review again with the corrections.",
+      "resubmitFailed": "Could not resubmit the question",
+      "approved": "Question approved",
+      "approvedMessage": "“{{title}}” is ready to publish.",
+      "approveFailed": "Could not approve the question",
+      "revisionRequested": "Revision requested",
+      "revisionRequestedMessage": "The instructor was asked to revise “{{title}}”.",
+      "revisionFailed": "Could not request a revision",
+      "rejected": "Question rejected",
+      "rejectedMessage": "“{{title}}” was rejected; the instructor can revise and resubmit it.",
+      "rejectFailed": "Could not reject the question",
+      "commentFailed": "Could not add the comment",
+      "exported": "Exported",
+      "exportFailed": "Export failed"
+    },
+    "rules": {
+      "minOptions": "This question type needs at least {{min}} options.",
+      "maxOptions": "This question type allows at most {{max}} options.",
+      "duplicateOptions": "Options must be different; two options have the same text.",
+      "noCorrectOption": "Mark at least one option as correct.",
+      "singleCorrectOnly": "Only one option can be correct for this question type.",
+      "allCorrect": "Not every option can be correct; there must be at least one distractor.",
+      "numericExpected": "The expected answer must be a number.",
+      "sampleAnswerRequired": "Short-answer questions need a sample answer.",
+      "minPairs": "A matching question needs at least {{min}} pairs.",
+      "maxPairs": "You can define at most {{max}} pairs.",
+      "duplicateLeft": "Items in the left column must be different.",
+      "duplicateRight": "Items in the right column must be different.",
+      "minSequence": "An ordering question needs at least {{min}} items.",
+      "maxSequence": "You can define at most {{max}} items.",
+      "duplicateSequence": "Items to be ordered must be different.",
+      "sequenceOrder": "Order numbers must start at 1, increase by one and not repeat."
+    },
+    "compare": {
+      "title": "Title",
+      "stem": "Question stem",
+      "explanation": "Explanation",
+      "type": "Question type",
+      "difficulty": "Difficulty",
+      "level": "Bloom level",
+      "points": "Points",
+      "estimatedSolveTimeSeconds": "Estimated solve time",
+      "options": "Options",
+      "matchPairs": "Pairs",
+      "sequenceItems": "Ordering",
+      "expectedAnswer": "Expected answer",
+      "tags": "Tags",
+      "outcomeIds": "Number of learning outcomes",
+      "attachments": "Number of attachments",
+      "state": "Status"
     }
   }
 }

@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Öğrenme hızı</h1>
       <p class="text-sm text-muted">
-        Hız, harcanan süre değil birim zamanda tamamlanan içeriktir. Çok çalışan
-        öğrenci ile hızlı ilerleyen öğrenci farklı desteklere ihtiyaç duyar.
+        Hız, harcanan süre değil birim zamanda tamamlanan içeriktir. Çok çalışan öğrenci ile hızlı
+        ilerleyen öğrenci farklı desteklere ihtiyaç duyar.
       </p>
     </div>
   </header>
@@ -97,7 +97,7 @@
                     </span>
                     <span class="row__stat tabular">{{ row.itemsPerWeek }} /hafta</span>
                     <span class="row__stat text-xs text-subtle">
-                      %{{ row.masteryPercent }} ustalık
+                      {{ row.masteryPercent | appPercent: 1 }} ustalık
                     </span>
                     <app-icon name="chevron-right" [size]="15" />
                   </button>

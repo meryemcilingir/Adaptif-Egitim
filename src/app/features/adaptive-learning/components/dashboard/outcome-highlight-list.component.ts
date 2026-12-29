@@ -5,6 +5,7 @@ import { AppIconComponent } from '../../../../shared/components/app-icon/app-ico
 import { AppProgressBarComponent } from '../../../../shared/components/app-progress-bar/app-progress-bar.component';
 import { AppIconName } from '../../../../shared/icons/app-icons';
 import { OutcomeHighlight } from '../../models/dashboard.model';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Zayıf/güçlü kazanım listesi.
@@ -15,7 +16,7 @@ import { OutcomeHighlight } from '../../models/dashboard.model';
 @Component({
   selector: 'app-outcome-highlight-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppEmptyStateComponent, AppIconComponent, AppProgressBarComponent],
+  imports: [AppPercentPipe, AppEmptyStateComponent, AppIconComponent, AppProgressBarComponent],
   template: `
     @if (entries().length === 0) {
       <app-empty-state
@@ -35,7 +36,9 @@ import { OutcomeHighlight } from '../../models/dashboard.model';
             >
               <span class="highlight__head">
                 <span class="text-sm text-body-strong">{{ entry.outcomeCode }}</span>
-                <span class="text-xs text-subtle tabular">%{{ entry.masteryScore }}</span>
+                <span class="text-xs text-subtle tabular">{{
+                  entry.masteryScore | appPercent: 1
+                }}</span>
               </span>
 
               <span class="text-xs text-muted truncate">

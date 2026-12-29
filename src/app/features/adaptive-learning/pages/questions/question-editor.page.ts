@@ -11,6 +11,7 @@ import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { createPageRequest } from '../../../../core/api/page-request';
@@ -53,7 +54,13 @@ import { QuestionPreviewComponent } from '../../components/question/question-pre
 import { CourseRepository, OutcomeRepository } from '../../data-access/catalog.repository';
 import { QuestionFacade } from '../../data-access/question.facade';
 import { QuestionRepository } from '../../data-access/question.repository';
-import { ATTACHMENT_KIND_LABELS, COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, QUESTION_TYPE_META } from '../../../../shared/i18n/enum-labels';
+import {
+  ATTACHMENT_KIND_LABELS,
+  COGNITIVE_LEVEL_LABELS,
+  DIFFICULTY_LABELS,
+  QUESTION_TYPE_META,
+} from '../../../../shared/i18n/enum-labels';
+import { t } from '../../../../core/i18n/active-lang';
 
 /**
  * Soru editörü.
@@ -68,7 +75,9 @@ import { ATTACHMENT_KIND_LABELS, COGNITIVE_LEVEL_LABELS, DIFFICULTY_LABELS, QUES
 @Component({
   selector: 'app-question-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [provideTranslocoScope('questions')],
   imports: [
+    TranslocoPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,
@@ -145,10 +154,12 @@ export class QuestionEditorPage implements OnInit {
   readonly meta = computed(() => QUESTION_TYPE_META[this.typeState()]);
   readonly shape = computed(() => this.meta().answerShape);
 
-  readonly pageTitle = computed(() => (this.isEditMode() ? 'Soruyu düzenle' : 'Yeni soru'));
+  readonly pageTitle = computed(() =>
+    this.isEditMode() ? t('questions.editor.editTitle') : t('questions.editor.newTitle'),
+  );
 
   readonly breadcrumbs = computed(() => [
-    { label: 'Soru bankası', link: '/question-bank' },
+    { label: 'nav.items.questionBank', link: '/question-bank' },
     { label: this.pageTitle() },
   ]);
 
@@ -368,7 +379,7 @@ export class QuestionEditorPage implements OnInit {
     this.submittedState.set(true);
 
     const issues = validateAnswerShape(this.currentAnswerValue());
-    this.answerIssues.set(issues.map((issue) => issue.message));
+    this.answerIssues.set(issues.map((issue) => t(`questions.rules.${issue.code}`, issue.params)));
 
     if (this.form.invalid || issues.length > 0) {
       this.form.markAllAsTouched();
@@ -406,9 +417,9 @@ export class QuestionEditorPage implements OnInit {
   async cancel(): Promise<void> {
     if (this.form.dirty) {
       const confirmed = await this.dialogs.confirm({
-        title: 'Değişiklikleri bırak',
-        message: 'Kaydedilmemiş değişiklikleriniz var. Sayfadan çıkmak istiyor musunuz?',
-        confirmLabel: 'Çık',
+        title: t('questions.editor.discardTitle'),
+        message: t('questions.editor.discardMessage'),
+        confirmLabel: t('questions.editor.discardConfirm'),
         tone: 'warning',
       });
       if (!confirmed) return;
@@ -486,8 +497,8 @@ export class QuestionEditorPage implements OnInit {
 
     if (meta.answerShape === 'options' && this.optionsArray.length === 0) {
       if (type === 'true_false') {
-        this.optionsArray.push(this.optionGroup('Doğru', true));
-        this.optionsArray.push(this.optionGroup('Yanlış', false));
+        this.optionsArray.push(this.optionGroup(t('questions.editor.true'), true));
+        this.optionsArray.push(this.optionGroup(t('questions.editor.false'), false));
       } else {
         for (let index = 0; index < meta.minOptions + 1; index++) {
           this.optionsArray.push(this.optionGroup('', index === 0));

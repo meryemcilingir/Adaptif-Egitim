@@ -3,7 +3,9 @@
 <article class="preview">
   <header class="preview__head">
     <span class="preview__code">{{ item.code }}</span>
-    <span class="preview__points">{{ item.points }} puan</span>
+    <span class="preview__points">{{
+      'questions.preview.points' | transloco: { points: item.points }
+    }}</span>
   </header>
 
   <h3 class="preview__title text-h3">{{ item.title }}</h3>
@@ -57,7 +59,7 @@
 
     @case ('numeric') {
       <div class="answer-box">
-        <span class="text-xs text-subtle">Sayısal cevap</span>
+        <span class="text-xs text-subtle">{{ 'questions.preview.numericAnswer' | transloco }}</span>
         @if (showAnswers()) {
           <p class="text-body-strong tabular">
             {{ item.expectedAnswer ?? '—' }}
@@ -73,7 +75,7 @@
 
     @case ('text') {
       <div class="answer-box">
-        <span class="text-xs text-subtle">Kısa cevap</span>
+        <span class="text-xs text-subtle">{{ 'questions.preview.shortAnswer' | transloco }}</span>
         @if (showAnswers()) {
           <p class="text-body-strong">{{ item.expectedAnswer ?? '—' }}</p>
         } @else {
@@ -109,8 +111,10 @@
 
     @case ('manual') {
       <div class="answer-box">
-        <span class="text-xs text-subtle">Açık uçlu cevap alanı</span>
-        <p class="answer-box__blank">Öğrenci cevabı rubrik ile değerlendirilir.</p>
+        <span class="text-xs text-subtle">{{
+          'questions.preview.openAnswerArea' | transloco
+        }}</span>
+        <p class="answer-box__blank">{{ 'questions.preview.openAnswerHint' | transloco }}</p>
       </div>
     }
   }
@@ -119,7 +123,7 @@
     <div class="explanation">
       <span class="explanation__label text-xs">
         <app-icon name="lightbulb" [size]="13" />
-        Açıklama
+        {{ 'questions.preview.explanation' | transloco }}
       </span>
       <p class="text-sm">{{ item.explanation }}</p>
     </div>

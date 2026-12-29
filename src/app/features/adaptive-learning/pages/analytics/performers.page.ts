@@ -20,10 +20,14 @@ import {
   AnalyticsFilterBarComponent,
   AnalyticsFilterValue,
 } from '../../components/analytics/analytics-filter-bar.component';
-import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import {
+  ExportMenuComponent,
+  ExportTable,
+} from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { PerformerRow } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { PerformerBoardResponse } from '../../data-access/analytics.repository';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Başarı panosu ve risk listesi (§11).
@@ -39,6 +43,7 @@ import { PerformerBoardResponse } from '../../data-access/analytics.repository';
   selector: 'app-performers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppEmptyStateComponent,

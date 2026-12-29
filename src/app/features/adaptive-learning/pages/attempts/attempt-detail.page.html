@@ -14,9 +14,7 @@
           [icon]="statusView().icon"
         />
         <h1 class="text-h1">{{ view.attempt.studentName }}</h1>
-        <p class="text-sm text-muted">
-          {{ view.studentEmail }} · {{ view.cohortName }}
-        </p>
+        <p class="text-sm text-muted">{{ view.studentEmail }} · {{ view.cohortName }}</p>
       </div>
 
       @if (canGrade()) {
@@ -59,7 +57,7 @@
                 [class.is-pass]="view.attempt.passed"
                 [class.is-fail]="!view.attempt.passed"
               >
-                %{{ view.attempt.scorePercent }}
+                {{ view.attempt.scorePercent | appPercent: 1 }}
               </span>
             } @else {
               <span class="text-subtle">Değerlendirme sürüyor</span>

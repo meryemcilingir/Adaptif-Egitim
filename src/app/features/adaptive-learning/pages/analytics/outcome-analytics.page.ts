@@ -22,10 +22,14 @@ import {
   AnalyticsFilterBarComponent,
   AnalyticsFilterValue,
 } from '../../components/analytics/analytics-filter-bar.component';
-import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import {
+  ExportMenuComponent,
+  ExportTable,
+} from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { OUTCOME_STATUSES, OutcomeAnalytics, OutcomeStatus } from '../../models/analytics.model';
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
 import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Kazanım analitiği (§4).
@@ -42,6 +46,7 @@ import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
   selector: 'app-outcome-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppFilterBarComponent,
     AppProgressBarComponent,
@@ -163,7 +168,17 @@ export class OutcomeAnalyticsPage implements OnInit {
 
   readonly exportTable = computed<ExportTable>(() => ({
     fileName: 'kazanim-analizi',
-    columns: ['Kazanım', 'Başlık', 'Ders', 'Ustalık %', 'Kapsama %', 'Sınav %', 'Soru', 'Öneri', 'Durum'],
+    columns: [
+      'Kazanım',
+      'Başlık',
+      'Ders',
+      'Ustalık %',
+      'Kapsama %',
+      'Sınav %',
+      'Soru',
+      'Öneri',
+      'Durum',
+    ],
     rows: this.rows().map((row) => [
       row.outcomeCode,
       row.outcomeTitle,

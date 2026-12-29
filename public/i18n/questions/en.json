@@ -1,0 +1,194 @@
+{
+  "detail": {
+    "loading": "Loading question…",
+    "loadFailed": "Could not load the question",
+    "revisionNotice": "The assessment specialist requested a revision. Read the reason in the comments, make your corrections and resubmit the question for review.",
+    "lockedNotice": "This question is “{{label}}” and locked; it cannot be edited until the assessment specialist decides.",
+    "question": "Question",
+    "reviewHistory": "Review history",
+    "reviewHistoryDescription": "Comments from the assessment specialist and status changes, newest first.",
+    "reviewHistoryEmpty": "No review activity for this question yet.",
+    "versionHistory": "Version history",
+    "versionHistoryDescription": "Select two versions to see the differences between them.",
+    "usage": "Usage",
+    "usageDescription": "Exams that include this question",
+    "usageEmptyTitle": "Not used in any exam yet",
+    "usageEmptyDescription": "Exams appear here once the question is added to one.",
+    "statistics": "Statistics",
+    "statisticsDescription": "Item analysis results",
+    "statisticsEmptyTitle": "Not enough data",
+    "statisticsEmptyDescription": "Statistics appear here once the question has been used in enough attempts.",
+    "pValue": "Correct response rate",
+    "avgTime": "Average time",
+    "discrimination": "Discrimination",
+    "sample": "Sample size",
+    "outcomes": "Learning outcomes",
+    "noOutcomes": "This question is not linked to a learning outcome.",
+    "details": "Details",
+    "createdBy": "Created by",
+    "updatedBy": "Updated by",
+    "notFoundTitle": "Question not found",
+    "notFoundDescription": "The question you are looking for may have been deleted or may be outside your scope.",
+    "publishedNotice": "This question is “{{label}}” and cannot be edited directly. Create a new version to make changes; the current version is kept for exam history."
+  },
+  "actions": {
+    "unfavorite": "Remove from favorites",
+    "favorite": "Add to favorites",
+    "submit": "Submit for review",
+    "resubmit": "Resubmit for review",
+    "approve": "Approve",
+    "requestRevision": "Request revision",
+    "reject": "Reject",
+    "newVersion": "New version",
+    "duplicate": "Duplicate",
+    "comment": "Add comment",
+    "inFavorites": "In favorites",
+    "addFavorite": "Favorite"
+  },
+  "fields": {
+    "points": "Points",
+    "solveTime": "Estimated solve time",
+    "course": "Course",
+    "bloom": "Bloom level",
+    "type": "Type"
+  },
+  "dialogs": {
+    "newVersion": {
+      "title": "Create a new version",
+      "message": "“{{title}}” will be copied into a new draft version. The current version is kept for exam history.",
+      "confirm": "Create version",
+      "reason": "Change note",
+      "hint": "This note appears in the version history. 10 to {{max}} characters.",
+      "messagePublished": "“{{title}}” will be copied into a new draft version without unpublishing it. The current version is kept for exam history."
+    },
+    "delete": {
+      "title": "Delete question",
+      "message": "“{{code}} · {{title}}” will be removed from the lists. The record is kept and can be restored if needed."
+    },
+    "submit": {
+      "message": "“{{title}}” will be sent to the assessment specialist for review. It cannot be edited until it is approved."
+    },
+    "resubmit": {
+      "message": "“{{title}}” will be sent for review again with the corrections.",
+      "confirm": "Resubmit"
+    },
+    "approve": {
+      "title": "Approve question",
+      "message": "“{{title}}” will be approved and become ready to publish."
+    },
+    "revision": {
+      "message": "“{{title}}” will be sent back to the instructor. Explain what needs to be corrected."
+    },
+    "reasonHint": "This note is shown to the instructor. Enter at least {{min}} characters.",
+    "reject": {
+      "title": "Reject question",
+      "message": "“{{title}}” will be rejected. The instructor can read the reason and resubmit it."
+    },
+    "comment": {
+      "message": "Leave a note for “{{title}}”.",
+      "label": "Comment",
+      "hint": "Enter at least {{min}} characters."
+    },
+    "bulkDelete": "{count, plural, one {The selected question} other {The # selected questions}} will be deleted. The records are kept but removed from the lists.",
+    "bulkAction": "“{{label}}” will be applied to {count, plural, one {the selected question} other {the # selected questions}}. Ineligible questions are skipped.",
+    "import": {
+      "title": "Import",
+      "message": "The import format is ready; file upload will open together with the exam module. For now you can preview with sample rows.",
+      "confirm": "Run sample preview"
+    },
+    "bulkTitle": "{{label}} · {count, plural, one {# question} other {# questions}}"
+  },
+  "timeline": {
+    "submitted": "Submitted for review",
+    "resubmitted": "Resubmitted for review",
+    "rejected": "Rejected"
+  },
+  "editor": {
+    "backToEdit": "Back to editing",
+    "preview": "Preview",
+    "create": "Create question",
+    "code": "Question code",
+    "codeHint": "Must be unique, e.g. MAT101.K1-S3",
+    "codePlaceholder": "e.g. MAT101.K1-S3",
+    "type": "Question type",
+    "title": "Question title",
+    "titlePlaceholder": "e.g. Differentiation rules: concept check",
+    "stem": "Question stem",
+    "stemPlaceholder": "Write the question here; you can add formatting and images…",
+    "correct": "Correct",
+    "optionPlaceholder": "Option text",
+    "distractorPlaceholder": "Why this distractor is wrong (optional)",
+    "removeOption": "Remove option",
+    "addOption": "Add option",
+    "partialCredit": "Allow partial credit",
+    "expectedAnswer": "Expected answer",
+    "expectedPlaceholder": "e.g. 42",
+    "tolerance": "Tolerance",
+    "toleranceHint": "The acceptable deviation.",
+    "sampleAnswer": "Sample answer",
+    "sampleAnswerHint": "A reference for the grader; not shown to the student.",
+    "sampleAnswerPlaceholder": "The expected short answer",
+    "leftItem": "Left item",
+    "rightItem": "Correct match",
+    "removePair": "Remove pair",
+    "addPair": "Add pair",
+    "stepPlaceholder": "Step text",
+    "removeStep": "Remove step",
+    "addStep": "Add step",
+    "openEndedNotice": "Open-ended questions are graded with a rubric, so no answer key is entered. Fill in the explanation below to guide the grader.",
+    "explanationSection": "Explanation and attachments",
+    "explanationHint": "Why the correct answer is correct. Shown to the student on the results screen.",
+    "explanationPlaceholder": "Solution steps and reasoning…",
+    "attachmentName": "Display name",
+    "removeAttachment": "Remove attachment",
+    "addAttachment": "Add attachment",
+    "classification": "Classification",
+    "coursePlaceholder": "Select a course",
+    "outcomePlaceholder": "Select learning outcomes",
+    "outcomeSearch": "Search learning outcome code or name…",
+    "outcomeEmpty": "This course has no learning outcomes.",
+    "bloomHint": "The cognitive level the question measures.",
+    "scoring": "Scoring",
+    "editTitle": "Edit question",
+    "newTitle": "New question",
+    "discardTitle": "Discard changes",
+    "discardMessage": "You have unsaved changes. Do you want to leave this page?",
+    "discardConfirm": "Leave",
+    "true": "True",
+    "false": "False",
+    "previewTitle": "Preview",
+    "titleHint": "The short name shown in lists. At least {{min}} characters.",
+    "stemHint": "Rich text. {{length}} / {{max}} characters.",
+    "outcomesHint": "The question must be linked to at least one learning outcome (at most {{max}}).",
+    "optionCorrect": "Option {{n}} is correct"
+  },
+  "list": {
+    "columnsMenu": "Columns",
+    "import": "Import",
+    "backToCourses": "Back to courses",
+    "searchPlaceholder": "Search question code, title, stem or tag…",
+    "bulkActions": "Bulk actions",
+    "selectedCount": "{selectedCount, plural, one {# question selected} other {# questions selected}}",
+    "bulkAction": "Bulk action",
+    "clearSelection": "Clear selection",
+    "emptyTitle": "No questions found",
+    "emptyDescription": "There are no questions to show in this scope.",
+    "rowActions": "Question actions",
+    "columns": {
+      "badges": "Badges",
+      "outcome": "Outcome",
+      "time": "Time",
+      "updated": "Updated"
+    },
+    "subtitleReviewer": "Review submitted questions: approve them, request revisions or publish them.",
+    "subtitleAuthor": "Write questions for your courses, submit them for review and read the assessment specialist's comments.",
+    "hiddenOnNarrow": "Hidden for now because the screen is narrow",
+    "filters": {
+      "reviewStatus": "Review status",
+      "favorites": "My favorites only",
+      "flagged": "Flagged for review"
+    },
+    "selectItem": "Select {{title}}"
+  },
+  "reasonHint": "This note is written to the audit log. Enter at least 10 characters."
+}

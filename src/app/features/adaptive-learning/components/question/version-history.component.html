@@ -1,8 +1,8 @@
 @if (versions().length === 0) {
   <app-empty-state
     icon="history"
-    title="Henüz versiyon yok"
-    description="Soru ilk kez yayına alındığında bu listede bir anlık görüntü oluşur."
+    [title]="'questions.versions.emptyTitle' | transloco"
+    [description]="'questions.versions.emptyDescription' | transloco"
   />
 } @else {
   <ol class="versions">
@@ -12,7 +12,9 @@
           <input
             type="checkbox"
             [checked]="isSelected(version.versionNumber)"
-            [attr.aria-label]="'v' + version.versionNumber + ' karşılaştırmaya ekle'"
+            [attr.aria-label]="
+              'questions.versions.addToCompare' | transloco: { version: version.versionNumber }
+            "
             (change)="toggle(version.versionNumber)"
           />
         </label>
@@ -27,7 +29,7 @@
             @if (version.versionNumber === publishedVersion()) {
               <span class="version__badge">
                 <app-icon name="circle-check-big" [size]="12" />
-                Yayında
+                {{ 'enums.publishState.PUBLISHED' | transloco }}
               </span>
             }
           </div>
@@ -41,7 +43,9 @@
   </ol>
 
   <footer class="versions__footer">
-    <span class="text-xs text-subtle"> {{ selection().length }} / 2 versiyon seçildi </span>
+    <span class="text-xs text-subtle">
+      {{ 'questions.versions.selected' | transloco: { selectionCount: selection().length } }}
+    </span>
     <app-button
       variant="secondary"
       size="sm"
@@ -49,7 +53,7 @@
       [disabled]="!canCompare()"
       (pressed)="runCompare()"
     >
-      Karşılaştır
+      {{ 'questions.versions.compare' | transloco }}
     </app-button>
   </footer>
 }

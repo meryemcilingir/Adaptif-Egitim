@@ -21,6 +21,7 @@ import { RankedListComponent } from '../../../components/dashboard/ranked-list.c
 import { UpcomingExamsComponent } from '../../../components/dashboard/upcoming-exams.component';
 import { GradingQueueEntry, InstructorDashboard } from '../../../models/dashboard.model';
 import { Notification } from '../../../models/notification.model';
+import { AppPercentPipe } from '../../../../../shared/pipes/locale-format.pipes';
 
 /** Değerlendirme kuyruğundaki bir denemenin "geciktiği" sayılacağı gün sayısı. */
 const OVERDUE_WAITING_DAYS = 7;
@@ -33,6 +34,7 @@ const OVERDUE_WAITING_DAYS = 7;
   selector: 'app-instructor-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AppButtonComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -65,7 +67,8 @@ export class InstructorDashboardComponent {
   readonly pendingGradingCount = computed(() => this.data().gradingQueue.length);
 
   readonly overdueGradingCount = computed(
-    () => this.data().gradingQueue.filter((entry) => entry.waitingDays >= OVERDUE_WAITING_DAYS).length,
+    () =>
+      this.data().gradingQueue.filter((entry) => entry.waitingDays >= OVERDUE_WAITING_DAYS).length,
   );
 
   readonly maxWaitingDays = computed(() =>

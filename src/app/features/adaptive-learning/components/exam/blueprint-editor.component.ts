@@ -6,6 +6,7 @@ import { Difficulty } from '../../models/common.model';
 import { BLUEPRINT_LIMITS, BlueprintOutcomeRow } from '../../models/blueprint.model';
 import { rowTotal, summarizeBlueprint } from '../../domain/blueprint.rules';
 import { DIFFICULTY_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 export interface OutcomeRef {
   readonly id: string;
@@ -30,7 +31,7 @@ export interface CellChange {
 @Component({
   selector: 'app-blueprint-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent],
+  imports: [AppPercentPipe, AppIconComponent, AppProgressBarComponent],
   templateUrl: './blueprint-editor.component.html',
   styleUrl: './blueprint-editor.component.scss',
 })

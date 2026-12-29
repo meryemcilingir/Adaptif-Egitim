@@ -3,9 +3,8 @@
     <div>
       <h1 class="text-h1">Başarı panosu ve risk listesi</h1>
       <p class="text-sm text-muted">
-        Bileşik skor; ustalık (%40), sınav ortalaması (%40) ve tamamlama (%20)
-        birleşiminden hesaplanır. Risk listesine girmek için en az iki ölçümün
-        eşiğin altında olması gerekir.
+        Bileşik skor; ustalık (%40), sınav ortalaması (%40) ve tamamlama (%20) birleşiminden
+        hesaplanır. Risk listesine girmek için en az iki ölçümün eşiğin altında olması gerekir.
       </p>
     </div>
 
@@ -54,7 +53,7 @@
             {{ data.atRiskCount }}
           </span>
           <span class="metric__hint text-xs">
-            ölçülebilen öğrencilerin %{{ riskShare() }} kadarı
+            ölçülebilen öğrencilerin {{ riskShare() | appPercent: 1 }} kadarı
           </span>
         </div>
         <div class="metric">
@@ -67,16 +66,13 @@
       @if (data.unmeasuredCount > 0) {
         <p class="notice text-sm">
           <app-icon name="info" [size]="15" />
-          {{ data.unmeasuredCount }} öğrencinin seçili kapsamda hiç ölçümü yok. Bu
-          öğrenciler başarısız değil, ölçülmemiştir; hiçbir listeye alınmadı.
+          {{ data.unmeasuredCount }} öğrencinin seçili kapsamda hiç ölçümü yok. Bu öğrenciler
+          başarısız değil, ölçülmemiştir; hiçbir listeye alınmadı.
         </p>
       }
 
       <div class="boards">
-        <app-card
-          title="En başarılı öğrenciler"
-          description="Bileşik skora göre ilk sıradakiler"
-        >
+        <app-card title="En başarılı öğrenciler" description="Bileşik skora göre ilk sıradakiler">
           @if (data.topPerformers.length === 0) {
             <app-empty-state
               icon="trophy"
@@ -140,9 +136,15 @@
                     </span>
 
                     <span class="row__stats">
-                      <span class="text-xs tabular">Ustalık %{{ row.masteryPercent }}</span>
-                      <span class="text-xs tabular">Sınav %{{ row.examAveragePercent }}</span>
-                      <span class="text-xs tabular">Tamamlama %{{ row.completionRate }}</span>
+                      <span class="text-xs tabular"
+                        >Ustalık {{ row.masteryPercent | appPercent: 1 }}</span
+                      >
+                      <span class="text-xs tabular"
+                        >Sınav {{ row.examAveragePercent | appPercent: 1 }}</span
+                      >
+                      <span class="text-xs tabular"
+                        >Tamamlama {{ row.completionRate | appPercent: 1 }}</span
+                      >
                     </span>
 
                     <app-icon name="chevron-right" [size]="15" />

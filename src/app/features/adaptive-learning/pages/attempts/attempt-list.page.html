@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Denemeler</h1>
       <p class="text-sm text-muted">
-        Tamamlanan sınav denemeleri. Sonucu henüz açıklanmamış denemeler
-        "değerlendirme bekleyenler" altındadır.
+        Tamamlanan sınav denemeleri. Sonucu henüz açıklanmamış denemeler "değerlendirme bekleyenler"
+        altındadır.
       </p>
     </div>
   </header>
@@ -71,9 +71,7 @@
 <ng-template #studentCell let-attempt>
   <div class="cell-stack">
     <span class="text-body-strong truncate">{{ attempt.studentName }}</span>
-    <span class="text-xs text-subtle truncate">
-      {{ attempt.attemptNumber }}. deneme
-    </span>
+    <span class="text-xs text-subtle truncate"> {{ attempt.attemptNumber }}. deneme </span>
   </div>
 </ng-template>
 
@@ -92,7 +90,7 @@
         {{ attempt.totalScore }} / {{ attempt.maxScore }}
       </span>
       <span class="text-xs" [class.is-pass]="attempt.passed" [class.is-fail]="!attempt.passed">
-        %{{ attempt.scorePercent }} · {{ attempt.passed ? 'Geçti' : 'Kaldı' }}
+        {{ attempt.scorePercent | appPercent: 1 }} · {{ attempt.passed ? 'Geçti' : 'Kaldı' }}
       </span>
     </div>
   } @else {

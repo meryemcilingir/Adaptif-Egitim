@@ -16,6 +16,7 @@ import { RecommendationReasonCardComponent } from '../../components/recommendati
 import { LearningPathStep } from '../../models/learning-path.model';
 import { Recommendation } from '../../models/recommendation.model';
 import { LearningPathFacade } from '../../data-access/learning-path.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Öğrenme yolu ekranı.
@@ -28,6 +29,7 @@ import { LearningPathFacade } from '../../data-access/learning-path.facade';
   selector: 'app-learning-path-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AppButtonComponent,
     AppCardComponent,
     AppEmptyStateComponent,

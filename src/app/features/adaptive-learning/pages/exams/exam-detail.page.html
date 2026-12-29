@@ -1,7 +1,11 @@
 @if (facade.isExamDetailLoading()) {
   <app-loading-state variant="skeleton-card" [rows]="4" message="Sınav yükleniyor…" />
 } @else if (facade.hasExamDetailError()) {
-  <app-error-state [error]="facade.examDetailError()" title="Sınav yüklenemedi" (retry)="reload()" />
+  <app-error-state
+    [error]="facade.examDetailError()"
+    title="Sınav yüklenemedi"
+    (retry)="reload()"
+  />
 } @else if (detail(); as view) {
   <div class="page">
     <app-breadcrumb [items]="breadcrumbs()" />
@@ -122,7 +126,7 @@
                   </div>
                   <div>
                     <dt>Kazanım kapsaması</dt>
-                    <dd class="tabular">%{{ summary.coveragePercent }}</dd>
+                    <dd class="tabular">{{ summary.coveragePercent | appPercent: 1 }}</dd>
                   </div>
                 </dl>
               } @else {
@@ -170,7 +174,7 @@
                     <dt>Ortalama puan</dt>
                     <dd class="tabular">
                       @if (view.statistics.averageScorePercent !== null) {
-                        %{{ view.statistics.averageScorePercent }}
+                        {{ view.statistics.averageScorePercent | appPercent: 1 }}
                       } @else {
                         —
                       }
@@ -180,7 +184,7 @@
                     <dt>Geçme oranı</dt>
                     <dd class="tabular">
                       @if (view.statistics.passRatePercent !== null) {
-                        %{{ view.statistics.passRatePercent }}
+                        {{ view.statistics.passRatePercent | appPercent: 1 }}
                       } @else {
                         —
                       }
@@ -233,11 +237,7 @@
                       @if (!question.isPublished) {
                         <app-status-badge label="Yayında değil" tone="danger" icon="circle-alert" />
                       } @else if (!question.isLatestVersion) {
-                        <app-status-badge
-                          label="Eski sürüm"
-                          tone="warning"
-                          icon="triangle-alert"
-                        />
+                        <app-status-badge label="Eski sürüm" tone="warning" icon="triangle-alert" />
                       }
                     </li>
                   }

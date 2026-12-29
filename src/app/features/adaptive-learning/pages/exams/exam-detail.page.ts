@@ -20,7 +20,10 @@ import { AppErrorStateComponent } from '../../../../shared/components/app-error-
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppLoadingStateComponent } from '../../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { AppTabsComponent, TabItem } from '../../../../shared/components/app-tabs/app-tabs.component';
+import {
+  AppTabsComponent,
+  TabItem,
+} from '../../../../shared/components/app-tabs/app-tabs.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { statusPresentation } from '../../../../shared/utils/status-tone';
 import { PublishState } from '../../models/common.model';
@@ -33,6 +36,7 @@ import { ConstraintPanelComponent } from '../../components/exam/constraint-panel
 import { ExamPreviewComponent } from '../../components/exam/exam-preview.component';
 import { ExamFacade } from '../../data-access/exam.facade';
 import { EXAM_RUNTIME_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
 
@@ -47,6 +51,7 @@ type DetailTab = 'overview' | 'questions' | 'preview' | 'history';
   selector: 'app-exam-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,

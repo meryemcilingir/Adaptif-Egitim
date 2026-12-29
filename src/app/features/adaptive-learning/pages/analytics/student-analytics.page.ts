@@ -38,6 +38,7 @@ import { ReportHeaderComponent } from '../../components/analytics/report-header.
 import { OutcomeStatus, StudentAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Öğrenci analitiği (§2).
@@ -50,6 +51,7 @@ import { OUTCOME_STATUS_LABELS } from '../../../../shared/i18n/enum-labels';
   selector: 'app-student-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppBreadcrumbComponent,
     AppCardComponent,
@@ -95,7 +97,10 @@ export class StudentAnalyticsPage implements OnInit {
   readonly breadcrumbs = computed(() =>
     this.isSelf()
       ? [{ label: 'Gelişimim' }]
-      : [{ label: 'Analitik', link: '/analytics' }, { label: this.data()?.studentName ?? 'Öğrenci' }],
+      : [
+          { label: 'Analitik', link: '/analytics' },
+          { label: this.data()?.studentName ?? 'Öğrenci' },
+        ],
   );
 
   readonly filterDefinitions = computed(() => this.facade.definitionsFor(['courseId']));
@@ -114,13 +119,9 @@ export class StudentAnalyticsPage implements OnInit {
   readonly dailySeries = computed(() =>
     toTimeSeries('Günlük çalışma (dk)', this.data()?.dailyStudyMinutes ?? []),
   );
-  readonly dailyCategories = computed(() =>
-    toTimeCategories(this.data()?.dailyStudyMinutes ?? []),
-  );
+  readonly dailyCategories = computed(() => toTimeCategories(this.data()?.dailyStudyMinutes ?? []));
 
-  readonly timeSeries = computed(() =>
-    toBarSeries('Süre (dk)', this.data()?.timePerCourse ?? []),
-  );
+  readonly timeSeries = computed(() => toBarSeries('Süre (dk)', this.data()?.timePerCourse ?? []));
   readonly timeCategories = computed(() => toBarCategories(this.data()?.timePerCourse ?? []));
 
   readonly exportTable = computed<ExportTable | null>(() => {

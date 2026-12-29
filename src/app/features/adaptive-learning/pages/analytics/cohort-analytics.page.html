@@ -45,19 +45,19 @@
       <section class="summary" aria-label="Grup özeti">
         <div class="metric">
           <span class="metric__label text-xs">Ortalama puan</span>
-          <span class="metric__value tabular">%{{ data.averageScore }}</span>
+          <span class="metric__value tabular">{{ data.averageScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">Medyan</span>
-          <span class="metric__value tabular">%{{ data.medianScore }}</span>
+          <span class="metric__value tabular">{{ data.medianScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">En yüksek</span>
-          <span class="metric__value tabular is-good">%{{ data.highestScore }}</span>
+          <span class="metric__value tabular is-good">{{ data.highestScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">En düşük</span>
-          <span class="metric__value tabular is-bad">%{{ data.lowestScore }}</span>
+          <span class="metric__value tabular is-bad">{{ data.lowestScore | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">Standart sapma</span>
@@ -69,22 +69,22 @@
         </div>
         <div class="metric">
           <span class="metric__label text-xs">Geçme oranı</span>
-          <span class="metric__value tabular is-good">%{{ data.passRate }}</span>
+          <span class="metric__value tabular is-good">{{ data.passRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">Kalma oranı</span>
-          <span class="metric__value tabular is-bad">%{{ data.failRate }}</span>
+          <span class="metric__value tabular is-bad">{{ data.failRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">Tamamlama</span>
-          <span class="metric__value tabular">%{{ data.completionRate }}</span>
+          <span class="metric__value tabular">{{ data.completionRate | appPercent: 1 }}</span>
         </div>
         <div class="metric">
           <span class="metric__label text-xs">
             Katılım
             <span class="badge-mock">örnek</span>
           </span>
-          <span class="metric__value tabular">%{{ data.attendancePercent }}</span>
+          <span class="metric__value tabular">{{ data.attendancePercent | appPercent: 1 }}</span>
         </div>
       </section>
 
@@ -129,10 +129,7 @@
       </div>
 
       <!-- ── Öğrenciler ──────────────────────────────────────────────── -->
-      <app-card
-        title="Öğrenciler"
-        description="En başarılı ve risk altındaki öğrenciler bir arada"
-      >
+      <app-card title="Öğrenciler" description="En başarılı ve risk altındaki öğrenciler bir arada">
         @if (data.students.length === 0) {
           <app-empty-state
             icon="users"
@@ -157,15 +154,15 @@
                 </div>
 
                 <div class="student__metrics">
-                  <span class="tabular">%{{ row.masteryPercent }}</span>
+                  <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
                   <span class="text-xs text-subtle">ustalık</span>
                 </div>
                 <div class="student__metrics">
-                  <span class="tabular">%{{ row.examAveragePercent }}</span>
+                  <span class="tabular">{{ row.examAveragePercent | appPercent: 1 }}</span>
                   <span class="text-xs text-subtle">sınav</span>
                 </div>
                 <div class="student__metrics">
-                  <span class="tabular">%{{ row.completionRate }}</span>
+                  <span class="tabular">{{ row.completionRate | appPercent: 1 }}</span>
                   <span class="text-xs text-subtle">tamamlama</span>
                 </div>
               </li>

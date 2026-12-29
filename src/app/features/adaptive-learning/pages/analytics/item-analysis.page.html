@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Madde analizi</h1>
       <p class="text-sm text-muted">
-        Soru bankasındaki her maddenin doğru cevaplanma oranı, çözüm süresi ve ayırt
-        ediciliği. En sorunlu maddeler üstte listelenir.
+        Soru bankasındaki her maddenin doğru cevaplanma oranı, çözüm süresi ve ayırt ediciliği. En
+        sorunlu maddeler üstte listelenir.
       </p>
     </div>
 
@@ -53,7 +53,7 @@
       <span class="rates__correct" [style.inline-size.%]="correctRate(row)"></span>
     </div>
     <span class="text-xs tabular">
-      %{{ correctRate(row) }} / %{{ 100 - correctRate(row) }}
+      {{ correctRate(row) | appPercent: 1 }} / {{ 100 - correctRate(row) | appPercent: 1 }}
     </span>
   </div>
 </ng-template>

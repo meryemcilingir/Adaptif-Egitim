@@ -24,6 +24,7 @@ import { formatDuration } from '../../domain/exam-clock';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { ExamRepository } from '../../data-access/exam.repository';
 import { GradingFacade } from '../../data-access/grading.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Deneme listesi.
@@ -38,7 +39,7 @@ import { GradingFacade } from '../../data-access/grading.facade';
 @Component({
   selector: 'app-attempt-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
+  imports: [AppPercentPipe, AppFilterBarComponent, AppStatusBadgeComponent, AppTableComponent],
   templateUrl: './attempt-list.page.html',
   styleUrl: './attempt-list.page.scss',
 })
@@ -50,10 +51,8 @@ export class AttemptListPage implements OnInit {
 
   private readonly studentCell =
     viewChild.required<TemplateRef<{ $implicit: Attempt }>>('studentCell');
-  private readonly stateCell =
-    viewChild.required<TemplateRef<{ $implicit: Attempt }>>('stateCell');
-  private readonly scoreCell =
-    viewChild.required<TemplateRef<{ $implicit: Attempt }>>('scoreCell');
+  private readonly stateCell = viewChild.required<TemplateRef<{ $implicit: Attempt }>>('stateCell');
+  private readonly scoreCell = viewChild.required<TemplateRef<{ $implicit: Attempt }>>('scoreCell');
 
   private readonly courseOptionsState = signal<readonly { value: string; label: string }[]>([]);
   private readonly examOptionsState = signal<readonly { value: string; label: string }[]>([]);

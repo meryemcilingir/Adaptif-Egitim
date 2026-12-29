@@ -15,6 +15,7 @@ import {
   VersionComparison,
 } from '../models/question.model';
 import { QUESTION_BULK_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
+import { t } from '../../../core/i18n/active-lang';
 
 /**
  * Soru bankası orkestrasyonu.
@@ -89,11 +90,15 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
           this.loadQuestionDetail(updated.id);
           this.load();
           this.toastStore.success(
-            'Yeni versiyon oluşturuldu',
-            `"${updated.title}" v${updated.versionNumber} taslak olarak düzenlenebilir.`,
+            t('questions.toast.versionCreated'),
+            t('questions.toast.versionCreatedMessage', {
+              title: updated.title,
+              versionNumber: updated.versionNumber,
+            }),
           );
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Versiyon oluşturulamadı'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('questions.toast.versionFailed')),
       }),
     );
   }
@@ -108,7 +113,7 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
       },
       error: (error: ApiError) => {
         this.comparisonBusyState.set(false);
-        this.toastStore.fromApiError(error, 'Versiyonlar karşılaştırılamadı');
+        this.toastStore.fromApiError(error, t('questions.toast.compareFailed'));
       },
     });
   }
@@ -134,7 +139,8 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
           }
           this.load();
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Favori güncellenemedi'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('questions.toast.favoriteFailed')),
       }),
     );
   }
@@ -144,9 +150,13 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
       tap({
         next: (copy) => {
           this.load();
-          this.toastStore.success('Soru kopyalandı', `"${copy.code}" taslak olarak oluşturuldu.`);
+          this.toastStore.success(
+            t('questions.toast.duplicated'),
+            t('questions.toast.duplicatedMessage', { code: copy.code }),
+          );
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Soru kopyalanamadı'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('questions.toast.duplicateFailed')),
       }),
     );
   }
@@ -156,9 +166,13 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
       tap({
         next: () => {
           this.load();
-          this.toastStore.success('Soru silindi', `"${question.code}" listeden kaldırıldı.`);
+          this.toastStore.success(
+            t('questions.toast.deleted'),
+            t('questions.toast.deletedMessage', { code: question.code }),
+          );
         },
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Soru silinemedi'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('questions.toast.deleteFailed')),
       }),
     );
   }
@@ -219,12 +233,12 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
           const label = QUESTION_BULK_ACTION_LABELS[action];
           if (result.failed.length === 0) {
             this.toastStore.success(
-              `${label} tamamlandı`,
-              `${result.succeeded.length} soru güncellendi.`,
+              t('questions.toast.bulkDone', { label: label }),
+              t('questions.toast.bulkDoneMessage', { succeededCount: result.succeeded.length }),
             );
           } else {
             this.toastStore.warning(
-              `${label}: ${result.failed.length} soru atlandı`,
+              t('questions.toast.bulkPartial', { label: label, failedCount: result.failed.length }),
               result.failed
                 .slice(0, 3)
                 .map((item) => `${item.title}: ${item.reason}`)
@@ -234,7 +248,7 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
         },
         error: (error: ApiError) => {
           this.bulkBusyState.set(false);
-          this.toastStore.fromApiError(error, 'Toplu işlem tamamlanamadı');
+          this.toastStore.fromApiError(error, t('questions.toast.bulkFailed'));
         },
       }),
     );
@@ -263,45 +277,45 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
   submitForReview(question: Question, message = ''): Observable<Question> {
     return this.reviewAction(
       this.repository.submitForReview(question.id, message),
-      'İncelemeye gönderildi',
-      (updated) => `"${updated.title}" ölçme uzmanının incelemesine sunuldu.`,
-      'Soru incelemeye gönderilemedi',
+      t('questions.toast.submitted'),
+      (updated) => t('questions.toast.submittedMessage', { title: updated.title }),
+      t('questions.toast.submitFailed'),
     );
   }
 
   resubmitForReview(question: Question, message = ''): Observable<Question> {
     return this.reviewAction(
       this.repository.resubmitForReview(question.id, message),
-      'Yeniden incelemeye gönderildi',
-      (updated) => `"${updated.title}" düzeltmelerle birlikte tekrar incelemeye sunuldu.`,
-      'Soru yeniden gönderilemedi',
+      t('questions.toast.resubmitted'),
+      (updated) => t('questions.toast.resubmittedMessage', { title: updated.title }),
+      t('questions.toast.resubmitFailed'),
     );
   }
 
   approve(question: Question, message = ''): Observable<Question> {
     return this.reviewAction(
       this.repository.approve(question.id, message),
-      'Soru onaylandı',
-      (updated) => `"${updated.title}" yayına hazır.`,
-      'Soru onaylanamadı',
+      t('questions.toast.approved'),
+      (updated) => t('questions.toast.approvedMessage', { title: updated.title }),
+      t('questions.toast.approveFailed'),
     );
   }
 
   requestRevision(question: Question, message: string): Observable<Question> {
     return this.reviewAction(
       this.repository.requestRevision(question.id, message),
-      'Revizyon istendi',
-      (updated) => `"${updated.title}" için eğitmenden düzeltme istendi.`,
-      'Revizyon istenemedi',
+      t('questions.toast.revisionRequested'),
+      (updated) => t('questions.toast.revisionRequestedMessage', { title: updated.title }),
+      t('questions.toast.revisionFailed'),
     );
   }
 
   reject(question: Question, message: string): Observable<Question> {
     return this.reviewAction(
       this.repository.reject(question.id, message),
-      'Soru reddedildi',
-      (updated) => `"${updated.title}" reddedildi; eğitmen düzeltip yeniden gönderebilir.`,
-      'Soru reddedilemedi',
+      t('questions.toast.rejected'),
+      (updated) => t('questions.toast.rejectedMessage', { title: updated.title }),
+      t('questions.toast.rejectFailed'),
     );
   }
 
@@ -309,7 +323,8 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
     return this.repository.addComment(question.id, message).pipe(
       tap({
         next: () => this.loadQuestionDetail(question.id),
-        error: (error: ApiError) => this.toastStore.fromApiError(error, 'Yorum eklenemedi'),
+        error: (error: ApiError) =>
+          this.toastStore.fromApiError(error, t('questions.toast.commentFailed')),
       }),
     );
   }
@@ -324,9 +339,10 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
           result.questions,
           `soru-bankasi-${new Date().toISOString().slice(0, 10)}.json`,
         );
-        this.toastStore.success('Dışa aktarıldı', `${result.count} soru indirildi.`);
+        this.toastStore.success(t('questions.toast.exported'), `${result.count} soru indirildi.`);
       },
-      error: (error: ApiError) => this.toastStore.fromApiError(error, 'Dışa aktarma başarısız'),
+      error: (error: ApiError) =>
+        this.toastStore.fromApiError(error, t('questions.toast.exportFailed')),
     });
   }
 }

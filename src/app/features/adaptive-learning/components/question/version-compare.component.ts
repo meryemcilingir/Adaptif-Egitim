@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppDialogComponent } from '../../../../shared/components/app-dialog/app-dialog.component';
@@ -17,6 +18,7 @@ import { VersionComparison } from '../../models/question.model';
   selector: 'app-version-compare',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TranslocoPipe,
     AppButtonComponent,
     AppDialogComponent,
     AppEmptyStateComponent,
@@ -29,7 +31,7 @@ import { VersionComparison } from '../../models/question.model';
     <app-dialog
       [open]="true"
       size="xl"
-      title="Versiyon karşılaştırma"
+      [title]="'questions.versions.compareTitle' | transloco"
       [description]="'v' + data.fromVersion + ' → v' + data.toVersion"
       (closed)="closed.emit()"
     >
@@ -53,14 +55,16 @@ import { VersionComparison } from '../../models/question.model';
         @if (data.changes.length === 0) {
           <app-empty-state
             icon="git-compare"
-            title="Fark bulunamadı"
-            description="Seçilen iki versiyon arasında karşılaştırılan alanlarda değişiklik yok."
+            [title]="'questions.versions.noDiffTitle' | transloco"
+            [description]="'questions.versions.noDiffDescription' | transloco"
           />
         } @else {
           <ul class="diffs">
             @for (change of data.changes; track change.field) {
               <li class="diff">
-                <span class="diff__label text-sm">{{ change.label }}</span>
+                <span class="diff__label text-sm">{{
+                  'questions.compare.' + change.field | transloco
+                }}</span>
 
                 <div class="diff__values">
                   <div class="diff__value diff__value--old">
@@ -88,7 +92,9 @@ import { VersionComparison } from '../../models/question.model';
       </div>
 
       <div dialog-footer>
-        <app-button variant="secondary" (pressed)="closed.emit()">Kapat</app-button>
+        <app-button variant="secondary" (pressed)="closed.emit()">{{
+          'common.close' | transloco
+        }}</app-button>
       </div>
     </app-dialog>
   `,

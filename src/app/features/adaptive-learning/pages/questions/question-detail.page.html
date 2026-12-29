@@ -1,9 +1,13 @@
 @if (facade.isQuestionDetailLoading()) {
-  <app-loading-state variant="skeleton-card" [rows]="4" message="Soru yükleniyor…" />
+  <app-loading-state
+    variant="skeleton-card"
+    [rows]="4"
+    [message]="'questions.detail.loading' | transloco"
+  />
 } @else if (facade.hasQuestionDetailError()) {
   <app-error-state
     [error]="facade.questionDetailError()"
-    title="Soru yüklenemedi"
+    [title]="'questions.detail.loadFailed' | transloco"
     (retry)="reload()"
   />
 } @else if (detail(); as view) {
@@ -26,31 +30,40 @@
         <app-button
           variant="ghost"
           [icon]="view.isFavorite ? 'star' : 'star'"
-          [ariaLabel]="view.isFavorite ? 'Favoriden çıkar' : 'Favorilere ekle'"
+          [ariaLabel]="
+            view.isFavorite
+              ? ('questions.actions.unfavorite' | transloco)
+              : ('questions.actions.favorite' | transloco)
+          "
           (pressed)="toggleFavorite()"
         >
-          {{ view.isFavorite ? 'Favoride' : 'Favorile' }}
+          {{
+            (view.isFavorite ? 'questions.actions.inFavorites' : 'questions.actions.addFavorite')
+              | transloco
+          }}
         </app-button>
 
         @if (canSubmit()) {
           <app-button variant="primary" icon="arrow-right" (pressed)="submitReview()">
-            İncelemeye gönder
+            {{ 'questions.actions.submit' | transloco }}
           </app-button>
         }
         @if (canResubmit()) {
           <app-button variant="primary" icon="arrow-right" (pressed)="resubmitReview()">
-            Yeniden incelemeye gönder
+            {{ 'questions.actions.resubmit' | transloco }}
           </app-button>
         }
 
         @if (canDecide()) {
           <app-button variant="primary" icon="circle-check-big" (pressed)="approveQuestion()">
-            Onayla
+            {{ 'questions.actions.approve' | transloco }}
           </app-button>
           <app-button variant="secondary" icon="circle-alert" (pressed)="requestRevisionAction()">
-            Revizyon iste
+            {{ 'questions.actions.requestRevision' | transloco }}
           </app-button>
-          <app-button variant="ghost" icon="x" (pressed)="rejectQuestion()">Reddet</app-button>
+          <app-button variant="ghost" icon="x" (pressed)="rejectQuestion()">{{
+            'questions.actions.reject' | transloco
+          }}</app-button>
         }
 
         @if (canReview()) {
@@ -66,43 +79,49 @@
         @if (canWrite()) {
           @if (canEdit()) {
             <app-button variant="secondary" icon="square-pen" (pressed)="openEditor()">
-              Düzenle
+              {{ 'common.edit' | transloco }}
             </app-button>
           }
           @if (canVersion()) {
             <app-button variant="secondary" icon="history" (pressed)="createVersion()">
-              Yeni versiyon
+              {{ 'questions.actions.newVersion' | transloco }}
             </app-button>
           }
 
-          <app-button variant="ghost" icon="copy" (pressed)="duplicate()">Kopyala</app-button>
+          <app-button variant="ghost" icon="copy" (pressed)="duplicate()">{{
+            'questions.actions.duplicate' | transloco
+          }}</app-button>
 
           @if (view.question.state !== 'PUBLISHED') {
-            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">Sil</app-button>
+            <app-button variant="ghost" icon="trash-2" (pressed)="confirmDelete()">{{
+              'common.delete' | transloco
+            }}</app-button>
           }
         }
 
         @if (canWrite() || canReview()) {
-          <app-button variant="ghost" icon="send" (pressed)="addComment()">Yorum ekle</app-button>
+          <app-button variant="ghost" icon="send" (pressed)="addComment()">{{
+            'questions.actions.comment' | transloco
+          }}</app-button>
         }
       </div>
     </header>
 
     @if (reviewBadge(); as badge) {
-      @if (view.question.state === 'REVIEW' && view.question.reviewStatus === 'REVISION_REQUESTED') {
+      @if (
+        view.question.state === 'REVIEW' && view.question.reviewStatus === 'REVISION_REQUESTED'
+      ) {
         <div class="notice" role="alert">
           <app-icon name="circle-alert" [size]="16" />
           <p class="text-sm">
-            Ölçme uzmanı bu soru için revizyon istedi. Yorumlar bölümünden gerekçeyi inceleyip
-            düzelttikten sonra yeniden incelemeye gönderin.
+            {{ 'questions.detail.revisionNotice' | transloco }}
           </p>
         </div>
       } @else if (isLocked()) {
         <div class="notice" role="note">
           <app-icon name="lock" [size]="16" />
           <p class="text-sm">
-            Bu soru "{{ badge.label }}" durumunda ve kilitli — ölçme uzmanı karar verene kadar
-            düzenlenemez.
+            {{ 'questions.detail.lockedNotice' | transloco: { label: badge.label } }}
           </p>
         </div>
       }
@@ -112,16 +131,17 @@
       <div class="notice" role="note">
         <app-icon name="lock" [size]="16" />
         <p class="text-sm">
-          Bu soru "{{ view.question.state === 'PUBLISHED' ? 'Yayında' : 'Arşiv' }}" durumunda ve
-          doğrudan düzenlenemez. Değişiklik için yeni bir versiyon oluşturun; mevcut sürüm sınav
-          geçmişi için korunur.
+          {{
+            'questions.detail.publishedNotice'
+              | transloco: { label: ('enums.publishState.' + view.question.state | transloco) }
+          }}
         </p>
       </div>
     }
 
     <div class="detail-grid">
       <div class="detail-grid__main">
-        <app-card title="Soru" [hasActions]="true">
+        <app-card [title]="'questions.detail.question' | transloco" [hasActions]="true">
           <app-button
             card-actions
             variant="ghost"
@@ -129,25 +149,29 @@
             [icon]="showAnswers() ? 'eye' : 'circle-check-big'"
             (pressed)="toggleAnswers()"
           >
-            {{ showAnswers() ? 'Öğrenci görünümü' : 'Cevapları göster' }}
+            {{
+              showAnswers()
+                ? ('questions.preview.studentView' | transloco)
+                : ('questions.preview.showAnswers' | transloco)
+            }}
           </app-button>
 
           <app-question-preview [question]="view.question" [showAnswers]="showAnswers()" />
         </app-card>
 
         <app-card
-          title="İnceleme geçmişi"
-          description="Ölçme uzmanının yorumları ve durum geçişleri — en yeniden en eskiye."
+          [title]="'questions.detail.reviewHistory' | transloco"
+          [description]="'questions.detail.reviewHistoryDescription' | transloco"
         >
           <app-timeline
             [items]="commentTimeline()"
-            emptyMessage="Bu soru için henüz inceleme kaydı yok."
+            [emptyMessage]="'questions.detail.reviewHistoryEmpty' | transloco"
           />
         </app-card>
 
         <app-card
-          title="Versiyon geçmişi"
-          description="İki versiyon seçip aralarındaki farkı görebilirsiniz."
+          [title]="'questions.detail.versionHistory' | transloco"
+          [description]="'questions.detail.versionHistoryDescription' | transloco"
         >
           <app-version-history
             [versions]="view.versions"
@@ -156,12 +180,15 @@
           />
         </app-card>
 
-        <app-card title="Kullanım" description="Sorunun geçtiği sınavlar">
+        <app-card
+          [title]="'questions.detail.usage' | transloco"
+          [description]="'questions.detail.usageDescription' | transloco"
+        >
           @if (view.usage.exams.length === 0) {
             <app-empty-state
               icon="file-text"
-              title="Henüz sınavda kullanılmadı"
-              description="Soru bir sınava eklendiğinde burada listelenir."
+              [title]="'questions.detail.usageEmptyTitle' | transloco"
+              [description]="'questions.detail.usageEmptyDescription' | transloco"
             />
           } @else {
             <ul class="usage">
@@ -186,29 +213,34 @@
       </div>
 
       <aside class="detail-grid__side">
-        <app-card title="İstatistikler" description="Madde analizi sonuçları">
+        <app-card
+          [title]="'questions.detail.statistics' | transloco"
+          [description]="'questions.detail.statisticsDescription' | transloco"
+        >
           @if (view.statistics.sampleSize === 0) {
             <app-empty-state
               icon="microscope"
-              title="Yeterli veri yok"
-              description="Soru yeterli sayıda denemede kullanıldığında istatistikler burada oluşur."
+              [title]="'questions.detail.statisticsEmptyTitle' | transloco"
+              [description]="'questions.detail.statisticsEmptyDescription' | transloco"
             />
           } @else {
             <dl class="stats">
               <div>
-                <dt>Doğru cevaplama</dt>
-                <dd class="tabular">%{{ view.statistics.correctRatePercent }}</dd>
+                <dt>{{ 'questions.detail.pValue' | transloco }}</dt>
+                <dd class="tabular">{{ view.statistics.correctRatePercent | appPercent: 1 }}</dd>
               </div>
               <div>
-                <dt>Ortalama süre</dt>
-                <dd class="tabular">{{ view.statistics.averageSolveTimeSeconds }} sn</dd>
+                <dt>{{ 'questions.detail.avgTime' | transloco }}</dt>
+                <dd class="tabular">
+                  {{ 'common.seconds' | transloco: { n: view.statistics.averageSolveTimeSeconds } }}
+                </dd>
               </div>
               <div>
-                <dt>Ayırt edicilik</dt>
+                <dt>{{ 'questions.detail.discrimination' | transloco }}</dt>
                 <dd class="tabular">{{ view.statistics.discrimination }}</dd>
               </div>
               <div>
-                <dt>Örneklem</dt>
+                <dt>{{ 'questions.detail.sample' | transloco }}</dt>
                 <dd class="tabular">{{ view.statistics.sampleSize }}</dd>
               </div>
             </dl>
@@ -223,9 +255,9 @@
           }
         </app-card>
 
-        <app-card title="Kazanımlar">
+        <app-card [title]="'questions.detail.outcomes' | transloco">
           @if (view.outcomes.length === 0) {
-            <p class="text-sm text-subtle">Bu soru bir kazanıma bağlı değil.</p>
+            <p class="text-sm text-subtle">{{ 'questions.detail.noOutcomes' | transloco }}</p>
           } @else {
             <ul class="outcomes">
               @for (outcome of view.outcomes; track outcome.id) {
@@ -238,30 +270,32 @@
           }
         </app-card>
 
-        <app-card title="Künye">
+        <app-card [title]="'questions.detail.details' | transloco">
           <dl class="meta-list">
             <div>
-              <dt>Puan</dt>
+              <dt>{{ 'questions.fields.points' | transloco }}</dt>
               <dd>{{ view.question.points }}</dd>
             </div>
             <div>
-              <dt>Tahmini çözüm süresi</dt>
-              <dd>{{ view.question.estimatedSolveTimeSeconds }} sn</dd>
+              <dt>{{ 'questions.fields.solveTime' | transloco }}</dt>
+              <dd>
+                {{ 'common.seconds' | transloco: { n: view.question.estimatedSolveTimeSeconds } }}
+              </dd>
             </div>
             <div>
-              <dt>Etiketler</dt>
+              <dt>{{ 'common.tags' | transloco }}</dt>
               <dd>{{ view.question.tags.join(', ') || '—' }}</dd>
             </div>
             <div>
-              <dt>Oluşturan</dt>
+              <dt>{{ 'questions.detail.createdBy' | transloco }}</dt>
               <dd>{{ view.createdByName }}</dd>
             </div>
             <div>
-              <dt>Güncelleyen</dt>
+              <dt>{{ 'questions.detail.updatedBy' | transloco }}</dt>
               <dd>{{ view.updatedByName }}</dd>
             </div>
             <div>
-              <dt>Son güncelleme</dt>
+              <dt>{{ 'common.updatedAt' | transloco }}</dt>
               <dd>{{ view.question.updatedAt | appRelativeTime }}</dd>
             </div>
           </dl>
@@ -276,7 +310,7 @@
 } @else {
   <app-empty-state
     icon="inbox"
-    title="Soru bulunamadı"
-    description="Aradığınız soru silinmiş veya kapsamınız dışında olabilir."
+    [title]="'questions.detail.notFoundTitle' | transloco"
+    [description]="'questions.detail.notFoundDescription' | transloco"
   />
 }

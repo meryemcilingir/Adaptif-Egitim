@@ -58,7 +58,7 @@
 <ng-template #masteryCell let-row>
   <div class="bar-cell">
     <app-progress-bar [value]="row.masteryPercent" [max]="100" [tone]="toneOf(row.status)" />
-    <span class="text-xs tabular">%{{ row.masteryPercent }}</span>
+    <span class="text-xs tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
   </div>
 </ng-template>
 
@@ -69,7 +69,7 @@
       [max]="100"
       [tone]="coverageTone(row.coveragePercent)"
     />
-    <span class="text-xs tabular">%{{ row.coveragePercent }}</span>
+    <span class="text-xs tabular">{{ row.coveragePercent | appPercent: 1 }}</span>
   </div>
 </ng-template>
 

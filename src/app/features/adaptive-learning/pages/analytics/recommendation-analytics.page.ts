@@ -31,6 +31,7 @@ import { ReportHeaderComponent } from '../../components/analytics/report-header.
 import { RecommendationAnalytics } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
 import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Öneri motoru analitiği (§9).
@@ -43,6 +44,7 @@ import { RECOMMENDATION_RULE_LABELS } from '../../../../shared/i18n/enum-labels'
   selector: 'app-recommendation-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -81,8 +83,9 @@ export class RecommendationAnalyticsPage implements OnInit {
   /** Kural kodları okunabilir etiketlere çevrilir. */
   readonly reasonValues = computed(() =>
     (this.data()?.byReason ?? []).map((item) => ({
-      label: RECOMMENDATION_RULE_LABELS[item.label as keyof typeof RECOMMENDATION_RULE_LABELS]
-        ?? item.label,
+      label:
+        RECOMMENDATION_RULE_LABELS[item.label as keyof typeof RECOMMENDATION_RULE_LABELS] ??
+        item.label,
       value: item.value,
     })),
   );
@@ -90,9 +93,7 @@ export class RecommendationAnalyticsPage implements OnInit {
   readonly reasonSeries = computed(() => toBarSeries('Öneri sayısı', this.reasonValues()));
   readonly reasonCategories = computed(() => toBarCategories(this.reasonValues()));
 
-  readonly trendSeries = computed(() =>
-    toTimeSeries('Üretilen öneri', this.data()?.trend ?? []),
-  );
+  readonly trendSeries = computed(() => toTimeSeries('Üretilen öneri', this.data()?.trend ?? []));
   readonly trendCategories = computed(() => toTimeCategories(this.data()?.trend ?? []));
 
   readonly exportTable = computed<ExportTable | null>(() => {

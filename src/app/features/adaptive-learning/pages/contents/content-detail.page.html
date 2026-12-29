@@ -123,7 +123,9 @@
                     [tone]="progressTone()"
                     [dot]="true"
                   />
-                  <span class="text-sm tabular">%{{ view.progress.completionPercent }}</span>
+                  <span class="text-sm tabular">{{
+                    view.progress.completionPercent | appPercent: 1
+                  }}</span>
                 </div>
 
                 <app-progress-bar
@@ -150,7 +152,7 @@
                   @if (view.progress.scorePercent !== null) {
                     <div>
                       <dt>{{ 'contents.detail.lastScore' | transloco }}</dt>
-                      <dd>%{{ view.progress.scorePercent }}</dd>
+                      <dd>{{ view.progress.scorePercent | appPercent: 1 }}</dd>
                     </div>
                   }
                 </dl>

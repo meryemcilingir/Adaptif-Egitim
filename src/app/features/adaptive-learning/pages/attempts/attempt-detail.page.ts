@@ -18,7 +18,10 @@ import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-
 import { AppErrorStateComponent } from '../../../../shared/components/app-error-state/app-error-state.component';
 import { AppLoadingStateComponent } from '../../../../shared/components/app-loading-state/app-loading-state.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
-import { AppTabsComponent, TabItem } from '../../../../shared/components/app-tabs/app-tabs.component';
+import {
+  AppTabsComponent,
+  TabItem,
+} from '../../../../shared/components/app-tabs/app-tabs.component';
 import {
   AppTimelineComponent,
   TimelineItem,
@@ -31,6 +34,7 @@ import { formatDuration } from '../../domain/exam-clock';
 import { IntegrityPanelComponent } from '../../components/session/integrity-panel.component';
 import { GradingFacade } from '../../data-access/grading.facade';
 import { TIMELINE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
 
@@ -45,6 +49,7 @@ type DetailTab = 'answers' | 'timeline' | 'integrity' | 'history';
   selector: 'app-attempt-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,
     AppCardComponent,

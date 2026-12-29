@@ -54,6 +54,7 @@ import {
   DIFFICULTY_LABELS,
 } from '../../../../shared/i18n/enum-labels';
 import { t } from '../../../../core/i18n/active-lang';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * İçerik detayı.
@@ -68,6 +69,7 @@ import { t } from '../../../../core/i18n/active-lang';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideTranslocoScope('contents')],
   imports: [
+    AppPercentPipe,
     TranslocoPipe,
     AppBreadcrumbComponent,
     AppButtonComponent,

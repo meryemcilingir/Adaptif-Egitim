@@ -6,6 +6,7 @@ import { OutboxQueue } from '../../../../core/storage/outbox-queue';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppCardComponent } from '../../../../shared/components/app-card/app-card.component';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Geliştirici / demo paneli.
@@ -22,7 +23,7 @@ import { AppStatusBadgeComponent } from '../../../../shared/components/app-statu
 @Component({
   selector: 'app-dev-tools-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppCardComponent, AppStatusBadgeComponent],
+  imports: [AppPercentPipe, AppButtonComponent, AppCardComponent, AppStatusBadgeComponent],
   templateUrl: './dev-tools.page.html',
   styleUrl: './dev-tools.page.scss',
 })

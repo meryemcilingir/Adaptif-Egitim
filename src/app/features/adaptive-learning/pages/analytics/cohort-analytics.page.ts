@@ -29,6 +29,7 @@ import { ExportTable } from '../../../../shared/components/app-export-menu/app-e
 import { ReportHeaderComponent } from '../../components/analytics/report-header.component';
 import { CohortAnalytics, PerformerRow } from '../../models/analytics.model';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Grup analitiği (§3).
@@ -45,6 +46,7 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
   selector: 'app-cohort-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,

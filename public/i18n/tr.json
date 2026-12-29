@@ -43,7 +43,8 @@
     "tag": "Etiket",
     "categoryLevel": "Kategori / Seviye",
     "levelDifficulty": "Seviye / Zorluk",
-    "tags": "Etiketler"
+    "tags": "Etiketler",
+    "seconds": "{{n}} sn"
   },
   "nav": {
     "ariaLabel": "Ana gezinme",
@@ -965,6 +966,105 @@
       "completed": "İçerik tamamlandı",
       "progressSaved": "İlerlemen kaydedildi.",
       "progressFailed": "İlerleme kaydedilemedi"
+    }
+  },
+  "questions": {
+    "badges": {
+      "bloom": "Bloom: {{levelLabel}}",
+      "outcome": "Kazanım: {{code}}"
+    },
+    "preview": {
+      "points": "{{points}} puan",
+      "numericAnswer": "Sayısal cevap",
+      "shortAnswer": "Kısa cevap",
+      "openAnswerArea": "Açık uçlu cevap alanı",
+      "openAnswerHint": "Öğrenci cevabı rubrik ile değerlendirilir.",
+      "explanation": "Açıklama",
+      "title": "Soru önizleme",
+      "description": "Öğrencinin göreceği hâle yakın gösterim",
+      "studentView": "Öğrenci görünümü",
+      "showAnswers": "Cevapları göster"
+    },
+    "versions": {
+      "compareTitle": "Versiyon karşılaştırma",
+      "noDiffTitle": "Fark bulunamadı",
+      "noDiffDescription": "Seçilen iki versiyon arasında karşılaştırılan alanlarda değişiklik yok.",
+      "emptyTitle": "Henüz versiyon yok",
+      "emptyDescription": "Soru ilk kez yayına alındığında bu listede bir anlık görüntü oluşur.",
+      "selected": "{{selectionCount}} / 2 versiyon seçildi",
+      "compare": "Karşılaştır",
+      "addToCompare": "v{{version}} karşılaştırmaya ekle"
+    },
+    "toast": {
+      "versionCreated": "Yeni versiyon oluşturuldu",
+      "versionCreatedMessage": "\"{{title}}\" v{{versionNumber}} taslak olarak düzenlenebilir.",
+      "versionFailed": "Versiyon oluşturulamadı",
+      "compareFailed": "Versiyonlar karşılaştırılamadı",
+      "favoriteFailed": "Favori güncellenemedi",
+      "duplicated": "Soru kopyalandı",
+      "duplicatedMessage": "\"{{code}}\" taslak olarak oluşturuldu.",
+      "duplicateFailed": "Soru kopyalanamadı",
+      "deleted": "Soru silindi",
+      "deletedMessage": "\"{{code}}\" listeden kaldırıldı.",
+      "deleteFailed": "Soru silinemedi",
+      "bulkDone": "{{label}} tamamlandı",
+      "bulkDoneMessage": "{{succeededCount}} soru güncellendi.",
+      "bulkPartial": "{{label}}: {{failedCount}} soru atlandı",
+      "bulkFailed": "Toplu işlem tamamlanamadı",
+      "submitted": "İncelemeye gönderildi",
+      "submittedMessage": "\"{{title}}\" ölçme uzmanının incelemesine sunuldu.",
+      "submitFailed": "Soru incelemeye gönderilemedi",
+      "resubmitted": "Yeniden incelemeye gönderildi",
+      "resubmittedMessage": "\"{{title}}\" düzeltmelerle birlikte tekrar incelemeye sunuldu.",
+      "resubmitFailed": "Soru yeniden gönderilemedi",
+      "approved": "Soru onaylandı",
+      "approvedMessage": "\"{{title}}\" yayına hazır.",
+      "approveFailed": "Soru onaylanamadı",
+      "revisionRequested": "Revizyon istendi",
+      "revisionRequestedMessage": "\"{{title}}\" için eğitmenden düzeltme istendi.",
+      "revisionFailed": "Revizyon istenemedi",
+      "rejected": "Soru reddedildi",
+      "rejectedMessage": "\"{{title}}\" reddedildi; eğitmen düzeltip yeniden gönderebilir.",
+      "rejectFailed": "Soru reddedilemedi",
+      "commentFailed": "Yorum eklenemedi",
+      "exported": "Dışa aktarıldı",
+      "exportFailed": "Dışa aktarma başarısız"
+    },
+    "rules": {
+      "minOptions": "Bu soru türü için en az {{min}} seçenek girilmelidir.",
+      "maxOptions": "Bu soru türü için en fazla {{max}} seçenek girilebilir.",
+      "duplicateOptions": "Seçenekler birbirinden farklı olmalıdır; aynı metni taşıyan iki seçenek var.",
+      "noCorrectOption": "En az bir seçenek doğru işaretlenmelidir.",
+      "singleCorrectOnly": "Bu soru türünde yalnızca bir seçenek doğru olabilir.",
+      "allCorrect": "Tüm seçenekler doğru işaretlenemez; en az bir çeldirici bulunmalıdır.",
+      "numericExpected": "Beklenen cevap sayısal olmalıdır.",
+      "sampleAnswerRequired": "Kısa cevap sorularında örnek cevap girilmelidir.",
+      "minPairs": "Eşleştirme sorusunda en az {{min}} eşleşme tanımlanmalıdır.",
+      "maxPairs": "En fazla {{max}} eşleşme tanımlanabilir.",
+      "duplicateLeft": "Sol sütundaki öğeler birbirinden farklı olmalıdır.",
+      "duplicateRight": "Sağ sütundaki öğeler birbirinden farklı olmalıdır.",
+      "minSequence": "Sıralama sorusunda en az {{min}} öğe bulunmalıdır.",
+      "maxSequence": "En fazla {{max}} öğe tanımlanabilir.",
+      "duplicateSequence": "Sıralanacak öğeler birbirinden farklı olmalıdır.",
+      "sequenceOrder": "Sıra numaraları 1’den başlayarak birer artmalı ve tekrar etmemelidir."
+    },
+    "compare": {
+      "title": "Başlık",
+      "stem": "Soru gövdesi",
+      "explanation": "Açıklama",
+      "type": "Soru türü",
+      "difficulty": "Zorluk",
+      "level": "Bloom seviyesi",
+      "points": "Puan",
+      "estimatedSolveTimeSeconds": "Tahmini çözüm süresi",
+      "options": "Seçenekler",
+      "matchPairs": "Eşleşmeler",
+      "sequenceItems": "Sıralama",
+      "expectedAnswer": "Beklenen cevap",
+      "tags": "Etiketler",
+      "outcomeIds": "Kazanım sayısı",
+      "attachments": "Ek sayısı",
+      "state": "Durum"
     }
   }
 }

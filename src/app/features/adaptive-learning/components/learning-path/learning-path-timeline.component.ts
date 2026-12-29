@@ -8,6 +8,7 @@ import { AppIconName } from '../../../../shared/icons/app-icons';
 import { CONTENT_TYPE_ICONS, ContentProgressState } from '../../models/content-item.model';
 import { LearningPath, LearningPathStep } from '../../models/learning-path.model';
 import { CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Öğrenme yolu zaman çizelgesi (stepper).
@@ -19,7 +20,7 @@ import { CONTENT_PROGRESS_LABELS, CONTENT_TYPE_LABELS } from '../../../../shared
 @Component({
   selector: 'app-learning-path-timeline',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, AppProgressBarComponent, AppStatusBadgeComponent],
+  imports: [AppPercentPipe, AppIconComponent, AppProgressBarComponent, AppStatusBadgeComponent],
   templateUrl: './learning-path-timeline.component.html',
   styleUrl: './learning-path-timeline.component.scss',
 })

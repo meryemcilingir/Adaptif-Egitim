@@ -3,8 +3,8 @@
     <div>
       <h1 class="text-h1">Analitik</h1>
       <p class="text-sm text-muted">
-        Öğrenme, ölçme ve öneri süreçlerinin bütünsel görünümü. Kartlara tıklayarak
-        ayrıntıya inebilirsiniz.
+        Öğrenme, ölçme ve öneri süreçlerinin bütünsel görünümü. Kartlara tıklayarak ayrıntıya
+        inebilirsiniz.
       </p>
     </div>
   </header>
@@ -59,12 +59,15 @@
                 <!-- `changePercent` mutlak değerdir; yön `direction` alanından okunur. -->
                 <span class="delta" [class]="'is-' + metric.delta.direction">
                   <app-icon [name]="deltaIcon(metric.delta.direction)" [size]="12" />
-                  {{ deltaPrefix(metric.delta.direction) }}%{{ metric.delta.changePercent }}
+                  {{ deltaPrefix(metric.delta.direction)
+                  }}{{ metric.delta.changePercent | appPercent: 1 }}
                 </span>
               }
               <span class="kpi__caption text-xs">{{ metric.caption }}</span>
               @if (metric.peerAverage !== null) {
-                <span class="kpi__peer text-xs">Grup ortalaması %{{ metric.peerAverage }}</span>
+                <span class="kpi__peer text-xs"
+                  >Grup ortalaması {{ metric.peerAverage | appPercent: 1 }}</span
+                >
               }
             </span>
           </button>
@@ -106,7 +109,10 @@
 
         <!-- ── Performans panoları ─────────────────────────────────────── -->
         <div class="boards">
-          <app-card title="En başarılı öğrenciler" description="Ustalık, sınav ve tamamlama birlikte">
+          <app-card
+            title="En başarılı öğrenciler"
+            description="Ustalık, sınav ve tamamlama birlikte"
+          >
             @if (data.topPerformers.length === 0) {
               <app-empty-state
                 icon="users"
@@ -122,7 +128,7 @@
                       <span class="text-xs text-subtle">{{ row.cohortName }}</span>
                     </div>
                     <div class="person__stats">
-                      <span class="tabular">%{{ row.masteryPercent }}</span>
+                      <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
                       <span class="text-xs text-subtle">ustalık</span>
                     </div>
                   </li>
@@ -150,7 +156,7 @@
                       <span class="text-xs">{{ row.riskReasons.join(' · ') }}</span>
                     </div>
                     <div class="person__stats">
-                      <span class="tabular">%{{ row.masteryPercent }}</span>
+                      <span class="tabular">{{ row.masteryPercent | appPercent: 1 }}</span>
                       <span class="text-xs text-subtle">ustalık</span>
                     </div>
                   </li>

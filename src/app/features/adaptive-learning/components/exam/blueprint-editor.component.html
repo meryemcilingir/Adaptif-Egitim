@@ -38,7 +38,7 @@
     @for (share of data.difficultyShares; track share.difficulty) {
       <div class="share" [class]="'share--' + share.difficulty">
         <span class="share__label text-overline">{{ difficultyLabel(share.difficulty) }}</span>
-        <span class="share__value tabular">%{{ share.percent }}</span>
+        <span class="share__value tabular">{{ share.percent | appPercent: 1 }}</span>
         <span class="share__count text-xs tabular">{{ share.count }} soru</span>
       </div>
     }

@@ -8,7 +8,7 @@
     <div class="row-wrap gap-2">
       <app-dropdown
         [items]="columnMenu()"
-        triggerText="Kolonlar"
+        [triggerText]="'questions.list.columnsMenu' | transloco"
         triggerIcon="columns-3"
         triggerVariant="secondary"
         triggerSize="md"
@@ -18,10 +18,10 @@
 
       @if (canWrite()) {
         <app-button variant="secondary" icon="upload" (pressed)="openImport()">
-          İçe aktar
+          {{ 'questions.list.import' | transloco }}
         </app-button>
         <app-button variant="primary" icon="plus" (pressed)="openEditor(null)">
-          Yeni soru
+          {{ 'questions.editor.newTitle' | transloco }}
         </app-button>
       }
     </div>
@@ -40,7 +40,7 @@
   } @else {
     <div class="course-context">
       <app-button variant="ghost" size="sm" icon="arrow-left" (pressed)="backToCourses()">
-        Derslere dön
+        {{ 'questions.list.backToCourses' | transloco }}
       </app-button>
       @if (selectedCourseLabel(); as label) {
         <span class="text-sm text-body-strong">{{ label }}</span>
@@ -50,27 +50,33 @@
     <app-filter-bar
       [query]="facade.query()"
       [filters]="filters()"
-      searchPlaceholder="Soru kodu, başlığı, gövdesi veya etiketinde ara…"
+      [searchPlaceholder]="'questions.list.searchPlaceholder' | transloco"
       (searchChange)="facade.setSearch($event)"
       (filterChange)="facade.setFilter($event.key, $event.value)"
       (clearAll)="facade.clearFilters()"
     />
 
     @if (facade.hasSelection()) {
-      <div class="bulk-bar" role="region" aria-label="Toplu işlemler">
-        <span class="text-sm text-body-strong">{{ facade.selectedCount() }} soru seçildi</span>
+      <div
+        class="bulk-bar"
+        role="region"
+        [attr.aria-label]="'questions.list.bulkActions' | transloco"
+      >
+        <span class="text-sm text-body-strong">{{
+          'questions.list.selectedCount' | transloco: { selectedCount: facade.selectedCount() }
+        }}</span>
         <div class="row gap-2">
           <app-dropdown
             [items]="bulkActions"
-            triggerText="Toplu işlem"
+            [triggerText]="'questions.list.bulkAction' | transloco"
             triggerIcon="square-check"
             triggerVariant="secondary"
             triggerSize="md"
             (itemSelect)="onBulkAction($event)"
           />
-          <app-button variant="ghost" (pressed)="facade.clearSelection()"
-            >Seçimi temizle</app-button
-          >
+          <app-button variant="ghost" (pressed)="facade.clearSelection()">{{
+            'questions.list.clearSelection' | transloco
+          }}</app-button>
         </div>
       </div>
     }
@@ -85,8 +91,8 @@
       [filtered]="facade.isFiltered()"
       [rowClickable]="true"
       [mutatingIds]="facade.mutatingIds()"
-      emptyTitle="Soru bulunamadı"
-      emptyDescription="Bu kapsamda görüntülenecek soru yok."
+      [emptyTitle]="'questions.list.emptyTitle' | transloco"
+      [emptyDescription]="'questions.list.emptyDescription' | transloco"
       (sortChange)="facade.toggleSort($event)"
       (pageChange)="facade.goToPage($event)"
       (sizeChange)="facade.setPageSize($event)"
@@ -102,7 +108,7 @@
     <input
       type="checkbox"
       [checked]="facade.isSelected(question.id)"
-      [attr.aria-label]="question.title + ' seç'"
+      [attr.aria-label]="'questions.list.selectItem' | transloco: { title: question.title }"
       (change)="facade.toggleSelection(question.id)"
     />
   </label>
@@ -113,7 +119,11 @@
     type="button"
     class="favorite"
     [class.is-on]="isFavorite(question)"
-    [attr.aria-label]="isFavorite(question) ? 'Favoriden çıkar' : 'Favorilere ekle'"
+    [attr.aria-label]="
+      isFavorite(question)
+        ? ('questions.actions.unfavorite' | transloco)
+        : ('questions.actions.favorite' | transloco)
+    "
     [attr.aria-pressed]="isFavorite(question)"
     (click)="$event.stopPropagation(); toggleFavorite(question)"
   >
@@ -141,7 +151,7 @@
 <ng-template #actionsCell let-question>
   <app-dropdown
     [items]="rowActions(question)"
-    triggerLabel="Soru işlemleri"
+    [triggerLabel]="'questions.list.rowActions' | transloco"
     (itemSelect)="onRowAction(question, $event)"
   />
 </ng-template>

@@ -25,7 +25,7 @@
     <section class="summary">
       <div class="summary__stat">
         <span class="text-overline text-muted">Genel ilerleme</span>
-        <p class="summary__value tabular">%{{ overall.completionPercent }}</p>
+        <p class="summary__value tabular">{{ overall.completionPercent | appPercent: 1 }}</p>
         <app-progress-bar
           [value]="overall.completedMinutes"
           [max]="overall.totalMinutes || 1"

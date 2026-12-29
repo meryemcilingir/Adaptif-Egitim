@@ -29,6 +29,7 @@ import {
 import { LearningPathStep } from '../../../models/learning-path.model';
 import { Notification } from '../../../models/notification.model';
 import { Recommendation } from '../../../models/recommendation.model';
+import { AppPercentPipe } from '../../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Öğrenci öğrenme paneli (Sprint 4).
@@ -51,6 +52,7 @@ const HEATMAP_ROW_HEIGHT = 34;
   selector: 'app-student-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AchievementGridComponent,
     AppButtonComponent,
     AppCardComponent,

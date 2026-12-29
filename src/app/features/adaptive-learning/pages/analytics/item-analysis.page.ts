@@ -11,18 +11,26 @@ import {
 import { Router } from '@angular/router';
 
 import { ApiError } from '../../../../core/api/api-error';
-import { createPageRequest, EMPTY_PAGE_REQUEST, PageRequest } from '../../../../core/api/page-request';
+import {
+  createPageRequest,
+  EMPTY_PAGE_REQUEST,
+  PageRequest,
+} from '../../../../core/api/page-request';
 import { AppFilterBarComponent } from '../../../../shared/components/app-filter-bar/app-filter-bar.component';
 import { FilterDefinition } from '../../../../shared/components/app-filter-bar/filter-definition';
 import { AppStatusBadgeComponent } from '../../../../shared/components/app-status-badge/app-status-badge.component';
 import { AppTableComponent } from '../../../../shared/components/app-table/app-table.component';
 import { ColumnDef } from '../../../../shared/components/app-table/column-def';
-import { ExportMenuComponent, ExportTable } from '../../../../shared/components/app-export-menu/app-export-menu.component';
+import {
+  ExportMenuComponent,
+  ExportTable,
+} from '../../../../shared/components/app-export-menu/app-export-menu.component';
 import { ITEM_FLAGS, ItemAnalysis, ItemFlag } from '../../models/item-analysis.model';
 import { QUESTION_TYPES } from '../../models/question.model';
 import { CourseRepository } from '../../data-access/catalog.repository';
 import { AnalyticsFacade } from '../../data-access/analytics.facade';
 import { ITEM_FLAG_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/enum-labels';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Madde analizi (§5).
@@ -36,6 +44,7 @@ import { ITEM_FLAG_LABELS, QUESTION_TYPE_LABELS } from '../../../../shared/i18n/
   selector: 'app-item-analysis-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AppFilterBarComponent,
     AppStatusBadgeComponent,
     AppTableComponent,
@@ -104,7 +113,13 @@ export class ItemAnalysisPage implements OnInit {
       hideBelow: 'laptop',
       value: (row) => `${row.averageTimeSeconds} sn`,
     },
-    { key: 'discrimination', header: 'Madde kalitesi', sortable: true, width: '180px', cell: this.qualityCell() },
+    {
+      key: 'discrimination',
+      header: 'Madde kalitesi',
+      sortable: true,
+      width: '180px',
+      cell: this.qualityCell(),
+    },
     {
       key: 'sampleSize',
       header: 'Örneklem',

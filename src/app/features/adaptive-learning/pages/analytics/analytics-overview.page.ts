@@ -29,6 +29,7 @@ import { ReportHeaderComponent } from '../../components/analytics/report-header.
 import { AnalyticsInsight, AnalyticsOverview, PerformerRow } from '../../models/analytics.model';
 import { drilldownLink } from '../../domain/drilldown-access';
 import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facade';
+import { AppPercentPipe } from '../../../../shared/pipes/locale-format.pipes';
 
 /**
  * Analitik genel bakış (§1).
@@ -44,6 +45,7 @@ import { AnalyticsFacade, ReportStatus } from '../../data-access/analytics.facad
   selector: 'app-analytics-overview-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppPercentPipe,
     AnalyticsFilterBarComponent,
     AppCardComponent,
     AppChartCardComponent,
@@ -86,7 +88,10 @@ export class AnalyticsOverviewPage implements OnInit {
     const report = this.data();
     if (!report) return null;
 
-    const access = { can: (permission: Permission) => this.permissions.can(permission), role: this.permissions.role() };
+    const access = {
+      can: (permission: Permission) => this.permissions.can(permission),
+      role: this.permissions.role(),
+    };
 
     return {
       ...report,

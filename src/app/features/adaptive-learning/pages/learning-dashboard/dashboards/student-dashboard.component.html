@@ -13,7 +13,9 @@
         tone="primary"
         label="Ders ilerlemesi"
       />
-      <span class="text-xs hero__percent tabular">%{{ dashboard.hero.progressPercent }}</span>
+      <span class="text-xs hero__percent tabular">{{
+        dashboard.hero.progressPercent | appPercent: 1
+      }}</span>
     </div>
   </div>
 
@@ -170,7 +172,7 @@
       </div>
       <div>
         <dt>Kısa sınav başarısı</dt>
-        <dd class="tabular">%{{ dashboard.weeklyProgress.quizSuccessPercent }}</dd>
+        <dd class="tabular">{{ dashboard.weeklyProgress.quizSuccessPercent | appPercent: 1 }}</dd>
       </div>
     </dl>
 

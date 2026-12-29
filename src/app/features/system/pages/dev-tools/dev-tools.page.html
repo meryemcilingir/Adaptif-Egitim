@@ -40,9 +40,9 @@
       <div class="dev__control">
         <div class="row-between">
           <label class="text-sm" for="error-rate">Rastgele hata oranı</label>
-          <span class="text-body-strong tabular"
-            >%{{ (settings().errorRate * 100).toFixed(0) }}</span
-          >
+          <span class="text-body-strong tabular">{{
+            settings().errorRate * 100 | appPercent
+          }}</span>
         </div>
         <input
           id="error-rate"
