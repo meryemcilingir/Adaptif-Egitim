@@ -1727,7 +1727,13 @@
       "minutesValue": "{{averageDuration}} min",
       "secondsShort": "s",
       "questions": "questions",
-      "hoursSuffix": "h"
+      "hoursSuffix": "h",
+      "rows": "rows",
+      "months": "months",
+      "attempts": "attempts",
+      "characters": "characters",
+      "minutes": "minutes",
+      "seconds": "seconds"
     },
     "format": {
       "percent": "{{value}}%"
@@ -1768,6 +1774,47 @@
         "compareMax": "At most four records can be compared at once.",
         "compareMin": "Select at least two records to compare.",
         "invalidRange": "The selected date range is not valid."
+      },
+      "campaign": {
+        "noRecipients": "No active user matches this audience. The notification would reach nobody.",
+        "audienceRequired": "Select a target audience.",
+        "bodyMax": "The text can be at most {{max}} characters.",
+        "bodyRequired": "The notification text cannot be empty.",
+        "titleMax": "The title can be at most {{max}} characters.",
+        "titleMin": "The title must be at least {{min}} characters."
+      },
+      "settings": {
+        "range": "{{label}} must be between {{min}} and {{max}} {{unit}}.",
+        "integer": "{{label}} must be a whole number.",
+        "timeoutVsAutosave": "The session timeout must be longer than the autosave interval.",
+        "language": "Invalid language.",
+        "timezone": "Invalid time zone.",
+        "platformNameMax": "The platform name can be at most {{max}} characters.",
+        "platformNameMin": "The platform name must be at least {{min}} characters."
+      },
+      "term": {
+        "completed": "A completed term cannot be edited. Create a new term.",
+        "duplicate": "The {{termName}} term is already defined.",
+        "overlap": "The dates overlap with the \"{{termName}}\" term.",
+        "maxDays": "A term can last at most {{maxDays}} days.",
+        "minDays": "A term must last at least {{minDays}} days.",
+        "endBeforeStart": "The end date must be after the start date.",
+        "endInvalid": "The end date is not valid.",
+        "startInvalid": "The start date is not valid.",
+        "yearConsecutive": "The academic year must consist of two consecutive years (e.g. 2025-2026).",
+        "yearFormat": "The academic year must be in the `2025-2026` format."
+      },
+      "publish": {
+        "invalidTransition": "A record cannot move from \"{{label}}\" to \"{{label2}}\". Allowed transitions: {{list}}.",
+        "noTransition": "No other state is defined for a record in the \"{{label}}\" state."
+      },
+      "range": {
+        "maxDays": "The range can be at most {{maxDays}} days.",
+        "future": "A future date cannot be selected.",
+        "endBeforeStart": "The end date cannot be before the start date.",
+        "unreadable": "The dates could not be read.",
+        "endRequired": "Select an end date.",
+        "startRequired": "Select a start date."
       }
     },
     "insights": {
@@ -1978,6 +2025,50 @@
       "attendance": "Participation {{value}}%",
       "examAverage": "Exam average {{value}}%",
       "mastery": "Mastery {{value}}%"
+    },
+    "password": {
+      "policy": "The password must contain {{parts}}.",
+      "partSymbol": "a symbol",
+      "partNumber": "a digit",
+      "partUppercase": "an uppercase letter",
+      "partMinLength": "at least {{minLength}} characters",
+      "symbol": "Must contain at least one symbol.",
+      "uppercase": "Must contain at least one uppercase letter.",
+      "number": "Must contain at least one digit.",
+      "minLength": "Must be at least {{minLength}} characters."
+    },
+    "settings": {
+      "fields": {
+        "exportRowLimit": "Export row limit",
+        "dataRetention": "Data retention period",
+        "loginAttempts": "Sign-in attempts",
+        "passwordLength": "Password length",
+        "sessionTimeout": "Session timeout",
+        "autosave": "Autosave interval",
+        "examDuration": "Default exam duration"
+      }
+    },
+    "duration": {
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "daysHours": "{{days}} d {{hours}} h"
+    },
+    "validation": {
+      "summary": "There are errors in the information you entered. Please check it.",
+      "unique": "This {{labelLower}} is already in use.",
+      "url": "{{label}} must be a valid address starting with http:// or https://.",
+      "maxLength": "{{label}} can be at most {{max}} characters.",
+      "required": "{{label}} is required.",
+      "listItemMax": "Each {{labelLower}} can be at most {{itemMax}} characters.",
+      "listMax": "At most {{max}} {{labelLower}} can be added.",
+      "list": "{{label}} must be a list.",
+      "referenceMissing": "The selected {{labelLower}} was not found.",
+      "select": "Select a {{labelLower}}.",
+      "oneOf": "{{label}} must be a valid option.",
+      "max": "{{label}} can be at most {{max}}.",
+      "positiveInteger": "{{label}} must be a whole number of at least {{min}}.",
+      "number": "{{label}} must be a number.",
+      "minLength": "{{label}} must be at least {{min}} characters."
     }
   }
 }

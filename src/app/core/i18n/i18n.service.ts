@@ -5,6 +5,8 @@ import { Observable, firstValueFrom, forkJoin, map } from 'rxjs';
 import { STORAGE_ADAPTER, STORAGE_KEYS } from '../storage/storage.token';
 import { TranslationParams, activeLang, activeLocale, translationsVersion } from './active-lang';
 import { AVAILABLE_LANGS, AppLang, detectInitialLang } from './i18n.config';
+import { useClientTranslator } from '../api/server-text';
+import { translateRef } from './server-text-i18n';
 
 /**
  * Uygulamanın dil durumu — Transloco'nun üzerinde ince bir signal katmanı.
@@ -49,6 +51,8 @@ export class I18n {
 
   /** Uygulama açılışında bir kez çağrılır: ilk dilin kök çevirisi hazır olmadan ekran çizilmez. */
   init(): Promise<void> {
+    // Tarayıcıda çağrılan ortak kuralların `tx()` metinleri doğrudan etkin dilde döner.
+    useClientTranslator(translateRef);
     const lang = this.langState();
     this.transloco.setActiveLang(lang);
     this.applyDocumentLang(lang);

@@ -1727,7 +1727,13 @@
       "minutesValue": "{{averageDuration}} dk",
       "secondsShort": "sn",
       "questions": "soru",
-      "hoursSuffix": " sa"
+      "hoursSuffix": " sa",
+      "rows": "satır",
+      "months": "ay",
+      "attempts": "deneme",
+      "characters": "karakter",
+      "minutes": "dakika",
+      "seconds": "saniye"
     },
     "format": {
       "percent": "%{{value}}"
@@ -1768,6 +1774,47 @@
         "compareMax": "Aynı anda en fazla dört kayıt karşılaştırılabilir.",
         "compareMin": "Karşılaştırma için en az iki kayıt seçilmelidir.",
         "invalidRange": "Seçilen tarih aralığı geçersiz."
+      },
+      "campaign": {
+        "noRecipients": "Bu hedefe uyan aktif kullanıcı yok. Bildirim kimseye ulaşmaz.",
+        "audienceRequired": "Hedef seçilmelidir.",
+        "bodyMax": "İçerik en fazla {{max}} karakter olabilir.",
+        "bodyRequired": "Bildirim içeriği boş olamaz.",
+        "titleMax": "Başlık en fazla {{max}} karakter olabilir.",
+        "titleMin": "Başlık en az {{min}} karakter olmalıdır."
+      },
+      "settings": {
+        "range": "{{label}} {{min}}–{{max}} {{unit}} aralığında olmalıdır.",
+        "integer": "{{label}} tam sayı olmalıdır.",
+        "timeoutVsAutosave": "Oturum zaman aşımı, otomatik kayıt aralığından uzun olmalıdır.",
+        "language": "Geçersiz dil.",
+        "timezone": "Geçersiz saat dilimi.",
+        "platformNameMax": "Platform adı en fazla {{max}} karakter olabilir.",
+        "platformNameMin": "Platform adı en az {{min}} karakter olmalıdır."
+      },
+      "term": {
+        "completed": "Tamamlanmış dönem düzenlenemez. Yeni bir dönem oluşturun.",
+        "duplicate": "{{termName}} dönemi zaten tanımlı.",
+        "overlap": "Tarihler \"{{termName}}\" dönemiyle çakışıyor.",
+        "maxDays": "Dönem en fazla {{maxDays}} gün sürebilir.",
+        "minDays": "Dönem en az {{minDays}} gün sürmelidir.",
+        "endBeforeStart": "Bitiş tarihi başlangıçtan sonra olmalıdır.",
+        "endInvalid": "Bitiş tarihi geçersiz.",
+        "startInvalid": "Başlangıç tarihi geçersiz.",
+        "yearConsecutive": "Akademik yıl ardışık iki yıldan oluşmalıdır (ör. 2025-2026).",
+        "yearFormat": "Akademik yıl `2025-2026` biçiminde olmalıdır."
+      },
+      "publish": {
+        "invalidTransition": "\"{{label}}\" durumundan \"{{label2}}\" durumuna geçilemez. İzin verilen geçişler: {{list}}.",
+        "noTransition": "\"{{label}}\" durumundaki bir kayıt için başka bir duruma geçiş tanımlı değil."
+      },
+      "range": {
+        "maxDays": "Aralık en fazla {{maxDays}} gün olabilir.",
+        "future": "Gelecek bir tarih seçilemez.",
+        "endBeforeStart": "Bitiş tarihi başlangıçtan önce olamaz.",
+        "unreadable": "Tarihler okunamadı.",
+        "endRequired": "Bitiş tarihi seçilmelidir.",
+        "startRequired": "Başlangıç tarihi seçilmelidir."
       }
     },
     "insights": {
@@ -1978,6 +2025,50 @@
       "attendance": "Katılım %{{value}}",
       "examAverage": "Sınav ortalaması %{{value}}",
       "mastery": "Ustalık %{{value}}"
+    },
+    "password": {
+      "policy": "Parola {{parts}} içermelidir.",
+      "partSymbol": "bir sembol",
+      "partNumber": "bir rakam",
+      "partUppercase": "bir büyük harf",
+      "partMinLength": "en az {{minLength}} karakter",
+      "symbol": "En az bir sembol içermelidir.",
+      "uppercase": "En az bir büyük harf içermelidir.",
+      "number": "En az bir rakam içermelidir.",
+      "minLength": "En az {{minLength}} karakter olmalıdır."
+    },
+    "settings": {
+      "fields": {
+        "exportRowLimit": "Dışa aktarım satır sınırı",
+        "dataRetention": "Veri saklama süresi",
+        "loginAttempts": "Giriş denemesi",
+        "passwordLength": "Parola uzunluğu",
+        "sessionTimeout": "Oturum zaman aşımı",
+        "autosave": "Otomatik kayıt aralığı",
+        "examDuration": "Varsayılan sınav süresi"
+      }
+    },
+    "duration": {
+      "minutesSeconds": "{{minutes}} dakika {{seconds}} saniye",
+      "hoursMinutes": "{{hours}} saat {{minutes}} dakika",
+      "daysHours": "{{days}} gün {{hours}} saat"
+    },
+    "validation": {
+      "summary": "Girdiğiniz bilgilerde hata var. Lütfen kontrol edin.",
+      "unique": "Bu {{labelLower}} zaten kullanılıyor.",
+      "url": "{{label}} http:// veya https:// ile başlayan geçerli bir adres olmalıdır.",
+      "maxLength": "{{label}} en fazla {{max}} karakter olabilir.",
+      "required": "{{label}} zorunludur.",
+      "listItemMax": "Her {{labelLower}} en fazla {{itemMax}} karakter olabilir.",
+      "listMax": "En fazla {{max}} {{labelLower}} eklenebilir.",
+      "list": "{{label}} liste biçiminde olmalıdır.",
+      "referenceMissing": "Seçilen {{labelLower}} bulunamadı.",
+      "select": "{{labelLower}} seçilmelidir.",
+      "oneOf": "{{label}} geçerli bir seçenek olmalıdır.",
+      "max": "{{label}} en fazla {{max}} olabilir.",
+      "positiveInteger": "{{label}} en az {{min}} olan pozitif bir tam sayı olmalıdır.",
+      "number": "{{label}} sayısal bir değer olmalıdır.",
+      "minLength": "{{label}} en az {{min}} karakter olmalıdır."
     }
   }
 }

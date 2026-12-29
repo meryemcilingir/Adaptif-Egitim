@@ -1,7 +1,7 @@
 import { translate } from '@jsverse/transloco';
 
 import type { TextParam, TextRef, TextRefs } from '../api/server-text';
-import { t } from './active-lang';
+import { activeLocale, t } from './active-lang';
 
 /**
  * Sunucu metinlerinin (`core/api/server-text.ts`) etkin dildeki karşılığı.
@@ -24,7 +24,12 @@ export function resolveParams(
   if (!params) return undefined;
   const out: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(params)) {
-    out[name] = isTextRef(value) ? (translateRef(value) ?? translate(value.code)) : value;
+    if (!isTextRef(value)) {
+      out[name] = value;
+      continue;
+    }
+    const text: string = translateRef(value) ?? String(translate(value.code));
+    out[name] = value.lower ? text.toLocaleLowerCase(activeLocale()) : text;
   }
   return out;
 }

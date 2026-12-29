@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
 import { ROLE_LABELS, type Role } from '../shared/core/auth/permission.model.js';
+import { txEnum } from '../shared/core/api/server-text.js';
 import type { AuditAction, AuditChange } from '../shared/core/observability/audit.model.js';
 import { equals, inList, runQuery } from '../shared/core/api/mock/db/query-engine.js';
 import type { PageRequest } from '../shared/core/api/page-request.js';
@@ -73,7 +74,8 @@ export class CampaignsService {
         kind: draft.kind,
         audience: draft.audience,
         audienceValue: draft.audienceValue,
-        audienceLabel: await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        // Veritabanına düz metin yazılır (tx değeri bir String nesnesidir).
+        audienceLabel: String(await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue })),
         // Zamanlanmış kampanyalar da elle gönderilir; gerçek bir zamanlayıcı yoktur.
         state: draft.scheduledFor ? 'SCHEDULED' : 'DRAFT',
         recipientCount: null,
@@ -106,7 +108,8 @@ export class CampaignsService {
         kind: draft.kind,
         audience: draft.audience,
         audienceValue: draft.audienceValue,
-        audienceLabel: await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        // Veritabanına düz metin yazılır (tx değeri bir String nesnesidir).
+        audienceLabel: String(await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue })),
         state: draft.scheduledFor ? 'SCHEDULED' : 'DRAFT',
         scheduledFor: draft.scheduledFor ? new Date(draft.scheduledFor) : null,
         updatedAt: new Date(),
@@ -236,9 +239,9 @@ export class CampaignsService {
     const value = target.value ?? '';
     switch (target.audience) {
       case 'all':
-        return NOTIFICATION_AUDIENCE_LABELS.all;
+        return txEnum('enums.notificationAudience', 'all', NOTIFICATION_AUDIENCE_LABELS.all);
       case 'role':
-        return ROLE_LABELS[value as Role] ?? value;
+        return ROLE_LABELS[value as Role] ? txEnum('roles', value, ROLE_LABELS[value as Role]) : value;
       case 'program':
         return (await this.prisma.program.findUnique({ where: { id: value } }))?.name ?? value;
       case 'course': {
@@ -280,9 +283,23 @@ function readTarget(body: unknown): NotificationTarget {
   };
 }
 
+/**
+ * Kayıtlı `audienceLabel` oluşturulduğu andaki Türkçe metindir. "Tüm kullanıcılar"
+ * ve rol hedefleri koddan yeniden kurulur ki arayüz etkin dilde gösterebilsin;
+ * program, ders, grup ve kişi hedefleri zaten kaydın adıdır (veri).
+ */
+function audienceLabelOf(row: CampaignRow): string {
+  if (row.audience === 'all') return txEnum('enums.notificationAudience', 'all', row.audienceLabel);
+  if (row.audience === 'role' && row.audienceValue && ROLE_LABELS[row.audienceValue as Role]) {
+    return txEnum('roles', row.audienceValue, row.audienceLabel);
+  }
+  return row.audienceLabel;
+}
+
 function toCampaign(row: CampaignRow): NotificationCampaign {
   return {
     ...row,
+    audienceLabel: audienceLabelOf(row),
     kind: row.kind as NotificationCampaign['kind'],
     audience: row.audience as NotificationCampaign['audience'],
     state: row.state as NotificationCampaign['state'],

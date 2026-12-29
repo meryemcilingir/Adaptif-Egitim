@@ -28,6 +28,8 @@ export interface TextRef {
   /** Tam çeviri anahtarı (`server.…` ya da var olan `enums.…`). */
   readonly code: string;
   readonly params?: Readonly<Record<string, TextParam>>;
+  /** Parametre olarak cümle içinde küçük harfle kullanılır ("Seçilen ders bulunamadı"). */
+  readonly lower?: true;
 }
 
 /** Bir nesnenin sunucu metni taşıyan alanları: alan adı (dizi öğesi için `alan.0`) → metin kodu. */
@@ -46,23 +48,48 @@ export class Tx extends String {
     readonly code: string,
     turkish: string,
     readonly params?: Readonly<Record<string, TxParam>>,
+    readonly lower = false,
   ) {
     super(turkish);
   }
 
   toRef(): TextRef {
-    if (!this.params) return { code: this.code };
+    const base: { code: string; lower?: true } = this.lower
+      ? { code: this.code, lower: true }
+      : { code: this.code };
+    if (!this.params) return base;
     const params: Record<string, TextParam> = {};
     for (const [name, value] of Object.entries(this.params)) {
       params[name] = value instanceof Tx ? value.toRef() : value;
     }
-    return { code: this.code, params };
+    return { ...base, params };
   }
 }
 
 /**
+ * Tarayıcıda çalışan ortak kod için çevirmen.
+ *
+ * Bu kuralların bir kısmı (parola politikası, dönem adı, süre biçimi…) arayüzde
+ * de çağrılır. Orada yanıt sınırı yoktur; bu yüzden arayüz açılışta bir çevirmen
+ * kaydeder ve `tx()` metni doğrudan etkin dilde, DÜZ metin olarak döndürür.
+ * Çevirmen dil sinyalini okuduğu için `computed()` içindeki çağrılar dil
+ * değişince yeniden hesaplanır. Sunucuda çevirmen yoktur.
+ */
+let clientTranslator: ((ref: TextRef) => string | null) | null = null;
+
+export function useClientTranslator(translator: ((ref: TextRef) => string | null) | null): void {
+  clientTranslator = translator;
+}
+
+function make(code: string, turkish: string, params?: Readonly<Record<string, TxParam>>): string {
+  const value = new Tx(code, turkish, params);
+  if (clientTranslator) return clientTranslator(value.toRef()) ?? turkish;
+  return value as unknown as string;
+}
+
+/**
  * Sunucu metni üretir. Dönüş tipi `string`'dir: modeller değişmeden metin
- * alanlarına yazılabilsin diye. Çalışma anında bir `String` nesnesidir.
+ * alanlarına yazılabilsin diye. Sunucuda bir `String` nesnesidir (bkz. `Tx`).
  *
  * `params` içindeki adlar çevirideki `{{ad}}` yer tutucularıyla aynı olmalıdır;
  * `count` adlı parametre İngilizce çoğul biçimini seçer.
@@ -72,11 +99,7 @@ export function tx(
   turkish: string,
   params?: Readonly<Record<string, TxParam | string>>,
 ): string {
-  return new Tx(
-    code,
-    turkish,
-    params as Readonly<Record<string, TxParam>> | undefined,
-  ) as unknown as string;
+  return make(code, turkish, params as Readonly<Record<string, TxParam>> | undefined);
 }
 
 /**
@@ -86,7 +109,25 @@ export function tx(
  * dinamik olduğu için `tx()` yerine bu yardımcı kullanılır.
  */
 export function txEnum(prefix: string, value: string, turkish: string): string {
-  return new Tx(`${prefix}.${value}`, turkish) as unknown as string;
+  return make(`${prefix}.${value}`, turkish);
+}
+
+/**
+ * Cümle içinde küçük harfle kullanılacak bir metin parametresi.
+ * Türkçe yedek `tr-TR` kurallarıyla küçültülür; kodlu metinde küçültmeyi
+ * arayüz, çeviriden SONRA etkin dilin kurallarıyla yapar.
+ */
+export function txLower(value: string): string {
+  const source = value as unknown;
+  if (source instanceof Tx) {
+    return new Tx(
+      source.code,
+      source.valueOf().toLocaleLowerCase('tr-TR'),
+      source.params,
+      true,
+    ) as unknown as string;
+  }
+  return String(value).toLocaleLowerCase('tr-TR');
 }
 
 /** `tx()` ile üretilmiş bir değer mi? */

@@ -1,4 +1,5 @@
 import { Role } from '../../../core/auth/permission.model';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Bildirim hedefleme (Sprint 9 §7).
@@ -101,28 +102,46 @@ export function validateCampaign(input: {
   if (title.length < CAMPAIGN_LIMITS.title.min) {
     violations.push({
       field: 'title',
-      message: `Başlık en az ${CAMPAIGN_LIMITS.title.min} karakter olmalıdır.`,
+      message: tx(
+        'server.errors.campaign.titleMin',
+        `Başlık en az ${CAMPAIGN_LIMITS.title.min} karakter olmalıdır.`,
+        { min: CAMPAIGN_LIMITS.title.min },
+      ),
     });
   }
   if (title.length > CAMPAIGN_LIMITS.title.max) {
     violations.push({
       field: 'title',
-      message: `Başlık en fazla ${CAMPAIGN_LIMITS.title.max} karakter olabilir.`,
+      message: tx(
+        'server.errors.campaign.titleMax',
+        `Başlık en fazla ${CAMPAIGN_LIMITS.title.max} karakter olabilir.`,
+        { max: CAMPAIGN_LIMITS.title.max },
+      ),
     });
   }
 
   if (input.body.trim().length === 0) {
-    violations.push({ field: 'body', message: 'Bildirim içeriği boş olamaz.' });
+    violations.push({
+      field: 'body',
+      message: tx('server.errors.campaign.bodyRequired', 'Bildirim içeriği boş olamaz.'),
+    });
   }
   if (input.body.length > CAMPAIGN_LIMITS.body.max) {
     violations.push({
       field: 'body',
-      message: `İçerik en fazla ${CAMPAIGN_LIMITS.body.max} karakter olabilir.`,
+      message: tx(
+        'server.errors.campaign.bodyMax',
+        `İçerik en fazla ${CAMPAIGN_LIMITS.body.max} karakter olabilir.`,
+        { max: CAMPAIGN_LIMITS.body.max },
+      ),
     });
   }
 
   if (input.target.audience !== 'all' && !input.target.value) {
-    violations.push({ field: 'target', message: 'Hedef seçilmelidir.' });
+    violations.push({
+      field: 'target',
+      message: tx('server.errors.campaign.audienceRequired', 'Hedef seçilmelidir.'),
+    });
   }
 
   /*
@@ -134,7 +153,10 @@ export function validateCampaign(input: {
   if (input.recipientCount === 0) {
     violations.push({
       field: 'target',
-      message: 'Bu hedefe uyan aktif kullanıcı yok. Bildirim kimseye ulaşmaz.',
+      message: tx(
+        'server.errors.campaign.noRecipients',
+        'Bu hedefe uyan aktif kullanıcı yok. Bildirim kimseye ulaşmaz.',
+      ),
     });
   }
 

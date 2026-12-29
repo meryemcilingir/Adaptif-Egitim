@@ -1,4 +1,4 @@
-/**
+import { tx } from '../../../core/api/server-text'; /**
  * Akademik dönem kuralları (Sprint 9 §5).
  *
  * Dönem, platformdaki neredeyse her kaydın zaman çıpasıdır: sınav takvimi,
@@ -74,7 +74,7 @@ export function validateAcademicYear(value: string): TermViolation | null {
   if (!match) {
     return {
       field: 'academicYear',
-      message: 'Akademik yıl `2025-2026` biçiminde olmalıdır.',
+      message: tx('server.errors.term.yearFormat', 'Akademik yıl `2025-2026` biçiminde olmalıdır.'),
     };
   }
 
@@ -84,7 +84,10 @@ export function validateAcademicYear(value: string): TermViolation | null {
   if (second !== first + 1) {
     return {
       field: 'academicYear',
-      message: 'Akademik yıl ardışık iki yıldan oluşmalıdır (ör. 2025-2026).',
+      message: tx(
+        'server.errors.term.yearConsecutive',
+        'Akademik yıl ardışık iki yıldan oluşmalıdır (ör. 2025-2026).',
+      ),
     };
   }
 
@@ -112,17 +115,26 @@ export function validateTerm(
   const end = Date.parse(input.endDate);
 
   if (Number.isNaN(start)) {
-    violations.push({ field: 'startDate', message: 'Başlangıç tarihi geçersiz.' });
+    violations.push({
+      field: 'startDate',
+      message: tx('server.errors.term.startInvalid', 'Başlangıç tarihi geçersiz.'),
+    });
   }
   if (Number.isNaN(end)) {
-    violations.push({ field: 'endDate', message: 'Bitiş tarihi geçersiz.' });
+    violations.push({
+      field: 'endDate',
+      message: tx('server.errors.term.endInvalid', 'Bitiş tarihi geçersiz.'),
+    });
   }
 
   if (!Number.isNaN(start) && !Number.isNaN(end)) {
     if (end <= start) {
       violations.push({
         field: 'endDate',
-        message: 'Bitiş tarihi başlangıçtan sonra olmalıdır.',
+        message: tx(
+          'server.errors.term.endBeforeStart',
+          'Bitiş tarihi başlangıçtan sonra olmalıdır.',
+        ),
       });
     } else {
       const days = Math.round((end - start) / 86_400_000);
@@ -130,13 +142,21 @@ export function validateTerm(
       if (days < TERM_LIMITS.minDays) {
         violations.push({
           field: 'endDate',
-          message: `Dönem en az ${TERM_LIMITS.minDays} gün sürmelidir.`,
+          message: tx(
+            'server.errors.term.minDays',
+            `Dönem en az ${TERM_LIMITS.minDays} gün sürmelidir.`,
+            { minDays: TERM_LIMITS.minDays },
+          ),
         });
       }
       if (days > TERM_LIMITS.maxDays) {
         violations.push({
           field: 'endDate',
-          message: `Dönem en fazla ${TERM_LIMITS.maxDays} gün sürebilir.`,
+          message: tx(
+            'server.errors.term.maxDays',
+            `Dönem en fazla ${TERM_LIMITS.maxDays} gün sürebilir.`,
+            { maxDays: TERM_LIMITS.maxDays },
+          ),
         });
       }
     }
@@ -145,7 +165,11 @@ export function validateTerm(
     if (overlap) {
       violations.push({
         field: 'form',
-        message: `Tarihler "${termName(overlap)}" dönemiyle çakışıyor.`,
+        message: tx(
+          'server.errors.term.overlap',
+          `Tarihler "${termName(overlap)}" dönemiyle çakışıyor.`,
+          { termName: termName(overlap) },
+        ),
       });
     }
   }
@@ -161,7 +185,9 @@ export function validateTerm(
   if (duplicate) {
     violations.push({
       field: 'semester',
-      message: `${termName(duplicate)} dönemi zaten tanımlı.`,
+      message: tx('server.errors.term.duplicate', `${termName(duplicate)} dönemi zaten tanımlı.`, {
+        termName: termName(duplicate),
+      }),
     });
   }
 
@@ -170,7 +196,10 @@ export function validateTerm(
   if (current && isPast(current, nowMs)) {
     violations.push({
       field: 'form',
-      message: 'Tamamlanmış dönem düzenlenemez. Yeni bir dönem oluşturun.',
+      message: tx(
+        'server.errors.term.completed',
+        'Tamamlanmış dönem düzenlenemez. Yeni bir dönem oluşturun.',
+      ),
     });
   }
 
