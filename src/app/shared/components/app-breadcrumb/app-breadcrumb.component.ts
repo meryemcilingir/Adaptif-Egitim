@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 
 import { AppIconComponent } from '../app-icon/app-icon.component';
@@ -12,9 +13,9 @@ export interface BreadcrumbItem {
 @Component({
   selector: 'app-breadcrumb',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RouterLink],
+  imports: [AppIconComponent, RouterLink, TranslocoPipe],
   template: `
-    <nav aria-label="Sayfa kırılımı">
+    <nav [attr.aria-label]="'breadcrumb.label' | transloco">
       <ol class="breadcrumb">
         @for (item of items(); track item.label; let last = $last) {
           <li class="breadcrumb__item">

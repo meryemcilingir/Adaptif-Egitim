@@ -72,7 +72,7 @@ export class ExamFacade extends CatalogFacade<Exam, ExamCreateRequest> {
     super({
       repository: inject(ExamRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Sınav', nameOf: (item) => (item as Exam).title },
+      labels: { entity: 'entities.exam', nameOf: (item) => (item as Exam).title },
       initialQuery: { sort: { field: 'opensAt', direction: 'asc' } },
     });
   }

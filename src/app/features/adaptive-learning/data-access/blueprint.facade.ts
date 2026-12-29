@@ -24,7 +24,7 @@ export class BlueprintFacade extends CatalogFacade<ExamBlueprint, BlueprintCreat
     super({
       repository: inject(BlueprintRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Blueprint', nameOf: (item) => (item as ExamBlueprint).name },
+      labels: { entity: 'entities.blueprint', nameOf: (item) => (item as ExamBlueprint).name },
       initialQuery: { sort: { field: 'updatedAt', direction: 'desc' } },
     });
   }

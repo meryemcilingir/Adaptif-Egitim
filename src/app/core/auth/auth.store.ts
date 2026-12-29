@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { ApiError } from '../api/api-error';
+import { I18n } from '../i18n/i18n.service';
 import { CLOCK } from '../platform/platform.tokens';
-import { Permission, ROLE_LABELS, Role, widestScope } from './permission.model';
+import { Permission, Role, widestScope } from './permission.model';
 import { SessionTokenStore } from './session-token.store';
 import { Session, isSessionExpired } from './session.model';
 
@@ -16,6 +17,7 @@ export type AuthStatus = 'unknown' | 'authenticating' | 'authenticated' | 'anony
 export class AuthStore {
   private readonly tokenStore = inject(SessionTokenStore);
   private readonly clock = inject(CLOCK);
+  private readonly i18n = inject(I18n);
 
   private readonly statusState = signal<AuthStatus>('unknown');
   private readonly errorState = signal<ApiError | null>(null);
@@ -31,7 +33,7 @@ export class AuthStore {
   readonly activeRole = computed<Role | null>(() => this.session()?.activeRole ?? null);
   readonly activeRoleLabel = computed(() => {
     const role = this.activeRole();
-    return role ? ROLE_LABELS[role] : '';
+    return role ? this.i18n.t(`roles.${role}`) : '';
   });
 
   readonly permissions = computed<readonly Permission[]>(() => this.session()?.permissions ?? []);

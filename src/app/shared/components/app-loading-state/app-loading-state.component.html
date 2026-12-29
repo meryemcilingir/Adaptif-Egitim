@@ -34,7 +34,7 @@
   @default {
     <div class="loading__spinner">
       <app-icon class="loading__icon" name="loader-circle" [size]="22" />
-      <span class="text-sm text-muted">{{ message() }}</span>
+      <span class="text-sm text-muted">{{ message() ?? ('common.loading' | transloco) }}</span>
     </div>
   }
 }

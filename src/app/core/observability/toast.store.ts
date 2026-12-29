@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { ApiError } from '../api/api-error';
+import { I18n } from '../i18n/i18n.service';
 import { ID_GENERATOR } from '../platform/platform.tokens';
 
 export type ToastTone = 'success' | 'error' | 'warning' | 'info';
@@ -37,6 +38,7 @@ const MAX_VISIBLE = 4;
 @Injectable({ providedIn: 'root' })
 export class ToastStore {
   private readonly idGenerator = inject(ID_GENERATOR);
+  private readonly i18n = inject(I18n);
   private readonly state = signal<readonly Toast[]>([]);
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -59,13 +61,14 @@ export class ToastStore {
   }
 
   /** `ApiError`'ı doğrudan bildirime çevirir — çağıran yerde tekrar mesaj yazılmaz. */
-  fromApiError(error: ApiError, title = 'İşlem tamamlanamadı', retry?: () => void): string {
+  fromApiError(error: ApiError, title?: string, retry?: () => void): string {
     return this.push({
       tone: error.code === 'FORBIDDEN' ? 'warning' : 'error',
-      title,
+      title: title ?? this.i18n.t('toast.actionFailed'),
       message: error.message,
       correlationId: error.correlationId,
-      action: retry && error.retryable ? { label: 'Tekrar dene', run: retry } : undefined,
+      action:
+        retry && error.retryable ? { label: this.i18n.t('common.retry'), run: retry } : undefined,
     });
   }
 

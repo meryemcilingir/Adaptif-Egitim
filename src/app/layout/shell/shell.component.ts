@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { UiStore } from '../../core/state/ui.store';
 import { HeaderComponent } from '../header/header.component';
@@ -12,9 +13,9 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HeaderComponent, RouterOutlet, SidebarComponent],
+  imports: [HeaderComponent, RouterOutlet, SidebarComponent, TranslocoPipe],
   template: `
-    <a class="skip-link" href="#main-content">İçeriğe geç</a>
+    <a class="skip-link" href="#main-content">{{ 'nav.skipToContent' | transloco }}</a>
 
     <app-sidebar />
 

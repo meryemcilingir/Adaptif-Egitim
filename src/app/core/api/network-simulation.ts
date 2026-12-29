@@ -1,8 +1,4 @@
-import {
-  HttpErrorResponse,
-  type HttpEvent,
-  type HttpInterceptorFn,
-} from '@angular/common/http';
+import { HttpErrorResponse, type HttpEvent, type HttpInterceptorFn } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { type Observable, defer, delay, throwError, timer, switchMap } from 'rxjs';
 
@@ -30,7 +26,11 @@ export interface NetworkSimulationSettings {
   readonly offline: boolean;
 }
 
-export const DEFAULT_SIMULATION: NetworkSimulationSettings = { latencyMs: 0, errorRate: 0, offline: false };
+export const DEFAULT_SIMULATION: NetworkSimulationSettings = {
+  latencyMs: 0,
+  errorRate: 0,
+  offline: false,
+};
 
 @Injectable({ providedIn: 'root' })
 export class NetworkSimulation {
@@ -40,7 +40,9 @@ export class NetworkSimulation {
     ...(this.storage.get<Partial<NetworkSimulationSettings>>(STORAGE_KEYS.networkSimulation) ?? {}),
   });
   /** Tarayıcının GERÇEK bağlantı durumu. */
-  private readonly browserOnline = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
+  private readonly browserOnline = signal(
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
 
   readonly settings = this.state.asReadonly();
   /** Başlıktaki uyarı: gerçek bağlantı koptuysa ya da çevrimdışı simüle ediliyorsa. */
@@ -84,15 +86,36 @@ export const networkSimulationInterceptor: HttpInterceptorFn = (request, next) =
 
   if (!request.url.startsWith(API_PREFIX) || !simulation.isActive()) return next(request);
 
-  const fail = (status: number, code: string, message: string): Observable<HttpEvent<unknown>> =>
+  const fail = (
+    status: number,
+    code: string,
+    message: string,
+    messageKey: string,
+  ): Observable<HttpEvent<unknown>> =>
     timer(latencyMs).pipe(
       switchMap(() =>
-        throwError(() => new HttpErrorResponse({ status, statusText: code, url: request.url, error: { code, message } })),
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status,
+              statusText: code,
+              url: request.url,
+              error: { code, message, messageKey },
+            }),
+        ),
       ),
     );
 
-  if (offline) return fail(0, 'NETWORK', 'Ağ bağlantısı yok (simülasyon).');
-  if (Math.random() < errorRate) return fail(500, 'UNKNOWN', 'Sunucu geçici olarak yanıt veremiyor (simülasyon).');
+  if (offline)
+    return fail(0, 'NETWORK', 'No network connection (simulated).', 'simulation.offline');
+  if (Math.random() < errorRate) {
+    return fail(
+      500,
+      'UNKNOWN',
+      'The server is temporarily unavailable (simulated).',
+      'simulation.serverError',
+    );
+  }
 
   return defer(() => next(request)).pipe(delay(latencyMs));
 };

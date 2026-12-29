@@ -11,7 +11,7 @@
   (keydown)="onKeydown($event)"
 >
   @if (selectedOptions().length === 0) {
-    <span class="select__placeholder">{{ placeholder() }}</span>
+    <span class="select__placeholder">{{ placeholder() ?? ('common.select' | transloco) }}</span>
   } @else {
     <span class="select__chips">
       @for (option of selectedOptions(); track option.value) {
@@ -21,7 +21,7 @@
             class="select__remove"
             role="button"
             tabindex="-1"
-            [attr.aria-label]="option.label + ' seçimini kaldır'"
+            [attr.aria-label]="'multiSelect.remove' | transloco: { label: option.label }"
             (click)="remove(option.value, $event)"
           >
             <app-icon name="x" [size]="11" [strokeWidth]="2.5" />
@@ -40,14 +40,16 @@
       <app-icon name="search" [size]="14" />
       <input
         type="search"
-        [placeholder]="searchPlaceholder()"
+        [placeholder]="searchPlaceholder() ?? ('common.search' | transloco)"
         [value]="search()"
         (input)="onSearchInput($event)"
       />
     </div>
 
     @if (visibleOptions().length === 0) {
-      <p class="select__empty text-sm text-muted">{{ emptyMessage() }}</p>
+      <p class="select__empty text-sm text-muted">
+        {{ emptyMessage() ?? ('multiSelect.noOptions' | transloco) }}
+      </p>
     } @else {
       <ul>
         @for (option of visibleOptions(); track option.value) {
@@ -84,7 +86,9 @@
 
     @if (maxSelected() !== null) {
       <footer class="select__footer text-xs text-subtle">
-        {{ selected().length }} / {{ maxSelected() }} seçildi
+        {{
+          'multiSelect.selectedCount' | transloco: { count: selected().length, max: maxSelected() }
+        }}
       </footer>
     }
   </div>

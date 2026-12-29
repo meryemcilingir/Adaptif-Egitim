@@ -4,17 +4,18 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   inject,
+  isDevMode,
 } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { registerLocaleData } from '@angular/common';
-import localeTr from '@angular/common/locales/tr';
 import {
+  TitleStrategy,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
   withRouterConfig,
 } from '@angular/router';
 import { provideLucideIcons } from '@lucide/angular';
+import { provideTransloco } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 
 import { authInterceptor } from './core/api/interceptors/auth.interceptor';
@@ -24,9 +25,16 @@ import { loadingInterceptor } from './core/api/interceptors/loading.interceptor'
 import { retryInterceptor } from './core/api/interceptors/retry.interceptor';
 import { networkSimulationInterceptor } from './core/api/network-simulation';
 import { AuthFacade } from './core/auth/auth.facade';
+import { activeLocale } from './core/i18n/active-lang';
+import { AVAILABLE_LANGS, FALLBACK_LANG } from './core/i18n/i18n.config';
+import { I18n } from './core/i18n/i18n.service';
+import { I18nTitleStrategy } from './core/i18n/i18n-title.strategy';
+import { AppTranslocoLoader } from './core/i18n/transloco-loader';
 import { LocalStorageAdapter } from './core/storage/local-storage.adapter';
 import { STORAGE_ADAPTER } from './core/storage/storage.token';
 import { APP_ICONS } from './shared/icons/app-icons';
+// Yan etki: `tr-TR` yerel verisini kaydeder (bkz. locale-format.ts).
+import './shared/utils/locale-format';
 import { routes } from './app.routes';
 
 /**
@@ -44,13 +52,40 @@ import { routes } from './app.routes';
  * İstekler gerçek backend'e gider (`/api` → NestJS; geliştirmede `proxy.conf.json`,
  * üretimde nginx). Mock backend kaldırıldı — bkz. docs/BackendRoadmap.md.
  */
-// Tarih/sayı biçimlendirmesi Türkçe yapılır; `DatePipe` yerel veri olmadan hata verir.
-registerLocaleData(localeTr, 'tr');
-
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    { provide: LOCALE_ID, useValue: 'tr' },
+    /*
+     * Çok dillilik (Transloco). Çeviriler `public/i18n/` altında, dil başına JSON;
+     * özellik kapsamları kendi klasörlerinde, ilgili ekran açılınca yüklenir.
+     * Etkin dil `I18n` servisindedir — doğrudan `TranslocoService.setActiveLang`
+     * çağrılmaz (saklama, `<html lang>` ve signal güncellemesi atlanırdı).
+     */
+    provideTransloco({
+      config: {
+        availableLangs: [...AVAILABLE_LANGS],
+        defaultLang: FALLBACK_LANG,
+        fallbackLang: FALLBACK_LANG,
+        reRenderOnLangChange: true,
+        prodMode: !isDevMode(),
+        missingHandler: { logMissingKey: isDevMode(), useFallbackTranslation: false },
+      },
+      loader: AppTranslocoLoader,
+    }),
+
+    /*
+     * `LOCALE_ID` açılıştaki dilden alınır. Çalışma zamanında DEĞİŞMEZ; dil
+     * değişimine uyması gereken her biçimlendirme `appDate` / `appNumber` /
+     * `appPercent` pipe'larını ya da `I18n.locale()`'ı kullanır.
+     */
+    {
+      provide: LOCALE_ID,
+      useFactory: () => {
+        inject(I18n);
+        return activeLocale();
+      },
+    },
+    { provide: TitleStrategy, useClass: I18nTitleStrategy },
 
     provideRouter(
       routes,
@@ -77,5 +112,8 @@ export const appConfig: ApplicationConfig = {
 
     // Açılışta depodaki oturum sunucuda doğrulanır; guard'lar doğru state ile çalışır.
     provideAppInitializer(() => firstValueFrom(inject(AuthFacade).restoreSession())),
+
+    // İlk dilin kök çevirisi yüklenmeden ekran çizilmez (anahtar adları görünmesin).
+    provideAppInitializer(() => inject(I18n).init()),
   ],
 };

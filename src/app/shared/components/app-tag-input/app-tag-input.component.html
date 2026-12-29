@@ -5,7 +5,7 @@
       <button
         type="button"
         class="tags__remove"
-        [attr.aria-label]="tag + ' etiketini kaldır'"
+        [attr.aria-label]="'tags.remove' | transloco: { tag: tag }"
         [disabled]="isDisabled()"
         (click)="remove(tag)"
       >
@@ -18,7 +18,7 @@
     class="tags__input"
     type="text"
     [id]="inputId()"
-    [placeholder]="isFull() ? '' : placeholder()"
+    [placeholder]="isFull() ? '' : (placeholder() ?? ('tags.placeholder' | transloco))"
     [value]="draft()"
     [disabled]="isDisabled() || isFull()"
     [attr.aria-invalid]="invalid()"
@@ -30,7 +30,7 @@
 
 <div class="tags__meta">
   <span class="text-xs" [class.text-danger]="hint()" [class.text-subtle]="!hint()">
-    {{ hint() ?? 'Enter veya virgül ile ekleyin.' }}
+    {{ hint() ?? ('tags.hint' | transloco) }}
   </span>
   <span class="text-xs text-subtle tabular">{{ tags().length }} / {{ maxTags() }}</span>
 </div>

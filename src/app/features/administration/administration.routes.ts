@@ -25,7 +25,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
      */
     path: 'admin',
     pathMatch: 'full',
-    title: 'Yönetim Panosu · Adaptif Eğitim',
+    title: 'routes.adminDashboard',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () =>
       import('./pages/admin-dashboard.page').then((module) => module.AdminDashboardPage),
@@ -33,7 +33,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
   {
     path: 'admin/users',
-    title: 'Kullanıcılar · Adaptif Eğitim',
+    title: 'routes.users',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () => import('./pages/user-list.page').then((module) => module.UserListPage),
   },
@@ -41,7 +41,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
   {
     /* `new`, `:id`den ÖNCE gelmeli; aksi hâlde kimlik olarak yorumlanır. */
     path: 'admin/users/new',
-    title: 'Yeni Kullanıcı · Adaptif Eğitim',
+    title: 'routes.userNew',
     canMatch: [permissionGuard('admin:manage')],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./pages/user-editor.page').then((module) => module.UserEditorPage),
@@ -49,7 +49,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
   {
     path: 'admin/users/:id/edit',
-    title: 'Kullanıcıyı Düzenle · Adaptif Eğitim',
+    title: 'routes.userEdit',
     canMatch: [permissionGuard('admin:manage')],
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./pages/user-editor.page').then((module) => module.UserEditorPage),
@@ -57,14 +57,14 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
   {
     path: 'admin/users/:id',
-    title: 'Kullanıcı Detayı · Adaptif Eğitim',
+    title: 'routes.userDetail',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () => import('./pages/user-detail.page').then((module) => module.UserDetailPage),
   },
 
   {
     path: 'admin/roles',
-    title: 'Roller ve İzinler · Adaptif Eğitim',
+    title: 'routes.roles',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () => import('./pages/role-list.page').then((module) => module.RoleListPage),
   },
@@ -76,14 +76,14 @@ export const ADMINISTRATION_ROUTES: Routes = [
      * Yazma butonları sayfa içinde `admin:manage`'e göre gizlenir.
      */
     path: 'admin/terms',
-    title: 'Akademik Dönemler · Adaptif Eğitim',
+    title: 'routes.terms',
     canMatch: [permissionGuard('admin:manage', 'term:read')],
     loadComponent: () => import('./pages/term-list.page').then((module) => module.TermListPage),
   },
 
   {
     path: 'admin/settings',
-    title: 'Sistem Ayarları · Adaptif Eğitim',
+    title: 'routes.settings',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () =>
       import('./pages/system-settings.page').then((module) => module.SystemSettingsPage),
@@ -91,7 +91,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
   {
     path: 'admin/notifications',
-    title: 'Bildirim Merkezi · Adaptif Eğitim',
+    title: 'routes.notifications',
     canMatch: [permissionGuard('admin:manage')],
     loadComponent: () =>
       import('./pages/notification-center.page').then((module) => module.NotificationCenterPage),
@@ -99,7 +99,7 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
   {
     path: 'audit-log',
-    title: 'Denetim Kaydı · Adaptif Eğitim',
+    title: 'routes.auditLog',
     canMatch: [permissionGuard('audit:read')],
     loadComponent: () => import('./pages/audit-log.page').then((module) => module.AuditLogPage),
   },

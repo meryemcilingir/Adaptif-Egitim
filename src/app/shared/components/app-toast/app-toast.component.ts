@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Toast, ToastStore, ToastTone } from '../../../core/observability/toast.store';
 import { AppIconName } from '../../icons/app-icons';
@@ -19,7 +20,7 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
 @Component({
   selector: 'app-toast',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <div class="toast__stack" role="status" aria-live="polite">
       @for (toast of toasts(); track toast.id) {
@@ -32,7 +33,9 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
               <p class="toast__message text-sm text-muted">{{ toast.message }}</p>
             }
             @if (toast.correlationId) {
-              <p class="text-mono text-subtle">{{ toast.correlationId }}</p>
+              <p class="text-mono text-subtle">
+                {{ 'states.error.correlationId' | transloco: { id: toast.correlationId } }}
+              </p>
             }
             @if (toast.action; as action) {
               <app-button
@@ -50,7 +53,7 @@ const TONE_ICONS: Readonly<Record<ToastTone, AppIconName>> = {
             variant="ghost"
             size="sm"
             icon="x"
-            ariaLabel="Bildirimi kapat"
+            [ariaLabel]="'toast.dismiss' | transloco"
             (pressed)="store.dismiss(toast.id)"
           />
         </article>

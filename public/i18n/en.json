@@ -1,0 +1,458 @@
+{
+  "app": {
+    "brand": "Adaptif Learning",
+    "brandShort": "Adaptif",
+    "documentTitle": "Adaptif Learning · Assessment and Learning Analytics"
+  },
+  "common": {
+    "language": {
+      "label": "Language"
+    },
+    "loading": "Loading…",
+    "retry": "Try again",
+    "back": "Go back",
+    "backToDashboard": "Back to dashboard",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "clearFilters": "Clear filters",
+    "none": "—",
+    "actions": "Actions",
+    "select": "Select",
+    "search": "Search…"
+  },
+  "nav": {
+    "ariaLabel": "Main navigation",
+    "collapse": "Collapse menu",
+    "skipToContent": "Skip to content",
+    "groups": {
+      "myLearning": "My learning",
+      "exams": "Exams",
+      "myProgress": "My progress",
+      "myCourses": "My courses",
+      "examsAndGrading": "Exams and grading",
+      "analytics": "Analytics",
+      "dashboard": "Dashboard",
+      "assessment": "Assessment",
+      "programManagement": "Program management",
+      "viewing": "Reports",
+      "general": "General",
+      "administration": "Administration"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "myCourses": "My courses",
+      "myLearningPath": "My learning path",
+      "contents": "Learning content",
+      "myExams": "My exams",
+      "myResults": "My results",
+      "overview": "Overview",
+      "myProgress": "My progress",
+      "myQuestions": "My questions",
+      "exams": "Exams",
+      "grading": "Grading",
+      "attempts": "Attempts",
+      "courseAnalytics": "Course analytics",
+      "questionBank": "Question bank",
+      "blueprints": "Exam blueprints",
+      "outcomeAnalytics": "Learning outcome analytics",
+      "itemAnalysis": "Item analysis",
+      "difficultyAnalysis": "Item difficulty analysis",
+      "masteryHeatmap": "Mastery heatmap",
+      "savedReports": "Saved reports",
+      "programs": "Programs",
+      "courses": "Courses",
+      "outcomes": "Learning outcomes",
+      "outcomeMap": "Learning outcome map",
+      "cohorts": "Cohorts",
+      "academicCalendar": "Academic calendar",
+      "gradingConflicts": "Grading conflicts",
+      "programAnalytics": "Program analytics",
+      "trendAnalysis": "Trend analysis",
+      "leaderboard": "Top performers",
+      "learningVelocity": "Learning velocity",
+      "recommendationEngine": "Recommendation engine",
+      "analytics": "Analytics",
+      "users": "Users",
+      "rolesPermissions": "Roles and permissions",
+      "academicTerms": "Academic terms",
+      "notificationCenter": "Notification center",
+      "systemSettings": "System settings",
+      "auditLog": "Audit log",
+      "devTools": "Developer panel"
+    }
+  },
+  "roles": {
+    "STUDENT": "Student",
+    "INSTRUCTOR": "Instructor",
+    "ASSESSMENT_SPECIALIST": "Assessment Specialist",
+    "PROGRAM_MANAGER": "Program Manager",
+    "OBSERVER": "Observer",
+    "PLATFORM_ADMIN": "Platform Administrator"
+  },
+  "roleDescriptions": {
+    "STUDENT": "Uses assigned courses, the adaptive study plan and exam sessions.",
+    "INSTRUCTOR": "Manages content, questions, rubrics, grading and student progress.",
+    "ASSESSMENT_SPECIALIST": "Reviews question quality, exam blueprints, difficulty and discrimination analyses.",
+    "PROGRAM_MANAGER": "Manages the learning outcome map, programs, cohorts and publishing.",
+    "OBSERVER": "Has read-only access to reports for the assigned cohort.",
+    "PLATFORM_ADMIN": "Manages roles, permissions, terms and system parameters."
+  },
+  "permissions": {
+    "course:read": "View courses",
+    "course:write": "Edit courses",
+    "course:publish": "Publish courses",
+    "outcome:read": "View learning outcomes",
+    "outcome:write": "Edit learning outcomes",
+    "outcome:map": "Manage the learning outcome map",
+    "content:read": "View content",
+    "content:write": "Edit content",
+    "question:read": "View questions",
+    "question:write": "Edit questions",
+    "question:publish": "Publish questions",
+    "blueprint:read": "View exam blueprints",
+    "blueprint:write": "Edit exam blueprints",
+    "exam:read": "View exams",
+    "exam:write": "Edit exams",
+    "exam:publish": "Publish exams",
+    "session:start": "Start exam sessions",
+    "session:terminate": "Terminate exam sessions",
+    "attempt:read": "View results",
+    "attempt:grade": "Grade responses",
+    "attempt:override": "Override scores",
+    "rubric:write": "Edit rubrics",
+    "analytics:student": "Student analytics",
+    "analytics:cohort": "Cohort analytics",
+    "analytics:item": "Item analysis",
+    "audit:read": "View the audit log",
+    "admin:manage": "System administration",
+    "term:read": "View academic terms"
+  },
+  "routes": {
+    "login": "Sign in",
+    "examSession": "Exam session",
+    "examSubmitted": "Exam submitted",
+    "devTools": "Developer panel",
+    "forbidden": "Access denied",
+    "notFound": "Page not found",
+    "dashboard": "Dashboard",
+    "programs": "Programs",
+    "programDetail": "Program details",
+    "courses": "Courses",
+    "courseDetail": "Course details",
+    "learningPath": "Learning path",
+    "contents": "Learning content",
+    "contentDetail": "Content details",
+    "outcomeMap": "Learning outcome map",
+    "outcomes": "Learning outcomes",
+    "outcomeDetail": "Learning outcome details",
+    "questionBank": "Question bank",
+    "questionNew": "New question",
+    "questionEdit": "Edit question",
+    "questionDetail": "Question details",
+    "blueprints": "Exam blueprints",
+    "blueprint": "Exam blueprint",
+    "exams": "Exams",
+    "myExams": "My exams",
+    "myResults": "My results",
+    "waitingRoom": "Exam waiting room",
+    "examWizard": "Exam wizard",
+    "examDetail": "Exam details",
+    "grading": "Grading",
+    "gradingConflicts": "Grading conflicts",
+    "gradingDetail": "Scoring",
+    "attempts": "Attempts",
+    "attemptDetail": "Attempt details",
+    "analytics": "Analytics",
+    "trends": "Trend analysis",
+    "outcomeAnalytics": "Learning outcome analytics",
+    "mastery": "Mastery heatmap",
+    "difficulty": "Item difficulty analysis",
+    "recommendations": "Recommendation engine analysis",
+    "velocity": "Learning velocity",
+    "performers": "Top performers",
+    "comparison": "Comparative analysis",
+    "savedReports": "Saved reports",
+    "studentAnalytics": "Student analytics",
+    "cohortAnalytics": "Cohort analytics",
+    "itemAnalysis": "Item analysis",
+    "adminDashboard": "Administration dashboard",
+    "users": "Users",
+    "userNew": "New user",
+    "userEdit": "Edit user",
+    "userDetail": "User details",
+    "roles": "Roles and permissions",
+    "terms": "Academic terms",
+    "settings": "System settings",
+    "notifications": "Notification center",
+    "auditLog": "Audit log"
+  },
+  "header": {
+    "logout": "Sign out",
+    "requestInProgress": "Request in progress",
+    "openMenu": "Open menu",
+    "searchPlaceholder": "Search users, courses, exams or questions…",
+    "searchLabel": "Global search",
+    "offline": "Offline",
+    "switchRole": "Switch role",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
+    "unreadNotifications": "{{count}} unread notifications",
+    "notifications": "Notifications",
+    "markAllRead": "Mark all as read",
+    "userMenu": "User menu"
+  },
+  "auth": {
+    "toast": {
+      "roleSwitched": "Role switched",
+      "roleSwitchedMessage": "You are now viewing as {{role}}.",
+      "roleSwitchFailed": "Could not switch role",
+      "sessionExpired": "Session expired",
+      "sessionExpiredMessage": "Please sign in again."
+    }
+  },
+  "search": {
+    "results": "Search results",
+    "tooShort": "Type at least two characters to search.",
+    "searching": "Searching…",
+    "noResults": "No results for “{{term}}”.",
+    "more": "and {{count}} more",
+    "categories": {
+      "user": "Users",
+      "program": "Programs",
+      "course": "Courses",
+      "cohort": "Cohorts",
+      "exam": "Exams",
+      "question": "Questions"
+    }
+  },
+  "notifications": {
+    "emptyTitle": "No notifications",
+    "emptyDescription": "You'll see new updates here.",
+    "unread": "Unread"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "REVIEW": "In review",
+    "PUBLISHED": "Published",
+    "SCHEDULED": "Scheduled",
+    "ACTIVE": "In progress",
+    "IN_PROGRESS": "In progress",
+    "BLUEPRINT_OK": "Blueprint valid",
+    "CLOSED": "Closed",
+    "SUBMITTED": "Submitted",
+    "AUTO_GRADED": "Auto-graded",
+    "PENDING_MANUAL": "Awaiting grading",
+    "GRADED": "Graded",
+    "RELEASED": "Results released",
+    "UNDER_REVIEW": "Appeal under review",
+    "EXPIRED": "Expired",
+    "TERMINATED": "Terminated",
+    "PAUSED": "Waiting for connection",
+    "NOT_STARTED": "Not started",
+    "ARCHIVED": "Archived",
+    "LOCAL": "Not saved",
+    "SYNCING": "Saving",
+    "SYNCED": "Saved",
+    "CONFLICT": "Conflict",
+    "FAILED": "Could not save",
+    "not_started": "Not started",
+    "locked": "Locked",
+    "recommended": "Recommended",
+    "in_progress": "In progress",
+    "completed": "Completed",
+    "UNKNOWN": "Unknown"
+  },
+  "states": {
+    "empty": {
+      "title": "Nothing to show",
+      "description": "There are no records here yet."
+    },
+    "error": {
+      "title": "Could not load data",
+      "correlationId": "Reference ID: {{id}}"
+    },
+    "unauthorized": {
+      "title": "You don't have permission to view this content",
+      "description": "You don't have the permission required to view this page. Contact your program manager to request access.",
+      "required": "Required permission: {{permissions}}"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for may have moved or never existed."
+  },
+  "pagination": {
+    "noRecords": "No records",
+    "range": "{{first}}–{{last}} of {{total}}",
+    "perPage": "Per page",
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "breadcrumb": {
+    "label": "Breadcrumb"
+  },
+  "charts": {
+    "loadFailed": "Could not load chart",
+    "noData": "No data",
+    "noDataInRange": "There is no data to show for this period.",
+    "heat": {
+      "critical": "Critical",
+      "weak": "Weak",
+      "developing": "Developing",
+      "proficient": "Proficient",
+      "mastered": "Mastered"
+    }
+  },
+  "export": {
+    "label": "Export",
+    "formats": {
+      "csv": "CSV",
+      "excel": "Excel (preview)",
+      "pdf": "PDF (preview)"
+    },
+    "empty": "There is no data to export.",
+    "emptyHint": "Try widening the filters.",
+    "sampleOnly": "{{format}} is a preview in this version.",
+    "useCsv": "You can download the same data as CSV.",
+    "done": "Report downloaded.",
+    "doneMessage": "{{count}} rows exported."
+  },
+  "multiSelect": {
+    "remove": "Remove {{label}}",
+    "noOptions": "No options found.",
+    "selectedCount": "{{count}} / {{max}} selected"
+  },
+  "progress": {
+    "label": "Progress"
+  },
+  "richText": {
+    "toolbar": "Text formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "heading": "Subheading",
+    "paragraph": "Paragraph",
+    "ul": "Bulleted list",
+    "ol": "Numbered list",
+    "code": "Code",
+    "insertImage": "Insert image",
+    "imagePrompt": "Image URL (https://…)",
+    "placeholder": "Write the question text…"
+  },
+  "stat": {
+    "noChange": "No change"
+  },
+  "table": {
+    "refreshing": "Refreshing list",
+    "loadFailed": "Could not load the list",
+    "emptyTitle": "No records found",
+    "emptyDescription": "There are no records in this list yet.",
+    "emptyFiltered": "No records match the selected filters."
+  },
+  "tags": {
+    "placeholder": "Type a tag and press Enter",
+    "hint": "Add with Enter or a comma.",
+    "remove": "Remove tag {{tag}}",
+    "tooLong": "A tag can be at most {{max}} characters.",
+    "max": "You can add at most {{max}} tags.",
+    "duplicate": "This tag has already been added."
+  },
+  "timeline": {
+    "empty": "No activity recorded yet."
+  },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "actionFailed": "The action could not be completed"
+  },
+  "confirm": {
+    "reason": "Reason",
+    "reasonHint": "This action is written to the audit log. Enter at least {{min}} characters."
+  },
+  "filters": {
+    "activeCount": "{{count}} filters",
+    "clear": "Clear"
+  },
+  "time": {
+    "justNow": "just now",
+    "hours": "{{n}} h",
+    "minutes": "{{n}} min",
+    "seconds": "{{n}} s"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "minlength": "Enter at least {{min}} characters.",
+    "maxlength": "You can enter at most {{max}} characters.",
+    "min": "The minimum value is {{min}}.",
+    "max": "The maximum value is {{max}}.",
+    "pattern": "The value is not in the expected format.",
+    "prerequisiteCycle": "This creates a prerequisite cycle: {{path}}. A learning outcome cannot be its own prerequisite.",
+    "duplicateOutcomeCode": "This learning outcome code is already in use.",
+    "rubricLevelsNotMonotonic": "Rubric level scores must be in ascending order.",
+    "passingScoreTooHigh": "The passing score cannot exceed the total score ({{max}}).",
+    "blueprintTotalMismatch": "Question points total {{actual}}; the exam blueprint target is {{expected}}.",
+    "reasonRequired": "A reason is required for this action.",
+    "dateRangeInvalid": "The end date cannot be before the start date.",
+    "httpUrl": "Enter a valid address starting with http:// or https://.",
+    "maxTags": "You can add at most {{max}} tags.",
+    "tagTooLong": "Each tag can be at most {{max}} characters.",
+    "fallback": "The value is invalid."
+  },
+  "errors": {
+    "codes": {
+      "NETWORK": "Could not connect. Check your internet connection.",
+      "TIMEOUT": "The request timed out. Please try again.",
+      "UNAUTHORIZED": "Your session has expired. Please sign in again.",
+      "FORBIDDEN": "You don't have permission for this action.",
+      "NOT_FOUND": "The record you are looking for was not found.",
+      "VALIDATION": "Some of the information you entered is invalid. Please check it.",
+      "VALIDATION_FIELD": "This value is invalid.",
+      "VERSION_CONFLICT": "This record was changed elsewhere while you were editing it.",
+      "RATE_LIMITED": "Too many requests. Please try again shortly.",
+      "BUSINESS_RULE": "The action could not be completed because of a business rule.",
+      "UNKNOWN": "An unexpected error occurred."
+    },
+    "server": {
+      "simulation": {
+        "offline": "No network connection (simulated).",
+        "serverError": "The server is temporarily unavailable (simulated)."
+      }
+    }
+  },
+  "entities": {
+    "blueprint": "Exam blueprint",
+    "content": "Content",
+    "course": "Course",
+    "exam": "Exam",
+    "outcome": "Learning outcome",
+    "program": "Program",
+    "question": "Question"
+  },
+  "crud": {
+    "created": "{{entity}} created",
+    "createdMessage": "“{{name}}” was saved as a draft.",
+    "updated": "{{entity}} updated",
+    "updatedMessage": "“{{name}}” was saved.",
+    "deleted": "{{entity}} deleted",
+    "deletedMessage": "“{{name}}” was removed.",
+    "deleteReverted": "The deletion was reverted",
+    "stateChanged": "Status updated",
+    "stateChangedMessage": "“{{name}}” is now {{state}}.",
+    "states": {
+      "DRAFT": "a draft",
+      "REVIEW": "in review",
+      "PUBLISHED": "published",
+      "ARCHIVED": "archived"
+    },
+    "failed": "{{entity}} action failed"
+  },
+  "unsaved": {
+    "title": "You have unsaved changes",
+    "message": "If you leave this page, your changes will be lost. Continue?",
+    "leave": "Leave",
+    "stay": "Stay on page"
+  }
+}

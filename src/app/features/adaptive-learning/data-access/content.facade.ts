@@ -40,7 +40,7 @@ export class ContentFacade extends CatalogFacade<ContentItem, ContentCreateReque
     super({
       repository: inject(ContentRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'İçerik', nameOf: (item) => (item as ContentItem).title },
+      labels: { entity: 'entities.content', nameOf: (item) => (item as ContentItem).title },
       initialQuery: { sort: { field: 'updatedAt', direction: 'desc' } },
     });
   }

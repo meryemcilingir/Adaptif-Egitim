@@ -5,37 +5,45 @@
       <span class="login__logo"
         ><app-icon name="graduation-cap" [size]="20" [strokeWidth]="2"
       /></span>
-      <span class="text-h3">Adaptif Eğitim</span>
+      <span class="text-h3">{{ 'app.brand' | transloco }}</span>
     </div>
 
     <div class="login__pitch">
-      <h1 class="text-display">Kazanım odaklı öğrenme analitiği</h1>
-      <p class="text-body">
-        Öğrencinin kazanım performansına göre içerik öneren, sınav oturumlarını yöneten ve soru
-        kalitesini ölçen kurumsal değerlendirme platformu.
-      </p>
+      <h1 class="text-display">{{ 'login.pitch.title' | transloco }}</h1>
+      <p class="text-body">{{ 'login.pitch.body' | transloco }}</p>
 
       <ul class="login__features">
-        <li><app-icon name="target" [size]="15" /> Açıklanabilir, kural tabanlı öneri motoru</li>
         <li>
-          <app-icon name="shield-check" [size]="15" /> Rol ve veri kapsamı bazlı yetkilendirme
+          <app-icon name="target" [size]="15" />
+          {{ 'login.pitch.features.recommendations' | transloco }}
         </li>
-        <li><app-icon name="chart-line" [size]="15" /> Madde analizi ve cohort karşılaştırması</li>
-        <li><app-icon name="scroll-text" [size]="15" /> Tüm kritik işlemler için denetim kaydı</li>
+        <li>
+          <app-icon name="shield-check" [size]="15" />
+          {{ 'login.pitch.features.access' | transloco }}
+        </li>
+        <li>
+          <app-icon name="chart-line" [size]="15" />
+          {{ 'login.pitch.features.itemAnalysis' | transloco }}
+        </li>
+        <li>
+          <app-icon name="scroll-text" [size]="15" /> {{ 'login.pitch.features.audit' | transloco }}
+        </li>
       </ul>
     </div>
 
-    <p class="text-xs login__footnote">
-      Demo ortamı · Veriler tarayıcıda saklanır, sunucuya gönderilmez.
-    </p>
+    <p class="text-xs login__footnote">{{ 'login.footnote' | transloco }}</p>
   </aside>
 
   <!-- Sağ: form -->
   <main class="login__main">
     <div class="login__panel">
+      <div class="login__toolbar">
+        <app-language-switch />
+      </div>
+
       <header class="login__header">
-        <h2 class="text-h1">Giriş yap</h2>
-        <p class="text-sm text-muted">Devam etmek için hesap bilgilerinizi girin.</p>
+        <h2 class="text-h1">{{ 'login.title' | transloco }}</h2>
+        <p class="text-sm text-muted">{{ 'login.subtitle' | transloco }}</p>
       </header>
 
       @if (errorMessage(); as message) {
@@ -48,7 +56,7 @@
       <form class="login__form" [formGroup]="form" (ngSubmit)="submit()">
         <app-form-field
           fieldId="login-email"
-          label="E-posta"
+          [label]="'login.email' | transloco"
           [required]="true"
           [control]="emailControl"
           [forceShowError]="submitted()"
@@ -57,7 +65,7 @@
             inputId="login-email"
             type="email"
             icon="user-round"
-            placeholder="ornek@adaptif.dev"
+            [placeholder]="'login.emailPlaceholder' | transloco"
             autocomplete="username"
             formControlName="email"
             [invalid]="emailControl.invalid && (emailControl.touched || submitted())"
@@ -66,8 +74,8 @@
 
         <app-form-field
           fieldId="login-password"
-          label="Parola"
-          hint="Demo hesapların parolası: demo1234"
+          [label]="'login.password' | transloco"
+          [hint]="'login.passwordHint' | transloco: { password: 'demo1234' }"
           [required]="true"
           [control]="passwordControl"
           [forceShowError]="submitted()"
@@ -89,12 +97,12 @@
           [fullWidth]="true"
           [loading]="isSubmitting()"
         >
-          Giriş yap
+          {{ 'login.submit' | transloco }}
         </app-button>
       </form>
 
       <div class="login__divider">
-        <span class="text-xs text-subtle">veya demo rolle devam et</span>
+        <span class="text-xs text-subtle">{{ 'login.demoDivider' | transloco }}</span>
       </div>
 
       <ul class="login__accounts">
@@ -107,9 +115,11 @@
               (click)="useDemoAccount(account)"
             >
               <span class="login__account-role text-body-strong">{{
-                roleLabels[account.role]
+                'roles.' + account.role | transloco
               }}</span>
-              <span class="login__account-desc text-xs text-muted">{{ account.description }}</span>
+              <span class="login__account-desc text-xs text-muted">{{
+                'login.demo.' + account.role | transloco
+              }}</span>
               <app-icon class="login__account-arrow" name="arrow-right" [size]="15" />
             </button>
           </li>

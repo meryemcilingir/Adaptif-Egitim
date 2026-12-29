@@ -3,10 +3,10 @@
   <input
     type="search"
     class="filter__input"
-    [placeholder]="searchPlaceholder()"
+    [placeholder]="searchPlaceholder() ?? ('common.search' | transloco)"
     [value]="draft()"
     [disabled]="disabled()"
-    [attr.aria-label]="searchPlaceholder()"
+    [attr.aria-label]="searchPlaceholder() ?? ('common.search' | transloco)"
     (input)="onSearchInput($event)"
   />
 </div>
@@ -81,9 +81,13 @@
 @if (hasActiveFilters()) {
   <div class="filter__meta">
     @if (activeCount() > 0) {
-      <span class="filter__badge">{{ activeCount() }} filtre</span>
+      <span class="filter__badge">{{
+        'filters.activeCount' | transloco: { count: activeCount() }
+      }}</span>
     }
-    <app-button variant="ghost" size="sm" icon="x" (pressed)="onClearAll()">Temizle</app-button>
+    <app-button variant="ghost" size="sm" icon="x" (pressed)="onClearAll()">{{
+      'filters.clear' | transloco
+    }}</app-button>
   </div>
 }
 

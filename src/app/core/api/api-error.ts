@@ -20,11 +20,24 @@ export type ApiErrorCode =
 export interface FieldError {
   readonly field: string;
   readonly message: string;
+  /** Dilden bağımsız mesaj anahtarı (ör. `outcome.codeTaken`); istemci çevirir. */
+  readonly messageKey?: string;
+  readonly messageParams?: Readonly<Record<string, unknown>>;
 }
 
 export interface ApiErrorInit {
   readonly code: ApiErrorCode;
+  /** Kullanıcıya gösterilecek, ETKİN DİLE çevrilmiş mesaj. */
   readonly message: string;
+  /**
+   * Dilden bağımsız, kalıcı mesaj anahtarı ve parametreleri (sunucu gönderirse).
+   * `code` hatanın SINIFIDIR (BUSINESS_RULE…); `messageKey` hangi kuralın ihlal
+   * edildiğini söyler ve istemci onu etkin dile çevirir.
+   */
+  readonly messageKey?: string;
+  readonly messageParams?: Readonly<Record<string, unknown>>;
+  /** Sunucunun gönderdiği okunabilir ham mesaj — kayıt ve hata ayıklama için saklanır. */
+  readonly serverMessage?: string;
   readonly httpStatus: number;
   readonly correlationId?: string;
   readonly fieldErrors?: readonly FieldError[];
@@ -60,6 +73,9 @@ export class ApiError extends Error {
   readonly correlationId?: string;
   readonly fieldErrors: readonly FieldError[];
   readonly details: Readonly<Record<string, unknown>>;
+  readonly messageKey?: string;
+  readonly messageParams: Readonly<Record<string, unknown>>;
+  readonly serverMessage?: string;
 
   constructor(init: ApiErrorInit) {
     super(init.message || DEFAULT_MESSAGES[init.code]);
@@ -69,6 +85,9 @@ export class ApiError extends Error {
     this.correlationId = init.correlationId;
     this.fieldErrors = init.fieldErrors ?? [];
     this.details = init.details ?? {};
+    this.messageKey = init.messageKey;
+    this.messageParams = init.messageParams ?? {};
+    this.serverMessage = init.serverMessage;
   }
 
   /** Retry interceptor bu bayrağa bakar; 5xx dışındaki iş hataları tekrarlanmaz. */

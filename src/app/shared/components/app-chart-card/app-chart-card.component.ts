@@ -8,6 +8,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { ApexNonAxisChartSeries, ChartComponent } from 'ng-apexcharts';
 
 import { ApiError } from '../../../core/api/api-error';
@@ -50,6 +51,7 @@ import {
     AppErrorStateComponent,
     AppLoadingStateComponent,
     ChartComponent,
+    TranslocoPipe,
   ],
   templateUrl: './app-chart-card.component.html',
   styleUrl: './app-chart-card.component.scss',
@@ -71,7 +73,7 @@ export class AppChartCardComponent {
 
   readonly loading = input(false);
   readonly error = input<ApiError | null>(null);
-  readonly emptyMessage = input('Bu aralıkta gösterilecek veri bulunmuyor.');
+  readonly emptyMessage = input<string | null>(null);
 
   readonly retry = output<void>();
 

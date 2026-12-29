@@ -1,41 +1,35 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ApiError } from '../../../../core/api/api-error';
 import { AuthFacade } from '../../../../core/auth/auth.facade';
-import { ROLE_LABELS, Role } from '../../../../core/auth/permission.model';
+import { Role } from '../../../../core/auth/permission.model';
 import { AppButtonComponent } from '../../../../shared/components/app-button/app-button.component';
 import { AppFormFieldComponent } from '../../../../shared/components/app-form-field/app-form-field.component';
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { AppInputComponent } from '../../../../shared/components/app-input/app-input.component';
+import { AppLanguageSwitchComponent } from '../../../../shared/components/app-language-switch/app-language-switch.component';
+import { SERVER_MESSAGE_LANG } from '../../../../core/i18n/api-error-i18n';
+import { I18n } from '../../../../core/i18n/i18n.service';
 
 interface DemoAccount {
   readonly email: string;
   readonly role: Role;
-  readonly description: string;
 }
 
-/** AI_CONTEXT.md §9 ile birebir aynı demo hesaplar. */
+/**
+ * AI_CONTEXT.md §9 ile birebir aynı demo hesaplar. Rol adı `roles.<ROL>`,
+ * kısa açıklama `login.demo.<ROL>` anahtarından çevrilir.
+ */
 const DEMO_ACCOUNTS: readonly DemoAccount[] = [
-  { email: 'student@adaptif.dev', role: 'STUDENT', description: 'Çalışma planı ve sınav oturumu' },
-  {
-    email: 'instructor@adaptif.dev',
-    role: 'INSTRUCTOR',
-    description: 'İçerik, soru ve değerlendirme',
-  },
-  {
-    email: 'specialist@adaptif.dev',
-    role: 'ASSESSMENT_SPECIALIST',
-    description: 'Soru kalitesi ve madde analizi',
-  },
-  {
-    email: 'manager@adaptif.dev',
-    role: 'PROGRAM_MANAGER',
-    description: 'Program, cohort ve yayın',
-  },
-  { email: 'observer@adaptif.dev', role: 'OBSERVER', description: 'Salt okunur raporlar' },
-  { email: 'admin@adaptif.dev', role: 'PLATFORM_ADMIN', description: 'Sistem ve denetim kaydı' },
+  { email: 'student@adaptif.dev', role: 'STUDENT' },
+  { email: 'instructor@adaptif.dev', role: 'INSTRUCTOR' },
+  { email: 'specialist@adaptif.dev', role: 'ASSESSMENT_SPECIALIST' },
+  { email: 'manager@adaptif.dev', role: 'PROGRAM_MANAGER' },
+  { email: 'observer@adaptif.dev', role: 'OBSERVER' },
+  { email: 'admin@adaptif.dev', role: 'PLATFORM_ADMIN' },
 ];
 
 const DEMO_PASSWORD = 'demo1234';
@@ -52,7 +46,9 @@ const DEMO_PASSWORD = 'demo1234';
     AppFormFieldComponent,
     AppIconComponent,
     AppInputComponent,
+    AppLanguageSwitchComponent,
     ReactiveFormsModule,
+    TranslocoPipe,
   ],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
@@ -61,9 +57,9 @@ export class LoginPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
 
   readonly demoAccounts = DEMO_ACCOUNTS;
-  readonly roleLabels = ROLE_LABELS;
 
   readonly form = this.formBuilder.nonNullable.group({
     email: ['student@adaptif.dev', [Validators.required, Validators.email]],
@@ -75,7 +71,20 @@ export class LoginPage {
   readonly isSubmitting = this.auth.isAuthenticating;
   readonly error = this.auth.error;
 
-  readonly errorMessage = computed(() => this.error()?.message ?? null);
+  /**
+   * Giriş hatası. Sunucu henüz mesaj anahtarı göndermiyorsa ve ham mesaj başka
+   * dildeyse, genel "oturum sona erdi" metni YANILTICI olurdu (kullanıcı zaten
+   * giriş yapmaya çalışıyor) — bunun yerine girişe özgü genel metin gösterilir.
+   */
+  readonly errorMessage = computed(() => {
+    const error = this.error();
+    if (!error) return null;
+    const untranslatedLogin =
+      error.code === 'UNAUTHORIZED' &&
+      !error.messageKey &&
+      this.i18n.lang() !== SERVER_MESSAGE_LANG;
+    return untranslatedLogin ? this.i18n.t('login.errors.failed') : error.message;
+  });
 
   get emailControl() {
     return this.form.controls.email;

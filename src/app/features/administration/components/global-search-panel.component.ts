@@ -1,12 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
-import {
-  GlobalSearchResult,
-  SEARCH_CATEGORY_ICONS,
-  SEARCH_CATEGORY_LABELS,
-} from '../models/admin.model';
+import { GlobalSearchResult, SEARCH_CATEGORY_ICONS } from '../models/admin.model';
 
 /**
  * Genel arama sonuç paneli (Sprint 9 §13).
@@ -20,7 +17,7 @@ import {
 @Component({
   selector: 'app-global-search-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppIconComponent, RouterLink],
+  imports: [AppIconComponent, RouterLink, TranslocoPipe],
   templateUrl: './global-search-panel.component.html',
   styleUrl: './global-search-panel.component.scss',
 })
@@ -32,10 +29,11 @@ export class GlobalSearchPanelComponent {
 
   readonly navigate = output<void>();
 
-  readonly categoryLabels = SEARCH_CATEGORY_LABELS;
   readonly categoryIcons = SEARCH_CATEGORY_ICONS;
 
-  readonly isTooShort = computed(() => this.term().trim().length > 0 && this.term().trim().length < 2);
+  readonly isTooShort = computed(
+    () => this.term().trim().length > 0 && this.term().trim().length < 2,
+  );
   readonly isEmpty = computed(() => {
     const result = this.result();
     return result !== null && result.totalHits === 0;

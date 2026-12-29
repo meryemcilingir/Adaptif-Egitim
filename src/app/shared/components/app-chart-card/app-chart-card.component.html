@@ -4,9 +4,17 @@
   @if (loading()) {
     <app-loading-state variant="skeleton-chart" />
   } @else if (error(); as apiError) {
-    <app-error-state [error]="apiError" title="Grafik yüklenemedi" (retry)="retry.emit()" />
+    <app-error-state
+      [error]="apiError"
+      [title]="'charts.loadFailed' | transloco"
+      (retry)="retry.emit()"
+    />
   } @else if (!hasData()) {
-    <app-empty-state icon="chart-line" title="Veri yok" [description]="emptyMessage()" />
+    <app-empty-state
+      icon="chart-line"
+      [title]="'charts.noData' | transloco"
+      [description]="emptyMessage() ?? ('charts.noDataInRange' | transloco)"
+    />
   } @else {
     <!--
       Grafik motoru ilk boyamadan SONRA yüklenir: ApexCharts kendi lazy chunk'ında

@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 
 import { DialogService } from '../../../shared/components/app-dialog/dialog.service';
+import { I18n } from '../../i18n/i18n.service';
 
 /** Kirli form içeren sayfalar bu arayüzü uygular. */
 export interface HasUnsavedChanges {
@@ -15,11 +16,12 @@ export interface HasUnsavedChanges {
 export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = async (component) => {
   if (!component.hasUnsavedChanges()) return true;
 
+  const i18n = inject(I18n);
   return inject(DialogService).confirm({
-    title: 'Kaydedilmemiş değişiklikler var',
-    message: 'Sayfadan ayrılırsanız yaptığınız değişiklikler kaybolacak. Devam edilsin mi?',
-    confirmLabel: 'Ayrıl',
-    cancelLabel: 'Sayfada kal',
+    title: i18n.t('unsaved.title'),
+    message: i18n.t('unsaved.message'),
+    confirmLabel: i18n.t('unsaved.leave'),
+    cancelLabel: i18n.t('unsaved.stay'),
     tone: 'warning',
   });
 };

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { PAGE_SIZE_OPTIONS } from '../../../core/api/page-request';
+import { AppNumberPipe } from '../../pipes/locale-format.pipes';
 import { AppButtonComponent } from '../app-button/app-button.component';
 
 /** Sayfa aralığında gösterilecek en fazla numara kutusu. */
@@ -9,7 +11,7 @@ const MAX_VISIBLE_PAGES = 5;
 @Component({
   selector: 'app-pagination',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent],
+  imports: [AppButtonComponent, AppNumberPipe, TranslocoPipe],
   templateUrl: './app-pagination.component.html',
   styleUrl: './app-pagination.component.scss',
 })

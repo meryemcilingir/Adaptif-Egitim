@@ -11,12 +11,14 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, map, startWith } from 'rxjs';
 
 import { NetworkSimulation } from '../../core/api/network-simulation';
 import { AuthFacade } from '../../core/auth/auth.facade';
-import { ROLE_LABELS, Role } from '../../core/auth/permission.model';
+import { Role } from '../../core/auth/permission.model';
 import { PermissionService } from '../../core/auth/permission.service';
+import { I18n } from '../../core/i18n/i18n.service';
 import { ThemeStore } from '../../core/state/theme.store';
 import { UiStore } from '../../core/state/ui.store';
 import { NotificationFacade } from '../../features/adaptive-learning/data-access/notification.facade';
@@ -33,6 +35,7 @@ import {
   DropdownItem,
 } from '../../shared/components/app-dropdown/app-dropdown.component';
 import { AppIconComponent } from '../../shared/components/app-icon/app-icon.component';
+import { AppLanguageSwitchComponent } from '../../shared/components/app-language-switch/app-language-switch.component';
 import { AppStatusBadgeComponent } from '../../shared/components/app-status-badge/app-status-badge.component';
 import { AdminFacade } from '../../features/administration/data-access/admin.facade';
 import { GlobalSearchPanelComponent } from '../../features/administration/components/global-search-panel.component';
@@ -55,9 +58,11 @@ import { PanelPlacement, placePanel } from '../../shared/utils/panel-position';
     AppButtonComponent,
     AppDropdownComponent,
     AppIconComponent,
+    AppLanguageSwitchComponent,
     AppStatusBadgeComponent,
     GlobalSearchPanelComponent,
     NotificationListComponent,
+    TranslocoPipe,
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
@@ -78,6 +83,7 @@ export class HeaderComponent {
   private readonly network = inject(NetworkSimulation);
   private readonly permissions = inject(PermissionService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
 
   /*
    * Dışarı tıklamada panel/arama kapanır — CAPTURE aşamasında dinlenir.
@@ -148,14 +154,17 @@ export class HeaderComponent {
       .sort((a, b) => b.item.link.length - a.item.link.length)
       .find((entry) => path.startsWith(entry.item.link.split('/:')[0] ?? entry.item.link));
 
-    if (!match) return [{ label: 'Adaptif Eğitim' }];
-    return [{ label: match.group }, { label: match.item.label, link: match.item.link }];
+    if (!match) return [{ label: this.i18n.t('app.brand') }];
+    return [
+      { label: this.i18n.t(match.group) },
+      { label: this.i18n.t(match.item.label), link: match.item.link },
+    ];
   });
 
   readonly roleItems = computed<readonly DropdownItem[]>(() =>
     this.auth.availableRoles().map((role) => ({
       id: role,
-      label: ROLE_LABELS[role],
+      label: this.i18n.t(`roles.${role}`),
       icon: 'shield-check' as const,
       disabled: role === this.auth.activeRole(),
     })),
@@ -164,9 +173,15 @@ export class HeaderComponent {
   /* Geliştirici paneli `admin:manage` ister; yetkisi olmayana hiç sunulmaz. */
   readonly userItems = computed<readonly DropdownItem[]>(() => [
     ...(this.permissions.can('admin:manage')
-      ? [{ id: 'dev-tools', label: 'Geliştirici paneli', icon: 'database' as const }]
+      ? [{ id: 'dev-tools', label: this.i18n.t('nav.items.devTools'), icon: 'database' as const }]
       : []),
-    { id: 'logout', label: 'Çıkış yap', icon: 'log-out', tone: 'danger', separatorBefore: true },
+    {
+      id: 'logout',
+      label: this.i18n.t('header.logout'),
+      icon: 'log-out',
+      tone: 'danger',
+      separatorBefore: true,
+    },
   ]);
 
   private readonly searchState = signal('');

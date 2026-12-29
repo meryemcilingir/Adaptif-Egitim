@@ -44,7 +44,7 @@ export class QuestionFacade extends CatalogFacade<Question, QuestionCreateReques
     super({
       repository: inject(QuestionRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Soru', nameOf: (item) => (item as Question).title },
+      labels: { entity: 'entities.question', nameOf: (item) => (item as Question).title },
       initialQuery: { sort: { field: 'updatedAt', direction: 'desc' } },
     });
   }

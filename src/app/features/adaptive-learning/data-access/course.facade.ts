@@ -12,7 +12,7 @@ export class CourseFacade extends CatalogFacade<Course, CourseCreateRequest> {
     super({
       repository: inject(CourseRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Ders', nameOf: (item) => (item as Course).name },
+      labels: { entity: 'entities.course', nameOf: (item) => (item as Course).name },
       initialQuery: { sort: { field: 'code', direction: 'asc' } },
     });
   }

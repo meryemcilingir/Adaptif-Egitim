@@ -9,6 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppButtonComponent } from '../app-button/app-button.component';
 
@@ -23,7 +24,7 @@ export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
 @Component({
   selector: 'app-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent],
+  imports: [AppButtonComponent, TranslocoPipe],
   templateUrl: './app-dialog.component.html',
   styleUrl: './app-dialog.component.scss',
 })

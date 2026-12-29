@@ -1,0 +1,32 @@
+{
+  "pitch": {
+    "title": "Kazanım odaklı öğrenme analitiği",
+    "body": "Öğrencinin kazanım performansına göre içerik öneren, sınav oturumlarını yöneten ve soru kalitesini ölçen kurumsal değerlendirme platformu.",
+    "features": {
+      "recommendations": "Açıklanabilir, kural tabanlı öneri motoru",
+      "access": "Rol ve veri kapsamı bazlı yetkilendirme",
+      "itemAnalysis": "Madde analizi ve cohort karşılaştırması",
+      "audit": "Tüm kritik işlemler için denetim kaydı"
+    }
+  },
+  "footnote": "Demo ortamı · Tüm veriler örnek veridir.",
+  "title": "Giriş yap",
+  "subtitle": "Devam etmek için hesap bilgilerinizi girin.",
+  "email": "E-posta",
+  "emailPlaceholder": "ornek@adaptif.dev",
+  "password": "Parola",
+  "passwordHint": "Demo hesapların parolası: {{password}}",
+  "submit": "Giriş yap",
+  "demoDivider": "veya demo rolle devam et",
+  "demo": {
+    "STUDENT": "Çalışma planı ve sınav oturumu",
+    "INSTRUCTOR": "İçerik, soru ve değerlendirme",
+    "ASSESSMENT_SPECIALIST": "Soru kalitesi ve madde analizi",
+    "PROGRAM_MANAGER": "Program, cohort ve yayın",
+    "OBSERVER": "Salt okunur raporlar",
+    "PLATFORM_ADMIN": "Sistem ve denetim kaydı"
+  },
+  "errors": {
+    "failed": "Giriş yapılamadı. E-posta ve parolanızı kontrol edin; hesabınız kilitli ya da etkin değilse yöneticinizle iletişime geçin."
+  }
+}

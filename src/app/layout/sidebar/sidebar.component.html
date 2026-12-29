@@ -4,33 +4,33 @@
   </span>
   @if (!isCollapsed()) {
     <span class="sidebar__brand-text">
-      <span class="sidebar__brand-name">Adaptif</span>
+      <span class="sidebar__brand-name">{{ 'app.brandShort' | transloco }}</span>
       <span class="sidebar__brand-sub">{{ roleLabel() }}</span>
     </span>
   }
 </div>
 
-<nav class="sidebar__nav" aria-label="Ana gezinme">
+<nav class="sidebar__nav" [attr.aria-label]="'nav.ariaLabel' | transloco">
   @for (group of groups(); track group.title) {
     <div class="sidebar__group">
       @if (!isCollapsed()) {
-        <p class="sidebar__group-title text-overline">{{ group.title }}</p>
+        <p class="sidebar__group-title text-overline">{{ group.title | transloco }}</p>
       }
 
       <ul>
-        @for (item of group.items; track item.label) {
+        @for (item of group.items; track item.link) {
           <li>
             <a
               class="sidebar__link"
               [routerLink]="item.link"
               routerLinkActive="is-active"
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-              [title]="isCollapsed() ? item.label : ''"
+              [title]="isCollapsed() ? (item.label | transloco) : ''"
               (click)="onNavigate()"
             >
               <app-icon [name]="item.icon" [size]="17" />
               @if (!isCollapsed()) {
-                <span class="sidebar__link-text">{{ item.label }}</span>
+                <span class="sidebar__link-text">{{ item.label | transloco }}</span>
               }
             </a>
           </li>
@@ -44,7 +44,7 @@
   <button type="button" class="sidebar__collapse" (click)="ui.toggleSidebar()">
     <app-icon [name]="isCollapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="16" />
     @if (!isCollapsed()) {
-      <span>Menüyü daralt</span>
+      <span>{{ 'nav.collapse' | transloco }}</span>
     }
   </button>
 </div>

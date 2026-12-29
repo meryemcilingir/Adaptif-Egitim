@@ -1,11 +1,11 @@
 <div class="rich" [class.is-invalid]="invalid()" [class.is-focused]="isFocused()">
-  <div class="rich__toolbar" role="toolbar" aria-label="Metin biçimlendirme">
+  <div class="rich__toolbar" role="toolbar" [attr.aria-label]="'richText.toolbar' | transloco">
     @for (command of commands; track command.id) {
       <button
         type="button"
         class="rich__tool"
-        [attr.aria-label]="command.label"
-        [title]="command.label"
+        [attr.aria-label]="command.label | transloco"
+        [title]="command.label | transloco"
         [disabled]="isDisabled()"
         (mousedown)="$event.preventDefault()"
         (click)="run(command)"
@@ -19,8 +19,8 @@
       <button
         type="button"
         class="rich__tool"
-        aria-label="Görsel ekle"
-        title="Görsel ekle"
+        [attr.aria-label]="'richText.insertImage' | transloco"
+        [title]="'richText.insertImage' | transloco"
         [disabled]="isDisabled()"
         (mousedown)="$event.preventDefault()"
         (click)="insertImage()"
@@ -47,7 +47,9 @@
     ></div>
 
     @if (isEmpty() && !isFocused()) {
-      <p class="rich__placeholder" aria-hidden="true">{{ placeholder() }}</p>
+      <p class="rich__placeholder" aria-hidden="true">
+        {{ placeholder() ?? ('richText.placeholder' | transloco) }}
+      </p>
     }
   </div>
 </div>

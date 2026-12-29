@@ -12,7 +12,7 @@ export class ProgramFacade extends CatalogFacade<Program, ProgramCreateRequest> 
     super({
       repository: inject(ProgramRepository),
       toast: inject(ToastStore),
-      labels: { entity: 'Program', nameOf: (item) => (item as Program).name },
+      labels: { entity: 'entities.program', nameOf: (item) => (item as Program).name },
       initialQuery: { sort: { field: 'code', direction: 'asc' } },
     });
   }

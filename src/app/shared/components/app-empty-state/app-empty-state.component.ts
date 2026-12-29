@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIconName } from '../../icons/app-icons';
 import { AppButtonComponent } from '../app-button/app-button.component';
@@ -12,18 +13,20 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppButtonComponent, AppIconComponent],
+  imports: [AppButtonComponent, AppIconComponent, TranslocoPipe],
   template: `
     <div class="empty__icon">
       <app-icon [name]="icon()" [size]="22" />
     </div>
-    <h3 class="text-h3">{{ title() }}</h3>
-    <p class="empty__description text-sm text-muted">{{ description() }}</p>
+    <h3 class="text-h3">{{ title() ?? ('states.empty.title' | transloco) }}</h3>
+    <p class="empty__description text-sm text-muted">
+      {{ description() ?? ('states.empty.description' | transloco) }}
+    </p>
 
     <div class="empty__actions">
       @if (filtered()) {
         <app-button variant="secondary" icon="filter" (pressed)="clearFilters.emit()">
-          Filtreleri temizle
+          {{ 'common.clearFilters' | transloco }}
         </app-button>
       }
       @if (actionLabel(); as label) {
@@ -37,8 +40,9 @@ import { AppIconComponent } from '../app-icon/app-icon.component';
 })
 export class AppEmptyStateComponent {
   readonly icon = input<AppIconName>('inbox');
-  readonly title = input('Görüntülenecek kayıt yok');
-  readonly description = input('Burada henüz bir kayıt bulunmuyor.');
+  /** Verilmezse ortak "kayıt yok" metni (etkin dilde) gösterilir. */
+  readonly title = input<string | null>(null);
+  readonly description = input<string | null>(null);
   /** Sonuçların filtreden dolayı boş olduğu durum. */
   readonly filtered = input(false);
   readonly actionLabel = input<string | null>(null);
