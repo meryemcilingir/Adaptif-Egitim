@@ -2336,7 +2336,13 @@
       }
     },
     "users": {
-      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz."
+      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz.",
+      "linked": {
+        "courses": "{{count}} ders",
+        "contents": "{{count}} içerik",
+        "programs": "{{count}} program",
+        "attempts": "{{count}} sınav denemesi"
+      }
     },
     "campaigns": {
       "note": {

@@ -1,7 +1,7 @@
 import { lastValueFrom, of } from 'rxjs';
 
 import { businessRule, notFound, validation } from '../errors/api-exception.js';
-import { localizeTree, tx, txEnum, txLower } from '../../shared/core/api/server-text.js';
+import { localizeTree, tx, txEnum, txList, txLower } from '../../shared/core/api/server-text.js';
 import { ServerTextInterceptor } from './server-text.interceptor.js';
 
 describe('localizeTree', () => {
@@ -48,6 +48,34 @@ describe('localizeTree', () => {
         message: {
           code: 'server.x',
           params: { state: { code: 'enums.userState.SUSPENDED', lower: true } },
+        },
+      },
+    });
+  });
+
+  it('liste parametresi öğe kodlarını taşır; Türkçe yedek öğelerin birleşimidir', () => {
+    const list = txList([
+      txEnum('enums.publishState', 'PUBLISHED', 'Yayında'),
+      tx('server.users.linked.courses', '2 ders', { count: 2 }),
+      'düz',
+    ]);
+    const out = localizeTree({ message: tx('server.x', `İzin verilenler: ${list}`, { list }) });
+
+    expect(out.message).toBe('İzin verilenler: Yayında, 2 ders, düz');
+    expect(out).toMatchObject({
+      text: {
+        message: {
+          code: 'server.x',
+          params: {
+            list: {
+              code: 'list',
+              items: [
+                { code: 'enums.publishState.PUBLISHED' },
+                { code: 'server.users.linked.courses', params: { count: 2 } },
+                'düz',
+              ],
+            },
+          },
         },
       },
     });

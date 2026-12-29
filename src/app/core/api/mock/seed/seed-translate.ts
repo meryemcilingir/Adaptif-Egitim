@@ -1,4 +1,4 @@
-import type { TextRef } from '../../server-text';
+import { LIST_SEPARATOR, type TextRef } from '../../server-text';
 
 /**
  * Seed sırasında sunucu metinlerini (`tx()`) bir çeviri tablosundan üretir.
@@ -23,6 +23,11 @@ export function tableTranslator(
 }
 
 function render(ref: TextRef, table: TranslationTable, locale: string): string | null {
+  if (ref.items) {
+    return ref.items
+      .map((item) => (typeof item === 'object' ? (render(item, table, locale) ?? '') : String(item)))
+      .join(LIST_SEPARATOR);
+  }
   const template = lookup(table, ref.code);
   if (typeof template !== 'string') return null;
 

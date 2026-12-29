@@ -2336,7 +2336,13 @@
       }
     },
     "users": {
-      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself."
+      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself.",
+      "linked": {
+        "courses": "{count, plural, one {# course} other {# courses}}",
+        "contents": "{count, plural, one {# content item} other {# content items}}",
+        "programs": "{count, plural, one {# program} other {# programs}}",
+        "attempts": "{count, plural, one {# exam attempt} other {# exam attempts}}"
+      }
     },
     "campaigns": {
       "note": {

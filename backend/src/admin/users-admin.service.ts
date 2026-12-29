@@ -22,7 +22,7 @@ import { newId } from '../catalog/field-validation.js';
 import type { User as UserRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SystemService } from '../system/system.service.js';
-import { tx, txEnum, txLower } from '../shared/core/api/server-text.js';
+import { tx, txEnum, txList, txLower } from '../shared/core/api/server-text.js';
 
 /** Yaşam döngüsü eylemleri ve karşılık geldikleri durum değişikliği. */
 export const LIFECYCLE = {
@@ -177,18 +177,20 @@ export class UsersAdminService {
       this.prisma.program.count({ where: { coordinatorId: id } }),
       this.prisma.attempt.count({ where: { studentId: id } }),
     ]);
+    // Her kayıt türü ayrı bir kodla gider (sayıyla); arayüz listeyi etkin dilde kurar.
     const linked = [
-      courses && `${courses} ders`,
-      contents && `${contents} içerik`,
-      programs && `${programs} program`,
-      attempts && `${attempts} sınav denemesi`,
-    ].filter(Boolean);
+      courses && tx('server.users.linked.courses', `${courses} ders`, { count: courses }),
+      contents && tx('server.users.linked.contents', `${contents} içerik`, { count: contents }),
+      programs && tx('server.users.linked.programs', `${programs} program`, { count: programs }),
+      attempts &&
+        tx('server.users.linked.attempts', `${attempts} sınav denemesi`, { count: attempts }),
+    ].filter((item): item is string => Boolean(item));
     if (linked.length > 0) {
       throw businessRule(
         tx(
           'server.errors.users.linkedRecords',
           `Bu kullanıcıya bağlı kayıtlar var (${linked.join(', ')}). Geçmiş veri kopmasın diye silmek yerine arşivleyin.`,
-          { linked: linked.join(', ') },
+          { linked: txList(linked) },
         ),
         { courses, contents, programs, attempts },
       );

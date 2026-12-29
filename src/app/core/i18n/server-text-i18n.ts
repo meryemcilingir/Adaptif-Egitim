@@ -1,6 +1,6 @@
 import { translate } from '@jsverse/transloco';
 
-import type { TextParam, TextRef, TextRefs } from '../api/server-text';
+import { LIST_SEPARATOR, type TextParam, type TextRef, type TextRefs } from '../api/server-text';
 import { activeLocale, t } from './active-lang';
 
 /**
@@ -13,6 +13,7 @@ import { activeLocale, t } from './active-lang';
 
 /** Kodun etkin dildeki metni; anahtar yoksa `null`. Reaktiftir (dil değişince yeniden okunur). */
 export function translateRef(ref: TextRef): string | null {
+  if (ref.items) return ref.items.map(paramText).join(LIST_SEPARATOR);
   const value = t(ref.code, resolveParams(ref.params));
   return value && value !== ref.code ? value : null;
 }
@@ -32,6 +33,13 @@ export function resolveParams(
     out[name] = value.lower ? text.toLocaleLowerCase(activeLocale()) : text;
   }
   return out;
+}
+
+/** Liste öğesi: kodluysa etkin dilde, değilse olduğu gibi. */
+function paramText(value: TextParam): string {
+  if (!isTextRef(value)) return String(value);
+  const text = translateRef(value) ?? String(translate(value.code));
+  return value.lower ? text.toLocaleLowerCase(activeLocale()) : text;
 }
 
 function isTextRef(value: unknown): value is TextRef {
