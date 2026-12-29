@@ -2,7 +2,8 @@
   "app": {
     "brand": "Adaptif Eğitim",
     "brandShort": "Adaptif",
-    "documentTitle": "Adaptif Eğitim · Sınav ve Öğrenme Analitiği"
+    "documentTitle": "Adaptif Eğitim · Sınav ve Öğrenme Analitiği",
+    "brandWithTagline": "Adaptif Eğitim"
   },
   "common": {
     "language": {

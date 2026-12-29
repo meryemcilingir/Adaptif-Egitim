@@ -1,4 +1,4 @@
-# 🎓 Adaptif Learning Platform
+# 🎓 Adaptif — Adaptive learning platform
 
 [Türkçe](README.tr.md) · **English**
 

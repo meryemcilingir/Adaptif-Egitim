@@ -1,8 +1,9 @@
 {
   "app": {
-    "brand": "Adaptif Learning",
+    "brand": "Adaptif",
     "brandShort": "Adaptif",
-    "documentTitle": "Adaptif Learning · Assessment and Learning Analytics"
+    "documentTitle": "Adaptif · Adaptive learning platform",
+    "brandWithTagline": "Adaptif · Adaptive learning platform"
   },
   "common": {
     "language": {
