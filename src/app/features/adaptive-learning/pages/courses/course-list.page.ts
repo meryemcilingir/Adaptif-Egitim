@@ -45,6 +45,7 @@ import {
   PUBLISH_STATE_LABELS,
 } from '../../../../shared/i18n/enum-labels';
 import { t } from '../../../../core/i18n/active-lang';
+import { termNameText } from '../../../../core/observability/record-text';
 
 /**
  * Ders listesi — arama, çoklu filtre (durum, program, kategori, seviye, eğitmen),
@@ -209,7 +210,9 @@ export class CourseListPage implements OnInit {
             label: `${program.code} · ${program.name}`,
           })),
         );
-        this.termOptionsState.set(terms.map((term) => ({ value: term.id, label: term.name })));
+        this.termOptionsState.set(
+          terms.map((term) => ({ value: term.id, label: termNameText(term, term.name) })),
+        );
         this.instructorOptionsState.set(
           instructors.map((user) => ({ value: user.id, label: user.fullName })),
         );

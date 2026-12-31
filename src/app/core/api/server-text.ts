@@ -30,7 +30,20 @@ export interface TextRef {
   readonly params?: Readonly<Record<string, TextParam>>;
   /** Parametre olarak cümle içinde küçük harfle kullanılır ("Seçilen ders bulunamadı"). */
   readonly lower?: true;
+  /**
+   * Liste: öğeler (her biri metin ya da kod) etkin dilde çevrilip virgülle
+   * birleştirilir. `code` bu durumda `LIST_CODE`'dur ve çeviri tablosunda aranmaz.
+   */
+  readonly items?: readonly TextParam[];
+  /** Liste ayıracı; verilmezse `LIST_SEPARATOR`. */
+  readonly separator?: string;
 }
+
+/** `txList()` metinlerinin kodu: çeviri anahtarı değildir, öğelerin birleşimidir. */
+export const LIST_CODE = 'list';
+
+/** Liste öğelerinin ayıracı — iki dilde de aynı ("Yayında, Arşiv" / "Published, Archived"). */
+export const LIST_SEPARATOR = ', ';
 
 /** Bir nesnenin sunucu metni taşıyan alanları: alan adı (dizi öğesi için `alan.0`) → metin kodu. */
 export type TextRefs = Readonly<Record<string, TextRef>>;
@@ -49,14 +62,23 @@ export class Tx extends String {
     turkish: string,
     readonly params?: Readonly<Record<string, TxParam>>,
     readonly lower = false,
+    readonly items?: readonly TxParam[],
+    readonly separator?: string,
   ) {
     super(turkish);
   }
 
   toRef(): TextRef {
-    const base: { code: string; lower?: true } = this.lower
-      ? { code: this.code, lower: true }
-      : { code: this.code };
+    const base: {
+      code: string;
+      lower?: true;
+      items?: readonly TextParam[];
+      separator?: string;
+    } = this.lower ? { code: this.code, lower: true } : { code: this.code };
+    if (this.items) {
+      base.items = this.items.map((item) => (item instanceof Tx ? item.toRef() : item));
+      if (this.separator !== undefined) base.separator = this.separator;
+    }
     if (!this.params) return base;
     const params: Record<string, TextParam> = {};
     for (const [name, value] of Object.entries(this.params)) {
@@ -104,6 +126,32 @@ export function tx(
   params?: Readonly<Record<string, TxParam | string>>,
 ): string {
   return make(code, turkish, params as Readonly<Record<string, TxParam>> | undefined);
+}
+
+/**
+ * Metin listesi (ör. izin verilen durumlar, bağlı kayıt türleri). Öğeler `tx()`
+ * / `txEnum()` değerleri ya da düz metin olabilir; arayüz her öğeyi etkin dilde
+ * çevirip birleştirir. Türkçe yedek öğelerin Türkçe metinlerinin birleşimidir.
+ *
+ *   tx('server.errors.x', `İzin verilenler: ${list}`, { list: txList(states.map(stateText)) })
+ */
+export function txList(items: readonly string[], separator = LIST_SEPARATOR): string {
+  const turkish = items.map((item) => String(item)).join(separator);
+  const parts = items.map((item): TxParam => {
+    const value = item as unknown;
+    return value instanceof Tx ? value : String(item);
+  });
+  const value = new Tx(
+    LIST_CODE,
+    turkish,
+    undefined,
+    false,
+    parts,
+    separator === LIST_SEPARATOR ? undefined : separator,
+  );
+  if (clientTranslator) return clientTranslator(value.toRef()) ?? turkish;
+  if (IN_BROWSER) return turkish;
+  return value as unknown as string;
 }
 
 /**

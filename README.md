@@ -284,6 +284,7 @@ backend/           NestJS + Prisma API
 cp .env.example .env                              # fill in POSTGRES_PASSWORD and JWT_SECRET
 docker compose up -d --build                      # http://localhost:8080
 docker compose --profile seed run --rm seed       # loads the demo data (deletes existing data)
+SEED_LANG=en docker compose --profile seed run --rm seed   # the same demo data in English
 ```
 
 To generate a `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
@@ -299,6 +300,12 @@ npm run start:dev                     # API: http://localhost:3000/api
 
 cd .. && npm install && npm start     # App: http://localhost:4200 (/api → proxy → backend)
 ```
+
+`SEED_LANG=en|tr` (default `tr`) picks the language of the demo data: names, titles, programs,
+courses, outcomes, content, questions, exams, tags, cohorts, notifications and campaigns. IDs and
+demo logins are the same in both languages, e.g. `SEED_LANG=en npm run db:seed`. Records written
+while the app runs (session timelines, audit changes, version notes) are stored as Turkish text and
+shown in the active language from their stored type.
 
 Every demo account uses the password `demo1234` (for example `student@adaptif.dev`,
 `instructor@adaptif.dev`, `specialist@adaptif.dev`, `manager@adaptif.dev`, `observer@adaptif.dev`,
@@ -350,6 +357,16 @@ it through `CORS_ORIGIN`); the `/api/*` rewrite is only kept as a fallback.
    ```
 
    (PowerShell: `$env:DATABASE_URL="<Neon connection string>"; npx prisma db seed`)
+
+   For the English demo, add `SEED_LANG=en`:
+
+   ```bash
+   cd backend
+   DATABASE_URL="<Neon connection string>" npx prisma migrate deploy
+   DATABASE_URL="<Neon connection string>" SEED_LANG=en npx prisma db seed
+   ```
+
+   (PowerShell: `$env:DATABASE_URL="<Neon connection string>"; $env:SEED_LANG="en"; npx prisma db seed`)
 
 On the free plan the API sleeps when idle (the first request takes about a minute); the Neon
 database also sleeps but wakes up within seconds.

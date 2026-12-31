@@ -1,5 +1,5 @@
 import { PublishState } from '../models/common.model';
-import { tx, txEnum } from '../../../core/api/server-text';
+import { tx, txEnum, txList } from '../../../core/api/server-text';
 
 /**
  * Yayın durum makinesi (BR-21).
@@ -128,10 +128,11 @@ export function transitionError(from: PublishState, to: PublishState): string {
       { label: labelText(from) },
     );
   }
-  const list = allowed.map(label).join(', ');
+  // Liste kodlarla gider (her durum ayrı bir enum etiketi); arayüz etkin dilde birleştirir.
+  const list = txList(allowed.map(labelText));
   return tx(
     'server.errors.publish.invalidTransition',
-    `"${label(from)}" durumundan "${label(to)}" durumuna geçilemez. İzin verilen geçişler: ${list}.`,
+    `"${label(from)}" durumundan "${label(to)}" durumuna geçilemez. İzin verilen geçişler: ${allowed.map(label).join(', ')}.`,
     { label: labelText(from), label2: labelText(to), list },
   );
 }

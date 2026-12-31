@@ -6,15 +6,17 @@
  * adımda ekranlar aynı kayıtları göstermeye devam eder.
  *
  * Çalıştırma: `npm run db:seed` (ya da `npx prisma db seed`).
+ * Dil: `SEED_LANG=en|tr` (varsayılan `tr`). Kimlikler ve demo girişleri iki dilde aynıdır.
  * Var olan veriyi SİLER ve baştan yazar — yalnızca geliştirme ortamı içindir.
  */
 import 'dotenv/config';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 import { PrismaPg } from '@prisma/adapter-pg';
 import bcrypt from 'bcryptjs';
 
 import { buildSeed } from '../../src/app/core/api/mock/seed/build-seed';
+import { parseSeedLang } from '../../src/app/core/api/mock/seed/seed-lang';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 const prisma = new PrismaClient({
@@ -45,7 +47,9 @@ interface PublishableDates {
 }
 
 async function main(): Promise<void> {
-  console.log('Seed verisi üretiliyor (frontend buildSeed)...');
+  // Geçersiz bir değer veritabanına dokunmadan önce hata verir.
+  const lang = parseSeedLang(process.env.SEED_LANG);
+  console.log(`Seed verisi üretiliyor (frontend buildSeed, SEED_LANG=${lang})...`);
   /*
    * Seed çoğunlukla sabit bir referans tarihe göre üretilir, ama birkaç sınav
    * "şu an açık" olsun diye gerçek saate göre konur. Kullanılan saat kaydedilir:
@@ -53,7 +57,15 @@ async function main(): Promise<void> {
    */
   const seedClock = Date.now();
   writeFileSync(new URL('../.seed-clock', import.meta.url), String(seedClock));
-  const seed = withFrozenClock(seedClock, buildSeed);
+  writeFileSync(new URL('../.seed-lang', import.meta.url), lang);
+  // Kuralların `tx()` ile ürettiği metinler (öneri gerekçeleri) İngilizce seed'de çeviri tablosundan yazılır.
+  const translations =
+    lang === 'en'
+      ? (JSON.parse(
+          readFileSync(new URL('../../public/i18n/en.json', import.meta.url), 'utf8'),
+        ) as Record<string, unknown>)
+      : undefined;
+  const seed = withFrozenClock(seedClock, () => buildSeed(lang, { translations }));
 
   // Aynı parola için tek özet: binlerce kullanıcıyı tek tek hash'lemek dakikalar sürerdi.
   const hashes = new Map<string, string>();

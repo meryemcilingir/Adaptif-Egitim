@@ -15,7 +15,8 @@ import {
   PublishState,
 } from '../../../../features/adaptive-learning/models/common.model';
 import { MockUser } from '../db/db-schema';
-import { COURSE_CATALOG } from './course-catalog';
+import { courseCatalog } from './course-catalog';
+import { SeedLang } from './seed-lang';
 import { OrganizationSeed } from './seed-organization';
 import { SeedContext } from './seed-context';
 
@@ -27,13 +28,23 @@ export interface CatalogSeed {
   readonly users: MockUser[];
 }
 
-const CONTENT_TITLE_PREFIX: Readonly<Record<ContentType, string>> = {
-  video: 'Ders videosu',
-  pdf: 'Ders notu (PDF)',
-  presentation: 'Sunum',
-  quiz: 'Kısa sınav',
-  assignment: 'Ödev',
-  external_link: 'Ek kaynak',
+const CONTENT_TITLE_PREFIX: Readonly<Record<SeedLang, Readonly<Record<ContentType, string>>>> = {
+  tr: {
+    video: 'Ders videosu',
+    pdf: 'Ders notu (PDF)',
+    presentation: 'Sunum',
+    quiz: 'Kısa sınav',
+    assignment: 'Ödev',
+    external_link: 'Ek kaynak',
+  },
+  en: {
+    video: 'Lecture video',
+    pdf: 'Lecture notes (PDF)',
+    presentation: 'Slides',
+    quiz: 'Quiz',
+    assignment: 'Assignment',
+    external_link: 'Further reading',
+  },
 };
 
 const CONTENT_DURATIONS: Readonly<Record<ContentType, readonly [number, number]>> = {
@@ -65,18 +76,32 @@ const COHORTS_PER_COURSE = 3;
 const TEACHING_INSTRUCTORS = 10;
 
 /** Kazanım etiketleri — arama ve filtre demoları için gerçekçi bir havuz. */
-const OUTCOME_TAG_POOL: readonly string[] = [
-  'temel',
-  'uygulama',
-  'kavramsal',
-  'problem-çözme',
-  'modelleme',
-  'analiz',
-  'laboratuvar',
-  'sınav-kritik',
-  'ön-hazırlık',
-  'ileri-seviye',
-];
+const OUTCOME_TAG_POOL: Readonly<Record<SeedLang, readonly string[]>> = {
+  tr: [
+    'temel',
+    'uygulama',
+    'kavramsal',
+    'problem-çözme',
+    'modelleme',
+    'analiz',
+    'laboratuvar',
+    'sınav-kritik',
+    'ön-hazırlık',
+    'ileri-seviye',
+  ],
+  en: [
+    'fundamentals',
+    'application',
+    'conceptual',
+    'problem-solving',
+    'modeling',
+    'analysis',
+    'lab',
+    'exam-critical',
+    'preparation',
+    'advanced',
+  ],
+};
 
 /**
  * Ders, kazanım ve içerik verisi.
@@ -92,11 +117,15 @@ export function seedCatalog(ctx: SeedContext, organization: OrganizationSeed): C
   const contents: ContentItem[] = [];
   const instructorCourseMap = new Map<string, string[]>();
 
+  const catalog = courseCatalog(ctx.lang);
+  const tagPool = OUTCOME_TAG_POOL[ctx.lang];
+  const titlePrefix = CONTENT_TITLE_PREFIX[ctx.lang];
+
   const programByCode = new Map(
     organization.programs.map((program) => [program.code, program] as const),
   );
 
-  COURSE_CATALOG.forEach((blueprint, courseIndex) => {
+  catalog.forEach((blueprint, courseIndex) => {
     const courseId = ctx.id('crs');
     const instructorId =
       organization.instructorIds[courseIndex % TEACHING_INSTRUCTORS] ??
@@ -136,7 +165,7 @@ export function seedCatalog(ctx: SeedContext, organization: OrganizationSeed): C
               ? DIFFICULTIES[1]
               : DIFFICULTIES[2],
         estimatedDurationMinutes: ctx.rng.int(30, 240),
-        tags: ctx.rng.sample(OUTCOME_TAG_POOL, ctx.rng.int(1, 4)),
+        tags: ctx.rng.sample(tagPool, ctx.rng.int(1, 4)),
         prerequisiteIds: outcomeBlueprint.prerequisites.map((index) => outcomeIdsByIndex[index]!),
         state,
         weight: ctx.rng.int(1, 5),
@@ -165,8 +194,11 @@ export function seedCatalog(ctx: SeedContext, organization: OrganizationSeed): C
 
         contents.push({
           id: ctx.id('cnt'),
-          title: `${CONTENT_TITLE_PREFIX[type]}: ${outcomeBlueprint.title}`,
-          description: `${outcomeBlueprint.description} Bu içerik ${outcomeCode} kazanımını hedefler.`,
+          title: `${titlePrefix[type]}: ${outcomeBlueprint.title}`,
+          description: ctx.text(
+            `${outcomeBlueprint.description} Bu içerik ${outcomeCode} kazanımını hedefler.`,
+            `${outcomeBlueprint.description} This content targets outcome ${outcomeCode}.`,
+          ),
           thumbnailUrl: null,
           type,
           courseId,
@@ -175,13 +207,13 @@ export function seedCatalog(ctx: SeedContext, organization: OrganizationSeed): C
             typeIndex === 0 ? 'easy' : typeIndex === pattern.length - 1 ? 'hard' : 'medium',
           level: outcomeBlueprint.level,
           estimatedDurationMinutes: ctx.rng.int(minDuration, maxDuration),
-          tags: ctx.rng.sample(OUTCOME_TAG_POOL, ctx.rng.int(1, 3)),
+          tags: ctx.rng.sample(tagPool, ctx.rng.int(1, 3)),
           state: 'PUBLISHED',
           authorId: instructorId,
           authorName: instructor.fullName,
           resourceUrl:
             type === 'external_link'
-              ? `https://kaynaklar.adaptif.dev/${outcomeCode.toLowerCase()}`
+              ? `https://${ctx.text('kaynaklar', 'resources')}.adaptif.dev/${outcomeCode.toLowerCase()}`
               : null,
           publishedAt: ctx.date(-170 + courseIndex),
           archivedAt: null,
@@ -202,7 +234,7 @@ export function seedCatalog(ctx: SeedContext, organization: OrganizationSeed): C
 
     // Son iki ders yayın sürecinde bırakılır (durum makinesi demosu).
     const state: PublishState =
-      courseIndex >= COURSE_CATALOG.length - 2
+      courseIndex >= catalog.length - 2
         ? courseIndex % 2 === 0
           ? 'REVIEW'
           : 'DRAFT'

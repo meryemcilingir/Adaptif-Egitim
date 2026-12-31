@@ -40,6 +40,7 @@ import { Term } from '../../adaptive-learning/models/common.model';
 import { AdminFacade } from '../data-access/admin.facade';
 import { SEMESTER_LABELS, TERM_STATUS_LABELS } from '../../../shared/i18n/enum-labels';
 import { t } from '../../../core/i18n/active-lang';
+import { termNameText } from '../../../core/observability/record-text';
 
 const STATUS_TONES: Readonly<Record<TermStatus, 'success' | 'warning' | 'neutral' | 'danger'>> = {
   ACTIVE: 'success',
@@ -189,7 +190,7 @@ export class TermListPage implements OnInit {
         t('common.status'),
       ],
       rows: rows.map((term) => [
-        term.name,
+        termNameText(term, term.name),
         term.academicYear,
         SEMESTER_LABELS[term.semester],
         term.startDate.slice(0, 10),
@@ -201,6 +202,11 @@ export class TermListPage implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadTerms();
+  }
+
+  /** Dönem adı yıl ve yarıyıldan etkin dilde kurulur (kayıttaki ad Türkçedir). */
+  termName(term: Term): string {
+    return termNameText(term, term.name);
   }
 
   statusOf(term: Term): TermStatus {
@@ -263,7 +269,7 @@ export class TermListPage implements OnInit {
     if (!term.archivedAt) {
       const confirmed = await this.dialog.confirm({
         title: t('admin.terms.archiveTitle'),
-        message: t('admin.terms.archiveMessage', { name: term.name }),
+        message: t('admin.terms.archiveMessage', { name: termNameText(term, term.name) }),
         confirmLabel: t('publish.PUBLISHED_ARCHIVED.label'),
         tone: 'danger',
       });

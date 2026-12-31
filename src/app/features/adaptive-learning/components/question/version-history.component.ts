@@ -6,6 +6,7 @@ import { AppEmptyStateComponent } from '../../../../shared/components/app-empty-
 import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { QuestionVersion } from '../../models/question.model';
+import { versionNoteText } from '../../../../core/observability/record-text';
 
 /** Karşılaştırma isteği: hangi iki versiyon seçildi. */
 export interface CompareRequest {
@@ -44,6 +45,11 @@ export class VersionHistoryComponent {
   readonly selection = this.selectionState.asReadonly();
 
   readonly canCompare = computed(() => this.selectionState().length === 2);
+
+  /** Sistemin yazdığı sürüm notları etkin dilde; kullanıcının notu olduğu gibi. */
+  noteOf(version: QuestionVersion): string {
+    return versionNoteText(version.changeNote);
+  }
 
   isSelected(versionNumber: number): boolean {
     return this.selectionState().includes(versionNumber);

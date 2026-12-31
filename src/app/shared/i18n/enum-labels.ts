@@ -106,6 +106,14 @@ function translated<T extends object>(name: string, source: T, fields?: readonly
 
 export const AUDIT_ACTION_LABELS = translated('auditAction', AUDIT_ACTION_LABELS_SOURCE);
 export const AUDIT_MODULE_LABELS = translated('auditModule', AUDIT_MODULE_LABELS_SOURCE);
+
+/** Denetim eyleminin modülü, etkin dilde (`auditModuleOf()` Türkçe kaynak etiketi döndürür). */
+export function auditModuleLabel(action: string): string {
+  const prefix = action.split('.')[0] ?? '';
+  return prefix in AUDIT_MODULE_LABELS_SOURCE
+    ? AUDIT_MODULE_LABELS[prefix as keyof typeof AUDIT_MODULE_LABELS]
+    : t('enums.auditModule.other');
+}
 export const SEMESTER_LABELS = translated('semester', SEMESTER_LABELS_SOURCE);
 export const TERM_STATUS_LABELS = translated('termStatus', TERM_STATUS_LABELS_SOURCE);
 export const RANGE_PRESET_LABELS = translated('rangePreset', RANGE_PRESET_LABELS_SOURCE);

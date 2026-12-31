@@ -18,7 +18,12 @@ import { examRuntimeStatus } from '../../../../../features/adaptive-learning/dom
 import { FakeDb } from '../../db/fake-db';
 import { MockCaller } from '../../mock-router';
 import { isWithinScope } from '../../mock-auth';
-import { tx } from '../../../server-text';
+import { tx, txList } from '../../../server-text';
+import {
+  auditFieldText,
+  auditReasonText,
+  auditValueText,
+} from '../../../../observability/record-text';
 
 /**
  * Rol dashboard'larının ortak zemini.
@@ -128,7 +133,7 @@ export function buildRecentActivity(
     .map((event) => ({
       id: event.id,
       title: event.targetLabel,
-      description: event.reason ?? describeChanges(event.changes),
+      description: auditReasonText(event.action, event.reason) ?? describeChanges(event),
       at: event.createdAt,
       icon: AUDIT_ICONS[event.action] ?? 'activity',
       tone: AUDIT_TONES[event.action] ?? 'neutral',
@@ -136,14 +141,31 @@ export function buildRecentActivity(
     }));
 }
 
-function describeChanges(
-  changes: readonly { label: string; oldValue: string | null; newValue: string | null }[],
-): string {
-  if (changes.length === 0)
+/**
+ * Değişikliklerin özeti. Alan adları ve sistemin yazdığı değerler kayıtta Türkçe
+ * durur; kayıt türünden kodlanır (`core/observability/record-text.ts`), arayüz
+ * etkin dilde gösterir.
+ */
+function describeChanges(event: {
+  readonly targetType: string;
+  readonly changes: readonly {
+    field: string;
+    label: string;
+    oldValue: string | null;
+    newValue: string | null;
+  }[];
+}): string {
+  if (event.changes.length === 0)
     return tx('server.activity.noChangeDetails', 'Değişiklik ayrıntısı yok.');
-  return changes
-    .map((change) => `${change.label}: ${change.oldValue ?? '—'} → ${change.newValue ?? '—'}`)
-    .join(' · ');
+  return txList(
+    event.changes.map((change) => {
+      const label = auditFieldText(event.targetType, change.field, change.label);
+      const from = auditValueText(change.field, change.oldValue) ?? '—';
+      const to = auditValueText(change.field, change.newValue) ?? '—';
+      return tx('server.activity.change', `${label}: ${from} → ${to}`, { label, from, to });
+    }),
+    ' · ',
+  );
 }
 
 export function buildUpcomingExams(scope: DashboardScope, limit = 5): UpcomingExamCard[] {

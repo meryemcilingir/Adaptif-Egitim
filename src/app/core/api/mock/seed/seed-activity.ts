@@ -139,7 +139,7 @@ function buildAttempts(
             attemptNumber: 1,
             questionById,
             secondGrader,
-            instructorName: userById.get(course.instructorId)?.fullName ?? 'Eğitmen',
+            instructorName: userById.get(course.instructorId)?.fullName ?? ctx.text('Eğitmen', 'Instructor'),
           }),
         );
 
@@ -155,7 +155,7 @@ function buildAttempts(
               attemptNumber: 2,
               questionById,
               secondGrader,
-              instructorName: userById.get(course.instructorId)?.fullName ?? 'Eğitmen',
+              instructorName: userById.get(course.instructorId)?.fullName ?? ctx.text('Eğitmen', 'Instructor'),
             }),
           );
         }
@@ -230,11 +230,20 @@ function buildAttempt(ctx: SeedContext, input: AttemptInput): Attempt {
                 ...answer,
                 awardedPoints: Math.round(answer.maxPoints * ctx.rng.float(0.3, 1) * 10) / 10,
                 gradedBy: course.instructorId,
-                feedback: ctx.rng.pick([
-                  'Gerekçelendirme yeterli, anlatım daha net olabilir.',
-                  'Kavramsal doğruluk iyi; çözüm adımları eksik.',
-                  'Örnek uygun seçilmiş, sonuç doğru yorumlanmış.',
-                ]),
+                feedback: ctx.rng.pick(
+                  ctx.text(
+                    [
+                      'Gerekçelendirme yeterli, anlatım daha net olabilir.',
+                      'Kavramsal doğruluk iyi; çözüm adımları eksik.',
+                      'Örnek uygun seçilmiş, sonuç doğru yorumlanmış.',
+                    ],
+                    [
+                      'The reasoning is sound; the explanation could be clearer.',
+                      'Conceptually accurate, but some solution steps are missing.',
+                      'A good example, and the result is interpreted correctly.',
+                    ],
+                  ),
+                ),
               },
         );
 
@@ -322,7 +331,7 @@ function buildScoreHistory(ctx: SeedContext, input: ScoreHistoryInput): ScoreCha
     questionId: answer.questionId,
     previousScore: 0,
     newScore: answer.awardedPoints,
-    reason: 'İlk değerlendirme',
+    reason: ctx.text('İlk değerlendirme', 'First grading'),
     changedBy: instructorId,
     changedByName: instructorName,
     changedAt: ctx.minutesFrom(submittedAt, 2880),
@@ -349,7 +358,7 @@ function buildScoreHistory(ctx: SeedContext, input: ScoreHistoryInput): ScoreCha
         questionId: answer.questionId,
         previousScore: answer.awardedPoints,
         newScore: round1(alternative),
-        reason: 'İkinci değerlendirme',
+        reason: ctx.text('İkinci değerlendirme', 'Second grading'),
         changedBy: secondGrader.id,
         changedByName: secondGrader.fullName,
         changedAt: ctx.minutesFrom(submittedAt, 3200),
@@ -365,7 +374,10 @@ function buildScoreHistory(ctx: SeedContext, input: ScoreHistoryInput): ScoreCha
       questionId: answer.questionId,
       previousScore: answer.awardedPoints,
       newScore: round1(corrected),
-      reason: 'İTİRAZ: Çözümün ikinci adımı gözden kaçmış, puan düzeltildi.',
+      reason: ctx.text(
+        'İTİRAZ: Çözümün ikinci adımı gözden kaçmış, puan düzeltildi.',
+        'APPEAL: The second step of the solution was missed; the score was corrected.',
+      ),
       changedBy: instructorId,
       changedByName: instructorName,
       changedAt: ctx.minutesFrom(submittedAt, 5760),
@@ -401,8 +413,8 @@ function buildAnswerValue(ctx: SeedContext, question: Question, correct: boolean
       return { kind: 'choice', optionIds: wrongIds.length > 0 ? [ctx.rng.pick(wrongIds)] : [] };
     }
     case 'true_false': {
-      const correctOption = question.options.find((option) => option.correct);
-      const isTrue = correctOption?.text === 'Doğru';
+      // İlk seçenek her zaman "doğru"dur (seed-assessment); metne bakılmaz, metin dile göre değişir.
+      const isTrue = question.options[0]?.correct === true;
       return { kind: 'boolean', value: correct ? isTrue : !isTrue };
     }
     case 'numeric': {
@@ -413,8 +425,14 @@ function buildAnswerValue(ctx: SeedContext, question: Question, correct: boolean
       return {
         kind: 'text',
         value: correct
-          ? 'Tanım gereği sonuç doğrudur; çözüm adımları sırasıyla uygulanmıştır.'
-          : 'Kısmi açıklama yapılmış, gerekçelendirme eksik bırakılmıştır.',
+          ? ctx.text(
+              'Tanım gereği sonuç doğrudur; çözüm adımları sırasıyla uygulanmıştır.',
+              'By definition the result holds; the solution steps were applied in order.',
+            )
+          : ctx.text(
+              'Kısmi açıklama yapılmış, gerekçelendirme eksik bırakılmıştır.',
+              'A partial explanation was given, but the reasoning is incomplete.',
+            ),
       };
   }
 }
@@ -437,7 +455,9 @@ function buildCompletedSession(ctx: SeedContext, attempt: Attempt): ExamSession 
   const startedMs = Date.parse(attempt.startedAt);
   const submittedMs = Date.parse(attempt.submittedAt);
 
-  const timeline: SessionTimelineEvent[] = [event(ctx, 'started', startedMs, null, 'Oturum açıldı')];
+  const timeline: SessionTimelineEvent[] = [
+    event(ctx, 'started', startedMs, null, ctx.text('Oturum açıldı', 'Session opened')),
+  ];
 
   // Cevaplar, harcadıkları süre kadar aralıklarla sırayla işlenir.
   let cursorMs = startedMs;
@@ -446,13 +466,25 @@ function buildCompletedSession(ctx: SeedContext, attempt: Attempt): ExamSession 
     if (!isAnswered(answer.value)) return;
 
     timeline.push(
-      event(ctx, 'answered', cursorMs, answer.questionId, `${index + 1}. soru cevaplandı`),
+      event(
+        ctx,
+        'answered',
+        cursorMs,
+        answer.questionId,
+        ctx.text(`${index + 1}. soru cevaplandı`, `Question ${index + 1} answered`),
+      ),
     );
   });
 
   timeline.push(
-    event(ctx, 'autosave', Math.max(startedMs, submittedMs - 30_000), null, 'Cevaplar kaydedildi'),
-    event(ctx, 'submitted', submittedMs, null, 'Sınav teslim edildi'),
+    event(
+      ctx,
+      'autosave',
+      Math.max(startedMs, submittedMs - 30_000),
+      null,
+      ctx.text('Cevaplar kaydedildi', 'Answers saved'),
+    ),
+    event(ctx, 'submitted', submittedMs, null, ctx.text('Sınav teslim edildi', 'Exam submitted')),
   );
 
   return {
@@ -543,13 +575,37 @@ function buildSessions(
   const flagged = questionIds.slice(1, 2);
 
   const timeline: SessionTimelineEvent[] = [
-    event(ctx, 'started', startedAtMs, null, 'Oturum açıldı'),
-    event(ctx, 'answered', startedAtMs + 95_000, questionIds[0] ?? null, '1. soru cevaplandı'),
-    event(ctx, 'autosave', startedAtMs + 100_000, null, '1 cevap kaydedildi'),
-    event(ctx, 'flagged', startedAtMs + 220_000, flagged[0] ?? null, '2. soru işaretlendi'),
-    event(ctx, 'offline', startedAtMs + 300_000, null, 'Bağlantı kesildi'),
-    event(ctx, 'reconnected', startedAtMs + 342_000, null, '42 saniye sonra yeniden bağlanıldı'),
-    event(ctx, 'autosave', startedAtMs + 345_000, null, 'Bekleyen 2 cevap senkronlandı'),
+    event(ctx, 'started', startedAtMs, null, ctx.text('Oturum açıldı', 'Session opened')),
+    event(
+      ctx,
+      'answered',
+      startedAtMs + 95_000,
+      questionIds[0] ?? null,
+      ctx.text('1. soru cevaplandı', 'Question 1 answered'),
+    ),
+    event(ctx, 'autosave', startedAtMs + 100_000, null, ctx.text('1 cevap kaydedildi', '1 answer saved')),
+    event(
+      ctx,
+      'flagged',
+      startedAtMs + 220_000,
+      flagged[0] ?? null,
+      ctx.text('2. soru işaretlendi', 'Question 2 flagged'),
+    ),
+    event(ctx, 'offline', startedAtMs + 300_000, null, ctx.text('Bağlantı kesildi', 'Connection lost')),
+    event(
+      ctx,
+      'reconnected',
+      startedAtMs + 342_000,
+      null,
+      ctx.text('42 saniye sonra yeniden bağlanıldı', 'Reconnected after 42 seconds'),
+    ),
+    event(
+      ctx,
+      'autosave',
+      startedAtMs + 345_000,
+      null,
+      ctx.text('Bekleyen 2 cevap senkronlandı', '2 pending answers synced'),
+    ),
   ];
 
   return [
@@ -785,6 +841,9 @@ function buildAuditEvents(
 ): AuditEvent[] {
   const events: AuditEvent[] = [];
   const userById = new Map(users.map((user) => [user.id, user]));
+  const unknown = ctx.text('Bilinmiyor', 'Unknown');
+  const stateLabel = ctx.text('Durum', 'Status');
+  const totalScoreLabel = ctx.text('Toplam puan', 'Total score');
 
   for (const course of courses.filter((item) => item.publishedAt)) {
     const actor = userById.get(course.instructorId);
@@ -792,13 +851,13 @@ function buildAuditEvents(
       id: ctx.id('aud'),
       action: 'course.published',
       actorId: course.instructorId,
-      actorName: actor?.fullName ?? 'Bilinmiyor',
+      actorName: actor?.fullName ?? unknown,
       actorRole: 'INSTRUCTOR',
       targetType: 'Course',
       targetId: course.id,
       targetLabel: `${course.code} · ${course.name}`,
       reason: null,
-      changes: [{ field: 'state', label: 'Durum', oldValue: 'REVIEW', newValue: 'PUBLISHED' }],
+      changes: [{ field: 'state', label: stateLabel, oldValue: 'REVIEW', newValue: 'PUBLISHED' }],
       correlationId: null,
       ipAddress: SEED_IP,
       success: true,
@@ -812,17 +871,18 @@ function buildAuditEvents(
       id: ctx.id('aud'),
       action: 'exam.published',
       actorId: exam.createdBy,
-      actorName: actor?.fullName ?? 'Bilinmiyor',
+      actorName: actor?.fullName ?? unknown,
       actorRole: 'INSTRUCTOR',
       targetType: 'Exam',
       targetId: exam.id,
       targetLabel: exam.title,
       reason: null,
       changes: [
-        { field: 'state', label: 'Durum', oldValue: 'İncelemede', newValue: 'Yayında' },
+        // Durum değerleri kod olarak yazılır (ders yayın kaydıyla aynı); arayüz etiketi çevirir.
+        { field: 'state', label: stateLabel, oldValue: 'REVIEW', newValue: 'PUBLISHED' },
         {
           field: 'questionCount',
-          label: 'Soru sayısı',
+          label: ctx.text('Soru sayısı', 'Question count'),
           oldValue: '0',
           newValue: String(exam.questions.length),
         },
@@ -845,20 +905,29 @@ function buildAuditEvents(
       id: ctx.id('aud'),
       action: 'attempt.score.overridden',
       actorId,
-      actorName: userById.get(actorId)?.fullName ?? 'Bilinmiyor',
+      actorName: userById.get(actorId)?.fullName ?? unknown,
       actorRole: 'INSTRUCTOR',
       targetType: 'Attempt',
       targetId: attempt.id,
       targetLabel: `${attempt.studentName} · ${attempt.examTitle}`,
-      reason: ctx.rng.pick([
-        'Öğrenci itirazı incelendi, çözüm adımı kısmen doğru bulundu.',
-        'Rubrik kriteri yeniden değerlendirildi.',
-        'Soru metnindeki belirsizlik nedeniyle telafi puanı verildi.',
-      ]),
+      reason: ctx.rng.pick(
+        ctx.text(
+          [
+            'Öğrenci itirazı incelendi, çözüm adımı kısmen doğru bulundu.',
+            'Rubrik kriteri yeniden değerlendirildi.',
+            'Soru metnindeki belirsizlik nedeniyle telafi puanı verildi.',
+          ],
+          [
+            "Reviewed the student's appeal; the solution step was partly correct.",
+            'Re-evaluated the rubric criterion.',
+            'Gave compensation points because the question text was ambiguous.',
+          ],
+        ),
+      ),
       changes: [
         {
           field: 'totalScore',
-          label: 'Toplam puan',
+          label: totalScoreLabel,
           oldValue: String(previous),
           newValue: String(attempt.totalScore),
         },
@@ -880,7 +949,7 @@ function buildAuditEvents(
       id: ctx.id('aud'),
       action: 'attempt.graded',
       actorId,
-      actorName: userById.get(actorId)?.fullName ?? 'Bilinmiyor',
+      actorName: userById.get(actorId)?.fullName ?? unknown,
       actorRole: 'INSTRUCTOR',
       targetType: 'Attempt',
       targetId: attempt.id,
@@ -889,7 +958,7 @@ function buildAuditEvents(
       changes: [
         {
           field: 'totalScore',
-          label: 'Toplam puan',
+          label: totalScoreLabel,
           oldValue: null,
           newValue: String(attempt.totalScore),
         },

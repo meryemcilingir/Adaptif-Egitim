@@ -935,7 +935,8 @@
       "role": "Roles",
       "term": "Academic terms",
       "settings": "System settings",
-      "notification": "Notifications"
+      "notification": "Notifications",
+      "other": "Other"
     },
     "examWizardStepHint": {
       "information": "Title, course, duration, date range and instructions.",
@@ -1721,7 +1722,10 @@
         "completed": "Watched a video",
         "started": "Started watching a video"
       },
-      "noChangeDetails": "No change details."
+      "noChangeDetails": "No change details.",
+      "change": "{{label}}: {{from}} → {{to}}",
+      "withPercent": "{{verb}} · {{percent}}%",
+      "you": "You"
     },
     "units": {
       "minutesShort": "min",
@@ -2336,7 +2340,13 @@
       }
     },
     "users": {
-      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself."
+      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself.",
+      "linked": {
+        "courses": "{count, plural, one {# course} other {# courses}}",
+        "contents": "{count, plural, one {# content item} other {# content items}}",
+        "programs": "{count, plural, one {# program} other {# programs}}",
+        "attempts": "{count, plural, one {# exam attempt} other {# exam attempts}}"
+      }
     },
     "campaigns": {
       "note": {
@@ -2346,5 +2356,122 @@
         "sentNoEmail": "In-app notification created. This project does not send e-mail."
       }
     }
+  },
+  "records": {
+    "timeline": {
+      "started": "Session opened",
+      "autosave": "Answers saved",
+      "offline": "Connection lost",
+      "reconnected": "Connection restored",
+      "submitted": "Exam submitted",
+      "expired": "Time ran out; the exam was submitted automatically",
+      "question": "Question {{n}}"
+    },
+    "auditField": {
+      "archivedAt": "Archived",
+      "blueprintId": "Blueprint",
+      "category": "Category",
+      "closesAt": "Closes",
+      "code": "Code",
+      "cohortId": "Group",
+      "cohortIds": "Groups",
+      "coordinatorName": "Coordinator",
+      "courseId": "Course",
+      "department": "Department",
+      "description": "Description",
+      "difficulty": "Difficulty",
+      "durationMinutes": "Duration (min)",
+      "email": "Email",
+      "endDate": "End",
+      "estimatedDurationHours": "Estimated duration (hours)",
+      "estimatedDurationMinutes": "Estimated duration (min)",
+      "estimatedSolveTimeSeconds": "Estimated time (sec)",
+      "explanation": "Explanation",
+      "failedLoginCount": "Failed sign-ins",
+      "fullName": "Full name",
+      "instructorName": "Instructor",
+      "level": "Level",
+      "name": "Name",
+      "opensAt": "Opens",
+      "outcomeId": "Outcome",
+      "outcomeIds": "Outcomes",
+      "permissions": "Permissions",
+      "points": "Points",
+      "prerequisiteIds": "Prerequisites",
+      "primaryRole": "Primary role",
+      "programId": "Program",
+      "questionCount": "Question count",
+      "recipientCount": "Recipients",
+      "resourceUrl": "Resource URL",
+      "roles": "Roles",
+      "startDate": "Start",
+      "state": "Status",
+      "stem": "Question stem",
+      "tags": "Tags",
+      "targetDurationMinutes": "Target duration (min)",
+      "targetTotalPoints": "Target points",
+      "thumbnailUrl": "Cover image",
+      "title": "Title",
+      "totalPoints": "Total points",
+      "totalScore": "Total score",
+      "type": "Type",
+      "username": "Username",
+      "weight": "Weight",
+      "platformName": "Platform name",
+      "logoInitials": "Logo initials",
+      "timeZone": "Time zone",
+      "language": "Language",
+      "examDurationMinutes": "Default exam duration",
+      "autosaveSeconds": "Autosave interval",
+      "regradeEnabled": "Regrading",
+      "emailEnabled": "Email delivery",
+      "systemNotificationsEnabled": "System notifications",
+      "sessionTimeoutMinutes": "Session timeout",
+      "passwordMinLength": "Password length",
+      "passwordRequireNumber": "Require a number",
+      "passwordRequireUppercase": "Require an uppercase letter",
+      "passwordRequireSymbol": "Require a symbol",
+      "loginAttempts": "Sign-in attempt limit",
+      "dataRetentionMonths": "Data retention",
+      "exportRowLimit": "Export row limit",
+      "User": {
+        "title": "Job title"
+      },
+      "Exam": {
+        "title": "Title"
+      },
+      "Question": {
+        "level": "Bloom level",
+        "type": "Question type"
+      },
+      "ContentItem": {
+        "level": "Cognitive level",
+        "type": "Content type"
+      },
+      "LearningOutcome": {
+        "level": "Cognitive level"
+      }
+    },
+    "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+    "auditReason": {
+      "resultReleased": "Result released to the student",
+      "bulkDelete": "Bulk delete.",
+      "copiedFrom": "Source: {{title}}"
+    },
+    "versionNote": {
+      "firstRelease": "First release.",
+      "bulkPublish": "Bulk publish.",
+      "published": "Published.",
+      "noNote": "No change note was entered.",
+      "simplifiedStem": "Simplified the question stem.",
+      "clarifiedDistractor": "Clarified the distractor text.",
+      "updatedPoints": "Updated the point value.",
+      "fixedOutcomeMapping": "Fixed the outcome mapping."
+    },
+    "scoreReason": {
+      "firstGrading": "First grading",
+      "secondGrading": "Second grading"
+    },
+    "termName": "{{year}} {{semester}}"
   }
 }

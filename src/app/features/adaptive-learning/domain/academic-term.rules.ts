@@ -1,4 +1,7 @@
-import { tx } from '../../../core/api/server-text'; /**
+import { tx } from '../../../core/api/server-text';
+import { termNameText } from '../../../core/observability/record-text';
+
+/**
  * Akademik dönem kuralları (Sprint 9 §5).
  *
  * Dönem, platformdaki neredeyse her kaydın zaman çıpasıdır: sınav takvimi,
@@ -168,7 +171,7 @@ export function validateTerm(
         message: tx(
           'server.errors.term.overlap',
           `Tarihler "${termName(overlap)}" dönemiyle çakışıyor.`,
-          { termName: termName(overlap) },
+          { termName: termNameText(overlap, termName(overlap)) },
         ),
       });
     }
@@ -186,7 +189,7 @@ export function validateTerm(
     violations.push({
       field: 'semester',
       message: tx('server.errors.term.duplicate', `${termName(duplicate)} dönemi zaten tanımlı.`, {
-        termName: termName(duplicate),
+        termName: termNameText(duplicate, termName(duplicate)),
       }),
     });
   }

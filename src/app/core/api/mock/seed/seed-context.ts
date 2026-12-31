@@ -1,4 +1,5 @@
 import { SeededRandom } from '../../../platform/seeded-random';
+import { SeedLang } from './seed-lang';
 
 /**
  * Seed üretiminin ortak bağlamı.
@@ -11,6 +12,18 @@ export const REFERENCE_DATE = new Date('2026-07-27T09:00:00.000Z');
 export class SeedContext {
   readonly rng = new SeededRandom(20260727);
   private readonly counters = new Map<string, number>();
+
+  /**
+   * Demo verisinin dili (`SEED_LANG`). Dil yalnızca METNİ seçer: kimlikler,
+   * kayıt sayıları ve rastgele sayı dizisi iki dilde de aynıdır. Bu yüzden
+   * metin havuzları her dilde aynı uzunlukta tutulur (bkz. `seed-lang.spec.ts`).
+   */
+  constructor(readonly lang: SeedLang = 'tr') {}
+
+  /** Etkin seed dilindeki metin. */
+  text<T>(tr: T, en: T): T {
+    return this.lang === 'en' ? en : tr;
+  }
 
   /** Deterministik, okunabilir kimlik: `crs_001`, `qst_042` … */
   id(prefix: string): string {
@@ -64,7 +77,7 @@ export function auditFields(
 }
 
 /** Türkçe ad havuzu — gerçekçi öğrenci/eğitmen isimleri için. */
-export const FIRST_NAMES: readonly string[] = [
+export const FIRST_NAMES_TR: readonly string[] = [
   'Elif',
   'Yusuf',
   'Zeynep',
@@ -137,7 +150,7 @@ export const FIRST_NAMES: readonly string[] = [
   'Fatma',
 ];
 
-export const LAST_NAMES: readonly string[] = [
+export const LAST_NAMES_TR: readonly string[] = [
   'Yılmaz',
   'Kaya',
   'Demir',
@@ -178,6 +191,124 @@ export const LAST_NAMES: readonly string[] = [
   'Bilgin',
   'Ünal',
   'Taş',
+];
+
+/** İngilizce ad havuzu (`SEED_LANG=en`) — Türkçe havuzla AYNI uzunlukta. */
+export const FIRST_NAMES_EN: readonly string[] = [
+  'Olivia',
+  'Liam',
+  'Emma',
+  'Noah',
+  'Ava',
+  'Ethan',
+  'Sophia',
+  'Lucas',
+  'Mia',
+  'Mason',
+  'Isabella',
+  'Logan',
+  'Amelia',
+  'Owen',
+  'Harper',
+  'Caleb',
+  'Evelyn',
+  'Jack',
+  'Abigail',
+  'Ryan',
+  'Ella',
+  'Nathan',
+  'Grace',
+  'Adam',
+  'Chloe',
+  'Leo',
+  'Lily',
+  'Henry',
+  'Zoe',
+  'Samuel',
+  'Hannah',
+  'Daniel',
+  'Nora',
+  'Isaac',
+  'Aria',
+  'Julian',
+  'Lucy',
+  'Aaron',
+  'Maya',
+  'Dylan',
+  'Ruby',
+  'Thomas',
+  'Clara',
+  'Elijah',
+  'Alice',
+  'Max',
+  'Stella',
+  'Oscar',
+  'Violet',
+  'Felix',
+  'Hazel',
+  'Miles',
+  'Ivy',
+  'Jonah',
+  'Leah',
+  'Wyatt',
+  'Sadie',
+  'Gavin',
+  'Iris',
+  'Connor',
+  'Naomi',
+  'Eli',
+  'Paige',
+  'Simon',
+  'Riley',
+  'Victor',
+  'Eva',
+  'Ben',
+  'Fiona',
+  'Colin',
+];
+
+/** İngilizce soyadı havuzu — Türkçe havuzla AYNI uzunlukta. */
+export const LAST_NAMES_EN: readonly string[] = [
+  'Smith',
+  'Johnson',
+  'Williams',
+  'Brown',
+  'Jones',
+  'Miller',
+  'Davis',
+  'Wilson',
+  'Anderson',
+  'Taylor',
+  'Thomas',
+  'Moore',
+  'Martin',
+  'Jackson',
+  'Thompson',
+  'White',
+  'Harris',
+  'Clark',
+  'Lewis',
+  'Walker',
+  'Hall',
+  'Allen',
+  'Young',
+  'King',
+  'Wright',
+  'Scott',
+  'Green',
+  'Baker',
+  'Adams',
+  'Nelson',
+  'Hill',
+  'Campbell',
+  'Mitchell',
+  'Roberts',
+  'Carter',
+  'Phillips',
+  'Evans',
+  'Turner',
+  'Parker',
+  'Collins',
 ];
 
 /** ASCII'ye indirger — e-posta adresleri için. */

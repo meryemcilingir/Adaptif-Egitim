@@ -89,4 +89,15 @@ describe('installServerText', () => {
       label: 'course',
     });
   });
+
+  it('bir liste parametresinin öğelerini etkin dilde çevirip birleştirir', () => {
+    const list = { code: 'list', items: [{ code: 'server.entity' }, 'BLM', { code: 'server.users' }] };
+    expect(resolveParams({ list })).toEqual({ list: 'Course, BLM, Total users' });
+
+    transloco.setActiveLang('tr');
+    activeLang.set('tr');
+    expect(resolveParams({ list: { code: 'list', items: [{ code: 'server.users' }] } })).toEqual({
+      list: 'Toplam kullanıcı',
+    });
+  });
 });

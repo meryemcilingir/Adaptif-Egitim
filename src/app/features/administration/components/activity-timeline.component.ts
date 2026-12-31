@@ -2,11 +2,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslocoPipe, provideTranslocoScope } from '@jsverse/transloco';
 
-import { AuditAction, AuditEvent, auditModuleOf } from '../../../core/observability/audit.model';
+import { AuditAction, AuditEvent } from '../../../core/observability/audit.model';
+import { auditReasonText } from '../../../core/observability/record-text';
 import { AppIconComponent } from '../../../shared/components/app-icon/app-icon.component';
 import { AppIconName } from '../../../shared/icons/app-icons';
 import { TimelineDay } from '../data-access/audit.facade';
-import { AUDIT_ACTION_LABELS } from '../../../shared/i18n/enum-labels';
+import { AUDIT_ACTION_LABELS, auditModuleLabel } from '../../../shared/i18n/enum-labels';
 import { AppDatePipe } from '../../../shared/pipes/locale-format.pipes';
 
 /**
@@ -97,9 +98,10 @@ function toEntry(event: AuditEvent): TimelineEntry {
     title: AUDIT_ACTION_LABELS[event.action as AuditAction] ?? event.action,
     actor: event.actorName,
     target: event.targetLabel,
-    module: auditModuleOf(event.action),
+    module: auditModuleLabel(event.action),
     success: event.success,
     ipAddress: event.ipAddress,
-    reason: event.reason,
+    // Sistemin yazdığı gerekçeler eylemden etkin dilde; kullanıcınınki olduğu gibi.
+    reason: auditReasonText(event.action, event.reason),
   };
 }

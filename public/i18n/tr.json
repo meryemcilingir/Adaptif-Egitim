@@ -893,7 +893,8 @@
       "role": "Roller",
       "term": "Akademik dönem",
       "settings": "Sistem ayarları",
-      "notification": "Bildirimler"
+      "notification": "Bildirimler",
+      "other": "Diğer"
     },
     "questionType": {
       "single_choice": {
@@ -1721,7 +1722,10 @@
         "completed": "Video izlendi",
         "started": "Video izlenmeye başlandı"
       },
-      "noChangeDetails": "Değişiklik ayrıntısı yok."
+      "noChangeDetails": "Değişiklik ayrıntısı yok.",
+      "change": "{{label}}: {{from}} → {{to}}",
+      "withPercent": "{{verb}} · %{{percent}}",
+      "you": "Sen"
     },
     "units": {
       "minutesShort": "dk",
@@ -2336,7 +2340,13 @@
       }
     },
     "users": {
-      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz."
+      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz.",
+      "linked": {
+        "courses": "{{count}} ders",
+        "contents": "{{count}} içerik",
+        "programs": "{{count}} program",
+        "attempts": "{{count}} sınav denemesi"
+      }
     },
     "campaigns": {
       "note": {
@@ -2346,5 +2356,122 @@
         "sentNoEmail": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede yapılmaz."
       }
     }
+  },
+  "records": {
+    "timeline": {
+      "started": "Oturum açıldı",
+      "autosave": "Cevaplar kaydedildi",
+      "offline": "Bağlantı kesildi",
+      "reconnected": "Bağlantı geri geldi",
+      "submitted": "Sınav teslim edildi",
+      "expired": "Süre doldu, sınav otomatik teslim edildi",
+      "question": "{{n}}. soru"
+    },
+    "auditField": {
+      "archivedAt": "Arşiv",
+      "blueprintId": "Blueprint",
+      "category": "Kategori",
+      "closesAt": "Kapanış",
+      "code": "Kod",
+      "cohortId": "Grup",
+      "cohortIds": "Gruplar",
+      "coordinatorName": "Koordinatör",
+      "courseId": "Ders",
+      "department": "Birim",
+      "description": "Açıklama",
+      "difficulty": "Zorluk",
+      "durationMinutes": "Süre (dk)",
+      "email": "E-posta",
+      "endDate": "Bitiş",
+      "estimatedDurationHours": "Tahmini süre (saat)",
+      "estimatedDurationMinutes": "Tahmini süre (dk)",
+      "estimatedSolveTimeSeconds": "Tahmini süre (sn)",
+      "explanation": "Açıklama",
+      "failedLoginCount": "Başarısız giriş",
+      "fullName": "Ad soyad",
+      "instructorName": "Eğitmen",
+      "level": "Seviye",
+      "name": "Ad",
+      "opensAt": "Açılış",
+      "outcomeId": "Kazanım",
+      "outcomeIds": "Kazanımlar",
+      "permissions": "İzinler",
+      "points": "Puan",
+      "prerequisiteIds": "Önkoşullar",
+      "primaryRole": "Birincil rol",
+      "programId": "Program",
+      "questionCount": "Soru sayısı",
+      "recipientCount": "Alıcı sayısı",
+      "resourceUrl": "Kaynak adresi",
+      "roles": "Roller",
+      "startDate": "Başlangıç",
+      "state": "Durum",
+      "stem": "Soru gövdesi",
+      "tags": "Etiketler",
+      "targetDurationMinutes": "Hedef süre (dk)",
+      "targetTotalPoints": "Hedef puan",
+      "thumbnailUrl": "Kapak görseli",
+      "title": "Başlık",
+      "totalPoints": "Toplam puan",
+      "totalScore": "Toplam puan",
+      "type": "Tür",
+      "username": "Kullanıcı adı",
+      "weight": "Ağırlık",
+      "platformName": "Platform adı",
+      "logoInitials": "Logo baş harfleri",
+      "timeZone": "Saat dilimi",
+      "language": "Dil",
+      "examDurationMinutes": "Varsayılan sınav süresi",
+      "autosaveSeconds": "Otomatik kayıt aralığı",
+      "regradeEnabled": "Yeniden değerlendirme",
+      "emailEnabled": "E-posta gönderimi",
+      "systemNotificationsEnabled": "Sistem bildirimleri",
+      "sessionTimeoutMinutes": "Oturum zaman aşımı",
+      "passwordMinLength": "Parola uzunluğu",
+      "passwordRequireNumber": "Rakam zorunluluğu",
+      "passwordRequireUppercase": "Büyük harf zorunluluğu",
+      "passwordRequireSymbol": "Sembol zorunluluğu",
+      "loginAttempts": "Giriş denemesi sınırı",
+      "dataRetentionMonths": "Veri saklama süresi",
+      "exportRowLimit": "Dışa aktarım satır sınırı",
+      "User": {
+        "title": "Ünvan"
+      },
+      "Exam": {
+        "title": "Ad"
+      },
+      "Question": {
+        "level": "Bloom seviyesi",
+        "type": "Soru türü"
+      },
+      "ContentItem": {
+        "level": "Bilişsel seviye",
+        "type": "İçerik türü"
+      },
+      "LearningOutcome": {
+        "level": "Bilişsel seviye"
+      }
+    },
+    "permissionCount": "{{count}} izin",
+    "auditReason": {
+      "resultReleased": "Sonuç öğrenciye açıldı",
+      "bulkDelete": "Toplu silme.",
+      "copiedFrom": "Kaynak: {{title}}"
+    },
+    "versionNote": {
+      "firstRelease": "İlk yayın.",
+      "bulkPublish": "Toplu yayınlama.",
+      "published": "Yayına alındı.",
+      "noNote": "Değişiklik notu girilmedi.",
+      "simplifiedStem": "Soru kökü sadeleştirildi.",
+      "clarifiedDistractor": "Çeldirici metni netleştirildi.",
+      "updatedPoints": "Puan değeri güncellendi.",
+      "fixedOutcomeMapping": "Kazanım eşleştirmesi düzeltildi."
+    },
+    "scoreReason": {
+      "firstGrading": "İlk değerlendirme",
+      "secondGrading": "İkinci değerlendirme"
+    },
+    "termName": "{{year}} {{semester}}"
   }
 }

@@ -14,9 +14,10 @@
  */
 import 'dotenv/config';
 import { createHmac } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { buildSeed } from '../../src/app/core/api/mock/seed/build-seed';
+import { parseSeedLang } from '../../src/app/core/api/mock/seed/seed-lang';
 import { Collection } from '../../src/app/core/api/mock/db/collection';
 import { MOCK_HANDLERS } from '../../src/app/core/api/mock/handlers/handler-registry';
 import { isWithinScope, resolveCaller } from '../../src/app/core/api/mock/mock-auth';
@@ -214,10 +215,19 @@ function multiVersionQuestion(seed: ReturnType<typeof buildSeed>): string[] {
 function seedAtDatabaseClock(): ReturnType<typeof buildSeed> {
   const clock = Number(readFileSync(new URL('../.seed-clock', import.meta.url), 'utf8'));
   if (!Number.isFinite(clock)) throw new Error('.seed-clock okunamadı — önce npm run db:seed çalıştırın.');
+  // Veritabanı hangi dilde doldurulduysa mock da o dilde üretilir (eski kurulumlarda dosya yoktur: tr).
+  const langFile = new URL('../.seed-lang', import.meta.url);
+  const lang = parseSeedLang(existsSync(langFile) ? readFileSync(langFile, 'utf8') : undefined);
   const original = Date.now;
   Date.now = () => clock;
   try {
-    return buildSeed();
+    const translations =
+      lang === 'en'
+        ? (JSON.parse(
+            readFileSync(new URL('../../public/i18n/en.json', import.meta.url), 'utf8'),
+          ) as Record<string, unknown>)
+        : undefined;
+    return buildSeed(lang, { translations });
   } finally {
     Date.now = original;
   }

@@ -77,6 +77,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-adaptif}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-adaptif}
+      # Demo verisinin dili: tr (varsayılan) ya da en. Örn. SEED_LANG=en docker compose --profile seed run --rm seed
+      SEED_LANG: ${SEED_LANG:-tr}
     command: ['sh', '-c', 'npx prisma migrate deploy && npx prisma db seed']
 
 volumes:

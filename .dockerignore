@@ -14,5 +14,6 @@ backend/src/generated
 backend/src/shared
 backend/.env
 backend/.seed-clock
+backend/.seed-lang
 
 .env

@@ -180,7 +180,7 @@
                     {{ change.previousScore }} → {{ change.newScore }}
                   </span>
                   <div class="history__body">
-                    <span class="text-sm">{{ change.reason }}</span>
+                    <span class="text-sm">{{ scoreReason(change.reason) }}</span>
                     <span class="text-xs text-subtle">
                       {{ change.changedByName }} · {{ formatDateTime(change.changedAt) }}
                     </span>
