@@ -10,6 +10,7 @@ import { examRuntimeStatus } from '../../../../../features/adaptive-learning/dom
 import { FakeDb } from '../../db/fake-db';
 import { requirePermission } from '../../mock-auth';
 import { MockContext, MockHandler, ok } from '../../mock-router';
+import { tx } from '../../../server-text';
 
 /**
  * Yönetim panosu ve sistem sağlığı (Sprint 9 §1, §14).
@@ -55,46 +56,60 @@ function buildOverview(context: MockContext): AdminOverview {
   const health = buildHealth(context);
 
   const metrics: readonly AdminMetric[] = [
-    metric('totalUsers', 'Toplam kullanıcı', users.length, 'Tüm roller dâhil', 'users', '/admin/users'),
+    metric(
+      'totalUsers',
+      tx('server.admin.overview.totalUsers', 'Toplam kullanıcı'),
+      users.length,
+      tx('server.admin.overview.totalUsersCaption', 'Tüm roller dâhil'),
+      'users',
+      '/admin/users',
+    ),
     metric(
       'activeUsers',
-      'Aktif kullanıcı',
+      tx('server.admin.overview.activeUsers', 'Aktif kullanıcı'),
       users.filter((user) => user.state === 'ACTIVE').length,
-      'Hesabı etkin olanlar',
+      tx('server.admin.overview.activeUsersCaption', 'Hesabı etkin olanlar'),
       'user-round',
       '/admin/users',
     ),
     metric(
       'totalPrograms',
-      'Program',
+      tx('server.admin.overview.programs', 'Program'),
       db.collection('programs').all().length,
-      'Tanımlı akademik program',
+      tx('server.admin.overview.programsCaption', 'Tanımlı akademik program'),
       'library',
       '/programs',
     ),
     metric(
       'totalCourses',
-      'Ders',
+      tx('server.admin.overview.courses', 'Ders'),
       db.collection('courses').all().length,
-      'Tüm durumlar dâhil',
+      tx('server.admin.overview.allStates', 'Tüm durumlar dâhil'),
       'book-open',
       '/courses',
     ),
     metric(
       'totalCohorts',
-      'Grup',
+      tx('server.admin.overview.cohorts', 'Grup'),
       db.collection('cohorts').all().length,
-      'Öğrenci grubu',
+      tx('server.admin.overview.cohortsCaption', 'Öğrenci grubu'),
       'users',
       null,
     ),
-    metric('totalExams', 'Sınav', exams.length, 'Tüm durumlar dâhil', 'file-check', '/exams'),
+    metric(
+      'totalExams',
+      tx('server.admin.overview.exams', 'Sınav'),
+      exams.length,
+      tx('server.admin.overview.allStates', 'Tüm durumlar dâhil'),
+      'file-check',
+      '/exams',
+    ),
     {
       ...metric(
         'activeExams',
-        'Devam eden sınav',
+        tx('server.admin.overview.activeExams', 'Devam eden sınav'),
         activeExams.length,
-        'Şu anda açık olan oturumlar',
+        tx('server.admin.overview.activeExamsCaption', 'Şu anda açık olan oturumlar'),
         'timer',
         '/exams',
       ),
@@ -102,18 +117,18 @@ function buildOverview(context: MockContext): AdminOverview {
     },
     metric(
       'totalQuestions',
-      'Soru',
+      tx('server.admin.overview.questions', 'Soru'),
       db.collection('questions').filter((question) => question.deletedAt === null).length,
-      'Silinmemiş sorular',
+      tx('server.admin.overview.questionsCaption', 'Silinmemiş sorular'),
       'circle-help',
       '/question-bank',
     ),
     {
       ...metric(
         'activeNotifications',
-        'Okunmamış bildirim',
+        tx('server.admin.overview.unreadNotifications', 'Okunmamış bildirim'),
         notifications.filter((item) => !item.read).length,
-        'Tüm kullanıcılar genelinde',
+        tx('server.admin.overview.unreadNotificationsCaption', 'Tüm kullanıcılar genelinde'),
         'bell',
         '/admin/notifications',
       ),
@@ -121,13 +136,18 @@ function buildOverview(context: MockContext): AdminOverview {
     },
     {
       key: 'systemHealth',
-      label: 'Sistem durumu',
+      label: tx('server.admin.overview.systemStatus', 'Sistem durumu'),
       value: health.components.filter((component) => component.state === 'healthy').length,
       display: healthLabel(health.overall),
-      caption: 'Örnek veriyle üretilir',
+      caption: tx('server.admin.overview.systemStatusCaption', 'Örnek veriyle üretilir'),
       icon: 'activity',
       link: null,
-      tone: health.overall === 'healthy' ? 'success' : health.overall === 'degraded' ? 'warning' : 'danger',
+      tone:
+        health.overall === 'healthy'
+          ? 'success'
+          : health.overall === 'degraded'
+            ? 'warning'
+            : 'danger',
     },
   ];
 
@@ -136,7 +156,10 @@ function buildOverview(context: MockContext): AdminOverview {
     health,
     userGrowth: cumulativeSeries(db, now, (item) => item.createdAt, 'users'),
     loginActivity: dailyCount(
-      db.collection('loginEvents').filter((event) => event.success).map((event) => event.at),
+      db
+        .collection('loginEvents')
+        .filter((event) => event.success)
+        .map((event) => event.at),
       now,
     ),
     examActivity: dailyCount(
@@ -171,7 +194,11 @@ function metric(
 }
 
 function healthLabel(state: HealthState): string {
-  return state === 'healthy' ? 'Sağlıklı' : state === 'degraded' ? 'Yavaş' : 'Kapalı';
+  return state === 'healthy'
+    ? tx('enums.healthState.healthy', 'Sağlıklı')
+    : state === 'degraded'
+      ? tx('enums.healthState.degraded', 'Yavaş')
+      : tx('enums.healthState.down', 'Kapalı');
 }
 
 /**
@@ -190,25 +217,30 @@ function buildHealth(context: MockContext): SystemHealth {
     .collection('sessions')
     .filter((session) => session.state === 'IN_PROGRESS').length;
 
-  const recordCount = db.collection('attempts').all().length + db.collection('questions').all().length;
+  const recordCount =
+    db.collection('attempts').all().length + db.collection('questions').all().length;
 
   // Depolama, kayıt sayısından türetilir: veri büyüdükçe gösterge de yükselir.
-  const storagePercent = Math.min(95, Math.round((recordCount / 40) + 12));
+  const storagePercent = Math.min(95, Math.round(recordCount / 40 + 12));
 
   const components: readonly HealthComponent[] = [
     {
       key: 'server',
-      label: 'Uygulama sunucusu',
+      label: tx('server.health.server.label', 'Uygulama sunucusu'),
       state: 'healthy',
-      detail: 'Tarayıcı içi mock çalışıyor',
+      detail: tx('server.health.server.detail', 'Tarayıcı içi mock çalışıyor'),
       icon: 'cloud',
       usagePercent: null,
     },
     {
       key: 'database',
-      label: 'Veritabanı',
+      label: tx('server.health.database.label', 'Veritabanı'),
       state: 'healthy',
-      detail: `${db.collection('users').all().length} kullanıcı kaydı okunabilir`,
+      detail: tx(
+        'server.health.database.detail',
+        `${db.collection('users').all().length} kullanıcı kaydı okunabilir`,
+        { allCount: db.collection('users').all().length },
+      ),
       icon: 'database',
       usagePercent: null,
     },
@@ -216,23 +248,30 @@ function buildHealth(context: MockContext): SystemHealth {
       key: 'api',
       label: 'API',
       state: 'healthy',
-      detail: 'Tüm uçlar yanıt veriyor',
+      detail: tx('server.health.api.detail', 'Tüm uçlar yanıt veriyor'),
       icon: 'workflow',
       usagePercent: null,
     },
     {
       key: 'storage',
-      label: 'Depolama',
+      label: tx('server.health.storage.label', 'Depolama'),
       state: storagePercent > 85 ? 'degraded' : 'healthy',
-      detail: `${recordCount} kayıt saklanıyor`,
+      detail: tx('server.health.storage.detail', `${recordCount} kayıt saklanıyor`, {
+        recordCount,
+      }),
       icon: 'archive',
       usagePercent: storagePercent,
     },
     {
       key: 'sessions',
-      label: 'Açık sınav oturumu',
+      label: tx('server.health.sessions.label', 'Açık sınav oturumu'),
       state: 'healthy',
-      detail: openSessions === 0 ? 'Devam eden oturum yok' : `${openSessions} oturum sürüyor`,
+      detail:
+        openSessions === 0
+          ? tx('server.health.sessions.none', 'Devam eden oturum yok')
+          : tx('server.health.sessions.running', `${openSessions} oturum sürüyor`, {
+              openSessions,
+            }),
       icon: 'timer',
       usagePercent: null,
     },
@@ -249,8 +288,10 @@ function buildHealth(context: MockContext): SystemHealth {
     components,
     activeSessions: openSessions,
     checkedAt: new Date(now).toISOString(),
-    sampleNote:
+    sampleNote: tx(
+      'server.health.sampleNote',
       'Sistem sağlığı örnek veridir: bu projede gerçek bir sunucu, veritabanı sunucusu veya disk izlenmez.',
+    ),
   };
 }
 

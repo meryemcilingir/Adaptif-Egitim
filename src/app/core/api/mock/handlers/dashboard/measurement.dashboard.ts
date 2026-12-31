@@ -31,24 +31,28 @@ import {
   kpi,
   percent,
 } from './dashboard-context';
+import { tx, txEnum } from '../../../server-text';
 
 /** Kabul edilebilir ayırt edicilik alt sınırı (BR-19). */
 const DISCRIMINATION_TARGET = 0.3;
 
 const DIFFICULTY_BANDS: readonly { readonly label: string; readonly max: number }[] = [
-  { label: 'Çok zor (<0.2)', max: 0.2 },
-  { label: 'Zor (0.2–0.4)', max: 0.4 },
-  { label: 'Orta (0.4–0.6)', max: 0.6 },
-  { label: 'Kolay (0.6–0.8)', max: 0.8 },
-  { label: 'Çok kolay (>0.8)', max: 1.01 },
+  { label: tx('server.itemBands.difficulty.veryHard', 'Çok zor (<0.2)'), max: 0.2 },
+  { label: tx('server.itemBands.difficulty.hard', 'Zor (0.2–0.4)'), max: 0.4 },
+  { label: tx('server.itemBands.difficulty.medium', 'Orta (0.4–0.6)'), max: 0.6 },
+  { label: tx('server.itemBands.difficulty.easy', 'Kolay (0.6–0.8)'), max: 0.8 },
+  { label: tx('server.itemBands.difficulty.veryEasy', 'Çok kolay (>0.8)'), max: 1.01 },
 ];
 
 const DISCRIMINATION_BANDS: readonly { readonly label: string; readonly max: number }[] = [
-  { label: 'Zayıf (<0.1)', max: 0.1 },
-  { label: 'Sınırda (0.1–0.2)', max: 0.2 },
-  { label: 'Kabul edilebilir (0.2–0.3)', max: 0.3 },
-  { label: 'İyi (0.3–0.4)', max: 0.4 },
-  { label: 'Çok iyi (>0.4)', max: 1.01 },
+  { label: tx('server.itemBands.discrimination.poor', 'Zayıf (<0.1)'), max: 0.1 },
+  { label: tx('server.itemBands.discrimination.marginal', 'Sınırda (0.1–0.2)'), max: 0.2 },
+  {
+    label: tx('server.itemBands.discrimination.acceptable', 'Kabul edilebilir (0.2–0.3)'),
+    max: 0.3,
+  },
+  { label: tx('server.itemBands.discrimination.good', 'İyi (0.3–0.4)'), max: 0.4 },
+  { label: tx('server.itemBands.discrimination.veryGood', 'Çok iyi (>0.4)'), max: 1.01 },
 ];
 
 /**
@@ -78,70 +82,91 @@ export function buildMeasurementDashboard(scope: DashboardScope): MeasurementDas
   return {
     role: 'ASSESSMENT_SPECIALIST',
     generatedAt: scope.nowIso,
-    headline: 'Değerlendirme ve soru kalitesi',
-    subline: `${grading.awaiting} deneme değerlendirme bekliyor · ${analyses.length} analiz edilmiş madde · ortalama zorluk %${Math.round(average(analyses.map((a) => a.difficultyIndex * 100)))}`,
+    headline: tx('server.dashboard.measurement.headline', 'Değerlendirme ve soru kalitesi'),
+    subline: tx(
+      'server.dashboard.measurement.subline',
+      `${grading.awaiting} deneme değerlendirme bekliyor · ${analyses.length} analiz edilmiş madde · ortalama zorluk %${Math.round(average(analyses.map((a) => a.difficultyIndex * 100)))}`,
+      {
+        awaiting: grading.awaiting,
+        analysesCount: analyses.length,
+        value: Math.round(average(analyses.map((a) => a.difficultyIndex * 100))),
+      },
+    ),
 
     kpis: [
       kpi({
         key: 'active-exams',
-        label: 'Açık sınav',
+        label: tx('server.dashboard.measurement.kpi.openExams', 'Açık sınav'),
         value: grading.activeExams,
         icon: 'file-check',
-        caption: 'Şu anda öğrencilere açık',
+        caption: tx(
+          'server.dashboard.measurement.kpi.openExamsCaption',
+          'Şu anda öğrencilere açık',
+        ),
         series: [grading.activeExams],
       }),
       kpi({
         key: 'awaiting-evaluation',
-        label: 'Değerlendirme bekleyen',
+        label: tx('server.dashboard.measurement.kpi.awaiting', 'Değerlendirme bekleyen'),
         value: grading.awaiting,
         icon: 'clipboard-list',
-        caption: 'Elle puanlanacak deneme',
+        caption: tx('server.dashboard.measurement.kpi.awaitingCaption', 'Elle puanlanacak deneme'),
         series: grading.waitingHours,
         higherIsBetter: false,
       }),
       kpi({
         key: 'pending-regrade',
-        label: 'İtiraz incelemesi',
+        label: tx('server.dashboard.measurement.kpi.regrade', 'İtiraz incelemesi'),
         value: grading.regrades,
         icon: 'history',
-        caption: 'Yeniden değerlendirilecek',
+        caption: tx('server.dashboard.measurement.kpi.regradeCaption', 'Yeniden değerlendirilecek'),
         series: [grading.regrades],
         higherIsBetter: false,
       }),
       kpi({
         key: 'completed-evaluations',
-        label: 'Tamamlanan değerlendirme',
+        label: tx('server.dashboard.measurement.kpi.graded', 'Tamamlanan değerlendirme'),
         value: grading.completed,
         icon: 'circle-check-big',
-        caption: 'Puanlaması biten deneme',
+        caption: tx('server.dashboard.measurement.kpi.gradedCaption', 'Puanlaması biten deneme'),
         series: [grading.completed],
       }),
       kpi({
         key: 'avg-grading-time',
-        label: 'Ortalama değerlendirme süresi',
+        label: tx('server.dashboard.measurement.kpi.gradingTime', 'Ortalama değerlendirme süresi'),
         value: grading.averageHours,
-        unit: ' sa',
+        unit: tx('server.units.hoursSuffix', ' sa'),
         icon: 'clock',
-        caption: 'Gönderimden puanlamaya',
+        caption: tx(
+          'server.dashboard.measurement.kpi.gradingTimeCaption',
+          'Gönderimden puanlamaya',
+        ),
         series: grading.gradingDurations,
         higherIsBetter: false,
       }),
       kpi({
         key: 'flagged-items',
-        label: 'İnceleme bekleyen madde',
+        label: tx('server.dashboard.measurement.kpi.flagged', 'İnceleme bekleyen madde'),
         value: flagged.length,
         icon: 'flag',
-        caption: 'Eşik dışında kalan sorular',
+        caption: tx(
+          'server.dashboard.measurement.kpi.flaggedCaption',
+          'Eşik dışında kalan sorular',
+        ),
         series: flagged.map((analysis) => Math.round(analysis.discrimination * 100)),
         higherIsBetter: false,
       }),
       kpi({
         key: 'avg-discrimination',
-        label: 'Ortalama ayırt edicilik',
+        label: tx('server.dashboard.measurement.kpi.discrimination', 'Ortalama ayırt edicilik'),
         value: Math.round(average(analyses.map((a) => a.discrimination * 100))),
         unit: '%',
         icon: 'microscope',
-        caption: `Hedef: %${DISCRIMINATION_TARGET * 100}`,
+        caption: tx(
+          'server.dashboard.measurement.kpi.discriminationCaption',
+          `Hedef: %${DISCRIMINATION_TARGET * 100}`,
+          { target: DISCRIMINATION_TARGET * 100 },
+        ),
         series: analyses.map((analysis) => Math.round(analysis.discrimination * 100)),
       }),
     ],
@@ -214,8 +239,16 @@ function toSummaries(
     id: question.id,
     code: question.code,
     title: question.title,
-    typeLabel: QUESTION_TYPE_META[question.type].shortLabel,
-    difficultyLabel: DIFFICULTY_LABELS[question.difficulty],
+    typeLabel: txEnum(
+      'enums.questionType',
+      `${question.type}.shortLabel`,
+      QUESTION_TYPE_META[question.type].shortLabel,
+    ),
+    difficultyLabel: txEnum(
+      'enums.difficulty',
+      question.difficulty,
+      DIFFICULTY_LABELS[question.difficulty],
+    ),
     state: question.state,
     courseCode: courseByCode.get(question.courseId) ?? '',
     versionNumber: question.versionNumber,
@@ -227,14 +260,14 @@ function toSummaries(
 /** Soru türü dağılımı — boş türler gösterilmez, grafik gereksiz dilim taşımaz. */
 function buildTypeDistribution(questions: readonly Question[]): CategoryValue[] {
   return QUESTION_TYPES.map((type) => ({
-    label: QUESTION_TYPE_META[type].label,
+    label: txEnum('enums.questionType', `${type}.label`, QUESTION_TYPE_META[type].label),
     value: questions.filter((question) => question.type === type).length,
   })).filter((entry) => entry.value > 0);
 }
 
 function buildQuestionDifficulty(questions: readonly Question[]): CategoryValue[] {
   return DIFFICULTIES.map((difficulty) => ({
-    label: DIFFICULTY_LABELS[difficulty],
+    label: txEnum('enums.difficulty', difficulty, DIFFICULTY_LABELS[difficulty]),
     value: questions.filter((question) => question.difficulty === difficulty).length,
   }));
 }
@@ -267,7 +300,7 @@ function buildOutcomeDistribution(
       label: outcome.code,
       sublabel: outcome.title,
       value: count,
-      unit: 'soru',
+      unit: tx('server.units.questions', 'soru'),
       ratio: percent(count, max),
       tone: count === 0 ? 'danger' : count < 3 ? 'warning' : 'success',
     }));
@@ -329,8 +362,8 @@ function buildQuickActions(flaggedCount: number, questionCount: number): QuickAc
   return [
     {
       id: 'item-analysis',
-      label: 'Madde analizi',
-      description: 'Zorluk ve ayırt edicilik',
+      label: tx('server.quickActions.itemAnalysis.label', 'Madde analizi'),
+      description: tx('server.quickActions.itemAnalysis.description', 'Zorluk ve ayırt edicilik'),
       icon: 'microscope',
       link: '/item-analysis',
       badge: flaggedCount > 0 ? flaggedCount : null,
@@ -338,8 +371,10 @@ function buildQuickActions(flaggedCount: number, questionCount: number): QuickAc
     },
     {
       id: 'question-bank',
-      label: 'Soru bankası',
-      description: `${questionCount} soru`,
+      label: tx('server.quickActions.questionBank.label', 'Soru bankası'),
+      description: tx('server.quickActions.questionBank.description', `${questionCount} soru`, {
+        questionCount,
+      }),
       icon: 'circle-help',
       link: '/question-bank',
       badge: null,
@@ -353,8 +388,8 @@ function buildQuickActions(flaggedCount: number, questionCount: number): QuickAc
      */
     {
       id: 'blueprints',
-      label: 'Blueprint yönetimi',
-      description: 'Kısıt ve kapsama kontrolü',
+      label: tx('server.quickActions.blueprints.label', 'Blueprint yönetimi'),
+      description: tx('server.quickActions.blueprints.description', 'Kısıt ve kapsama kontrolü'),
       icon: 'file-text',
       link: '/blueprints',
       badge: null,
@@ -362,8 +397,11 @@ function buildQuickActions(flaggedCount: number, questionCount: number): QuickAc
     },
     {
       id: 'difficulty',
-      label: 'Soru zorluk analizi',
-      description: 'Beyan edilen ↔ ölçülen zorluk',
+      label: tx('server.quickActions.difficultyAnalysis.label', 'Soru zorluk analizi'),
+      description: tx(
+        'server.quickActions.difficultyAnalysis.description',
+        'Beyan edilen ↔ ölçülen zorluk',
+      ),
       icon: 'flask-conical',
       link: '/analytics/difficulty',
       badge: null,
@@ -371,8 +409,8 @@ function buildQuickActions(flaggedCount: number, questionCount: number): QuickAc
     },
     {
       id: 'mastery',
-      label: 'Kazanım ısı haritası',
-      description: 'Kazanım × ders matrisi',
+      label: tx('server.quickActions.outcomeHeatmap.label', 'Kazanım ısı haritası'),
+      description: tx('server.quickActions.outcomeHeatmap.description', 'Kazanım × ders matrisi'),
       icon: 'grid-2x2',
       link: '/analytics/mastery',
       badge: null,
@@ -406,8 +444,12 @@ function buildFlaggedItems(
       difficultyIndex: analysis.difficultyIndex,
       discrimination: analysis.discrimination,
       sampleSize: analysis.sampleSize,
-      flags: analysis.flags.map(
-        (flag) => ITEM_FLAG_LABELS[flag as keyof typeof ITEM_FLAG_LABELS] ?? flag,
+      flags: analysis.flags.map((flag) =>
+        txEnum(
+          'enums.itemFlag',
+          flag,
+          ITEM_FLAG_LABELS[flag as keyof typeof ITEM_FLAG_LABELS] ?? flag,
+        ),
       ),
     }));
 }
@@ -452,7 +494,11 @@ function buildBlueprintCoverage(scope: DashboardScope): RankedEntry[] {
       return {
         id: blueprint.id,
         label: courseByCode.get(blueprint.courseId) ?? blueprint.name,
-        sublabel: `${satisfied}/${requested.length} kazanım kısıtı karşılanıyor`,
+        sublabel: tx(
+          'server.dashboard.measurement.blueprintCoverage',
+          `${satisfied}/${requested.length} kazanım kısıtı karşılanıyor`,
+          { satisfied, requestedCount: requested.length },
+        ),
         value: ratio,
         unit: '%',
         ratio,
@@ -481,7 +527,7 @@ function buildSlowestItems(
     label: analysis.questionCode,
     sublabel: analysis.questionStem.slice(0, 70),
     value: analysis.averageTimeSeconds,
-    unit: 'sn',
+    unit: tx('server.units.secondsShort', 'sn'),
     ratio: percent(analysis.averageTimeSeconds, max),
     tone: analysis.averageTimeSeconds > 240 ? 'danger' : 'warning',
   }));
@@ -533,26 +579,45 @@ function buildStatistics(
 
   return [
     {
-      label: 'Hedefi tutturan madde',
-      value: `%${percent(acceptable, Math.max(1, analyses.length))}`,
-      hint: `Ayırt edicilik ≥ ${DISCRIMINATION_TARGET}`,
+      label: tx('server.dashboard.measurement.stats.onTarget', 'Hedefi tutturan madde'),
+      value: tx('server.format.percent', `%${percent(acceptable, Math.max(1, analyses.length))}`, {
+        value: percent(acceptable, Math.max(1, analyses.length)),
+      }),
+      hint: tx(
+        'server.dashboard.measurement.stats.onTargetHint',
+        `Ayırt edicilik ≥ ${DISCRIMINATION_TARGET}`,
+        { target: DISCRIMINATION_TARGET },
+      ),
     },
     {
-      label: 'Analiz kapsamı',
-      value: `%${percent(analyses.length, Math.max(1, questionCount))}`,
-      hint: 'Yeterli örnekleme sahip sorular',
+      label: tx('server.dashboard.measurement.stats.coverage', 'Analiz kapsamı'),
+      value: tx(
+        'server.format.percent',
+        `%${percent(analyses.length, Math.max(1, questionCount))}`,
+        { value: percent(analyses.length, Math.max(1, questionCount)) },
+      ),
+      hint: tx(
+        'server.dashboard.measurement.stats.coverageHint',
+        'Yeterli örnekleme sahip sorular',
+      ),
     },
     {
-      label: 'Etkisiz çeldirici içeren madde',
+      label: tx(
+        'server.dashboard.measurement.stats.weakDistractors',
+        'Etkisiz çeldirici içeren madde',
+      ),
       value: String(analyses.filter((a) => a.flags.includes('weak_distractor')).length),
-      hint: 'Seçilme oranı %5 altında',
+      hint: tx(
+        'server.dashboard.measurement.stats.weakDistractorsHint',
+        'Seçilme oranı %5 altında',
+      ),
     },
     {
-      label: 'Aşırı kolay / zor madde',
+      label: tx('server.dashboard.measurement.stats.extremes', 'Aşırı kolay / zor madde'),
       value: String(
         analyses.filter((a) => a.difficultyIndex > 0.9 || a.difficultyIndex < 0.2).length,
       ),
-      hint: 'Ayırt etme gücü düşük',
+      hint: tx('server.dashboard.measurement.stats.extremesHint', 'Ayırt etme gücü düşük'),
     },
   ];
 }

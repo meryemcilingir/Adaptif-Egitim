@@ -709,9 +709,9 @@
       "custom": "Custom range"
     },
     "timerThreshold": {
-      "600000": "10 minutes left in the exam.",
+      "60000": "1 minute left. The exam is submitted automatically when time runs out.",
       "300000": "5 minutes left in the exam.",
-      "60000": "1 minute left. The exam is submitted automatically when time runs out."
+      "600000": "10 minutes left in the exam."
     },
     "notificationAudience": {
       "all": "All users",
@@ -1328,5 +1328,1023 @@
   "demo": {
     "note": "Demo: some admin actions are disabled.",
     "dismiss": "Dismiss"
+  },
+  "server": {
+    "dashboard": {
+      "admin": {
+        "stats": {
+          "questionBankHint": "All states included",
+          "questionBank": "Question bank",
+          "attemptsHint": "Results of completed sessions",
+          "attempts": "Exam attempts",
+          "totalRecordsHint": "All collections",
+          "totalRecords": "Total records",
+          "auditPerUserHint": "Activity intensity indicator",
+          "auditPerUser": "Audit entries per user"
+        },
+        "storageRecords": "{count, plural, one {# record} other {# records}}",
+        "kpi": {
+          "coursesCaption": "{count, plural, one {# program} other {# programs}}",
+          "courses": "Courses",
+          "activeSessionsCaption": "{sessionsCount, plural, one {# session on record} other {# sessions on record}}",
+          "activeSessions": "Active exam sessions",
+          "auditCaption": "Every critical action is recorded",
+          "audit": "Audit entries",
+          "usersCaption": "{count, plural, one {# active account} other {# active accounts}}",
+          "users": "Total users"
+        },
+        "subline": "{usersCount, plural, one {# user} other {# users}} · {auditEventsCount, plural, one {# audit entry} other {# audit entries}}",
+        "headline": "Platform status"
+      },
+      "student": {
+        "stats": {
+          "studyTimeHint": "Recorded content interaction",
+          "studyTimeValue": "{{value}} h",
+          "studyTime": "Total study time",
+          "masteryHint": "Average across all outcomes",
+          "mastery": "Average mastery",
+          "weakestHint": "Your priority study area",
+          "weakest": "Weakest outcome",
+          "passRateHint": "{attemptsCount, plural, one {Based on # attempt} other {Based on # attempts}}",
+          "passRate": "Pass rate"
+        },
+        "progress": {
+          "weeklyGoalCaption": "{{weeklyMinutes}} min in the last 7 days · {{value}} h in total",
+          "weeklyGoal": "Weekly study goal",
+          "contentCaption": "{{completedCount}} / {{contentsCount}} items completed",
+          "content": "Content completion",
+          "outcomesCaption": "{{proficient}} / {{masteryCount}} outcomes at a proficient level",
+          "outcomes": "Outcome coverage"
+        },
+        "focus": {
+          "keepGoing": "You are doing well; keep your level with regular review.",
+          "strongDone": "You have completed this outcome; you can move on to the next one.",
+          "strongNext": "You are strong in this outcome; move on to the next step with \"{{targetTitle}}\".",
+          "developingQuiz": "Reinforce it with quizzes.",
+          "developingStep": "Finish the \"{{targetTitle}}\" step to reinforce it.",
+          "weakRestudy": "Study this outcome's explanatory content again from the start.",
+          "weakStart": "Start with \"{{targetTitle}}\" to strengthen the basics."
+        },
+        "hero": {
+          "headline": "Your learning path",
+          "done": "You have completed every step. New content will appear here when it is added.",
+          "streak": "{currentStreak, plural, one {You are on a # day streak.} other {You are on a # day streak.}} Finish today's goal.",
+          "continue": "Continue \"{{title}}\" where you left off.",
+          "empty": "You have no study activity yet. Start with the first step on your learning path."
+        },
+        "greeting": {
+          "evening": "Good evening",
+          "day": "Good afternoon",
+          "morning": "Good morning",
+          "night": "Good night"
+        },
+        "kpi": {
+          "streakOngoing": "{currentStreak, plural, one {# day streak going} other {# day streak going}}",
+          "streakStart": "Study today to start a streak",
+          "weeklyStudy": "Study this week",
+          "completedContentCaption": "{inProgressContentCount, plural, one {# item in progress} other {# items in progress}}",
+          "completedContent": "Completed content",
+          "examScoreCaption": "{attemptsCount, plural, one {# completed attempt} other {# completed attempts}}",
+          "examScore": "Average exam score",
+          "masteryCaption": "{masteryCount, plural, one {# outcome measurement} other {# outcome measurements}}",
+          "mastery": "Average mastery"
+        },
+        "subline": "{coursesCount, plural, one {# course} other {# courses}} · {masteryCount, plural, one {# outcome measurement} other {# outcome measurements}}",
+        "headline": "Your study plan is ready",
+        "greetingName": "{{greeting}}, {{firstName}}"
+      },
+      "instructor": {
+        "stats": {
+          "studentsHint": "Total across all courses",
+          "students": "Enrolled students",
+          "pendingGradingHint": "Rubric scoring required",
+          "pendingGrading": "Pending grading",
+          "durationHint": "Per attempt",
+          "duration": "Average completion time",
+          "passRateHint": "{attemptsCount, plural, one {Based on # attempt} other {Based on # attempts}}",
+          "passRate": "Pass rate"
+        },
+        "atRiskSublabel": "{scoresCount, plural, one {# outcome measurement} other {# outcome measurements}}",
+        "progress": {
+          "examsCaption": "{examsCount, plural, one {# exam defined} other {# exams defined}}",
+          "exams": "Scheduled exams",
+          "publishedCaption": "{draftCount, plural, one {# course in preparation} other {# courses in preparation}}",
+          "published": "Published courses",
+          "gradingCaption": "{pendingCount, plural, one {# attempt waiting in the queue} other {# attempts waiting in the queue}}",
+          "grading": "Grading progress"
+        },
+        "kpi": {
+          "activeSessionsCaption": "Taking an exam right now",
+          "activeSessions": "Active sessions",
+          "masteryCaption": "{masteryCount, plural, one {# outcome measurement} other {# outcome measurements}}",
+          "mastery": "Average mastery",
+          "classScoreCaption": "{attemptsCount, plural, one {# attempt} other {# attempts}}",
+          "classScore": "Class average score",
+          "pendingGradingCaption": "Open-ended answers",
+          "pendingGrading": "Pending grading"
+        },
+        "subline": "{coursesCount, plural, one {# course} other {# courses}} · {studentIdsCount, plural, one {# student} other {# students}}",
+        "headline": "Your classes at a glance"
+      },
+      "measurement": {
+        "stats": {
+          "extremesHint": "Low discriminating power",
+          "extremes": "Too easy / too hard items",
+          "weakDistractorsHint": "Chosen by fewer than 5% of students",
+          "weakDistractors": "Items with ineffective distractors",
+          "coverageHint": "Questions with a sufficient sample",
+          "coverage": "Analysis coverage",
+          "onTargetHint": "Discrimination ≥ {{target}}",
+          "onTarget": "Items on target"
+        },
+        "blueprintCoverage": "{{satisfied}}/{{requestedCount}} outcome constraints met",
+        "kpi": {
+          "discriminationCaption": "Target: {{target}}%",
+          "discrimination": "Average discrimination",
+          "flaggedCaption": "Questions outside the thresholds",
+          "flagged": "Items awaiting review",
+          "gradingTimeCaption": "From submission to scoring",
+          "gradingTime": "Average grading time",
+          "gradedCaption": "Attempts with finished scoring",
+          "graded": "Completed grading",
+          "regradeCaption": "To be graded again",
+          "regrade": "Regrade requests",
+          "awaitingCaption": "Attempts to score by hand",
+          "awaiting": "Awaiting grading",
+          "openExamsCaption": "Open to students right now",
+          "openExams": "Open exams"
+        },
+        "subline": "{awaiting, plural, one {# attempt awaiting grading} other {# attempts awaiting grading}} · {analysesCount, plural, one {# analysed item} other {# analysed items}} · average difficulty {{value}}%",
+        "headline": "Grading and question quality"
+      },
+      "programManager": {
+        "stats": {
+          "hiddenCohortsHint": "Hidden in comparisons (min. {{minSize}} students)",
+          "hiddenCohorts": "Cohorts below the privacy threshold",
+          "atRiskHint": "Average mastery < {{threshold}}",
+          "atRisk": "Students at risk",
+          "passRateHint": "{attemptsCount, plural, one {Based on # attempt} other {Based on # attempts}}",
+          "passRate": "Program pass rate",
+          "draftHint": "Records not yet published",
+          "draft": "Draft records",
+          "publishedHint": "Programs + courses + outcomes in total",
+          "published": "Published records"
+        },
+        "progress": {
+          "examsCaption": "{examsCount, plural, one {# exam defined} other {# exams defined}}",
+          "exams": "Scheduled exams",
+          "outcomesCaption": "{draftCount, plural, one {# outcome in draft} other {# outcomes in draft}}",
+          "outcomes": "Outcome publish rate",
+          "coursesCaption": "{draftCount, plural, one {# course in preparation} other {# courses in preparation}}",
+          "courses": "Course publish rate"
+        },
+        "kpi": {
+          "atRiskCaption": "Mastery < {{threshold}}",
+          "atRisk": "Students at risk",
+          "outcomesCaption": "{draft, plural, one {# record in draft} other {# records in draft}}",
+          "outcomes": "Total outcomes",
+          "coursesCaption": "{publishedCoursesCount, plural, one {# course published} other {# courses published}}",
+          "courses": "Total courses",
+          "programsCaption": "{published, plural, one {# record published} other {# records published}}",
+          "programs": "Total programs"
+        },
+        "subline": "{programs, plural, one {# program} other {# programs}} · {courses, plural, one {# course} other {# courses}} · {outcomes, plural, one {# outcome} other {# outcomes}}",
+        "headline": "Program health"
+      },
+      "observer": {
+        "stats": {
+          "accessHint": "You are not allowed to make changes",
+          "accessValue": "Read-only",
+          "access": "Access type",
+          "coursesHint": "The scope you are authorised for",
+          "courses": "Monitored courses",
+          "hiddenHint": "Groups with fewer than {{minSize}} students",
+          "hidden": "Hidden groups",
+          "passRateHint": "{attemptsCount, plural, one {Based on # attempt} other {Based on # attempts}}",
+          "passRate": "Pass rate"
+        },
+        "kpi": {
+          "contentCaption": "{completed, plural, one {# item completed} other {# items completed}}",
+          "content": "Content completion",
+          "examScoreCaption": "{visibleAttemptsCount, plural, one {# attempt} other {# attempts}}",
+          "examScore": "Average exam score",
+          "masteryCaption": "{visibleMasteryCount, plural, one {# outcome measurement} other {# outcome measurements}}",
+          "mastery": "Average mastery",
+          "cohortsCaption": "{suppressedCount, plural, one {# group below the privacy threshold} other {# groups below the privacy threshold}}",
+          "cohorts": "Monitored cohorts"
+        },
+        "subline": "{visibleCohortsCount, plural, one {# cohort shown} other {# cohorts shown}} · read-only",
+        "headline": "Monitoring summary"
+      }
+    },
+    "health": {
+      "flaggedItems": {
+        "hint": "Questions outside the quality thresholds",
+        "label": "Items awaiting review"
+      },
+      "unpublishedCourses": {
+        "hint": "Draft or in review",
+        "label": "Courses awaiting publication"
+      },
+      "activeSessions": {
+        "hint": "Exam sessions in progress",
+        "label": "Active sessions"
+      },
+      "dataIntegrity": {
+        "hint": "Questions not linked to a learning outcome",
+        "orphans": "{orphanQuestions, plural, one {# orphaned record} other {# orphaned records}}",
+        "ok": "No issues",
+        "label": "Data integrity"
+      },
+      "sampleNote": "System health is sample data: this project does not monitor a real server, database server or disk.",
+      "sessions": {
+        "running": "{openSessions, plural, one {# session in progress} other {# sessions in progress}}",
+        "none": "No sessions in progress",
+        "label": "Open exam sessions"
+      },
+      "storage": {
+        "detail": "{recordCount, plural, one {# record stored} other {# records stored}}",
+        "label": "Storage"
+      },
+      "api": {
+        "detail": "All endpoints respond"
+      },
+      "database": {
+        "detail": "{allCount, plural, one {# user record is readable} other {# user records are readable}}",
+        "label": "Database"
+      },
+      "server": {
+        "detail": "The in-browser mock is running",
+        "label": "Application server"
+      }
+    },
+    "quickActions": {
+      "auditLog": {
+        "description": "Who did what, and when",
+        "label": "Audit log"
+      },
+      "settings": {
+        "description": "Platform, exam and security parameters",
+        "label": "System settings"
+      },
+      "notifications": {
+        "description": "Send an announcement to a role, a group or everyone",
+        "label": "Notification center"
+      },
+      "terms": {
+        "description": "Define terms, edit their dates",
+        "label": "Academic terms"
+      },
+      "roles": {
+        "description": "Edit the permission matrix",
+        "label": "Roles and permissions"
+      },
+      "users": {
+        "description": "Open accounts, assign roles and programs",
+        "label": "Users"
+      },
+      "contentLibrary": {
+        "description": "{contentsCount, plural, one {# published item} other {# published items}}",
+        "label": "Content library"
+      },
+      "recommendations": {
+        "description": "Recommendations for you",
+        "label": "Recommended content"
+      },
+      "learningPath": {
+        "description": "Your next steps",
+        "label": "My learning path"
+      },
+      "resumeExam": {
+        "description": "You have a session in progress",
+        "label": "Resume exam"
+      },
+      "myCourses": {
+        "description": "{coursesCount, plural, one {# course} other {# courses}}",
+        "label": "My courses"
+      },
+      "examCalendar": {
+        "description": "Exam schedule of your courses",
+        "label": "Exam calendar"
+      },
+      "gradingQueue": {
+        "description": "Score open-ended answers",
+        "label": "Grading queue"
+      },
+      "outcomeHeatmap": {
+        "description": "Outcome × course matrix",
+        "label": "Outcome heatmap"
+      },
+      "difficultyAnalysis": {
+        "description": "Declared ↔ measured difficulty",
+        "label": "Question difficulty analysis"
+      },
+      "blueprints": {
+        "description": "Constraint and coverage checks",
+        "label": "Blueprint management"
+      },
+      "questionBank": {
+        "description": "{questionCount, plural, one {# question} other {# questions}}",
+        "label": "Question bank"
+      },
+      "itemAnalysis": {
+        "description": "Difficulty and discrimination",
+        "label": "Item analysis"
+      },
+      "cohortAnalytics": {
+        "description": "Comparison across groups",
+        "label": "Cohort analytics"
+      },
+      "outcomeMap": {
+        "description": "Prerequisite graph and cycle check",
+        "label": "Outcome map"
+      },
+      "publishApprovals": {
+        "description": "Courses in review",
+        "label": "Awaiting publish approval"
+      },
+      "programs": {
+        "description": "Create and publish programs",
+        "label": "Programs"
+      },
+      "savedReports": {
+        "description": "Shared report views",
+        "label": "Saved reports"
+      },
+      "analytics": {
+        "description": "Achievement and mastery summary",
+        "label": "Analytics"
+      },
+      "cohortReports": {
+        "description": "Comparison across groups",
+        "label": "Cohort reports"
+      }
+    },
+    "collections": {
+      "notifications": "Notifications",
+      "auditEvents": "Audit entries",
+      "itemAnalyses": "Item analyses",
+      "recommendations": "Recommendations",
+      "masteryScores": "Mastery scores",
+      "attempts": "Exam attempts",
+      "exams": "Exams",
+      "questionVersions": "Question versions",
+      "questions": "Questions",
+      "contentProgress": "Content progress",
+      "contents": "Contents",
+      "outcomes": "Learning outcomes",
+      "courses": "Courses",
+      "users": "Users"
+    },
+    "activity": {
+      "externalLink": {
+        "completed": "Finished an external resource",
+        "started": "Opened an external resource"
+      },
+      "assignment": {
+        "completed": "Finished an assignment",
+        "started": "Started an assignment"
+      },
+      "quiz": {
+        "completed": "Finished a quiz",
+        "started": "Started a quiz"
+      },
+      "pdf": {
+        "completed": "Read lecture notes",
+        "started": "Opened lecture notes"
+      },
+      "presentation": {
+        "completed": "Finished a presentation",
+        "started": "Opened a presentation"
+      },
+      "video": {
+        "completed": "Watched a video",
+        "started": "Started watching a video"
+      },
+      "noChangeDetails": "No change details."
+    },
+    "units": {
+      "minutesShort": "min",
+      "minutesValue": "{{averageDuration}} min",
+      "secondsShort": "s",
+      "questions": "questions",
+      "hoursSuffix": "h",
+      "rows": "rows",
+      "months": "months",
+      "attempts": "attempts",
+      "characters": "characters",
+      "minutes": "minutes",
+      "seconds": "seconds"
+    },
+    "format": {
+      "percent": "{{value}}%"
+    },
+    "entities": {
+      "student": "Student",
+      "record": "Record",
+      "unknownStudent": "Unknown student",
+      "report": "Report",
+      "cohortAnalysis": "Group analysis",
+      "studentAnalysis": "Student analysis",
+      "exam": "Exam",
+      "user": "User",
+      "systemSettings": "System settings",
+      "term": "Term",
+      "outcome": "Learning outcome",
+      "content": "Content",
+      "endpoint": "Endpoint",
+      "blueprint": "Blueprint",
+      "course": "Course",
+      "program": "Program",
+      "question": "Question"
+    },
+    "itemBands": {
+      "discrimination": {
+        "veryGood": "Very good (>0.4)",
+        "good": "Good (0.3–0.4)",
+        "acceptable": "Acceptable (0.2–0.3)",
+        "marginal": "Marginal (0.1–0.2)",
+        "poor": "Poor (<0.1)"
+      },
+      "difficulty": {
+        "veryEasy": "Very easy (>0.8)",
+        "easy": "Easy (0.6–0.8)",
+        "medium": "Medium (0.4–0.6)",
+        "hard": "Hard (0.2–0.4)",
+        "veryHard": "Very hard (<0.2)"
+      }
+    },
+    "errors": {
+      "sessionMissing": "Your session was not found or has expired.",
+      "forbidden": "You do not have permission for this action.",
+      "notFound": "{{entity}} not found.",
+      "rateLimited": "Too many requests. Please wait a moment.",
+      "unavailable": "The server is temporarily unavailable.",
+      "analytics": {
+        "reportNameMax": "The report name can be at most {{max}} characters.",
+        "reportNameMin": "The report name must be at least {{min}} characters.",
+        "compareMax": "At most four records can be compared at once.",
+        "compareMin": "Select at least two records to compare.",
+        "invalidRange": "The selected date range is not valid."
+      },
+      "campaign": {
+        "noRecipients": "No active user matches this audience. The notification would reach nobody.",
+        "audienceRequired": "Select a target audience.",
+        "bodyMax": "The text can be at most {{max}} characters.",
+        "bodyRequired": "The notification text cannot be empty.",
+        "titleMax": "The title can be at most {{max}} characters.",
+        "titleMin": "The title must be at least {{min}} characters."
+      },
+      "settings": {
+        "range": "{{label}} must be between {{min}} and {{max}} {{unit}}.",
+        "integer": "{{label}} must be a whole number.",
+        "timeoutVsAutosave": "The session timeout must be longer than the autosave interval.",
+        "language": "Invalid language.",
+        "timezone": "Invalid time zone.",
+        "platformNameMax": "The platform name can be at most {{max}} characters.",
+        "platformNameMin": "The platform name must be at least {{min}} characters.",
+        "conflict": "The settings were changed by someone else while you were editing.",
+        "invalid": "The system settings are not valid."
+      },
+      "term": {
+        "completed": "A completed term cannot be edited. Create a new term.",
+        "duplicate": "The {{termName}} term is already defined.",
+        "overlap": "The dates overlap with the \"{{termName}}\" term.",
+        "maxDays": "A term can last at most {{maxDays}} days.",
+        "minDays": "A term must last at least {{minDays}} days.",
+        "endBeforeStart": "The end date must be after the start date.",
+        "endInvalid": "The end date is not valid.",
+        "startInvalid": "The start date is not valid.",
+        "yearConsecutive": "The academic year must consist of two consecutive years (e.g. 2025-2026).",
+        "yearFormat": "The academic year must be in the `2025-2026` format."
+      },
+      "publish": {
+        "invalidTransition": "A record cannot move from \"{{label}}\" to \"{{label2}}\". Allowed transitions: {{list}}.",
+        "noTransition": "No other state is defined for a record in the \"{{label}}\" state."
+      },
+      "range": {
+        "maxDays": "The range can be at most {{maxDays}} days.",
+        "future": "A future date cannot be selected.",
+        "endBeforeStart": "The end date cannot be before the start date.",
+        "unreadable": "The dates could not be read.",
+        "endRequired": "Select an end date.",
+        "startRequired": "Select a start date."
+      },
+      "questions": {
+        "outOfScope": "This question is outside your scope.",
+        "outcomeCourse": "Some of the selected learning outcomes do not belong to this course.",
+        "outcomeCount": "A question can be linked to at least {{min}} and at most {{max}} learning outcomes.",
+        "explanationMax": "The explanation can be at most {{max}} characters.",
+        "stem": "The question body is required and can be at most {{max}} characters.",
+        "noOutcome": "The question is not linked to a learning outcome.",
+        "needsApproval": "A measurement specialist must approve the question before it is published.",
+        "archivedToPublished": "An archived question cannot be published directly; move it to draft first.",
+        "alreadyInState": "The question is already in the \"{{stateLabel}}\" state.",
+        "noPublishPermission": "You do not have publish permission for this action.",
+        "deletePublished": "A published question cannot be deleted; archive it first.",
+        "conflict": "This question was changed elsewhere while you were working on it. Refresh the page and try again.",
+        "importEmpty": "No rows to import were found.",
+        "notFound": "Question not found.",
+        "bulkInvalidAction": "Invalid bulk action.",
+        "bulkNoSelection": "No questions were selected for the action.",
+        "rejectInReviewOnly": "Only a question in review can be rejected.",
+        "reviseInReviewOnly": "Revisions can only be requested for a question in review.",
+        "approveInReviewOnly": "Only a question in review can be approved.",
+        "resubmitRevisionOnly": "Only a question with requested revisions can be sent for review again.",
+        "submitDraftOnly": "Only a draft question can be sent for review.",
+        "notDeleted": "This question is not deleted.",
+        "newVersionPublishedOnly": "A new version can only be created for a published question. Draft questions are edited directly.",
+        "versionMissing": "One of the versions to compare was not found.",
+        "needsOutcome": "The question must be linked to at least one valid learning outcome.",
+        "cannotPublish": "The question cannot be published: {{message}}",
+        "usedInExams": "{usageCount, plural, one {This question is used in # exam.} other {This question is used in # exams.}} Archive it instead of deleting it."
+      },
+      "sessions": {
+        "invalidAnswer": "Invalid answer format.",
+        "notEnrolled": "You are not enrolled in this exam.",
+        "concurrent": "The session was updated by another request at the same time; please try again.",
+        "notYours": "This session does not belong to you.",
+        "notPublished": "This exam is not published yet.",
+        "alreadySubmitted": "This session has already been submitted.",
+        "invalidOrder": "Invalid question order.",
+        "sessionClosed": "The session is closed.",
+        "otherTab": "This question was updated in another tab.",
+        "timeUp": "This answer could not be saved because the time is up.",
+        "sessionClosedAnswer": "The session is closed; the answer cannot be saved.",
+        "noQuestions": "This exam has no questions; the session cannot start.",
+        "noAttemptsLeft": "You have no attempts left for this exam.",
+        "closed": "The exam time is over; this exam can no longer be entered.",
+        "tooEarly": "The exam has not started yet; you cannot enter before the start time."
+      },
+      "users": {
+        "invalid": "The user details are not valid.",
+        "primaryRole": "The primary role must be one of the selected roles.",
+        "roleRequired": "Select at least one role.",
+        "departmentLong": "The department name is too long.",
+        "usernameLength": "The username must be {{min}}-{{max}} characters.",
+        "emailInvalid": "Enter a valid e-mail address.",
+        "fullNameLength": "The full name must be {{min}}-{{max}} characters.",
+        "usernameTakenField": "This username belongs to another account.",
+        "usernameTaken": "This username is in use.",
+        "emailTakenField": "This e-mail address belongs to another account.",
+        "emailTaken": "This e-mail address is in use.",
+        "lastAdmin": "The last platform administrator cannot be disabled. Assign another administrator first.",
+        "conflictAction": "This user was changed by someone else while you were working on it.",
+        "notLocked": "This account is not locked.",
+        "alreadyInState": "The user is already in the \"{{state}}\" state.",
+        "ownState": "You cannot change the state of your own account.",
+        "linkedRecords": "This user has linked records ({{linked}}). Archive the user instead of deleting, so historical data stays intact.",
+        "deleteSelf": "You cannot delete your own account.",
+        "conflictEdit": "This user was changed by someone else while you were editing.",
+        "ownAdminRole": "You cannot remove your own administrator role."
+      },
+      "terms": {
+        "invalid": "The term details are not valid.",
+        "conflict": "This term was changed by someone else while you were editing.",
+        "inUse": "{inUse, plural, one {# course is linked to this term.} other {# courses are linked to this term.}} Change the term of those courses first.",
+        "locked": "A completed or archived term cannot be edited."
+      },
+      "outcomes": {
+        "prerequisiteSelectMax": "At most {{max}} prerequisites can be selected.",
+        "cycle": "A prerequisite cycle would form: {{path}}. An outcome cannot be its own prerequisite, directly or indirectly.",
+        "prerequisiteMissing": "Some of the selected prerequisites were not found.",
+        "prerequisiteMax": "An outcome can have at most {{max}} prerequisites.",
+        "unpublishedPrerequisites": "Its prerequisites are not published yet: {{codes}}. Publish the prerequisite outcomes first.",
+        "hasContents": "{contentCount, plural, one {# content item is linked to this outcome.} other {# content items are linked to this outcome.}} Move them to another outcome before deleting it.",
+        "hasQuestions": "{questionCount, plural, one {# question is linked to this outcome.} other {# questions are linked to this outcome.}} Move them to another outcome before deleting it.",
+        "isPrerequisite": "{dependentsCount, plural, one {This outcome is a prerequisite of # outcome} other {This outcome is a prerequisite of # outcomes}} ({{codes}}). Remove those links before deleting it."
+      },
+      "records": {
+        "conflict": "This record was changed elsewhere while you were editing. Refresh the page and apply your changes again."
+      },
+      "exams": {
+        "publishedQuestions": "The questions of a published exam cannot be changed. Move it back to draft or duplicate it first.",
+        "closesAfterOpens": "The closing date must be after the opening date.",
+        "opensRequired": "The opening date is required.",
+        "blueprintCourse": "The selected blueprint does not belong to this course.",
+        "cohortsCourse": "Some of the selected groups are not assigned to this course.",
+        "conflict": "This exam was changed elsewhere while you were editing. Refresh the page and try again.",
+        "outOfScope": "This exam is outside your scope.",
+        "questionMax": "An exam can have at most {{max}} questions.",
+        "blueprintMissing": "The blueprint linked to the exam was not found.",
+        "autoNeedsBlueprint": "Select a blueprint first for automatic selection.",
+        "cannotPublish": "The exam cannot be published: {{first}}",
+        "hasAttempts": "{attemptCount, plural, one {This exam has # attempt.} other {This exam has # attempts.}} Archive it instead of deleting it."
+      },
+      "contents": {
+        "outcomeCourse": "The selected outcome does not belong to the selected course.",
+        "outcomeUnpublished": "Outcome \"{{code}}\" is not published yet. Publish the outcome first.",
+        "outcomeMissing": "The learning outcome of this content was not found. Select an outcome first.",
+        "hasProgress": "{progressCount, plural, one {# student has progress in this content.} other {# students have progress in this content.}} Archive it instead of deleting it."
+      },
+      "courses": {
+        "noPublishedOutcome": "A course without a published outcome cannot be published. Publish at least one outcome first.",
+        "hasContents": "{contentCount, plural, one {# content item is linked to this course.} other {# content items are linked to this course.}} Remove them before deleting the course.",
+        "hasOutcomes": "{outcomeCount, plural, one {# learning outcome is linked to this course.} other {# learning outcomes are linked to this course.}} Remove them before deleting the course."
+      },
+      "blueprints": {
+        "cohortCourse": "The selected group is not assigned to this course.",
+        "outcomeCourse": "Some of the selected learning outcomes do not belong to this course.",
+        "noOutcomes": "This course has no learning outcomes; add outcomes first so a plan can be built.",
+        "outOfScope": "This blueprint is outside your scope.",
+        "empty": "The blueprint requests no questions. Enter a question count for at least one outcome before publishing.",
+        "inUse": "{examCount, plural, one {This blueprint is used in # exam.} other {This blueprint is used in # exams.}} Archive it instead of deleting it.",
+        "archived": "An archived blueprint cannot be edited. Move it to draft first."
+      },
+      "learning": {
+        "studentOutOfScope": "This student is outside your scope.",
+        "otherStudentPath": "You cannot view another student's learning path.",
+        "contentOutOfScope": "This content is outside your scope.",
+        "contentNotFound": "Content not found.",
+        "bulkInvalidAction": "Invalid bulk action.",
+        "bulkNoSelection": "No content was selected for the action.",
+        "saveFailed": "Progress could not be saved; please try again.",
+        "numeric": "Progress values must be numbers.",
+        "unpublished": "Progress cannot be recorded for unpublished content.",
+        "studentOnly": "Progress can only be recorded with a student account."
+      },
+      "campaigns": {
+        "invalid": "The notification details are not valid.",
+        "dateInvalid": "Enter a valid date.",
+        "sentNoDelete": "A sent notification cannot be deleted. Its send history is kept for auditing.",
+        "alreadySent": "This notification has already been sent.",
+        "sendFailed": "The notification could not be sent.",
+        "conflict": "This notification was changed by someone else while you were editing.",
+        "sentNoEdit": "A sent notification cannot be edited. Create a new notification."
+      },
+      "grading": {
+        "conflict": "This attempt was updated by another grader.",
+        "releaseConflicts": "{openConflicts, plural, one {# question has an unresolved disagreement between graders;} other {# questions have unresolved disagreements between graders;}} the result cannot be released. Resolve the conflicts first.",
+        "releasePendingManual": "Some answers are still waiting for manual grading; the result cannot be released.",
+        "releaseGradedOnly": "Only the result of a fully graded attempt can be released.",
+        "pointsRange": "The score must be between 0 and {{maxPoints}}.",
+        "decisionReasonMin": "The decision reason must be at least 10 characters.",
+        "regradeReasonMax": "The regrade reason can be at most {{max}} characters.",
+        "regradeReasonMin": "The regrade reason must be at least 10 characters."
+      },
+      "programs": {
+        "noCourses": "A program without courses cannot be published. Add at least one course first.",
+        "hasCourses": "{courseCount, plural, one {# course is linked to this program.} other {# courses are linked to this program.}} Move or delete them before deleting the program."
+      },
+      "roles": {
+        "lockedPermissions": "Some permissions cannot be removed from this role.",
+        "invalid": "The role definition is not valid.",
+        "conflict": "This role was changed by someone else while you were editing.",
+        "inUse": "{inUse, plural, one {This role is assigned to # user.} other {This role is assigned to # users.}} Change those users' roles first.",
+        "systemArchive": "System roles cannot be archived. They are used directly in access and data-scope rules."
+      },
+      "auth": {
+        "roleSwitch": "You are not allowed to switch to this role.",
+        "inactive": "Your account is not active. Contact your administrator.",
+        "locked": "Your account was locked after repeated failed sign-ins. Contact your administrator.",
+        "invalidCredentials": "Incorrect e-mail or password.",
+        "passwordRequired": "Password is required.",
+        "emailRequired": "E-mail is required.",
+        "credentialsRequired": "E-mail and password are required."
+      },
+      "crud": {
+        "outOfScope": "This {{lowerLabel}} is outside your scope.",
+        "targetMissing": "No target state was given.",
+        "deleteDraftOnly": "Only draft records can be deleted. Use archiving for a {{lowerLabel}} in the \"{{stateLabel}}\" state.",
+        "lockedState": "A {{lowerLabel}} in the \"{{stateLabel}}\" state cannot be edited. Move it back to draft first."
+      },
+      "audit": {
+        "actionNotAllowed": "Audit action not allowed.",
+        "clientEvent": "This event cannot be recorded from the client."
+      },
+      "settingsMissing": "System settings were not found.",
+      "scope": {
+        "record": "Viewing this record is outside your scope."
+      },
+      "permissionMissing": "You do not have the permission required for this action."
+    },
+    "insights": {
+      "empty": {
+        "noFindingsHint": "{sampleSize, plural, one {# record checked; it is within the expected range.} other {# records checked; all are within the expected range.}}",
+        "noDataHint": "Try widening the filters.",
+        "noFindings": "No finding is outside the thresholds.",
+        "noData": "There is no data to interpret for this filter."
+      },
+      "acceptance": {
+        "up": "The recommendation acceptance rate rose this period.",
+        "lowEvidence": "Only {{value}}% of recommendations are opened (threshold {{threshold}}%).",
+        "low": "The recommendation acceptance rate is low.",
+        "upEvidence": "{{value}}% → {{value2}}%."
+      },
+      "slow": {
+        "evidence": "The average solving time is {{ratio}} times the estimated time.",
+        "title": "Question {{code}} takes longer than expected."
+      },
+      "flagged": {
+        "evidence": "{{share}}% of the analysed questions are outside the difficulty or discrimination thresholds.",
+        "title": "{flaggedQuestionCount, plural, one {# question was flagged in item analysis.} other {# questions were flagged in item analysis.}}"
+      },
+      "atRisk": {
+        "evidence": "{{atRiskCount}} of {{studentCount}} students show low mastery or low completion.",
+        "title": "{{share}}% of students appear to be at risk."
+      },
+      "completion": {
+        "evidence": "Completion rate {{value}}% → {{value2}}%.",
+        "title": "Content completion has slowed down."
+      },
+      "score": {
+        "evidence": "Now {{value}}%, previous period {{value2}}%.",
+        "up": "The average exam score rose by {{changePercent}}% compared with the previous period.",
+        "down": "The average exam score fell by {{abs}}% compared with the previous period."
+      },
+      "lowPass": {
+        "evidence": "Pass rate {{value}}%.",
+        "evidenceMore": "Pass rate {{value}}%; {failing, plural, one {# more exam is} other {# more exams are}} in a similar state.",
+        "title": "Low pass rate in the \"{{title}}\" exam."
+      },
+      "strongOutcomes": {
+        "evidence": "Highest: {{code}} ({{value}}%).",
+        "title": "{strongestCount, plural, one {Achievement is above target in # outcome.} other {Achievement is above target in # outcomes.}}"
+      },
+      "weakOutcome": {
+        "many": "{weakestCount, plural, one {# outcome is} other {# outcomes are}} below the threshold; the lowest is {{code}} ({{value}}%).",
+        "single": "Average mastery {{value}}% (threshold {{threshold}}%).",
+        "title": "Students are struggling with outcome {{code}}."
+      }
+    },
+    "analytics": {
+      "overview": {
+        "cohortsCaption": "Groups in your scope",
+        "cohorts": "Active groups",
+        "acceptanceCaption": "{{completed}} of {total, plural, one {# recommendation} other {# recommendations}} opened",
+        "acceptanceNone": "No recommendations were generated in this period",
+        "acceptance": "Recommendation acceptance rate",
+        "completionCaption": "Completion rate of opened content",
+        "completion": "Completion rate",
+        "examScoreCaption": "Attempts in the selected period",
+        "examScore": "Average exam score",
+        "masteryCaption": "Average per outcome",
+        "mastery": "Average mastery",
+        "questionsCaption": "Items in the question bank",
+        "questions": "Questions",
+        "examsCaption": "Defined exams",
+        "exams": "Exams",
+        "coursesCaption": "Courses in your scope",
+        "courses": "Courses"
+      },
+      "compare": {
+        "averageDuration": "Average duration",
+        "questionCount": "Number of questions",
+        "attemptCount": "Number of attempts",
+        "passRate": "Pass rate",
+        "completion": "Completion",
+        "examAverage": "Exam average",
+        "averageMastery": "Average mastery",
+        "studentCount": "Number of students",
+        "studentsSublabel": "{memberIdsCount, plural, one {# student} other {# students}}",
+        "examCount": "Number of exams",
+        "studyTime": "Study time",
+        "mastery": "Mastery",
+        "averageScore": "Average score"
+      },
+      "recommendations": {
+        "ruleSublabel": "{count, plural, one {# recommendation} other {# recommendations}} · {{percentOf}}% opened",
+        "outcome": {
+          "ignored": "Ignored",
+          "completed": "Completed",
+          "accepted": "Opened"
+        }
+      },
+      "difficulty": {
+        "measuredSeries": "Measured difficulty (correct answer rate)"
+      },
+      "scope": {
+        "specialist": "Measurement specialist view: focused on questions and item analysis.",
+        "observer": "Individual breakdowns are hidden for the Observer role.",
+        "instructor": "Only the courses and groups you are responsible for are shown.",
+        "student": "Only your own data is shown."
+      }
+    },
+    "achievements": {
+      "firstPass": {
+        "description": "You completed an exam above the pass mark.",
+        "title": "Passing result"
+      },
+      "firstExam": {
+        "description": "You completed your first exam.",
+        "title": "First exam"
+      },
+      "master": {
+        "description": "50 content items completed.",
+        "title": "Master"
+      },
+      "determined": {
+        "description": "25 content items completed.",
+        "title": "Determined"
+      },
+      "steady": {
+        "description": "10 content items completed.",
+        "title": "Steady"
+      },
+      "firstStep": {
+        "description": "You completed your first content item.",
+        "title": "First step"
+      },
+      "firstCourse": {
+        "description": "Complete all the content of a course.",
+        "title": "First course"
+      },
+      "outcome5": {
+        "description": "Master five outcomes.",
+        "title": "5 outcomes"
+      },
+      "content10": {
+        "description": "Complete ten content items.",
+        "title": "10 items"
+      },
+      "streak7": {
+        "description": "Study seven days in a row.",
+        "title": "7-day streak"
+      },
+      "firstQuiz": {
+        "description": "Complete your first quiz.",
+        "title": "First assessment"
+      }
+    },
+    "admin": {
+      "overview": {
+        "systemStatusCaption": "Generated from sample data",
+        "systemStatus": "System status",
+        "unreadNotificationsCaption": "Across all users",
+        "unreadNotifications": "Unread notifications",
+        "questionsCaption": "Questions not deleted",
+        "questions": "Questions",
+        "activeExamsCaption": "Sessions open right now",
+        "activeExams": "Exams in progress",
+        "allStates": "All states included",
+        "exams": "Exams",
+        "cohortsCaption": "Student groups",
+        "cohorts": "Groups",
+        "courses": "Courses",
+        "programsCaption": "Defined academic programs",
+        "programs": "Programs",
+        "activeUsersCaption": "Accounts that are enabled",
+        "activeUsers": "Active users",
+        "totalUsersCaption": "All roles included",
+        "totalUsers": "Total users"
+      },
+      "search": {
+        "cohortSublabel": "{studentIdsCount, plural, one {# student} other {# students}}"
+      }
+    },
+    "grading": {
+      "answer": {
+        "rubric": "Graded with a rubric.",
+        "false": "False",
+        "true": "True"
+      },
+      "deletedQuestion": "Deleted question"
+    },
+    "reasons": {
+      "outcomeCompleted": "You completed outcome \"{{code}}\" with {{score}}%; the next topic \"{{code2}}\" is now open.",
+      "upcomingExam": "Outcome \"{{code}}\" is covered by the exam in {daysUntilExam, plural, one {# day} other {# days}}.",
+      "idle": "{idleDays, plural, one {Recommended again because # day has passed since your last study session.} other {Recommended again because # days have passed since your last study session.}}",
+      "nextStep": "This content is the next step on your learning path.",
+      "inProgress": "You have completed {{completionPercent}}% of this content; you can continue where you left off.",
+      "failedExam": "This easy-level content was recommended because you scored {{scorePercent}}% in your last assessment.",
+      "mediumMastery": "You are at {{score}}% in outcome \"{{code}}\"; this {{type}} was recommended to reinforce it.",
+      "lowMasteryWatch": "This {{type}} was recommended because your score in outcome \"{{code}}\" is {{score}}%.",
+      "lowMasteryStart": "You have not started outcome \"{{code}}\" yet; begin with this {{type}}.",
+      "started": "You have started this content; you can continue where you left off.",
+      "locked": "This step is locked: first raise outcome {{blockedLabel}} to the {{unlockMastery}} level."
+    },
+    "contentTypeLower": {
+      "video": "video",
+      "pdf": "PDF",
+      "presentation": "presentation",
+      "quiz": "quiz",
+      "assignment": "assignment",
+      "external_link": "external link"
+    },
+    "risk": {
+      "failedExams": "{failedExams, plural, one {Failed # exam} other {Failed # exams}}",
+      "attendance": "Participation {{value}}%",
+      "examAverage": "Exam average {{value}}%",
+      "mastery": "Mastery {{value}}%"
+    },
+    "password": {
+      "policy": "The password must contain {{parts}}.",
+      "partSymbol": "a symbol",
+      "partNumber": "a digit",
+      "partUppercase": "an uppercase letter",
+      "partMinLength": "at least {{minLength}} characters",
+      "symbol": "Must contain at least one symbol.",
+      "uppercase": "Must contain at least one uppercase letter.",
+      "number": "Must contain at least one digit.",
+      "minLength": "Must be at least {{minLength}} characters."
+    },
+    "settings": {
+      "fields": {
+        "exportRowLimit": "Export row limit",
+        "dataRetention": "Data retention period",
+        "loginAttempts": "Sign-in attempts",
+        "passwordLength": "Password length",
+        "sessionTimeout": "Session timeout",
+        "autosave": "Autosave interval",
+        "examDuration": "Default exam duration"
+      }
+    },
+    "duration": {
+      "minutesSeconds": "{{minutes}} min {{seconds}} s",
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "daysHours": "{{days}} d {{hours}} h"
+    },
+    "validation": {
+      "summary": "There are errors in the information you entered. Please check it.",
+      "unique": "This {{labelLower}} is already in use.",
+      "url": "{{label}} must be a valid address starting with http:// or https://.",
+      "maxLength": "{{label}} can be at most {{max}} characters.",
+      "required": "{{label}} is required.",
+      "listItemMax": "Each {{labelLower}} can be at most {{itemMax}} characters.",
+      "listMax": "At most {{max}} {{labelLower}} can be added.",
+      "list": "{{label}} must be a list.",
+      "referenceMissing": "The selected {{labelLower}} was not found.",
+      "select": "Select a {{labelLower}}.",
+      "oneOf": "{{label}} must be a valid option.",
+      "max": "{{label}} can be at most {{max}}.",
+      "positiveInteger": "{{label}} must be a whole number of at least {{min}}.",
+      "number": "{{label}} must be a number.",
+      "minLength": "{{label}} must be at least {{min}} characters."
+    },
+    "fields": {
+      "blueprintName": "Blueprint name",
+      "description": "Description",
+      "course": "Course",
+      "targetPoints": "Target points",
+      "targetDuration": "Target duration",
+      "examName": "Exam name",
+      "instructions": "Instructions",
+      "examDuration": "Exam duration",
+      "contentTitle": "Content title",
+      "contentType": "Content type",
+      "outcome": "Learning outcome",
+      "difficulty": "Difficulty",
+      "cognitiveLevel": "Cognitive level",
+      "estimatedDuration": "Estimated duration",
+      "tag": "Tag",
+      "coverImageUrl": "Cover image address",
+      "resourceUrl": "Resource address",
+      "courseCode": "Course code",
+      "courseName": "Course name",
+      "program": "Program",
+      "term": "Term",
+      "instructor": "Instructor",
+      "category": "Category",
+      "level": "Level",
+      "outcomeCode": "Outcome code",
+      "outcomeName": "Outcome name",
+      "weight": "Weight",
+      "programCode": "Program code",
+      "programName": "Program name",
+      "coordinator": "Coordinator",
+      "changeNote": "Change note",
+      "questionCode": "Question code",
+      "questionTitle": "Question title",
+      "questionType": "Question type",
+      "bloomLevel": "Bloom level",
+      "points": "Points",
+      "estimatedSolveTime": "Estimated solving time",
+      "rejectionReason": "Rejection reason",
+      "revisionReason": "Revision reason"
+    },
+    "questions": {
+      "import": {
+        "ready": "Ready to import.",
+        "typeUnknown": "The question type was not recognised.",
+        "titleMin": "The title must be at least {{min}} characters.",
+        "codeTaken": "This code is already in use.",
+        "codeEmpty": "The question code cannot be empty."
+      }
+    },
+    "session": {
+      "rules": {
+        "resultLater": "Your result will be shown once grading is complete.",
+        "resultImmediate": "Your result is shown right after you submit.",
+        "shuffled": "Questions are shown to each student in a different order.",
+        "noBackNavigation": "You cannot go back after moving to the next question.",
+        "backNavigation": "You can move back and forth between questions.",
+        "fullscreen": "Working in full-screen mode reduces distractions.",
+        "autoSubmit": "The exam is submitted automatically when the time is up ({{durationMinutes}} minutes).",
+        "offline": "If your connection drops, your answers are kept on your device and sent when it comes back.",
+        "autosave": "Your answers are saved automatically on every change; you do not need to save them.",
+        "tabs": "Avoid switching tabs during the exam; tab switches are recorded."
+      }
+    },
+    "users": {
+      "resetPasswordNote": "This project does not send e-mail; you need to pass the temporary password to the user yourself."
+    },
+    "campaigns": {
+      "note": {
+        "notSent": "Not sent yet.",
+        "sentSimulated": "In-app notification created. E-mail delivery is simulated in this project; no real e-mail is sent.",
+        "sentEmailOff": "In-app notification created. E-mail delivery is turned off in the settings.",
+        "sentNoEmail": "In-app notification created. This project does not send e-mail."
+      }
+    }
   }
 }

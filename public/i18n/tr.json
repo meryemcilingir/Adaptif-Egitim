@@ -709,9 +709,9 @@
       "custom": "Özel aralık"
     },
     "timerThreshold": {
-      "600000": "Sınavın bitmesine 10 dakika kaldı.",
+      "60000": "Son 1 dakika. Süre dolunca sınav otomatik teslim edilecek.",
       "300000": "Sınavın bitmesine 5 dakika kaldı.",
-      "60000": "Son 1 dakika. Süre dolunca sınav otomatik teslim edilecek."
+      "600000": "Sınavın bitmesine 10 dakika kaldı."
     },
     "notificationAudience": {
       "all": "Tüm kullanıcılar",
@@ -1328,5 +1328,1023 @@
   "demo": {
     "note": "Demo: bazı yönetim işlemleri kapalı.",
     "dismiss": "Kapat"
+  },
+  "server": {
+    "dashboard": {
+      "admin": {
+        "stats": {
+          "questionBankHint": "Tüm durumlar dâhil",
+          "questionBank": "Soru bankası",
+          "attemptsHint": "Tamamlanmış oturum sonuçları",
+          "attempts": "Sınav denemesi",
+          "totalRecordsHint": "Tüm koleksiyonlar",
+          "totalRecords": "Toplam kayıt",
+          "auditPerUserHint": "İşlem yoğunluğu göstergesi",
+          "auditPerUser": "Kullanıcı başına denetim kaydı"
+        },
+        "storageRecords": "{{count}} kayıt",
+        "kpi": {
+          "coursesCaption": "{{count}} program",
+          "courses": "Ders sayısı",
+          "activeSessionsCaption": "{{sessionsCount}} toplam oturum kaydı",
+          "activeSessions": "Aktif sınav oturumu",
+          "auditCaption": "Tüm kritik işlemler kayıt altında",
+          "audit": "Denetim kaydı",
+          "usersCaption": "{{count}} aktif hesap",
+          "users": "Toplam kullanıcı"
+        },
+        "subline": "{{usersCount}} kullanıcı · {{auditEventsCount}} denetim kaydı",
+        "headline": "Platform durumu"
+      },
+      "student": {
+        "stats": {
+          "studyTimeHint": "Kayıtlı içerik etkileşimi",
+          "studyTimeValue": "{{value}} saat",
+          "studyTime": "Toplam çalışma süresi",
+          "masteryHint": "Tüm kazanımların ortalaması",
+          "mastery": "Ustalık ortalaması",
+          "weakestHint": "Öncelikli çalışma alanın",
+          "weakest": "En zayıf kazanım",
+          "passRateHint": "{{attemptsCount}} deneme üzerinden",
+          "passRate": "Geçme oranı"
+        },
+        "progress": {
+          "weeklyGoalCaption": "Son 7 günde {{weeklyMinutes}} dk · toplam {{value}} saat",
+          "weeklyGoal": "Haftalık çalışma hedefi",
+          "contentCaption": "{{completedCount}} / {{contentsCount}} içerik tamamlandı",
+          "content": "İçerik tamamlama",
+          "outcomesCaption": "{{proficient}} / {{masteryCount}} kazanım yeterli seviyede",
+          "outcomes": "Kazanım kapsaması"
+        },
+        "focus": {
+          "keepGoing": "İyi gidiyorsun; düzenli tekrarla seviyeni koru.",
+          "strongDone": "Bu kazanımı tamamladın; sıradaki kazanıma geçebilirsin.",
+          "strongNext": "Bu kazanımda güçlüsün; \"{{targetTitle}}\" ile bir sonraki adıma geç.",
+          "developingQuiz": "Kısa sınavlarla pekiştirme yap.",
+          "developingStep": "Pekiştirmek için \"{{targetTitle}}\" adımını tamamla.",
+          "weakRestudy": "Bu kazanımın anlatım içeriklerini baştan çalış.",
+          "weakStart": "Temeli güçlendirmek için \"{{targetTitle}}\" ile başla."
+        },
+        "hero": {
+          "headline": "Öğrenme yolun",
+          "done": "Tüm adımlarını tamamladın. Yeni içerikler eklendiğinde burada göreceksin.",
+          "streak": "{{currentStreak}} günlük serini sürdürüyorsun. Bugünkü hedefini tamamla.",
+          "continue": "\"{{title}}\" içeriğine kaldığın yerden devam et.",
+          "empty": "Henüz çalışma kaydın yok. Öğrenme yolundaki ilk adımla başlayabilirsin."
+        },
+        "greeting": {
+          "evening": "İyi akşamlar",
+          "day": "İyi günler",
+          "morning": "Günaydın",
+          "night": "İyi geceler"
+        },
+        "kpi": {
+          "streakOngoing": "{{currentStreak}} günlük seri sürüyor",
+          "streakStart": "Bugün çalışarak seriyi başlat",
+          "weeklyStudy": "Bu haftaki çalışma",
+          "completedContentCaption": "{{inProgressContentCount}} içerik devam ediyor",
+          "completedContent": "Tamamlanan içerik",
+          "examScoreCaption": "{{attemptsCount}} tamamlanmış deneme",
+          "examScore": "Sınav başarı ortalaması",
+          "masteryCaption": "{{masteryCount}} kazanım ölçümü",
+          "mastery": "Ortalama ustalık"
+        },
+        "subline": "{{coursesCount}} ders · {{masteryCount}} kazanım ölçümü",
+        "headline": "Çalışma planın hazır",
+        "greetingName": "{{greeting}}, {{firstName}}"
+      },
+      "instructor": {
+        "stats": {
+          "studentsHint": "Tüm derslerin toplamı",
+          "students": "Kayıtlı öğrenci",
+          "pendingGradingHint": "Rubrik puanlaması gerekiyor",
+          "pendingGrading": "Bekleyen değerlendirme",
+          "durationHint": "Deneme başına",
+          "duration": "Ortalama çözüm süresi",
+          "passRateHint": "{{attemptsCount}} deneme üzerinden",
+          "passRate": "Geçme oranı"
+        },
+        "atRiskSublabel": "{{scoresCount}} kazanım ölçümü",
+        "progress": {
+          "examsCaption": "{{examsCount}} sınav tanımlı",
+          "exams": "Planlanmış sınavlar",
+          "publishedCaption": "{{draftCount}} ders hazırlık aşamasında",
+          "published": "Yayındaki dersler",
+          "gradingCaption": "{{pendingCount}} deneme sırada bekliyor",
+          "grading": "Değerlendirme ilerlemesi"
+        },
+        "kpi": {
+          "activeSessionsCaption": "Şu anda sınavda",
+          "activeSessions": "Aktif oturum",
+          "masteryCaption": "{{masteryCount}} kazanım ölçümü",
+          "mastery": "Ortalama ustalık",
+          "classScoreCaption": "{{attemptsCount}} deneme",
+          "classScore": "Sınıf başarı ortalaması",
+          "pendingGradingCaption": "Açık uçlu cevaplar",
+          "pendingGrading": "Bekleyen değerlendirme"
+        },
+        "subline": "{{coursesCount}} ders · {{studentIdsCount}} öğrenci",
+        "headline": "Sınıflarının durumu"
+      },
+      "measurement": {
+        "stats": {
+          "extremesHint": "Ayırt etme gücü düşük",
+          "extremes": "Aşırı kolay / zor madde",
+          "weakDistractorsHint": "Seçilme oranı %5 altında",
+          "weakDistractors": "Etkisiz çeldirici içeren madde",
+          "coverageHint": "Yeterli örnekleme sahip sorular",
+          "coverage": "Analiz kapsamı",
+          "onTargetHint": "Ayırt edicilik ≥ {{target}}",
+          "onTarget": "Hedefi tutturan madde"
+        },
+        "blueprintCoverage": "{{satisfied}}/{{requestedCount}} kazanım kısıtı karşılanıyor",
+        "kpi": {
+          "discriminationCaption": "Hedef: %{{target}}",
+          "discrimination": "Ortalama ayırt edicilik",
+          "flaggedCaption": "Eşik dışında kalan sorular",
+          "flagged": "İnceleme bekleyen madde",
+          "gradingTimeCaption": "Gönderimden puanlamaya",
+          "gradingTime": "Ortalama değerlendirme süresi",
+          "gradedCaption": "Puanlaması biten deneme",
+          "graded": "Tamamlanan değerlendirme",
+          "regradeCaption": "Yeniden değerlendirilecek",
+          "regrade": "İtiraz incelemesi",
+          "awaitingCaption": "Elle puanlanacak deneme",
+          "awaiting": "Değerlendirme bekleyen",
+          "openExamsCaption": "Şu anda öğrencilere açık",
+          "openExams": "Açık sınav"
+        },
+        "subline": "{{awaiting}} deneme değerlendirme bekliyor · {{analysesCount}} analiz edilmiş madde · ortalama zorluk %{{value}}",
+        "headline": "Değerlendirme ve soru kalitesi"
+      },
+      "programManager": {
+        "stats": {
+          "hiddenCohortsHint": "Karşılaştırmada gizlenir (min. {{minSize}} öğrenci)",
+          "hiddenCohorts": "Gizlilik eşiği altındaki cohort",
+          "atRiskHint": "Ustalık ortalaması < {{threshold}}",
+          "atRisk": "Risk altındaki öğrenci",
+          "passRateHint": "{{attemptsCount}} deneme üzerinden",
+          "passRate": "Program geçme oranı",
+          "draftHint": "Henüz yayına alınmamış kayıtlar",
+          "draft": "Taslak kayıt",
+          "publishedHint": "Program + ders + kazanım toplamı",
+          "published": "Yayında olan kayıt"
+        },
+        "progress": {
+          "examsCaption": "{{examsCount}} sınav tanımlı",
+          "exams": "Planlanmış sınavlar",
+          "outcomesCaption": "{{draftCount}} kazanım taslak durumda",
+          "outcomes": "Kazanım yayın oranı",
+          "coursesCaption": "{{draftCount}} ders hazırlık aşamasında",
+          "courses": "Ders yayın oranı"
+        },
+        "kpi": {
+          "atRiskCaption": "Ustalık < {{threshold}}",
+          "atRisk": "Risk altındaki öğrenci",
+          "outcomesCaption": "{{draft}} kayıt taslak durumda",
+          "outcomes": "Toplam kazanım",
+          "coursesCaption": "{{publishedCoursesCount}} ders yayında",
+          "courses": "Toplam ders",
+          "programsCaption": "{{published}} kayıt yayında",
+          "programs": "Toplam program"
+        },
+        "subline": "{{programs}} program · {{courses}} ders · {{outcomes}} kazanım",
+        "headline": "Program sağlığı"
+      },
+      "observer": {
+        "stats": {
+          "accessHint": "Değişiklik yapma yetkiniz yok",
+          "accessValue": "Salt okunur",
+          "access": "Erişim türü",
+          "coursesHint": "Yetkili olduğunuz kapsam",
+          "courses": "İzlenen ders",
+          "hiddenHint": "Öğrenci sayısı {{minSize}} altında olanlar",
+          "hidden": "Gizlenen grup",
+          "passRateHint": "{{attemptsCount}} deneme üzerinden",
+          "passRate": "Geçme oranı"
+        },
+        "kpi": {
+          "contentCaption": "{{completed}} içerik tamamlandı",
+          "content": "İçerik tamamlama",
+          "examScoreCaption": "{{visibleAttemptsCount}} deneme",
+          "examScore": "Sınav başarı ortalaması",
+          "masteryCaption": "{{visibleMasteryCount}} kazanım ölçümü",
+          "mastery": "Ortalama ustalık",
+          "cohortsCaption": "{{suppressedCount}} grup gizlilik eşiği altında",
+          "cohorts": "İzlenen cohort"
+        },
+        "subline": "{{visibleCohortsCount}} cohort görüntüleniyor · salt okunur",
+        "headline": "İzleme özeti"
+      }
+    },
+    "health": {
+      "flaggedItems": {
+        "hint": "Kalite eşiği dışında kalan sorular",
+        "label": "İnceleme bekleyen madde"
+      },
+      "unpublishedCourses": {
+        "hint": "Taslak veya incelemede",
+        "label": "Yayın bekleyen ders"
+      },
+      "activeSessions": {
+        "hint": "Devam eden sınav oturumları",
+        "label": "Aktif oturum"
+      },
+      "dataIntegrity": {
+        "hint": "Kazanıma bağlanmamış sorular",
+        "orphans": "{{orphanQuestions}} kopuk kayıt",
+        "ok": "Sorunsuz",
+        "label": "Veri bütünlüğü"
+      },
+      "sampleNote": "Sistem sağlığı örnek veridir: bu projede gerçek bir sunucu, veritabanı sunucusu veya disk izlenmez.",
+      "sessions": {
+        "running": "{{openSessions}} oturum sürüyor",
+        "none": "Devam eden oturum yok",
+        "label": "Açık sınav oturumu"
+      },
+      "storage": {
+        "detail": "{{recordCount}} kayıt saklanıyor",
+        "label": "Depolama"
+      },
+      "api": {
+        "detail": "Tüm uçlar yanıt veriyor"
+      },
+      "database": {
+        "detail": "{{allCount}} kullanıcı kaydı okunabilir",
+        "label": "Veritabanı"
+      },
+      "server": {
+        "detail": "Tarayıcı içi mock çalışıyor",
+        "label": "Uygulama sunucusu"
+      }
+    },
+    "quickActions": {
+      "auditLog": {
+        "description": "Kim, ne zaman, ne yaptı",
+        "label": "Denetim kaydı"
+      },
+      "settings": {
+        "description": "Platform, sınav ve güvenlik parametreleri",
+        "label": "Sistem ayarları"
+      },
+      "notifications": {
+        "description": "Role, gruba veya herkese duyuru ilet",
+        "label": "Bildirim merkezi"
+      },
+      "terms": {
+        "description": "Dönem tanımla, tarihleri düzenle",
+        "label": "Akademik dönemler"
+      },
+      "roles": {
+        "description": "Yetki matrisini düzenle",
+        "label": "Roller ve izinler"
+      },
+      "users": {
+        "description": "Hesap aç, rol ve program ata",
+        "label": "Kullanıcılar"
+      },
+      "contentLibrary": {
+        "description": "{{contentsCount}} yayındaki içerik",
+        "label": "İçerik kütüphanesi"
+      },
+      "recommendations": {
+        "description": "Sana özel öneriler",
+        "label": "Önerilen içerikler"
+      },
+      "learningPath": {
+        "description": "Sıradaki adımların",
+        "label": "Öğrenme yolum"
+      },
+      "resumeExam": {
+        "description": "Devam eden oturumun var",
+        "label": "Sınava devam et"
+      },
+      "myCourses": {
+        "description": "{{coursesCount}} ders",
+        "label": "Derslerim"
+      },
+      "examCalendar": {
+        "description": "Derslerinin sınav programı",
+        "label": "Sınav takvimi"
+      },
+      "gradingQueue": {
+        "description": "Açık uçlu cevapları puanla",
+        "label": "Değerlendirme kuyruğu"
+      },
+      "outcomeHeatmap": {
+        "description": "Kazanım × ders matrisi",
+        "label": "Kazanım ısı haritası"
+      },
+      "difficultyAnalysis": {
+        "description": "Beyan edilen ↔ ölçülen zorluk",
+        "label": "Soru zorluk analizi"
+      },
+      "blueprints": {
+        "description": "Kısıt ve kapsama kontrolü",
+        "label": "Blueprint yönetimi"
+      },
+      "questionBank": {
+        "description": "{{questionCount}} soru",
+        "label": "Soru bankası"
+      },
+      "itemAnalysis": {
+        "description": "Zorluk ve ayırt edicilik",
+        "label": "Madde analizi"
+      },
+      "cohortAnalytics": {
+        "description": "Gruplar arası karşılaştırma",
+        "label": "Cohort analitiği"
+      },
+      "outcomeMap": {
+        "description": "Önkoşul grafiği ve döngü kontrolü",
+        "label": "Kazanım haritası"
+      },
+      "publishApprovals": {
+        "description": "İncelemedeki dersler",
+        "label": "Yayın onayı bekleyenler"
+      },
+      "programs": {
+        "description": "Program oluştur ve yayınla",
+        "label": "Programlar"
+      },
+      "savedReports": {
+        "description": "Paylaşılan rapor görünümleri",
+        "label": "Kayıtlı raporlar"
+      },
+      "analytics": {
+        "description": "Başarı ve ustalık özeti",
+        "label": "Analitik"
+      },
+      "cohortReports": {
+        "description": "Gruplar arası karşılaştırma",
+        "label": "Cohort raporları"
+      }
+    },
+    "collections": {
+      "notifications": "Bildirimler",
+      "auditEvents": "Denetim kayıtları",
+      "itemAnalyses": "Madde analizleri",
+      "recommendations": "Öneriler",
+      "masteryScores": "Ustalık skorları",
+      "attempts": "Sınav denemeleri",
+      "exams": "Sınavlar",
+      "questionVersions": "Soru versiyonları",
+      "questions": "Sorular",
+      "contentProgress": "İçerik ilerlemesi",
+      "contents": "İçerikler",
+      "outcomes": "Kazanımlar",
+      "courses": "Dersler",
+      "users": "Kullanıcılar"
+    },
+    "activity": {
+      "externalLink": {
+        "completed": "Dış kaynak tamamlandı",
+        "started": "Dış kaynak açıldı"
+      },
+      "assignment": {
+        "completed": "Ödev tamamlandı",
+        "started": "Ödeve başlandı"
+      },
+      "quiz": {
+        "completed": "Kısa sınav tamamlandı",
+        "started": "Kısa sınava başlandı"
+      },
+      "pdf": {
+        "completed": "Ders notu okundu",
+        "started": "Ders notu açıldı"
+      },
+      "presentation": {
+        "completed": "Sunum tamamlandı",
+        "started": "Sunum açıldı"
+      },
+      "video": {
+        "completed": "Video izlendi",
+        "started": "Video izlenmeye başlandı"
+      },
+      "noChangeDetails": "Değişiklik ayrıntısı yok."
+    },
+    "units": {
+      "minutesShort": "dk",
+      "minutesValue": "{{averageDuration}} dk",
+      "secondsShort": "sn",
+      "questions": "soru",
+      "hoursSuffix": " sa",
+      "rows": "satır",
+      "months": "ay",
+      "attempts": "deneme",
+      "characters": "karakter",
+      "minutes": "dakika",
+      "seconds": "saniye"
+    },
+    "format": {
+      "percent": "%{{value}}"
+    },
+    "entities": {
+      "student": "Öğrenci",
+      "record": "Kayıt",
+      "unknownStudent": "Bilinmeyen öğrenci",
+      "report": "Rapor",
+      "cohortAnalysis": "Grup analizi",
+      "studentAnalysis": "Öğrenci analizi",
+      "exam": "Sınav",
+      "user": "Kullanıcı",
+      "systemSettings": "Sistem ayarları",
+      "term": "Dönem",
+      "outcome": "Kazanım",
+      "content": "İçerik",
+      "endpoint": "Uç nokta",
+      "blueprint": "Blueprint",
+      "course": "Ders",
+      "program": "Program",
+      "question": "Soru"
+    },
+    "itemBands": {
+      "discrimination": {
+        "veryGood": "Çok iyi (>0.4)",
+        "good": "İyi (0.3–0.4)",
+        "acceptable": "Kabul edilebilir (0.2–0.3)",
+        "marginal": "Sınırda (0.1–0.2)",
+        "poor": "Zayıf (<0.1)"
+      },
+      "difficulty": {
+        "veryEasy": "Çok kolay (>0.8)",
+        "easy": "Kolay (0.6–0.8)",
+        "medium": "Orta (0.4–0.6)",
+        "hard": "Zor (0.2–0.4)",
+        "veryHard": "Çok zor (<0.2)"
+      }
+    },
+    "errors": {
+      "sessionMissing": "Oturum bulunamadı veya süresi dolmuş.",
+      "forbidden": "Bu işlem için yetkiniz bulunmuyor.",
+      "notFound": "{{entity}} bulunamadı.",
+      "rateLimited": "Çok fazla istek gönderildi. Lütfen bekleyin.",
+      "unavailable": "Sunucu geçici olarak yanıt veremiyor.",
+      "analytics": {
+        "reportNameMax": "Rapor adı en fazla {{max}} karakter olabilir.",
+        "reportNameMin": "Rapor adı en az {{min}} karakter olmalıdır.",
+        "compareMax": "Aynı anda en fazla dört kayıt karşılaştırılabilir.",
+        "compareMin": "Karşılaştırma için en az iki kayıt seçilmelidir.",
+        "invalidRange": "Seçilen tarih aralığı geçersiz."
+      },
+      "campaign": {
+        "noRecipients": "Bu hedefe uyan aktif kullanıcı yok. Bildirim kimseye ulaşmaz.",
+        "audienceRequired": "Hedef seçilmelidir.",
+        "bodyMax": "İçerik en fazla {{max}} karakter olabilir.",
+        "bodyRequired": "Bildirim içeriği boş olamaz.",
+        "titleMax": "Başlık en fazla {{max}} karakter olabilir.",
+        "titleMin": "Başlık en az {{min}} karakter olmalıdır."
+      },
+      "settings": {
+        "range": "{{label}} {{min}}–{{max}} {{unit}} aralığında olmalıdır.",
+        "integer": "{{label}} tam sayı olmalıdır.",
+        "timeoutVsAutosave": "Oturum zaman aşımı, otomatik kayıt aralığından uzun olmalıdır.",
+        "language": "Geçersiz dil.",
+        "timezone": "Geçersiz saat dilimi.",
+        "platformNameMax": "Platform adı en fazla {{max}} karakter olabilir.",
+        "platformNameMin": "Platform adı en az {{min}} karakter olmalıdır.",
+        "conflict": "Ayarlar siz düzenlerken başkası tarafından değiştirildi.",
+        "invalid": "Sistem ayarları geçersiz."
+      },
+      "term": {
+        "completed": "Tamamlanmış dönem düzenlenemez. Yeni bir dönem oluşturun.",
+        "duplicate": "{{termName}} dönemi zaten tanımlı.",
+        "overlap": "Tarihler \"{{termName}}\" dönemiyle çakışıyor.",
+        "maxDays": "Dönem en fazla {{maxDays}} gün sürebilir.",
+        "minDays": "Dönem en az {{minDays}} gün sürmelidir.",
+        "endBeforeStart": "Bitiş tarihi başlangıçtan sonra olmalıdır.",
+        "endInvalid": "Bitiş tarihi geçersiz.",
+        "startInvalid": "Başlangıç tarihi geçersiz.",
+        "yearConsecutive": "Akademik yıl ardışık iki yıldan oluşmalıdır (ör. 2025-2026).",
+        "yearFormat": "Akademik yıl `2025-2026` biçiminde olmalıdır."
+      },
+      "publish": {
+        "invalidTransition": "\"{{label}}\" durumundan \"{{label2}}\" durumuna geçilemez. İzin verilen geçişler: {{list}}.",
+        "noTransition": "\"{{label}}\" durumundaki bir kayıt için başka bir duruma geçiş tanımlı değil."
+      },
+      "range": {
+        "maxDays": "Aralık en fazla {{maxDays}} gün olabilir.",
+        "future": "Gelecek bir tarih seçilemez.",
+        "endBeforeStart": "Bitiş tarihi başlangıçtan önce olamaz.",
+        "unreadable": "Tarihler okunamadı.",
+        "endRequired": "Bitiş tarihi seçilmelidir.",
+        "startRequired": "Başlangıç tarihi seçilmelidir."
+      },
+      "questions": {
+        "outOfScope": "Bu soru kapsamınız dışında.",
+        "outcomeCourse": "Seçilen kazanımlardan bazıları bu derse ait değil.",
+        "outcomeCount": "Soru en az {{min}}, en fazla {{max}} kazanıma bağlanabilir.",
+        "explanationMax": "Açıklama en fazla {{max}} karakter olabilir.",
+        "stem": "Soru gövdesi zorunludur ve en fazla {{max}} karakter olabilir.",
+        "noOutcome": "Soru bir kazanıma bağlı değil.",
+        "needsApproval": "Soru yayına alınmadan önce ölçme uzmanı tarafından onaylanmalıdır.",
+        "archivedToPublished": "Arşivdeki soru doğrudan yayına alınamaz; önce taslağa alın.",
+        "alreadyInState": "Soru zaten \"{{stateLabel}}\" durumunda.",
+        "noPublishPermission": "Bu işlem için yayın yetkiniz bulunmuyor.",
+        "deletePublished": "Yayındaki soru silinemez; önce arşivleyin.",
+        "conflict": "Bu soru siz işlem yaparken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+        "importEmpty": "İçe aktarılacak satır bulunamadı.",
+        "notFound": "Soru bulunamadı.",
+        "bulkInvalidAction": "Geçersiz toplu işlem türü.",
+        "bulkNoSelection": "İşlem uygulanacak soru seçilmedi.",
+        "rejectInReviewOnly": "Yalnızca incelemedeki bir soru reddedilebilir.",
+        "reviseInReviewOnly": "Yalnızca incelemedeki bir soru için revizyon istenebilir.",
+        "approveInReviewOnly": "Yalnızca incelemedeki bir soru onaylanabilir.",
+        "resubmitRevisionOnly": "Yalnızca revizyon istenen bir soru yeniden incelemeye gönderilebilir.",
+        "submitDraftOnly": "Yalnızca taslak durumdaki bir soru incelemeye gönderilebilir.",
+        "notDeleted": "Bu soru zaten silinmemiş.",
+        "newVersionPublishedOnly": "Yeni versiyon yalnızca yayındaki bir soru için oluşturulabilir. Taslak sorular doğrudan düzenlenir.",
+        "versionMissing": "Karşılaştırılacak versiyonlardan biri bulunamadı.",
+        "needsOutcome": "Soru en az bir geçerli kazanıma bağlı olmalıdır.",
+        "cannotPublish": "Soru yayına alınamaz: {{message}}",
+        "usedInExams": "Bu soru {{usageCount}} sınavda kullanılmış. Silmek yerine arşivleyin."
+      },
+      "sessions": {
+        "invalidAnswer": "Cevap biçimi geçersiz.",
+        "notEnrolled": "Bu sınava kayıtlı değilsiniz.",
+        "concurrent": "Oturum aynı anda başka bir istekle güncellendi; lütfen tekrar deneyin.",
+        "notYours": "Bu oturum size ait değil.",
+        "notPublished": "Bu sınav henüz yayında değil.",
+        "alreadySubmitted": "Bu oturum zaten teslim edilmiş.",
+        "invalidOrder": "Soru sırası geçersiz.",
+        "sessionClosed": "Oturum kapandı.",
+        "otherTab": "Bu soru başka bir sekmede güncellenmiş.",
+        "timeUp": "Süre dolduğu için bu cevap kaydedilemedi.",
+        "sessionClosedAnswer": "Oturum kapandı; cevap kaydedilemez.",
+        "noQuestions": "Bu sınavda soru yok; oturum başlatılamaz.",
+        "noAttemptsLeft": "Bu sınav için deneme hakkınız doldu.",
+        "closed": "Sınav süresi doldu; bu sınava artık giriş yapılamaz.",
+        "tooEarly": "Sınav henüz başlamadı; başlama saatinden önce giriş yapılamaz."
+      },
+      "users": {
+        "invalid": "Kullanıcı bilgileri geçersiz.",
+        "primaryRole": "Birincil rol, seçili roller arasından olmalıdır.",
+        "roleRequired": "En az bir rol seçilmelidir.",
+        "departmentLong": "Birim adı çok uzun.",
+        "usernameLength": "Kullanıcı adı {{min}}-{{max}} karakter olmalıdır.",
+        "emailInvalid": "Geçerli bir e-posta adresi girin.",
+        "fullNameLength": "Ad soyad {{min}}-{{max}} karakter olmalıdır.",
+        "usernameTakenField": "Bu kullanıcı adı başka bir hesaba ait.",
+        "usernameTaken": "Bu kullanıcı adı kullanımda.",
+        "emailTakenField": "Bu e-posta adresi başka bir hesaba ait.",
+        "emailTaken": "Bu e-posta adresi kullanımda.",
+        "lastAdmin": "Sistemdeki son platform yöneticisi devre dışı bırakılamaz. Önce başka bir yönetici atayın.",
+        "conflictAction": "Bu kullanıcı siz işlem yaparken başkası tarafından değiştirildi.",
+        "notLocked": "Bu hesap kilitli değil.",
+        "alreadyInState": "Kullanıcı zaten \"{{state}}\" durumunda.",
+        "ownState": "Kendi hesabınızın durumunu değiştiremezsiniz.",
+        "linkedRecords": "Bu kullanıcıya bağlı kayıtlar var ({{linked}}). Geçmiş veri kopmasın diye silmek yerine arşivleyin.",
+        "deleteSelf": "Kendi hesabınızı silemezsiniz.",
+        "conflictEdit": "Bu kullanıcı siz düzenlerken başkası tarafından değiştirildi.",
+        "ownAdminRole": "Kendi yönetici rolünüzü kaldıramazsınız."
+      },
+      "terms": {
+        "invalid": "Dönem bilgileri geçersiz.",
+        "conflict": "Bu dönem siz düzenlerken başkası tarafından değiştirildi.",
+        "inUse": "Bu döneme bağlı {{inUse}} ders var. Önce derslerin dönemini değiştirin.",
+        "locked": "Tamamlanmış veya arşivlenmiş dönem düzenlenemez."
+      },
+      "outcomes": {
+        "prerequisiteSelectMax": "En fazla {{max}} önkoşul seçilebilir.",
+        "cycle": "Önkoşul döngüsü oluşuyor: {{path}}. Bir kazanım doğrudan veya dolaylı olarak kendi önkoşulu olamaz.",
+        "prerequisiteMissing": "Seçilen önkoşullardan bazıları bulunamadı.",
+        "prerequisiteMax": "Bir kazanıma en fazla {{max}} önkoşul tanımlanabilir.",
+        "unpublishedPrerequisites": "Önkoşulları henüz yayınlanmamış: {{codes}}. Önce önkoşul kazanımları yayına alın.",
+        "hasContents": "Bu kazanıma bağlı {{contentCount}} içerik var. Kazanımı silmeden önce içerikleri başka bir kazanıma taşıyın.",
+        "hasQuestions": "Bu kazanıma bağlı {{questionCount}} soru var. Kazanımı silmeden önce soruları başka bir kazanıma taşıyın.",
+        "isPrerequisite": "Bu kazanım {{dependentsCount}} kazanımın önkoşulu ({{codes}}). Silmeden önce bu bağlantıları kaldırın."
+      },
+      "records": {
+        "conflict": "Bu kayıt siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip değişikliklerinizi tekrar uygulayın."
+      },
+      "exams": {
+        "publishedQuestions": "Yayındaki bir sınavın soruları değiştirilemez. Önce taslağa geri alın veya kopyalayın.",
+        "closesAfterOpens": "Kapanış tarihi açılış tarihinden sonra olmalıdır.",
+        "opensRequired": "Açılış tarihi zorunludur.",
+        "blueprintCourse": "Seçilen blueprint bu derse ait değil.",
+        "cohortsCourse": "Seçilen gruplardan bazıları bu derse atanmamış.",
+        "conflict": "Bu sınav siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.",
+        "outOfScope": "Bu sınav kapsamınız dışında.",
+        "questionMax": "Bir sınavda en fazla {{max}} soru olabilir.",
+        "blueprintMissing": "Sınava bağlı blueprint bulunamadı.",
+        "autoNeedsBlueprint": "Otomatik seçim için önce bir blueprint seçmelisiniz.",
+        "cannotPublish": "Sınav yayına alınamaz: {{first}}",
+        "hasAttempts": "Bu sınava {{attemptCount}} deneme yapılmış. Silmek yerine arşivleyin."
+      },
+      "contents": {
+        "outcomeCourse": "Seçilen kazanım, seçilen derse ait değil.",
+        "outcomeUnpublished": "\"{{code}}\" kazanımı henüz yayınlanmadı. Önce kazanımı yayına alın.",
+        "outcomeMissing": "İçeriğin bağlı olduğu kazanım bulunamadı. Önce kazanımı seçin.",
+        "hasProgress": "Bu içerikte {{progressCount}} öğrenci ilerlemesi var. Silmek yerine arşivleyin."
+      },
+      "courses": {
+        "noPublishedOutcome": "Yayınlanmış kazanımı olmayan bir ders yayınlanamaz. Önce en az bir kazanımı yayına alın.",
+        "hasContents": "Bu derse bağlı {{contentCount}} içerik var. Dersi silmeden önce içerikleri kaldırın.",
+        "hasOutcomes": "Bu derse bağlı {{outcomeCount}} kazanım var. Dersi silmeden önce kazanımları kaldırın."
+      },
+      "blueprints": {
+        "cohortCourse": "Seçilen grup bu derse atanmamış.",
+        "outcomeCourse": "Seçilen kazanımlardan bazıları bu derse ait değil.",
+        "noOutcomes": "Bu derse tanımlı öğrenme kazanımı yok; plan kurulabilmesi için önce kazanım eklenmelidir.",
+        "outOfScope": "Bu blueprint kapsamınız dışında.",
+        "empty": "Blueprint hiç soru istemiyor. Yayına almadan önce en az bir kazanıma soru sayısı girin.",
+        "inUse": "Bu blueprint {{examCount}} sınavda kullanılıyor. Silmek yerine arşivleyin.",
+        "archived": "Arşivlenmiş bir blueprint düzenlenemez. Önce taslağa alın."
+      },
+      "learning": {
+        "studentOutOfScope": "Bu öğrenci kapsamınız dışında.",
+        "otherStudentPath": "Başka bir öğrencinin öğrenme yolunu görüntüleyemezsiniz.",
+        "contentOutOfScope": "Bu içerik kapsamınız dışında.",
+        "contentNotFound": "İçerik bulunamadı.",
+        "bulkInvalidAction": "Geçersiz toplu işlem türü.",
+        "bulkNoSelection": "İşlem uygulanacak içerik seçilmedi.",
+        "saveFailed": "İlerleme kaydedilemedi; lütfen tekrar deneyin.",
+        "numeric": "İlerleme değerleri sayısal olmalıdır.",
+        "unpublished": "Yayınlanmamış bir içerik için ilerleme kaydedilemez.",
+        "studentOnly": "İlerleme yalnızca öğrenci hesabıyla kaydedilebilir."
+      },
+      "campaigns": {
+        "invalid": "Bildirim bilgileri geçersiz.",
+        "dateInvalid": "Geçerli bir tarih girin.",
+        "sentNoDelete": "Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.",
+        "alreadySent": "Bu bildirim zaten gönderilmiş.",
+        "sendFailed": "Bildirim gönderilemedi.",
+        "conflict": "Bu bildirim siz düzenlerken başkası tarafından değiştirildi.",
+        "sentNoEdit": "Gönderilmiş bildirim düzenlenemez. Yeni bir bildirim oluşturun."
+      },
+      "grading": {
+        "conflict": "Bu deneme başka bir değerlendirici tarafından güncellendi.",
+        "releaseConflicts": "Değerlendiriciler arasında karara bağlanmamış {{openConflicts}} soru var; sonuç açıklanamaz. Önce çakışmalar sonuçlandırılmalıdır.",
+        "releasePendingManual": "Elle puanlanmayı bekleyen cevaplar var; sonuç açıklanamaz.",
+        "releaseGradedOnly": "Yalnızca değerlendirmesi tamamlanmış denemenin sonucu açıklanabilir.",
+        "pointsRange": "Puan 0 ile {{maxPoints}} arasında olmalıdır.",
+        "decisionReasonMin": "Karar gerekçesi en az 10 karakter olmalıdır.",
+        "regradeReasonMax": "İtiraz gerekçesi en fazla {{max}} karakter olabilir.",
+        "regradeReasonMin": "İtiraz gerekçesi en az 10 karakter olmalıdır."
+      },
+      "programs": {
+        "noCourses": "Ders içermeyen bir program yayınlanamaz. Önce en az bir ders ekleyin.",
+        "hasCourses": "Bu programa bağlı {{courseCount}} ders var. Programı silmeden önce dersleri başka bir programa taşıyın veya silin."
+      },
+      "roles": {
+        "lockedPermissions": "Bu rolden kaldırılamayacak izinler var.",
+        "invalid": "Rol tanımı geçersiz.",
+        "conflict": "Bu rol siz düzenlerken başkası tarafından değiştirildi.",
+        "inUse": "Bu rol {{inUse}} kullanıcıya atanmış. Önce kullanıcıların rollerini değiştirin.",
+        "systemArchive": "Sistem rolleri arşivlenemez. Bunlar guard ve veri kapsamı kurallarında doğrudan kullanılır."
+      },
+      "auth": {
+        "roleSwitch": "Bu role geçiş yetkiniz yok.",
+        "inactive": "Hesabınız etkin değil. Yöneticinizle iletişime geçin.",
+        "locked": "Hesabınız arka arkaya başarısız giriş nedeniyle kilitlendi. Yöneticinizle iletişime geçin.",
+        "invalidCredentials": "E-posta veya parola hatalı.",
+        "passwordRequired": "Parola zorunludur.",
+        "emailRequired": "E-posta zorunludur.",
+        "credentialsRequired": "E-posta ve parola zorunludur."
+      },
+      "crud": {
+        "outOfScope": "Bu {{lowerLabel}} kapsamınız dışında.",
+        "targetMissing": "Hedef durum belirtilmedi.",
+        "deleteDraftOnly": "Yalnızca taslak durumdaki kayıtlar silinebilir. \"{{stateLabel}}\" durumundaki bir {{lowerLabel}} için arşivleme kullanın.",
+        "lockedState": "\"{{stateLabel}}\" durumundaki bir {{lowerLabel}} düzenlenemez. Önce taslağa geri alın."
+      },
+      "audit": {
+        "actionNotAllowed": "İzin verilmeyen denetim eylemi.",
+        "clientEvent": "Bu olay istemciden kaydedilemez."
+      },
+      "settingsMissing": "Sistem ayarları bulunamadı.",
+      "scope": {
+        "record": "Bu kaydı görüntüleme kapsamınız dışında."
+      },
+      "permissionMissing": "Bu işlem için gerekli izne sahip değilsiniz."
+    },
+    "insights": {
+      "empty": {
+        "noFindingsHint": "{{sampleSize}} kayıt incelendi; tümü beklenen aralıkta.",
+        "noDataHint": "Filtreleri genişletmeyi deneyin.",
+        "noFindings": "Eşiklerin dışına çıkan bir bulgu yok.",
+        "noData": "Bu filtrede yorum üretecek veri yok."
+      },
+      "acceptance": {
+        "up": "Öneri kabul oranı bu dönem arttı.",
+        "lowEvidence": "Önerilerin yalnızca %{{value}}'i açılıyor (eşik %{{threshold}}).",
+        "low": "Öneri kabul oranı düşük.",
+        "upEvidence": "%{{value}} → %{{value2}}."
+      },
+      "slow": {
+        "evidence": "Ortalama çözüm süresi, tahmin edilen sürenin {{ratio}} katı.",
+        "title": "{{code}} sorusu beklenenden uzun sürüyor."
+      },
+      "flagged": {
+        "evidence": "Analiz edilen soruların %{{share}}'i zorluk veya ayırt edicilik eşiğinin dışında.",
+        "title": "{{flaggedQuestionCount}} soru madde analizinde işaretlendi."
+      },
+      "atRisk": {
+        "evidence": "{{studentCount}} öğrenciden {{atRiskCount}}'i düşük ustalık veya düşük tamamlama gösteriyor.",
+        "title": "Öğrencilerin %{{share}}'i risk altında görünüyor."
+      },
+      "completion": {
+        "evidence": "Tamamlama oranı %{{value}} → %{{value2}}.",
+        "title": "İçerik tamamlama hızı yavaşladı."
+      },
+      "score": {
+        "evidence": "Şimdi %{{value}}, önceki dönem %{{value2}}.",
+        "up": "Ortalama sınav puanı önceki döneme göre %{{changePercent}} yükseldi.",
+        "down": "Ortalama sınav puanı önceki döneme göre %{{abs}} düştü."
+      },
+      "lowPass": {
+        "evidence": "Geçme oranı %{{value}}.",
+        "evidenceMore": "Geçme oranı %{{value}}; benzer durumda {{failing}} sınav daha var.",
+        "title": "\"{{title}}\" sınavında geçme oranı düşük."
+      },
+      "strongOutcomes": {
+        "evidence": "En yüksek: {{code}} (%{{value}}).",
+        "title": "{{strongestCount}} kazanımda hedefin üzerinde başarı var."
+      },
+      "weakOutcome": {
+        "many": "{{weakestCount}} kazanım eşiğin altında; en düşüğü {{code}} (%{{value}}).",
+        "single": "Ortalama ustalık %{{value}} (eşik %{{threshold}}).",
+        "title": "Öğrenciler {{code}} kazanımında zorlanıyor."
+      }
+    },
+    "analytics": {
+      "overview": {
+        "cohortsCaption": "Kapsamınızdaki gruplar",
+        "cohorts": "Aktif grup",
+        "acceptanceCaption": "{{total}} öneriden {{completed}} tanesi açıldı",
+        "acceptanceNone": "Bu dönemde öneri üretilmedi",
+        "acceptance": "Öneri kabul oranı",
+        "completionCaption": "Açılan içeriklerin tamamlanma oranı",
+        "completion": "Tamamlama oranı",
+        "examScoreCaption": "Seçili dönemdeki denemeler",
+        "examScore": "Ortalama sınav puanı",
+        "masteryCaption": "Kazanım bazlı ortalama",
+        "mastery": "Ortalama ustalık",
+        "questionsCaption": "Soru bankasındaki maddeler",
+        "questions": "Soru",
+        "examsCaption": "Tanımlı sınavlar",
+        "exams": "Sınav",
+        "coursesCaption": "Kapsamınızdaki dersler",
+        "courses": "Ders"
+      },
+      "compare": {
+        "averageDuration": "Ortalama süre",
+        "questionCount": "Soru sayısı",
+        "attemptCount": "Deneme sayısı",
+        "passRate": "Geçme oranı",
+        "completion": "Tamamlama",
+        "examAverage": "Sınav ortalaması",
+        "averageMastery": "Ortalama ustalık",
+        "studentCount": "Öğrenci sayısı",
+        "studentsSublabel": "{{memberIdsCount}} öğrenci",
+        "examCount": "Sınav sayısı",
+        "studyTime": "Çalışma süresi",
+        "mastery": "Ustalık",
+        "averageScore": "Ortalama puan"
+      },
+      "recommendations": {
+        "ruleSublabel": "{{count}} öneri · %{{percentOf}} açıldı",
+        "outcome": {
+          "ignored": "Yok sayıldı",
+          "completed": "Tamamlandı",
+          "accepted": "Açıldı"
+        }
+      },
+      "difficulty": {
+        "measuredSeries": "Ölçülen zorluk (doğru cevap oranı)"
+      },
+      "scope": {
+        "specialist": "Ölçme uzmanı görünümü: soru ve madde analizine odaklıdır.",
+        "observer": "Gözlemci rolünde bireysel kırılımlar gizlenir.",
+        "instructor": "Yalnızca sorumlu olduğunuz ders ve gruplar gösteriliyor.",
+        "student": "Yalnızca kendi verileriniz gösteriliyor."
+      }
+    },
+    "achievements": {
+      "firstPass": {
+        "description": "Bir sınavı geçme puanının üzerinde tamamladınız.",
+        "title": "Başarılı sonuç"
+      },
+      "firstExam": {
+        "description": "İlk sınavınızı tamamladınız.",
+        "title": "İlk sınav"
+      },
+      "master": {
+        "description": "50 içerik tamamlandı.",
+        "title": "Usta"
+      },
+      "determined": {
+        "description": "25 içerik tamamlandı.",
+        "title": "Kararlı"
+      },
+      "steady": {
+        "description": "10 içerik tamamlandı.",
+        "title": "İstikrarlı"
+      },
+      "firstStep": {
+        "description": "İlk içeriği tamamladınız.",
+        "title": "İlk adım"
+      },
+      "firstCourse": {
+        "description": "Bir dersin tüm içeriklerini tamamla.",
+        "title": "İlk ders"
+      },
+      "outcome5": {
+        "description": "Beş kazanımda ustalaş.",
+        "title": "5 kazanım"
+      },
+      "content10": {
+        "description": "On içerik tamamla.",
+        "title": "10 içerik"
+      },
+      "streak7": {
+        "description": "Yedi gün üst üste çalış.",
+        "title": "7 gün seri"
+      },
+      "firstQuiz": {
+        "description": "İlk kısa sınavını tamamla.",
+        "title": "İlk değerlendirme"
+      }
+    },
+    "admin": {
+      "overview": {
+        "systemStatusCaption": "Örnek veriyle üretilir",
+        "systemStatus": "Sistem durumu",
+        "unreadNotificationsCaption": "Tüm kullanıcılar genelinde",
+        "unreadNotifications": "Okunmamış bildirim",
+        "questionsCaption": "Silinmemiş sorular",
+        "questions": "Soru",
+        "activeExamsCaption": "Şu anda açık olan oturumlar",
+        "activeExams": "Devam eden sınav",
+        "allStates": "Tüm durumlar dâhil",
+        "exams": "Sınav",
+        "cohortsCaption": "Öğrenci grubu",
+        "cohorts": "Grup",
+        "courses": "Ders",
+        "programsCaption": "Tanımlı akademik program",
+        "programs": "Program",
+        "activeUsersCaption": "Hesabı etkin olanlar",
+        "activeUsers": "Aktif kullanıcı",
+        "totalUsersCaption": "Tüm roller dâhil",
+        "totalUsers": "Toplam kullanıcı"
+      },
+      "search": {
+        "cohortSublabel": "{{studentIdsCount}} öğrenci"
+      }
+    },
+    "grading": {
+      "answer": {
+        "rubric": "Rubrikle değerlendirilir.",
+        "false": "Yanlış",
+        "true": "Doğru"
+      },
+      "deletedQuestion": "Silinmiş soru"
+    },
+    "reasons": {
+      "outcomeCompleted": "\"{{code}}\" kazanımını %{{score}} ile tamamladınız; sıradaki konu \"{{code2}}\" açıldı.",
+      "upcomingExam": "\"{{code}}\" kazanımı {{daysUntilExam}} gün sonraki sınavın kapsamında.",
+      "idle": "Son çalışmanızın üzerinden {{idleDays}} gün geçtiği için tekrar önerildi.",
+      "nextStep": "Bu içerik öğrenme yolunuzdaki bir sonraki adımdır.",
+      "inProgress": "Bu içeriğin %{{completionPercent}}'ini tamamladınız; kaldığınız yerden devam edebilirsiniz.",
+      "failedExam": "Son değerlendirmede %{{scorePercent}} aldığınız için bu kolay seviye içerik önerildi.",
+      "mediumMastery": "\"{{code}}\" kazanımında %{{score}} seviyesindesiniz; pekiştirmek için bu {{type}} önerildi.",
+      "lowMasteryWatch": "Bu {{type}}, \"{{code}}\" kazanımındaki başarınız %{{score}} olduğu için önerildi.",
+      "lowMasteryStart": "\"{{code}}\" kazanımına henüz başlamadınız; bu {{type}} ile başlayın.",
+      "started": "Bu içeriğe başladınız; kaldığınız yerden devam edebilirsiniz.",
+      "locked": "Bu adım kilitli: önce {{blockedLabel}} kazanımını {{unlockMastery}} seviyesine çıkarmalısınız."
+    },
+    "contentTypeLower": {
+      "video": "video",
+      "pdf": "pdf",
+      "presentation": "sunum",
+      "quiz": "kısa sınav",
+      "assignment": "ödev",
+      "external_link": "dış bağlantı"
+    },
+    "risk": {
+      "failedExams": "{{failedExams}} sınavda başarısız",
+      "attendance": "Katılım %{{value}}",
+      "examAverage": "Sınav ortalaması %{{value}}",
+      "mastery": "Ustalık %{{value}}"
+    },
+    "password": {
+      "policy": "Parola {{parts}} içermelidir.",
+      "partSymbol": "bir sembol",
+      "partNumber": "bir rakam",
+      "partUppercase": "bir büyük harf",
+      "partMinLength": "en az {{minLength}} karakter",
+      "symbol": "En az bir sembol içermelidir.",
+      "uppercase": "En az bir büyük harf içermelidir.",
+      "number": "En az bir rakam içermelidir.",
+      "minLength": "En az {{minLength}} karakter olmalıdır."
+    },
+    "settings": {
+      "fields": {
+        "exportRowLimit": "Dışa aktarım satır sınırı",
+        "dataRetention": "Veri saklama süresi",
+        "loginAttempts": "Giriş denemesi",
+        "passwordLength": "Parola uzunluğu",
+        "sessionTimeout": "Oturum zaman aşımı",
+        "autosave": "Otomatik kayıt aralığı",
+        "examDuration": "Varsayılan sınav süresi"
+      }
+    },
+    "duration": {
+      "minutesSeconds": "{{minutes}} dakika {{seconds}} saniye",
+      "hoursMinutes": "{{hours}} saat {{minutes}} dakika",
+      "daysHours": "{{days}} gün {{hours}} saat"
+    },
+    "validation": {
+      "summary": "Girdiğiniz bilgilerde hata var. Lütfen kontrol edin.",
+      "unique": "Bu {{labelLower}} zaten kullanılıyor.",
+      "url": "{{label}} http:// veya https:// ile başlayan geçerli bir adres olmalıdır.",
+      "maxLength": "{{label}} en fazla {{max}} karakter olabilir.",
+      "required": "{{label}} zorunludur.",
+      "listItemMax": "Her {{labelLower}} en fazla {{itemMax}} karakter olabilir.",
+      "listMax": "En fazla {{max}} {{labelLower}} eklenebilir.",
+      "list": "{{label}} liste biçiminde olmalıdır.",
+      "referenceMissing": "Seçilen {{labelLower}} bulunamadı.",
+      "select": "{{labelLower}} seçilmelidir.",
+      "oneOf": "{{label}} geçerli bir seçenek olmalıdır.",
+      "max": "{{label}} en fazla {{max}} olabilir.",
+      "positiveInteger": "{{label}} en az {{min}} olan pozitif bir tam sayı olmalıdır.",
+      "number": "{{label}} sayısal bir değer olmalıdır.",
+      "minLength": "{{label}} en az {{min}} karakter olmalıdır."
+    },
+    "fields": {
+      "blueprintName": "Blueprint adı",
+      "description": "Açıklama",
+      "course": "Ders",
+      "targetPoints": "Hedef puan",
+      "targetDuration": "Hedef süre",
+      "examName": "Sınav adı",
+      "instructions": "Yönerge",
+      "examDuration": "Sınav süresi",
+      "contentTitle": "İçerik başlığı",
+      "contentType": "İçerik türü",
+      "outcome": "Kazanım",
+      "difficulty": "Zorluk",
+      "cognitiveLevel": "Bilişsel seviye",
+      "estimatedDuration": "Tahmini süre",
+      "tag": "Etiket",
+      "coverImageUrl": "Kapak görseli adresi",
+      "resourceUrl": "Kaynak adresi",
+      "courseCode": "Ders kodu",
+      "courseName": "Ders adı",
+      "program": "Program",
+      "term": "Dönem",
+      "instructor": "Eğitmen",
+      "category": "Kategori",
+      "level": "Seviye",
+      "outcomeCode": "Kazanım kodu",
+      "outcomeName": "Kazanım adı",
+      "weight": "Ağırlık",
+      "programCode": "Program kodu",
+      "programName": "Program adı",
+      "coordinator": "Koordinatör",
+      "changeNote": "Değişiklik notu",
+      "questionCode": "Soru kodu",
+      "questionTitle": "Soru başlığı",
+      "questionType": "Soru türü",
+      "bloomLevel": "Bloom seviyesi",
+      "points": "Puan",
+      "estimatedSolveTime": "Tahmini çözüm süresi",
+      "rejectionReason": "Red gerekçesi",
+      "revisionReason": "Revizyon gerekçesi"
+    },
+    "questions": {
+      "import": {
+        "ready": "İçe aktarılmaya hazır.",
+        "typeUnknown": "Soru türü tanınmadı.",
+        "titleMin": "Başlık en az {{min}} karakter olmalıdır.",
+        "codeTaken": "Bu kod zaten kullanılıyor.",
+        "codeEmpty": "Soru kodu boş olamaz."
+      }
+    },
+    "session": {
+      "rules": {
+        "resultLater": "Sonucunuz değerlendirme süreci tamamlandıktan sonra açıklanacaktır.",
+        "resultImmediate": "Sonucunuz teslimden hemen sonra açıklanır.",
+        "shuffled": "Sorular her öğrenciye farklı sırada gösterilir.",
+        "noBackNavigation": "Bir sonraki soruya geçtikten sonra geri dönemezsiniz.",
+        "backNavigation": "Sorular arasında ileri geri geçiş yapabilirsiniz.",
+        "fullscreen": "Tam ekran modunda çalışmanız, dikkat dağıtıcı öğeleri azaltır.",
+        "autoSubmit": "Süre dolduğunda sınav otomatik olarak teslim edilir ({{durationMinutes}} dakika).",
+        "offline": "Bağlantınız kesilirse cevaplarınız cihazınızda saklanır ve bağlantı gelince gönderilir.",
+        "autosave": "Cevaplarınız her değişiklikte otomatik kaydedilir; ayrıca kaydetmeniz gerekmez.",
+        "tabs": "Sınav süresince sekme değiştirmemeniz önerilir; sekme değişimleri kayıt altına alınır."
+      }
+    },
+    "users": {
+      "resetPasswordNote": "Bu projede e-posta gönderimi yoktur; geçici parolayı kullanıcıya siz iletmelisiniz."
+    },
+    "campaigns": {
+      "note": {
+        "notSent": "Henüz gönderilmedi.",
+        "sentSimulated": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede simüle edilir, gerçek posta çıkmaz.",
+        "sentEmailOff": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi ayarlardan kapalı.",
+        "sentNoEmail": "Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede yapılmaz."
+      }
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { ExamSession } from '../models/exam-session.model';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Sınav saati (BR-07).
@@ -13,11 +14,7 @@ import { ExamSession } from '../models/exam-session.model';
  */
 
 /** Kullanıcının bilgilendirileceği eşikler — büyükten küçüğe. */
-export const TIMER_THRESHOLDS_MS: readonly number[] = [
-  10 * 60_000,
-  5 * 60_000,
-  60_000,
-] as const;
+export const TIMER_THRESHOLDS_MS: readonly number[] = [10 * 60_000, 5 * 60_000, 60_000] as const;
 
 export const TIMER_THRESHOLD_LABELS: Readonly<Record<number, string>> = {
   [10 * 60_000]: 'Sınavın bitmesine 10 dakika kaldı.',
@@ -128,8 +125,17 @@ export function humanizeDuration(ms: number): string {
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
 
-  if (days > 0) return `${days} gün ${hours} saat`;
-  if (hours > 0) return `${hours} saat ${minutes} dakika`;
-  if (minutes > 0) return `${minutes} dakika ${seconds} saniye`;
+  if (days > 0)
+    return tx('server.duration.daysHours', `${days} gün ${hours} saat`, { days, hours });
+  if (hours > 0)
+    return tx('server.duration.hoursMinutes', `${hours} saat ${minutes} dakika`, {
+      hours,
+      minutes,
+    });
+  if (minutes > 0)
+    return tx('server.duration.minutesSeconds', `${minutes} dakika ${seconds} saniye`, {
+      minutes,
+      seconds,
+    });
   return `${seconds} saniye`;
 }

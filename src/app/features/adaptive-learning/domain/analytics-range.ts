@@ -1,4 +1,4 @@
-/**
+import { tx } from '../../../core/api/server-text'; /**
  * Analitik zaman aralığı (Sprint 8 §14, §23).
  *
  * Tüm rapor ekranları AYNI aralık sözleşmesini kullanır: hazır bir pencere
@@ -81,10 +81,16 @@ export function validateRange(selection: RangeSelection, nowMs: number): readonl
   const issues: RangeIssue[] = [];
 
   if (!selection.from) {
-    issues.push({ field: 'from', message: 'Başlangıç tarihi seçilmelidir.' });
+    issues.push({
+      field: 'from',
+      message: tx('server.errors.range.startRequired', 'Başlangıç tarihi seçilmelidir.'),
+    });
   }
   if (!selection.to) {
-    issues.push({ field: 'to', message: 'Bitiş tarihi seçilmelidir.' });
+    issues.push({
+      field: 'to',
+      message: tx('server.errors.range.endRequired', 'Bitiş tarihi seçilmelidir.'),
+    });
   }
   if (issues.length > 0) return issues;
 
@@ -92,21 +98,33 @@ export function validateRange(selection: RangeSelection, nowMs: number): readonl
   const to = Date.parse(selection.to!);
 
   if (Number.isNaN(from) || Number.isNaN(to)) {
-    return [{ field: 'range', message: 'Tarihler okunamadı.' }];
+    return [
+      { field: 'range', message: tx('server.errors.range.unreadable', 'Tarihler okunamadı.') },
+    ];
   }
 
   if (to < from) {
-    issues.push({ field: 'range', message: 'Bitiş tarihi başlangıçtan önce olamaz.' });
+    issues.push({
+      field: 'range',
+      message: tx('server.errors.range.endBeforeStart', 'Bitiş tarihi başlangıçtan önce olamaz.'),
+    });
   }
 
   if (from > nowMs) {
-    issues.push({ field: 'from', message: 'Gelecek bir tarih seçilemez.' });
+    issues.push({
+      field: 'from',
+      message: tx('server.errors.range.future', 'Gelecek bir tarih seçilemez.'),
+    });
   }
 
   if (to - from > MAX_RANGE_DAYS * 86_400_000) {
     issues.push({
       field: 'range',
-      message: `Aralık en fazla ${MAX_RANGE_DAYS} gün olabilir.`,
+      message: tx(
+        'server.errors.range.maxDays',
+        `Aralık en fazla ${MAX_RANGE_DAYS} gün olabilir.`,
+        { maxDays: MAX_RANGE_DAYS },
+      ),
     });
   }
 

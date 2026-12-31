@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { AdminModule } from './admin/admin.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
@@ -15,6 +15,7 @@ import { QuestionsModule } from './questions/questions.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { SystemModule } from './system/system.module.js';
 import { DemoModule } from './common/demo/demo-mode.js';
+import { ServerTextInterceptor } from './common/i18n/server-text.interceptor.js';
 
 @Module({
   imports: [
@@ -32,6 +33,9 @@ import { DemoModule } from './common/demo/demo-mode.js';
     AnalyticsModule,
     AdminModule,
   ],
-  providers: [{ provide: APP_FILTER, useClass: ApiExceptionFilter }],
+  providers: [
+    { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: ServerTextInterceptor },
+  ],
 })
 export class AppModule {}

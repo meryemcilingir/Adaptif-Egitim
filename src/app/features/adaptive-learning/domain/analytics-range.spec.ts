@@ -32,10 +32,7 @@ describe('resolveRange', () => {
 
   /* Saat 14:00'te üretilmiş kayıt "bugün" filtresine girmelidir. */
   it('özel aralıkta bitiş günün sonuna alınır', () => {
-    const range = resolveRange(
-      { preset: 'custom', from: '2026-07-01', to: '2026-07-31' },
-      NOW,
-    );
+    const range = resolveRange({ preset: 'custom', from: '2026-07-01', to: '2026-07-31' }, NOW);
 
     expect(isWithin(range, '2026-07-31T14:00:00.000Z')).toBe(true);
   });

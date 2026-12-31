@@ -17,11 +17,18 @@ import {
 import { AuditService } from '../audit/audit.service.js';
 import type { Caller } from '../auth/caller.js';
 import { isWithinScope } from '../auth/scope.js';
-import { FieldValidator, newId, readNumber, readText, sameCode } from '../catalog/field-validation.js';
+import {
+  FieldValidator,
+  newId,
+  readNumber,
+  readText,
+  sameCode,
+} from '../catalog/field-validation.js';
 import { CrudService, diffFields } from '../common/crud/crud.service.js';
 import { EntityStore, PUBLISHABLE_DATE_FIELDS } from '../common/crud/entity-store.js';
 import { businessRule, notFound } from '../common/errors/api-exception.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'blueprint.restored',
@@ -52,7 +59,7 @@ export class BlueprintsService {
     this.crud = new CrudService<ExamBlueprint>(
       {
         store: this.store,
-        entityLabel: 'Blueprint',
+        entityLabel: tx('server.entities.blueprint', 'Blueprint'),
         auditType: 'ExamBlueprint',
 
         query: () => ({
@@ -78,10 +85,17 @@ export class BlueprintsService {
 
         updateGuard: (caller, existing) => {
           if (!isWithinScope(caller, { courseId: existing.courseId })) {
-            throw businessRule('Bu blueprint kapsamınız dışında.');
+            throw businessRule(
+              tx('server.errors.blueprints.outOfScope', 'Bu blueprint kapsamınız dışında.'),
+            );
           }
           if (existing.state === 'ARCHIVED') {
-            throw businessRule('Arşivlenmiş bir blueprint düzenlenemez. Önce taslağa alın.');
+            throw businessRule(
+              tx(
+                'server.errors.blueprints.archived',
+                'Arşivlenmiş bir blueprint düzenlenemez. Önce taslağa alın.',
+              ),
+            );
           }
         },
 
@@ -123,16 +137,26 @@ export class BlueprintsService {
         assertDeletable: async (blueprint) => {
           const examCount = await prisma.exam.count({ where: { blueprintId: blueprint.id } });
           if (examCount > 0) {
-            throw businessRule(`Bu blueprint ${examCount} sınavda kullanılıyor. Silmek yerine arşivleyin.`, {
-              examCount,
-            });
+            throw businessRule(
+              tx(
+                'server.errors.blueprints.inUse',
+                `Bu blueprint ${examCount} sınavda kullanılıyor. Silmek yerine arşivleyin.`,
+                { examCount },
+              ),
+              {
+                examCount,
+              },
+            );
           }
         },
 
         assertPublishable: async (blueprint) => {
           if (blueprintTotalQuestions(blueprint.rows) === 0) {
             throw businessRule(
-              'Blueprint hiç soru istemiyor. Yayına almadan önce en az bir kazanıma soru sayısı girin.',
+              tx(
+                'server.errors.blueprints.empty',
+                'Blueprint hiç soru istemiyor. Yayına almadan önce en az bir kazanıma soru sayısı girin.',
+              ),
             );
           }
         },
@@ -153,12 +177,19 @@ export class BlueprintsService {
     const blueprint = await this.store.findById(id);
     if (!blueprint) throw notFound('Blueprint');
     if (!isWithinScope(caller, { courseId: blueprint.courseId })) {
-      throw businessRule('Bu blueprint kapsamınız dışında.');
+      throw businessRule(
+        tx('server.errors.blueprints.outOfScope', 'Bu blueprint kapsamınız dışında.'),
+      );
     }
 
     const [course, cohort, outcomes, examCount] = await Promise.all([
-      this.prisma.course.findUnique({ where: { id: blueprint.courseId }, select: { code: true, name: true } }),
-      blueprint.cohortId ? this.prisma.cohort.findUnique({ where: { id: blueprint.cohortId } }) : null,
+      this.prisma.course.findUnique({
+        where: { id: blueprint.courseId },
+        select: { code: true, name: true },
+      }),
+      blueprint.cohortId
+        ? this.prisma.cohort.findUnique({ where: { id: blueprint.cohortId } })
+        : null,
       this.prisma.learningOutcome.findMany({
         where: { courseId: blueprint.courseId },
         select: { id: true, code: true, title: true },
@@ -219,24 +250,47 @@ export class BlueprintsService {
       sentRows.length === 0 || outcomeCourse.get(outcomeId) === courseId;
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('name', 'Blueprint adı', BLUEPRINT_LIMITS.name)
-      .unique('name', 'Blueprint adı', (value) =>
+      .text('name', tx('server.fields.blueprintName', 'Blueprint adı'), BLUEPRINT_LIMITS.name)
+      .unique('name', tx('server.fields.blueprintName', 'Blueprint adı'), (value) =>
         siblings.some((item) => item.id !== currentId && sameCode(item.name, value)),
       )
-      .text('description', 'Açıklama', BLUEPRINT_LIMITS.description, { required: false })
-      .reference('courseId', 'Ders', () => course !== null)
-      .integer('targetTotalPoints', 'Hedef puan', BLUEPRINT_LIMITS.targetTotalPoints)
-      .integer('targetDurationMinutes', 'Hedef süre', BLUEPRINT_LIMITS.targetDurationMinutes)
+      .text(
+        'description',
+        tx('server.fields.description', 'Açıklama'),
+        BLUEPRINT_LIMITS.description,
+        { required: false },
+      )
+      .reference('courseId', tx('server.fields.course', 'Ders'), () => course !== null)
+      .integer(
+        'targetTotalPoints',
+        tx('server.fields.targetPoints', 'Hedef puan'),
+        BLUEPRINT_LIMITS.targetTotalPoints,
+      )
+      .integer(
+        'targetDurationMinutes',
+        tx('server.fields.targetDuration', 'Hedef süre'),
+        BLUEPRINT_LIMITS.targetDurationMinutes,
+      )
       .custom(
         'rows',
-        'Bu derse tanımlı öğrenme kazanımı yok; plan kurulabilmesi için önce kazanım eklenmelidir.',
+        tx(
+          'server.errors.blueprints.noOutcomes',
+          'Bu derse tanımlı öğrenme kazanımı yok; plan kurulabilmesi için önce kazanım eklenmelidir.',
+        ),
         rows.length >= BLUEPRINT_LIMITS.rowCount.min,
       )
-      .custom('rows', 'Seçilen kazanımlardan bazıları bu derse ait değil.', rows.every((row) => belongs(row.outcomeId)))
+      .custom(
+        'rows',
+        tx(
+          'server.errors.blueprints.outcomeCourse',
+          'Seçilen kazanımlardan bazıları bu derse ait değil.',
+        ),
+        rows.every((row) => belongs(row.outcomeId)),
+      )
       // Grup verildiyse dersin gruplarından biri olmalı.
       .custom(
         'cohortId',
-        'Seçilen grup bu derse atanmamış.',
+        tx('server.errors.blueprints.cohortCourse', 'Seçilen grup bu derse atanmamış.'),
         cohortId.length === 0 || (course?.cohortIds ?? []).includes(cohortId),
       )
       .assert();
@@ -272,5 +326,8 @@ function readRows(body: unknown): BlueprintOutcomeRow[] {
 function clampCell(value: unknown): number {
   const parsed = Math.round(Number(value ?? 0));
   if (!Number.isFinite(parsed)) return 0;
-  return Math.min(BLUEPRINT_LIMITS.questionsPerCell.max, Math.max(BLUEPRINT_LIMITS.questionsPerCell.min, parsed));
+  return Math.min(
+    BLUEPRINT_LIMITS.questionsPerCell.max,
+    Math.max(BLUEPRINT_LIMITS.questionsPerCell.min, parsed),
+  );
 }

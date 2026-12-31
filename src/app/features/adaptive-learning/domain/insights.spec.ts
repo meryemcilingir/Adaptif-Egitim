@@ -50,15 +50,15 @@ describe('buildInsights — kazanım kuralları', () => {
   });
 
   it('eşiğin üstündeki kazanımı olumlu bildirir', () => {
-    const insights = buildInsights(
-      input({ strongOutcomes: [{ code: 'LO-2', mastery: 88 }] }),
-    );
+    const insights = buildInsights(input({ strongOutcomes: [{ code: 'LO-2', mastery: 88 }] }));
 
     expect(insights.some((i) => i.id === 'strong-outcomes' && i.kind === 'positive')).toBe(true);
   });
 
   it('eşik içindeki kazanımlar için yorum üretmez', () => {
-    const insights = buildInsights(input({ weakOutcomes: [{ id: 'o1', code: 'LO-1', mastery: 70 }] }));
+    const insights = buildInsights(
+      input({ weakOutcomes: [{ id: 'o1', code: 'LO-1', mastery: 70 }] }),
+    );
     expect(insights.some((i) => i.id.startsWith('weak-outcome'))).toBe(false);
   });
 });

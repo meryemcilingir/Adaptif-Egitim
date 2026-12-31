@@ -14,6 +14,7 @@ import {
 import { detectConflict } from '../../../../../features/adaptive-learning/domain/grading.rules';
 import { FakeDb } from '../../db/fake-db';
 import { answerKindOf } from '../session/session-context';
+import { tx, txEnum } from '../../../server-text';
 
 /**
  * Değerlendirme uçlarının ortak derleyicisi.
@@ -110,9 +111,15 @@ export function buildAnswerViews(db: FakeDb, attempt: Attempt): GradingAnswerVie
       questionId: answer.questionId,
       order: index + 1,
       code: question?.code ?? '',
-      title: question?.title ?? 'Silinmiş soru',
+      title: question?.title ?? tx('server.grading.deletedQuestion', 'Silinmiş soru'),
       stem: question?.stem ?? '',
-      typeLabel: question ? QUESTION_TYPE_META[question.type].label : '',
+      typeLabel: question
+        ? txEnum(
+            'enums.questionType',
+            `${question.type}.label`,
+            QUESTION_TYPE_META[question.type].label,
+          )
+        : '',
       answerKind: question ? answerKindOf(question) : 'text',
       value: answer.value,
       displayAnswer: describeAnswer(question, answer.value),
@@ -146,7 +153,11 @@ export function describeAnswer(question: Question | undefined, value: AnswerValu
       return labels.length > 0 ? labels.join(' · ') : '—';
     }
     case 'boolean':
-      return value.value === null ? '—' : value.value ? 'Doğru' : 'Yanlış';
+      return value.value === null
+        ? '—'
+        : value.value
+          ? tx('server.grading.answer.true', 'Doğru')
+          : tx('server.grading.answer.false', 'Yanlış');
     case 'numeric':
       return value.value === null ? '—' : String(value.value);
     case 'text':
@@ -154,7 +165,8 @@ export function describeAnswer(question: Question | undefined, value: AnswerValu
     case 'pairs': {
       if (!question) return '—';
       const parts = value.pairs.map((pair) => {
-        const left = question.matchPairs.find((item) => item.id === pair.leftId)?.left ?? pair.leftId;
+        const left =
+          question.matchPairs.find((item) => item.id === pair.leftId)?.left ?? pair.leftId;
         const right =
           question.matchPairs.find((item) => item.id === pair.rightId)?.right ?? pair.rightId;
         return `${left} → ${right}`;
@@ -197,7 +209,9 @@ export function describeExpected(question: Question): string {
           .join(' → ') || '—'
       );
     case 'manual':
-      return question.explanation || 'Rubrikle değerlendirilir.';
+      return (
+        question.explanation || tx('server.grading.answer.rubric', 'Rubrikle değerlendirilir.')
+      );
   }
 }
 

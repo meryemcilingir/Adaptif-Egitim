@@ -140,7 +140,9 @@ function diff(before: StoredSettings, after: StoredSettings): readonly AuditChan
   };
 
   return Object.entries(labels)
-    .filter(([field]) => before[field as keyof StoredSettings] !== after[field as keyof StoredSettings])
+    .filter(
+      ([field]) => before[field as keyof StoredSettings] !== after[field as keyof StoredSettings],
+    )
     .map(([field, label]) => ({
       field,
       label,

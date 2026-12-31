@@ -4,7 +4,10 @@ import type { Request } from 'express';
 import { ANALYTICS_HANDLERS } from '../shared/core/api/mock/handlers/analytics.handlers.js';
 import { ANALYTICS_REPORT_HANDLERS } from '../shared/core/api/mock/handlers/analytics/analytics-reports.handlers.js';
 import { MockRouter, type MockContext } from '../shared/core/api/mock/mock-router.js';
-import { REPORT_LIMITS, type SavedReport } from '../shared/features/adaptive-learning/models/analytics.model.js';
+import {
+  REPORT_LIMITS,
+  type SavedReport,
+} from '../shared/features/adaptive-learning/models/analytics.model.js';
 import type { Caller } from '../auth/caller.js';
 import { parsePageRequest, rawQuery } from '../common/crud/page-query.js';
 import { businessRule, notFound } from '../common/errors/api-exception.js';
@@ -12,9 +15,12 @@ import { newId } from '../catalog/field-validation.js';
 import { Prisma, type SavedReport as SavedReportRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AnalyticsDataset } from './analytics-dataset.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /** Raporları kaydeden/değiştiren uçlar burada; mock router'a yalnızca OKUMA uçları kaydedilir. */
-const READ_ONLY = [...ANALYTICS_HANDLERS, ...ANALYTICS_REPORT_HANDLERS].filter((handler) => handler.method === 'GET');
+const READ_ONLY = [...ANALYTICS_HANDLERS, ...ANALYTICS_REPORT_HANDLERS].filter(
+  (handler) => handler.method === 'GET',
+);
 
 /**
  * Analitik raporları ve rol panelleri — 7. adım.
@@ -37,7 +43,7 @@ export class AnalyticsService {
   async read(caller: Caller, request: Request): Promise<unknown> {
     const path = request.path;
     const matched = this.router.match('GET', path);
-    if (!matched) throw notFound('Uç nokta');
+    if (!matched) throw notFound(tx('server.entities.endpoint', 'Uç nokta'));
 
     const query = rawQuery(request);
     const context: MockContext = {
@@ -82,7 +88,9 @@ export class AnalyticsService {
         description: String(input.description ?? '').slice(0, REPORT_LIMITS.description.max),
         ownerId: caller.userId,
         filters: json(input.filters ?? {}),
-        widgets: json((Array.isArray(input.widgets) ? input.widgets : []).slice(0, REPORT_LIMITS.widgets.max)),
+        widgets: json(
+          (Array.isArray(input.widgets) ? input.widgets : []).slice(0, REPORT_LIMITS.widgets.max),
+        ),
         schedule: input.schedule ? json(input.schedule) : undefined,
       },
     });
@@ -99,11 +107,21 @@ export class AnalyticsService {
       where: { id: report.id },
       data: {
         name,
-        description: String(input.description ?? report.description).slice(0, REPORT_LIMITS.description.max),
+        description: String(input.description ?? report.description).slice(
+          0,
+          REPORT_LIMITS.description.max,
+        ),
         filters: json(input.filters ?? report.filters),
-        widgets: json((Array.isArray(input.widgets) ? input.widgets : report.widgets).slice(0, REPORT_LIMITS.widgets.max)),
+        widgets: json(
+          (Array.isArray(input.widgets) ? input.widgets : report.widgets).slice(
+            0,
+            REPORT_LIMITS.widgets.max,
+          ),
+        ),
         // `null` zamanlamayı kaldırır; alan hiç gönderilmezse dokunulmaz.
-        ...(input.schedule === undefined ? {} : { schedule: input.schedule ? json(input.schedule) : Prisma.DbNull }),
+        ...(input.schedule === undefined
+          ? {}
+          : { schedule: input.schedule ? json(input.schedule) : Prisma.DbNull }),
         updatedAt: new Date(),
       },
     });
@@ -125,10 +143,22 @@ export class AnalyticsService {
 
 function assertReportName(name: string): void {
   if (name.length < REPORT_LIMITS.name.min) {
-    throw businessRule(`Rapor adı en az ${REPORT_LIMITS.name.min} karakter olmalıdır.`);
+    throw businessRule(
+      tx(
+        'server.errors.analytics.reportNameMin',
+        `Rapor adı en az ${REPORT_LIMITS.name.min} karakter olmalıdır.`,
+        { min: REPORT_LIMITS.name.min },
+      ),
+    );
   }
   if (name.length > REPORT_LIMITS.name.max) {
-    throw businessRule(`Rapor adı en fazla ${REPORT_LIMITS.name.max} karakter olabilir.`);
+    throw businessRule(
+      tx(
+        'server.errors.analytics.reportNameMax',
+        `Rapor adı en fazla ${REPORT_LIMITS.name.max} karakter olabilir.`,
+        { max: REPORT_LIMITS.name.max },
+      ),
+    );
   }
 }
 

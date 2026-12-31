@@ -3,7 +3,10 @@ import { Injectable } from '@nestjs/common';
 import type { AuditAction } from '../shared/core/observability/audit.model.js';
 import { equals, inList } from '../shared/core/api/mock/db/query-engine.js';
 import type { PublishState } from '../shared/features/adaptive-learning/models/common.model.js';
-import { PROGRAM_LIMITS, type Program } from '../shared/features/adaptive-learning/models/program.model.js';
+import {
+  PROGRAM_LIMITS,
+  type Program,
+} from '../shared/features/adaptive-learning/models/program.model.js';
 import { AuditService } from '../audit/audit.service.js';
 import { businessRule } from '../common/errors/api-exception.js';
 import { CrudService, diffFields } from '../common/crud/crud.service.js';
@@ -11,6 +14,7 @@ import { EntityStore, PUBLISHABLE_DATE_FIELDS } from '../common/crud/entity-stor
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CatalogCounters } from './catalog-counters.js';
 import { FieldValidator, newId, readText, sameCode } from './field-validation.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'program.restored',
@@ -32,7 +36,7 @@ export class ProgramsService {
     this.crud = new CrudService<Program>(
       {
         store: new EntityStore<Program>(prisma.program, PUBLISHABLE_DATE_FIELDS),
-        entityLabel: 'Program',
+        entityLabel: tx('server.entities.program', 'Program'),
         auditType: 'Program',
 
         query: () => ({
@@ -107,7 +111,11 @@ export class ProgramsService {
           const courseCount = await prisma.course.count({ where: { programId: program.id } });
           if (courseCount > 0) {
             throw businessRule(
-              `Bu programa bağlı ${courseCount} ders var. Programı silmeden önce dersleri başka bir programa taşıyın veya silin.`,
+              tx(
+                'server.errors.programs.hasCourses',
+                `Bu programa bağlı ${courseCount} ders var. Programı silmeden önce dersleri başka bir programa taşıyın veya silin.`,
+                { courseCount },
+              ),
               { courseCount },
             );
           }
@@ -116,7 +124,12 @@ export class ProgramsService {
         assertPublishable: async (program) => {
           const courseCount = await prisma.course.count({ where: { programId: program.id } });
           if (courseCount === 0) {
-            throw businessRule('Ders içermeyen bir program yayınlanamaz. Önce en az bir ders ekleyin.');
+            throw businessRule(
+              tx(
+                'server.errors.programs.noCourses',
+                'Ders içermeyen bir program yayınlanamaz. Önce en az bir ders ekleyin.',
+              ),
+            );
           }
         },
 
@@ -141,13 +154,22 @@ export class ProgramsService {
     ]);
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('code', 'Program kodu', PROGRAM_LIMITS.code)
-      .unique('code', 'Program kodu', (value) =>
+      .text('code', tx('server.fields.programCode', 'Program kodu'), PROGRAM_LIMITS.code)
+      .unique('code', tx('server.fields.programCode', 'Program kodu'), (value) =>
         programs.some((program) => program.id !== currentId && sameCode(program.code, value)),
       )
-      .text('name', 'Program adı', PROGRAM_LIMITS.name)
-      .text('description', 'Açıklama', PROGRAM_LIMITS.description, { required: false })
-      .reference('coordinatorId', 'Koordinatör', () => coordinator !== null)
+      .text('name', tx('server.fields.programName', 'Program adı'), PROGRAM_LIMITS.name)
+      .text(
+        'description',
+        tx('server.fields.description', 'Açıklama'),
+        PROGRAM_LIMITS.description,
+        { required: false },
+      )
+      .reference(
+        'coordinatorId',
+        tx('server.fields.coordinator', 'Koordinatör'),
+        () => coordinator !== null,
+      )
       .assert();
 
     return coordinator?.fullName ?? '';

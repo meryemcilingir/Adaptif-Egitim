@@ -19,16 +19,28 @@ import { summarizeBlueprint } from '../shared/features/adaptive-learning/domain/
 import { buildConstraintSnapshot } from '../shared/features/adaptive-learning/domain/exam-validation.js';
 import { examRuntimeStatus } from '../shared/features/adaptive-learning/domain/exam-runtime.js';
 import { isEditable } from '../shared/features/adaptive-learning/domain/publish-workflow.js';
-import { renumber, selectQuestions, totalPointsOf } from '../shared/features/adaptive-learning/domain/question-selector.js';
+import {
+  renumber,
+  selectQuestions,
+  totalPointsOf,
+} from '../shared/features/adaptive-learning/domain/question-selector.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { Caller } from '../auth/caller.js';
 import { isWithinScope } from '../auth/scope.js';
-import { FieldValidator, newId, readNumber, readStringArray, readText, sameCode } from '../catalog/field-validation.js';
+import {
+  FieldValidator,
+  newId,
+  readNumber,
+  readStringArray,
+  readText,
+  sameCode,
+} from '../catalog/field-validation.js';
 import { CrudService, diffFields } from '../common/crud/crud.service.js';
 import { EntityStore } from '../common/crud/entity-store.js';
 import { businessRule, conflict, notFound, validation } from '../common/errors/api-exception.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ExamContext } from './exam-context.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'exam.restored',
@@ -37,7 +49,14 @@ const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   ARCHIVED: 'exam.archived',
 };
 
-const EXAM_DATE_FIELDS = ['createdAt', 'updatedAt', 'publishedAt', 'archivedAt', 'opensAt', 'closesAt'] as const;
+const EXAM_DATE_FIELDS = [
+  'createdAt',
+  'updatedAt',
+  'publishedAt',
+  'archivedAt',
+  'opensAt',
+  'closesAt',
+] as const;
 
 /**
  * Sınav — mock `exam.handlers.ts`.
@@ -61,7 +80,7 @@ export class ExamsService {
     this.crud = new CrudService<Exam>(
       {
         store: this.store,
-        entityLabel: 'Sınav',
+        entityLabel: tx('server.entities.exam', 'Sınav'),
         auditType: 'Exam',
 
         query: () => ({
@@ -81,7 +100,8 @@ export class ExamsService {
           defaultSort: { field: 'updatedAt', direction: 'desc' },
         }),
 
-        scope: (caller, exam) => isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds }),
+        scope: (caller, exam) =>
+          isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds }),
 
         labelOf: (exam) => exam.title,
 
@@ -131,20 +151,36 @@ export class ExamsService {
 
         assertDeletable: async (exam) => {
           if (exam.attemptCount > 0) {
-            throw businessRule(`Bu sınava ${exam.attemptCount} deneme yapılmış. Silmek yerine arşivleyin.`, {
-              attemptCount: exam.attemptCount,
-            });
+            throw businessRule(
+              tx(
+                'server.errors.exams.hasAttempts',
+                `Bu sınava ${exam.attemptCount} deneme yapılmış. Silmek yerine arşivleyin.`,
+                { attemptCount: exam.attemptCount },
+              ),
+              {
+                attemptCount: exam.attemptCount,
+              },
+            );
           }
         },
 
         // Yayına almadan önce doğrulama motoru bir kez daha çalışır (BR-04).
         assertPublishable: async (exam) => {
-          const result = buildConstraintSnapshot(await this.context.validationInput(exam)).validation;
+          const result = buildConstraintSnapshot(
+            await this.context.validationInput(exam),
+          ).validation;
           if (!result.publishReady) {
             const first = result.issues.find((issue) => issue.severity === 'error');
-            throw businessRule(`Sınav yayına alınamaz: ${first?.message ?? 'doğrulama kuralları sağlanmıyor.'}`, {
-              issues: result.issues,
-            });
+            throw businessRule(
+              tx(
+                'server.errors.exams.cannotPublish',
+                `Sınav yayına alınamaz: ${first?.message ?? 'doğrulama kuralları sağlanmıyor.'}`,
+                { first: first?.message ?? 'doğrulama kuralları sağlanmıyor.' },
+              ),
+              {
+                issues: result.issues,
+              },
+            );
           }
         },
 
@@ -163,21 +199,37 @@ export class ExamsService {
   async detail(caller: Caller, id: string): Promise<ExamDetail> {
     const exam = await this.findAccessible(caller, id);
 
-    const [course, cohorts, blueprint, courseOutcomes, questions, constraints, publishHistory, statistics] =
-      await Promise.all([
-        this.prisma.course.findUnique({ where: { id: exam.courseId }, select: { code: true, name: true } }),
-        this.prisma.cohort.findMany({ where: { id: { in: [...exam.cohortIds] } }, select: { id: true, name: true } }),
-        exam.blueprintId ? this.prisma.examBlueprint.findUnique({ where: { id: exam.blueprintId } }) : null,
-        this.prisma.learningOutcome.findMany({
-          where: { courseId: exam.courseId },
-          select: { id: true },
-          orderBy: { id: 'asc' },
-        }),
-        this.context.questionViews(exam.questions),
-        this.context.validationInput(exam).then(buildConstraintSnapshot),
-        this.publishHistory(exam.id),
-        this.statistics(exam.id),
-      ]);
+    const [
+      course,
+      cohorts,
+      blueprint,
+      courseOutcomes,
+      questions,
+      constraints,
+      publishHistory,
+      statistics,
+    ] = await Promise.all([
+      this.prisma.course.findUnique({
+        where: { id: exam.courseId },
+        select: { code: true, name: true },
+      }),
+      this.prisma.cohort.findMany({
+        where: { id: { in: [...exam.cohortIds] } },
+        select: { id: true, name: true },
+      }),
+      exam.blueprintId
+        ? this.prisma.examBlueprint.findUnique({ where: { id: exam.blueprintId } })
+        : null,
+      this.prisma.learningOutcome.findMany({
+        where: { courseId: exam.courseId },
+        select: { id: true },
+        orderBy: { id: 'asc' },
+      }),
+      this.context.questionViews(exam.questions),
+      this.context.validationInput(exam).then(buildConstraintSnapshot),
+      this.publishHistory(exam.id),
+      this.statistics(exam.id),
+    ]);
 
     const cohortName = new Map(cohorts.map((cohort) => [cohort.id, cohort.name]));
     const usedOutcomeIds = [...new Set(questions.flatMap((question) => question.outcomeIds))];
@@ -190,7 +242,7 @@ export class ExamsService {
     const summary = blueprint
       ? summarizeBlueprint(
           {
-            rows: (blueprint.rows as unknown) as BlueprintOutcomeRow[],
+            rows: blueprint.rows as unknown as BlueprintOutcomeRow[],
             targetTotalPoints: blueprint.targetTotalPoints,
             targetDurationMinutes: blueprint.targetDurationMinutes,
           },
@@ -241,15 +293,26 @@ export class ExamsService {
     const exam = await this.findAccessible(caller, id);
     assertQuestionsEditable(exam);
 
-    if (!exam.blueprintId) throw businessRule('Otomatik seçim için önce bir blueprint seçmelisiniz.');
-    const blueprint = await this.prisma.examBlueprint.findUnique({ where: { id: exam.blueprintId } });
-    if (!blueprint) throw businessRule('Sınava bağlı blueprint bulunamadı.');
+    if (!exam.blueprintId)
+      throw businessRule(
+        tx(
+          'server.errors.exams.autoNeedsBlueprint',
+          'Otomatik seçim için önce bir blueprint seçmelisiniz.',
+        ),
+      );
+    const blueprint = await this.prisma.examBlueprint.findUnique({
+      where: { id: exam.blueprintId },
+    });
+    if (!blueprint)
+      throw businessRule(
+        tx('server.errors.exams.blueprintMissing', 'Sınava bağlı blueprint bulunamadı.'),
+      );
 
     const replace = (body as { replace?: unknown } | null)?.replace === true;
     const pool = await this.context.selectionPool(exam.courseId);
 
     const result = selectQuestions({
-      rows: (blueprint.rows as unknown) as BlueprintOutcomeRow[],
+      rows: blueprint.rows as unknown as BlueprintOutcomeRow[],
       questions: pool.questions,
       existing: replace ? [] : exam.questions,
       versionIdByQuestion: pool.versionIdByQuestion,
@@ -261,7 +324,13 @@ export class ExamsService {
       this.context.validationInput(updated).then(buildConstraintSnapshot),
     ]);
 
-    return { exam: updated, questions, shortfalls: result.shortfalls, addedCount: result.addedCount, constraints };
+    return {
+      exam: updated,
+      questions,
+      shortfalls: result.shortfalls,
+      addedCount: result.addedCount,
+      constraints,
+    };
   }
 
   /** Soru listesini elle günceller (ekleme, çıkarma, sıralama). */
@@ -271,7 +340,13 @@ export class ExamsService {
 
     const questionIds = readStringArray(body, 'questionIds');
     if (questionIds.length > EXAM_LIMITS.questionCount.max) {
-      throw validation(`Bir sınavda en fazla ${EXAM_LIMITS.questionCount.max} soru olabilir.`);
+      throw validation(
+        tx(
+          'server.errors.exams.questionMax',
+          `Bir sınavda en fazla ${EXAM_LIMITS.questionCount.max} soru olabilir.`,
+          { max: EXAM_LIMITS.questionCount.max },
+        ),
+      );
     }
 
     const pool = await this.context.selectionPool(exam.courseId);
@@ -350,15 +425,19 @@ export class ExamsService {
 
   private async findAccessible(caller: Caller, id: string): Promise<Exam> {
     const exam = await this.store.findById(id);
-    if (!exam) throw notFound('Sınav');
+    if (!exam) throw notFound(tx('server.entities.exam', 'Sınav'));
     if (!isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds })) {
-      throw businessRule('Bu sınav kapsamınız dışında.');
+      throw businessRule(tx('server.errors.exams.outOfScope', 'Bu sınav kapsamınız dışında.'));
     }
     return exam;
   }
 
   /** Soru listesini kaydeder, toplam puanı yeniden hesaplar (iyimser kilitle). */
-  private async saveQuestions(exam: Exam, refs: readonly ExamQuestionRef[], userId: string): Promise<Exam> {
+  private async saveQuestions(
+    exam: Exam,
+    refs: readonly ExamQuestionRef[],
+    userId: string,
+  ): Promise<Exam> {
     const ordered = renumber(refs);
     const { count } = await this.prisma.exam.updateMany({
       where: { id: exam.id, version: exam.version },
@@ -372,7 +451,10 @@ export class ExamsService {
     });
     if (count === 0) {
       throw conflict(
-        'Bu sınav siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.',
+        tx(
+          'server.errors.exams.conflict',
+          'Bu sınav siz düzenlerken başka bir yerde değiştirildi. Sayfayı yenileyip tekrar deneyin.',
+        ),
         { actualVersion: exam.version },
       );
     }
@@ -403,7 +485,12 @@ export class ExamsService {
       select: { scorePercent: true, passed: true, durationSeconds: true },
     });
     if (attempts.length === 0) {
-      return { attemptCount: 0, averageScorePercent: null, passRatePercent: null, averageDurationMinutes: null };
+      return {
+        attemptCount: 0,
+        averageScorePercent: null,
+        passRatePercent: null,
+        averageDurationMinutes: null,
+      };
     }
 
     const average = (values: readonly number[]) =>
@@ -412,15 +499,19 @@ export class ExamsService {
     return {
       attemptCount: attempts.length,
       averageScorePercent: average(attempts.map((attempt) => attempt.scorePercent)),
-      passRatePercent: Math.round((attempts.filter((attempt) => attempt.passed).length / attempts.length) * 100),
-      averageDurationMinutes: average(attempts.map((attempt) => Math.round(attempt.durationSeconds / 60))),
+      passRatePercent: Math.round(
+        (attempts.filter((attempt) => attempt.passed).length / attempts.length) * 100,
+      ),
+      averageDurationMinutes: average(
+        attempts.map((attempt) => Math.round(attempt.durationSeconds / 60)),
+      ),
     };
   }
 
   private async uniqueTitle(courseId: string, baseTitle: string): Promise<string> {
     const taken = new Set(
-      (await this.prisma.exam.findMany({ where: { courseId }, select: { title: true } })).map((exam) =>
-        exam.title.toLocaleLowerCase('tr-TR'),
+      (await this.prisma.exam.findMany({ where: { courseId }, select: { title: true } })).map(
+        (exam) => exam.title.toLocaleLowerCase('tr-TR'),
       ),
     );
     for (let suffix = 1; suffix < 50; suffix++) {
@@ -438,32 +529,56 @@ export class ExamsService {
     const [course, siblings, blueprint] = await Promise.all([
       this.prisma.course.findUnique({ where: { id: courseId } }),
       this.prisma.exam.findMany({ where: { courseId }, select: { id: true, title: true } }),
-      blueprintId ? this.prisma.examBlueprint.findUnique({ where: { id: blueprintId }, select: { courseId: true } }) : null,
+      blueprintId
+        ? this.prisma.examBlueprint.findUnique({
+            where: { id: blueprintId },
+            select: { courseId: true },
+          })
+        : null,
     ]);
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('title', 'Sınav adı', EXAM_LIMITS.title)
-      .unique('title', 'Sınav adı', (value) =>
+      .text('title', tx('server.fields.examName', 'Sınav adı'), EXAM_LIMITS.title)
+      .unique('title', tx('server.fields.examName', 'Sınav adı'), (value) =>
         siblings.some((exam) => exam.id !== currentId && sameCode(exam.title, value)),
       )
-      .text('description', 'Açıklama', EXAM_LIMITS.description, { required: false })
-      .text('instructions', 'Yönerge', EXAM_LIMITS.instructions, { required: false })
-      .reference('courseId', 'Ders', () => course !== null)
-      .integer('durationMinutes', 'Sınav süresi', EXAM_LIMITS.durationMinutes)
+      .text('description', tx('server.fields.description', 'Açıklama'), EXAM_LIMITS.description, {
+        required: false,
+      })
+      .text('instructions', tx('server.fields.instructions', 'Yönerge'), EXAM_LIMITS.instructions, {
+        required: false,
+      })
+      .reference('courseId', tx('server.fields.course', 'Ders'), () => course !== null)
+      .integer(
+        'durationMinutes',
+        tx('server.fields.examDuration', 'Sınav süresi'),
+        EXAM_LIMITS.durationMinutes,
+      )
       /*
        * "En az bir gruba atanmalı" burada zorunlu DEĞİL: sınav boş bir taslakla
        * başlar; kural yayın öncesi doğrulama motorunda (BR-04) uygulanır.
        */
       .custom(
         'cohortIds',
-        'Seçilen gruplardan bazıları bu derse atanmamış.',
+        tx('server.errors.exams.cohortsCourse', 'Seçilen gruplardan bazıları bu derse atanmamış.'),
         cohortIds.every((cohortId) => (course?.cohortIds ?? []).includes(cohortId)),
       )
-      .custom('blueprintId', 'Seçilen blueprint bu derse ait değil.', !blueprintId || blueprint?.courseId === courseId)
-      .custom('opensAt', 'Açılış tarihi zorunludur.', readText(body, 'opensAt').length > 0)
+      .custom(
+        'blueprintId',
+        tx('server.errors.exams.blueprintCourse', 'Seçilen blueprint bu derse ait değil.'),
+        !blueprintId || blueprint?.courseId === courseId,
+      )
+      .custom(
+        'opensAt',
+        tx('server.errors.exams.opensRequired', 'Açılış tarihi zorunludur.'),
+        readText(body, 'opensAt').length > 0,
+      )
       .custom(
         'closesAt',
-        'Kapanış tarihi açılış tarihinden sonra olmalıdır.',
+        tx(
+          'server.errors.exams.closesAfterOpens',
+          'Kapanış tarihi açılış tarihinden sonra olmalıdır.',
+        ),
         isWindowValid(readText(body, 'opensAt'), readText(body, 'closesAt')),
       )
       .assert();
@@ -473,9 +588,15 @@ export class ExamsService {
 /** Yayındaki/arşivdeki sınavın soruları değiştirilemez (BR-21). */
 function assertQuestionsEditable(exam: Exam): void {
   if (!isEditable(exam.state)) {
-    throw businessRule('Yayındaki bir sınavın soruları değiştirilemez. Önce taslağa geri alın veya kopyalayın.', {
-      state: exam.state,
-    });
+    throw businessRule(
+      tx(
+        'server.errors.exams.publishedQuestions',
+        'Yayındaki bir sınavın soruları değiştirilemez. Önce taslağa geri alın veya kopyalayın.',
+      ),
+      {
+        state: exam.state,
+      },
+    );
   }
 }
 

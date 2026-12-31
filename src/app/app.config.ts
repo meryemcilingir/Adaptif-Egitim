@@ -37,6 +37,7 @@ import { APP_ICONS } from './shared/icons/app-icons';
 import './shared/utils/locale-format';
 import { routes } from './app.routes';
 import { PluralTranspiler } from './core/i18n/plural-transpiler';
+import { serverTextInterceptor } from './core/api/interceptors/server-text.interceptor';
 
 /**
  * Uygulama sağlayıcıları.
@@ -104,6 +105,7 @@ export const appConfig: ApplicationConfig = {
         loadingInterceptor,
         retryInterceptor,
         errorMappingInterceptor,
+        serverTextInterceptor,
         networkSimulationInterceptor,
       ]),
     ),

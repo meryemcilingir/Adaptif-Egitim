@@ -12,13 +12,17 @@ import {
   type Semester,
   type TermRecord,
 } from '../shared/features/adaptive-learning/domain/academic-term.rules.js';
-import { SETTING_LIMITS, validateSettings } from '../shared/features/adaptive-learning/domain/system-settings.rules.js';
+import {
+  SETTING_LIMITS,
+  validateSettings,
+} from '../shared/features/adaptive-learning/domain/system-settings.rules.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { Caller } from '../auth/caller.js';
 import { businessRule, conflict, notFound, validation } from '../common/errors/api-exception.js';
 import { newId } from '../catalog/field-validation.js';
 import type { SystemSettings as SettingsRow, Term as TermRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 interface TermDraft {
   readonly academicYear: string;
@@ -62,7 +66,9 @@ export class TermsSettingsService {
 
   /** Yeni dönem önce. Program yöneticisi `term:read` ile salt okunur görür. */
   async terms(): Promise<Term[]> {
-    const rows = await this.prisma.term.findMany({ orderBy: [{ startDate: 'desc' }, { id: 'asc' }] });
+    const rows = await this.prisma.term.findMany({
+      orderBy: [{ startDate: 'desc' }, { id: 'asc' }],
+    });
     return rows.map(toTerm);
   }
 
@@ -94,10 +100,17 @@ export class TermsSettingsService {
 
     const expected = (body as { expectedVersion?: unknown } | null)?.expectedVersion;
     if (typeof expected === 'number' && expected !== existing.version) {
-      throw conflict('Bu dönem siz düzenlerken başkası tarafından değiştirildi.');
+      throw conflict(
+        tx(
+          'server.errors.terms.conflict',
+          'Bu dönem siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     }
     if (!isEditable(toRecord(toTerm(existing)), Date.now())) {
-      throw businessRule('Tamamlanmış veya arşivlenmiş dönem düzenlenemez.');
+      throw businessRule(
+        tx('server.errors.terms.locked', 'Tamamlanmış veya arşivlenmiş dönem düzenlenemez.'),
+      );
     }
     await this.assertValidTerm(draft, existing.id);
 
@@ -110,7 +123,12 @@ export class TermsSettingsService {
     });
     const before = toTerm(existing);
     await this.writeAudit(caller, request, 'term.updated', 'Term', updated.id, updated.name, [
-      { field: 'startDate', label: 'Başlangıç', oldValue: before.startDate, newValue: updated.startDate },
+      {
+        field: 'startDate',
+        label: 'Başlangıç',
+        oldValue: before.startDate,
+        newValue: updated.startDate,
+      },
       { field: 'endDate', label: 'Bitiş', oldValue: before.endDate, newValue: updated.endDate },
     ]);
     return updated;
@@ -123,12 +141,24 @@ export class TermsSettingsService {
 
     if (!restoring) {
       const inUse = await this.prisma.course.count({ where: { termId: term.id } });
-      if (inUse > 0) throw businessRule(`Bu döneme bağlı ${inUse} ders var. Önce derslerin dönemini değiştirin.`);
+      if (inUse > 0)
+        throw businessRule(
+          tx(
+            'server.errors.terms.inUse',
+            `Bu döneme bağlı ${inUse} ders var. Önce derslerin dönemini değiştirin.`,
+            { inUse },
+          ),
+        );
     }
 
     const updated = await this.saveTerm(term, { archivedAt: restoring ? null : new Date() });
     await this.writeAudit(caller, request, 'term.archived', 'Term', updated.id, updated.name, [
-      { field: 'archivedAt', label: 'Arşiv', oldValue: term.archivedAt?.toISOString() ?? null, newValue: updated.archivedAt },
+      {
+        field: 'archivedAt',
+        label: 'Arşiv',
+        oldValue: term.archivedAt?.toISOString() ?? null,
+        newValue: updated.archivedAt,
+      },
     ]);
     return updated;
   }
@@ -144,23 +174,39 @@ export class TermsSettingsService {
    * (açık/kapalı alana `"true"` metni gelirse eski değer korunur); mock gövdeyi
    * olduğu gibi saklıyordu.
    */
-  async updateSettings(caller: Caller, body: unknown, request: Request): Promise<SystemSettings & { id: string }> {
+  async updateSettings(
+    caller: Caller,
+    body: unknown,
+    request: Request,
+  ): Promise<SystemSettings & { id: string }> {
     const row = await this.findSettings();
     const current = toSettings(row);
     const raw = (body ?? {}) as Record<string, unknown>;
 
     if (typeof raw['expectedVersion'] === 'number' && raw['expectedVersion'] !== current.version) {
-      throw conflict('Ayarlar siz düzenlerken başkası tarafından değiştirildi.');
+      throw conflict(
+        tx(
+          'server.errors.settings.conflict',
+          'Ayarlar siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     }
 
-    const text = (key: keyof SystemSettings) => (typeof raw[key] === 'string' ? (raw[key] as string) : (current[key] as string));
+    const text = (key: keyof SystemSettings) =>
+      typeof raw[key] === 'string' ? (raw[key] as string) : (current[key] as string);
     const num = (key: keyof SystemSettings) =>
-      typeof raw[key] === 'number' && Number.isFinite(raw[key]) ? (raw[key] as number) : (current[key] as number);
-    const bool = (key: keyof SystemSettings) => (typeof raw[key] === 'boolean' ? (raw[key] as boolean) : (current[key] as boolean));
+      typeof raw[key] === 'number' && Number.isFinite(raw[key])
+        ? (raw[key] as number)
+        : (current[key] as number);
+    const bool = (key: keyof SystemSettings) =>
+      typeof raw[key] === 'boolean' ? (raw[key] as boolean) : (current[key] as boolean);
 
     const next = {
       platformName: text('platformName').trim(),
-      logoInitials: text('logoInitials').trim().slice(0, SETTING_LIMITS.logoInitials.max).toUpperCase(),
+      logoInitials: text('logoInitials')
+        .trim()
+        .slice(0, SETTING_LIMITS.logoInitials.max)
+        .toUpperCase(),
       timeZone: text('timeZone'),
       language: text('language'),
       examDurationMinutes: num('examDurationMinutes'),
@@ -181,7 +227,7 @@ export class TermsSettingsService {
     const violations = validateSettings(next);
     if (violations.length > 0) {
       throw validation(
-        'Sistem ayarları geçersiz.',
+        tx('server.errors.settings.invalid', 'Sistem ayarları geçersiz.'),
         violations.map((violation) => ({ field: violation.field, message: violation.message })),
       );
     }
@@ -190,18 +236,35 @@ export class TermsSettingsService {
       where: { id: row.id, version: row.version },
       data: { ...next, updatedAt: new Date(), updatedBy: caller.userId, version: row.version + 1 },
     });
-    if (count === 0) throw conflict('Ayarlar siz düzenlerken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.settings.conflict',
+          'Ayarlar siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
 
     const saved = toSettings(await this.findSettings());
     const changes: AuditChange[] = Object.entries(SETTING_LABELS)
-      .filter(([field]) => current[field as keyof SystemSettings] !== saved[field as keyof SystemSettings])
+      .filter(
+        ([field]) =>
+          current[field as keyof SystemSettings] !== saved[field as keyof SystemSettings],
+      )
       .map(([field, label]) => ({
         field,
         label,
         oldValue: String(current[field as keyof SystemSettings]),
         newValue: String(saved[field as keyof SystemSettings]),
       }));
-    await this.writeAudit(caller, request, 'settings.updated', 'SystemSettings', 'settings', saved.platformName, changes);
+    await this.writeAudit(
+      caller,
+      request,
+      'settings.updated',
+      'SystemSettings',
+      'settings',
+      saved.platformName,
+      changes,
+    );
     return saved;
   }
 
@@ -209,7 +272,7 @@ export class TermsSettingsService {
 
   private async findTerm(id: string): Promise<TermRow> {
     const term = await this.prisma.term.findUnique({ where: { id } });
-    if (!term) throw notFound('Dönem');
+    if (!term) throw notFound(tx('server.entities.term', 'Dönem'));
     return term;
   }
 
@@ -218,7 +281,13 @@ export class TermsSettingsService {
       where: { id: term.id, version: term.version },
       data: { ...data, updatedAt: new Date(), version: term.version + 1 },
     });
-    if (count === 0) throw conflict('Bu dönem siz düzenlerken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.terms.conflict',
+          'Bu dönem siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     return toTerm(await this.findTerm(term.id));
   }
 
@@ -227,7 +296,7 @@ export class TermsSettingsService {
     const violations = validateTerm({ ...draft, id }, terms, Date.now());
     if (violations.length > 0) {
       throw validation(
-        'Dönem bilgileri geçersiz.',
+        tx('server.errors.terms.invalid', 'Dönem bilgileri geçersiz.'),
         violations.map((violation) => ({ field: violation.field, message: violation.message })),
       );
     }
@@ -235,7 +304,7 @@ export class TermsSettingsService {
 
   private async findSettings(): Promise<SettingsRow> {
     const settings = await this.prisma.systemSettings.findUnique({ where: { id: 'settings' } });
-    if (!settings) throw notFound('Sistem ayarları');
+    if (!settings) throw notFound(tx('server.entities.systemSettings', 'Sistem ayarları'));
     return settings;
   }
 

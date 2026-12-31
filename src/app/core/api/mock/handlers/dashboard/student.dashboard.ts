@@ -46,6 +46,7 @@ import {
   kpi,
   percent,
 } from './dashboard-context';
+import { txEnum, tx } from '../../../server-text';
 
 const WEEKLY_STUDY_GOAL_MINUTES = 300;
 const DAILY_GOAL_MINUTES = 45;
@@ -108,8 +109,12 @@ export function buildStudentDashboard(scope: DashboardScope): StudentDashboard {
   return {
     role: 'STUDENT',
     generatedAt: scope.nowIso,
-    headline: 'Çalışma planın hazır',
-    subline: `${learning.courses.length} ders · ${scope.mastery.length} kazanım ölçümü`,
+    headline: tx('server.dashboard.student.headline', 'Çalışma planın hazır'),
+    subline: tx(
+      'server.dashboard.student.subline',
+      `${learning.courses.length} ders · ${scope.mastery.length} kazanım ölçümü`,
+      { coursesCount: learning.courses.length, masteryCount: scope.mastery.length },
+    ),
 
     hero: buildHero(scope, currentPath, continueLearning, streak.currentStreak, isNewLearner),
     continueLearning,
@@ -121,40 +126,56 @@ export function buildStudentDashboard(scope: DashboardScope): StudentDashboard {
     kpis: [
       kpi({
         key: 'mastery',
-        label: 'Ortalama ustalık',
+        label: tx('server.dashboard.student.kpi.mastery', 'Ortalama ustalık'),
         value: averageMastery,
         unit: '%',
         icon: 'target',
-        caption: `${scope.mastery.length} kazanım ölçümü`,
+        caption: tx(
+          'server.dashboard.student.kpi.masteryCaption',
+          `${scope.mastery.length} kazanım ölçümü`,
+          { masteryCount: scope.mastery.length },
+        ),
         series: masteryScores,
       }),
       kpi({
         key: 'exam-score',
-        label: 'Sınav başarı ortalaması',
+        label: tx('server.dashboard.student.kpi.examScore', 'Sınav başarı ortalaması'),
         value: average(scoreValues),
         unit: '%',
         icon: 'trending-up',
-        caption: `${scope.attempts.length} tamamlanmış deneme`,
+        caption: tx(
+          'server.dashboard.student.kpi.examScoreCaption',
+          `${scope.attempts.length} tamamlanmış deneme`,
+          { attemptsCount: scope.attempts.length },
+        ),
         series: scoreValues,
       }),
       kpi({
         key: 'completed-content',
-        label: 'Tamamlanan içerik',
+        label: tx('server.dashboard.student.kpi.completedContent', 'Tamamlanan içerik'),
         value: completedContent.length,
         icon: 'circle-check-big',
-        caption: `${inProgressContent.length} içerik devam ediyor`,
+        caption: tx(
+          'server.dashboard.student.kpi.completedContentCaption',
+          `${inProgressContent.length} içerik devam ediyor`,
+          { inProgressContentCount: inProgressContent.length },
+        ),
         series: weeklyProgress.days.map((day) => day.completedCount),
       }),
       kpi({
         key: 'weekly-study',
-        label: 'Bu haftaki çalışma',
+        label: tx('server.dashboard.student.kpi.weeklyStudy', 'Bu haftaki çalışma'),
         value: weeklyProgress.totalMinutes,
-        unit: 'dk',
+        unit: tx('server.units.minutesShort', 'dk'),
         icon: 'clock',
         caption:
           streak.currentStreak === 0
-            ? 'Bugün çalışarak seriyi başlat'
-            : `${streak.currentStreak} günlük seri sürüyor`,
+            ? tx('server.dashboard.student.kpi.streakStart', 'Bugün çalışarak seriyi başlat')
+            : tx(
+                'server.dashboard.student.kpi.streakOngoing',
+                `${streak.currentStreak} günlük seri sürüyor`,
+                { currentStreak: streak.currentStreak },
+              ),
         series: weeklyProgress.days.map((day) => day.minutes),
       }),
     ],
@@ -194,21 +215,46 @@ function buildHero(
   const firstName = name.split(' ')[0] ?? '';
   const hour = new Date(scope.now).getHours();
   const greeting =
-    hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
+    hour < 6
+      ? tx('server.dashboard.student.greeting.night', 'İyi geceler')
+      : hour < 12
+        ? tx('server.dashboard.student.greeting.morning', 'Günaydın')
+        : hour < 18
+          ? tx('server.dashboard.student.greeting.day', 'İyi günler')
+          : tx('server.dashboard.student.greeting.evening', 'İyi akşamlar');
 
   const message = isNewLearner
-    ? 'Henüz çalışma kaydın yok. Öğrenme yolundaki ilk adımla başlayabilirsin.'
+    ? tx(
+        'server.dashboard.student.hero.empty',
+        'Henüz çalışma kaydın yok. Öğrenme yolundaki ilk adımla başlayabilirsin.',
+      )
     : continueLearning
-      ? `"${continueLearning.title}" içeriğine kaldığın yerden devam et.`
+      ? tx(
+          'server.dashboard.student.hero.continue',
+          `"${continueLearning.title}" içeriğine kaldığın yerden devam et.`,
+          { title: continueLearning.title },
+        )
       : currentStreak > 0
-        ? `${currentStreak} günlük serini sürdürüyorsun. Bugünkü hedefini tamamla.`
-        : 'Tüm adımlarını tamamladın. Yeni içerikler eklendiğinde burada göreceksin.';
+        ? tx(
+            'server.dashboard.student.hero.streak',
+            `${currentStreak} günlük serini sürdürüyorsun. Bugünkü hedefini tamamla.`,
+            { currentStreak },
+          )
+        : tx(
+            'server.dashboard.student.hero.done',
+            'Tüm adımlarını tamamladın. Yeni içerikler eklendiğinde burada göreceksin.',
+          );
 
   return {
-    greeting: firstName ? `${greeting}, ${firstName}` : greeting,
+    greeting: firstName
+      ? tx('server.dashboard.student.greetingName', `${greeting}, ${firstName}`, {
+          greeting,
+          firstName,
+        })
+      : greeting,
     headline: currentPath
       ? `${currentPath.courseCode} · ${currentPath.courseName}`
-      : 'Öğrenme yolun',
+      : tx('server.dashboard.student.hero.headline', 'Öğrenme yolun'),
     message,
     continueContentId: continueLearning?.contentId ?? null,
     continueCourseId: continueLearning?.courseId ?? null,
@@ -233,7 +279,7 @@ function buildContinueLearning(
   return {
     contentId: step.contentId,
     title: step.title,
-    type: CONTENT_TYPE_LABELS[step.type],
+    type: txEnum('enums.contentType', step.type, CONTENT_TYPE_LABELS[step.type]),
     icon: CONTENT_TYPE_ICONS[step.type] as AppIconName,
     courseId: currentPath.courseId,
     courseCode: currentPath.courseCode,
@@ -274,7 +320,7 @@ function buildDailyGoal(
     return {
       contentId: step.contentId,
       title: step.title,
-      type: CONTENT_TYPE_LABELS[step.type],
+      type: txEnum('enums.contentType', step.type, CONTENT_TYPE_LABELS[step.type]),
       icon: CONTENT_TYPE_ICONS[step.type] as AppIconName,
       estimatedDurationMinutes: step.estimatedDurationMinutes,
       completed: completedToday,
@@ -345,12 +391,30 @@ function buildWeeklyProgress(
 
 /** İçerik türüne göre etkinlik cümlesi — "Video izlendi", "Kısa sınav tamamlandı"… */
 const ACTIVITY_VERBS: Readonly<Record<ContentType, { started: string; completed: string }>> = {
-  video: { started: 'Video izlenmeye başlandı', completed: 'Video izlendi' },
-  presentation: { started: 'Sunum açıldı', completed: 'Sunum tamamlandı' },
-  pdf: { started: 'Ders notu açıldı', completed: 'Ders notu okundu' },
-  quiz: { started: 'Kısa sınava başlandı', completed: 'Kısa sınav tamamlandı' },
-  assignment: { started: 'Ödeve başlandı', completed: 'Ödev tamamlandı' },
-  external_link: { started: 'Dış kaynak açıldı', completed: 'Dış kaynak tamamlandı' },
+  video: {
+    started: tx('server.activity.video.started', 'Video izlenmeye başlandı'),
+    completed: tx('server.activity.video.completed', 'Video izlendi'),
+  },
+  presentation: {
+    started: tx('server.activity.presentation.started', 'Sunum açıldı'),
+    completed: tx('server.activity.presentation.completed', 'Sunum tamamlandı'),
+  },
+  pdf: {
+    started: tx('server.activity.pdf.started', 'Ders notu açıldı'),
+    completed: tx('server.activity.pdf.completed', 'Ders notu okundu'),
+  },
+  quiz: {
+    started: tx('server.activity.quiz.started', 'Kısa sınava başlandı'),
+    completed: tx('server.activity.quiz.completed', 'Kısa sınav tamamlandı'),
+  },
+  assignment: {
+    started: tx('server.activity.assignment.started', 'Ödeve başlandı'),
+    completed: tx('server.activity.assignment.completed', 'Ödev tamamlandı'),
+  },
+  external_link: {
+    started: tx('server.activity.externalLink.started', 'Dış kaynak açıldı'),
+    completed: tx('server.activity.externalLink.completed', 'Dış kaynak tamamlandı'),
+  },
 };
 
 /**
@@ -482,20 +546,41 @@ function adviceFor(kind: 'weak' | 'strong', score: number, targetTitle: string |
   if (kind === 'weak') {
     if (score < LEARNING_THRESHOLDS.lowMastery) {
       return targetTitle
-        ? `Temeli güçlendirmek için "${targetTitle}" ile başla.`
-        : 'Bu kazanımın anlatım içeriklerini baştan çalış.';
+        ? tx(
+            'server.dashboard.student.focus.weakStart',
+            `Temeli güçlendirmek için "${targetTitle}" ile başla.`,
+            { targetTitle },
+          )
+        : tx(
+            'server.dashboard.student.focus.weakRestudy',
+            'Bu kazanımın anlatım içeriklerini baştan çalış.',
+          );
     }
     return targetTitle
-      ? `Pekiştirmek için "${targetTitle}" adımını tamamla.`
-      : 'Kısa sınavlarla pekiştirme yap.';
+      ? tx(
+          'server.dashboard.student.focus.developingStep',
+          `Pekiştirmek için "${targetTitle}" adımını tamamla.`,
+          { targetTitle },
+        )
+      : tx('server.dashboard.student.focus.developingQuiz', 'Kısa sınavlarla pekiştirme yap.');
   }
 
   if (score >= LEARNING_THRESHOLDS.highMastery) {
     return targetTitle
-      ? `Bu kazanımda güçlüsün; "${targetTitle}" ile bir sonraki adıma geç.`
-      : 'Bu kazanımı tamamladın; sıradaki kazanıma geçebilirsin.';
+      ? tx(
+          'server.dashboard.student.focus.strongNext',
+          `Bu kazanımda güçlüsün; "${targetTitle}" ile bir sonraki adıma geç.`,
+          { targetTitle },
+        )
+      : tx(
+          'server.dashboard.student.focus.strongDone',
+          'Bu kazanımı tamamladın; sıradaki kazanıma geçebilirsin.',
+        );
   }
-  return 'İyi gidiyorsun; düzenli tekrarla seviyeni koru.';
+  return tx(
+    'server.dashboard.student.focus.keepGoing',
+    'İyi gidiyorsun; düzenli tekrarla seviyeni koru.',
+  );
 }
 
 /* ── Diğer bloklar ───────────────────────────────────────────────────────── */
@@ -519,8 +604,8 @@ function buildQuickActions(
        * bekleme odasına bağlar, akış bütün kalır.
        */
       id: 'resume-exam',
-      label: 'Sınava devam et',
-      description: 'Devam eden oturumun var',
+      label: tx('server.quickActions.resumeExam.label', 'Sınava devam et'),
+      description: tx('server.quickActions.resumeExam.description', 'Devam eden oturumun var'),
       icon: 'timer',
       link: '/my-exams',
       badge: null,
@@ -531,8 +616,8 @@ function buildQuickActions(
   actions.push(
     {
       id: 'learning-path',
-      label: 'Öğrenme yolum',
-      description: 'Sıradaki adımların',
+      label: tx('server.quickActions.learningPath.label', 'Öğrenme yolum'),
+      description: tx('server.quickActions.learningPath.description', 'Sıradaki adımların'),
       icon: 'workflow',
       link: '/learning/path',
       badge: null,
@@ -540,8 +625,8 @@ function buildQuickActions(
     },
     {
       id: 'recommendations',
-      label: 'Önerilen içerikler',
-      description: 'Sana özel öneriler',
+      label: tx('server.quickActions.recommendations.label', 'Önerilen içerikler'),
+      description: tx('server.quickActions.recommendations.description', 'Sana özel öneriler'),
       icon: 'sparkles',
       link: '/learning/path',
       badge: recommendationCount > 0 ? recommendationCount : null,
@@ -549,8 +634,12 @@ function buildQuickActions(
     },
     {
       id: 'content-library',
-      label: 'İçerik kütüphanesi',
-      description: `${learning.contents.length} yayındaki içerik`,
+      label: tx('server.quickActions.contentLibrary.label', 'İçerik kütüphanesi'),
+      description: tx(
+        'server.quickActions.contentLibrary.description',
+        `${learning.contents.length} yayındaki içerik`,
+        { contentsCount: learning.contents.length },
+      ),
       icon: 'library',
       link: '/contents',
       badge: null,
@@ -579,26 +668,38 @@ function buildProgress(
   return [
     {
       key: 'outcome-coverage',
-      label: 'Kazanım kapsaması',
+      label: tx('server.dashboard.student.progress.outcomes', 'Kazanım kapsaması'),
       value: proficient,
       max: Math.max(1, scope.mastery.length),
-      caption: `${proficient} / ${scope.mastery.length} kazanım yeterli seviyede`,
+      caption: tx(
+        'server.dashboard.student.progress.outcomesCaption',
+        `${proficient} / ${scope.mastery.length} kazanım yeterli seviyede`,
+        { proficient, masteryCount: scope.mastery.length },
+      ),
       tone: percent(proficient, Math.max(1, scope.mastery.length)) >= 60 ? 'success' : 'warning',
     },
     {
       key: 'content-completion',
-      label: 'İçerik tamamlama',
+      label: tx('server.dashboard.student.progress.content', 'İçerik tamamlama'),
       value: completedCount,
       max: Math.max(1, learning.contents.length),
-      caption: `${completedCount} / ${learning.contents.length} içerik tamamlandı`,
+      caption: tx(
+        'server.dashboard.student.progress.contentCaption',
+        `${completedCount} / ${learning.contents.length} içerik tamamlandı`,
+        { completedCount, contentsCount: learning.contents.length },
+      ),
       tone: 'primary',
     },
     {
       key: 'study-time',
-      label: 'Haftalık çalışma hedefi',
+      label: tx('server.dashboard.student.progress.weeklyGoal', 'Haftalık çalışma hedefi'),
       value: Math.min(WEEKLY_STUDY_GOAL_MINUTES, weeklyMinutes),
       max: WEEKLY_STUDY_GOAL_MINUTES,
-      caption: `Son 7 günde ${weeklyMinutes} dk · toplam ${Math.round(totalMinutes / 60)} saat`,
+      caption: tx(
+        'server.dashboard.student.progress.weeklyGoalCaption',
+        `Son 7 günde ${weeklyMinutes} dk · toplam ${Math.round(totalMinutes / 60)} saat`,
+        { weeklyMinutes, value: Math.round(totalMinutes / 60) },
+      ),
       tone: weeklyMinutes >= WEEKLY_STUDY_GOAL_MINUTES * 0.6 ? 'success' : 'warning',
     },
   ];
@@ -691,7 +792,7 @@ function buildRecentContent(
           id: content.id,
           title: content.title,
           courseCode: courseCodeById.get(content.courseId) ?? '',
-          format: CONTENT_TYPE_LABELS[content.type],
+          format: txEnum('enums.contentType', content.type, CONTENT_TYPE_LABELS[content.type]),
           icon: CONTENT_TYPE_ICONS[content.type] as AppIconName,
           progressPercent: item.completionPercent,
           lastAccessedAt: item.lastAccessedAt!,
@@ -711,24 +812,34 @@ function buildStatistics(
 
   return [
     {
-      label: 'Geçme oranı',
-      value: `%${percent(passed, scope.attempts.length)}`,
-      hint: `${scope.attempts.length} deneme üzerinden`,
+      label: tx('server.dashboard.student.stats.passRate', 'Geçme oranı'),
+      value: tx('server.format.percent', `%${percent(passed, scope.attempts.length)}`, {
+        value: percent(passed, scope.attempts.length),
+      }),
+      hint: tx(
+        'server.dashboard.student.stats.passRateHint',
+        `${scope.attempts.length} deneme üzerinden`,
+        { attemptsCount: scope.attempts.length },
+      ),
     },
     {
-      label: 'En zayıf kazanım',
+      label: tx('server.dashboard.student.stats.weakest', 'En zayıf kazanım'),
       value: weakest ? `${weakest.outcomeCode} (${weakest.score})` : '—',
-      hint: 'Öncelikli çalışma alanın',
+      hint: tx('server.dashboard.student.stats.weakestHint', 'Öncelikli çalışma alanın'),
     },
     {
-      label: 'Ustalık ortalaması',
-      value: `%${averageMastery}`,
-      hint: 'Tüm kazanımların ortalaması',
+      label: tx('server.dashboard.student.stats.mastery', 'Ustalık ortalaması'),
+      value: tx('server.format.percent', `%${averageMastery}`, { value: averageMastery }),
+      hint: tx('server.dashboard.student.stats.masteryHint', 'Tüm kazanımların ortalaması'),
     },
     {
-      label: 'Toplam çalışma süresi',
-      value: `${Math.round(totalMinutes / 60)} saat`,
-      hint: 'Kayıtlı içerik etkileşimi',
+      label: tx('server.dashboard.student.stats.studyTime', 'Toplam çalışma süresi'),
+      value: tx(
+        'server.dashboard.student.stats.studyTimeValue',
+        `${Math.round(totalMinutes / 60)} saat`,
+        { value: Math.round(totalMinutes / 60) },
+      ),
+      hint: tx('server.dashboard.student.stats.studyTimeHint', 'Kayıtlı içerik etkileşimi'),
     },
   ];
 }

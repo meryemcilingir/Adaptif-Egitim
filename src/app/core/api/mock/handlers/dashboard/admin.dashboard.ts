@@ -19,23 +19,24 @@ import {
   kpi,
   percent,
 } from './dashboard-context';
+import { tx, txEnum } from '../../../server-text';
 
 /** Koleksiyon adlarının okunabilir karşılıkları — depolama dağılımı listesinde kullanılır. */
 const COLLECTION_LABELS: Partial<Record<string, string>> = {
-  users: 'Kullanıcılar',
-  courses: 'Dersler',
-  outcomes: 'Kazanımlar',
-  contents: 'İçerikler',
-  contentProgress: 'İçerik ilerlemesi',
-  questions: 'Sorular',
-  questionVersions: 'Soru versiyonları',
-  exams: 'Sınavlar',
-  attempts: 'Sınav denemeleri',
-  masteryScores: 'Ustalık skorları',
-  recommendations: 'Öneriler',
-  itemAnalyses: 'Madde analizleri',
-  auditEvents: 'Denetim kayıtları',
-  notifications: 'Bildirimler',
+  users: tx('server.collections.users', 'Kullanıcılar'),
+  courses: tx('server.collections.courses', 'Dersler'),
+  outcomes: tx('server.collections.outcomes', 'Kazanımlar'),
+  contents: tx('server.collections.contents', 'İçerikler'),
+  contentProgress: tx('server.collections.contentProgress', 'İçerik ilerlemesi'),
+  questions: tx('server.collections.questions', 'Sorular'),
+  questionVersions: tx('server.collections.questionVersions', 'Soru versiyonları'),
+  exams: tx('server.collections.exams', 'Sınavlar'),
+  attempts: tx('server.collections.attempts', 'Sınav denemeleri'),
+  masteryScores: tx('server.collections.masteryScores', 'Ustalık skorları'),
+  recommendations: tx('server.collections.recommendations', 'Öneriler'),
+  itemAnalyses: tx('server.collections.itemAnalyses', 'Madde analizleri'),
+  auditEvents: tx('server.collections.auditEvents', 'Denetim kayıtları'),
+  notifications: tx('server.collections.notifications', 'Bildirimler'),
 };
 
 /**
@@ -55,40 +56,56 @@ export function buildAdminDashboard(scope: DashboardScope): AdminDashboard {
   return {
     role: 'PLATFORM_ADMIN',
     generatedAt: scope.nowIso,
-    headline: 'Platform durumu',
-    subline: `${users.length} kullanıcı · ${auditEvents.length} denetim kaydı`,
+    headline: tx('server.dashboard.admin.headline', 'Platform durumu'),
+    subline: tx(
+      'server.dashboard.admin.subline',
+      `${users.length} kullanıcı · ${auditEvents.length} denetim kaydı`,
+      { usersCount: users.length, auditEventsCount: auditEvents.length },
+    ),
 
     kpis: [
       kpi({
         key: 'users',
-        label: 'Toplam kullanıcı',
+        label: tx('server.dashboard.admin.kpi.users', 'Toplam kullanıcı'),
         value: users.length,
         icon: 'users',
-        caption: `${users.filter((user) => user.state === 'ACTIVE').length} aktif hesap`,
+        caption: tx(
+          'server.dashboard.admin.kpi.usersCaption',
+          `${users.filter((user) => user.state === 'ACTIVE').length} aktif hesap`,
+          { count: users.filter((user) => user.state === 'ACTIVE').length },
+        ),
         series: buildUsersByRole(users).map((entry) => entry.value),
       }),
       kpi({
         key: 'audit',
-        label: 'Denetim kaydı',
+        label: tx('server.dashboard.admin.kpi.audit', 'Denetim kaydı'),
         value: auditEvents.length,
         icon: 'scroll-text',
-        caption: 'Tüm kritik işlemler kayıt altında',
+        caption: tx('server.dashboard.admin.kpi.auditCaption', 'Tüm kritik işlemler kayıt altında'),
         series: auditTrend.map((point) => point.value),
       }),
       kpi({
         key: 'active-sessions',
-        label: 'Aktif sınav oturumu',
+        label: tx('server.dashboard.admin.kpi.activeSessions', 'Aktif sınav oturumu'),
         value: activeSessions.length,
         icon: 'timer',
-        caption: `${sessions.length} toplam oturum kaydı`,
+        caption: tx(
+          'server.dashboard.admin.kpi.activeSessionsCaption',
+          `${sessions.length} toplam oturum kaydı`,
+          { sessionsCount: sessions.length },
+        ),
         series: [activeSessions.length],
       }),
       kpi({
         key: 'courses',
-        label: 'Ders sayısı',
+        label: tx('server.dashboard.admin.kpi.courses', 'Ders sayısı'),
         value: scope.courses.length,
         icon: 'library',
-        caption: `${db.collection('programs').count()} program`,
+        caption: tx(
+          'server.dashboard.admin.kpi.coursesCaption',
+          `${db.collection('programs').count()} program`,
+          { count: db.collection('programs').count() },
+        ),
         series: scope.courses.map((course) => course.enrolledCount),
       }),
     ],
@@ -119,8 +136,8 @@ function buildQuickActions(auditCount: number): QuickAction[] {
   return [
     {
       id: 'users',
-      label: 'Kullanıcılar',
-      description: 'Hesap aç, rol ve program ata',
+      label: tx('server.quickActions.users.label', 'Kullanıcılar'),
+      description: tx('server.quickActions.users.description', 'Hesap aç, rol ve program ata'),
       icon: 'user-round',
       link: '/admin/users',
       badge: null,
@@ -128,8 +145,8 @@ function buildQuickActions(auditCount: number): QuickAction[] {
     },
     {
       id: 'roles',
-      label: 'Roller ve izinler',
-      description: 'Yetki matrisini düzenle',
+      label: tx('server.quickActions.roles.label', 'Roller ve izinler'),
+      description: tx('server.quickActions.roles.description', 'Yetki matrisini düzenle'),
       icon: 'shield-check',
       link: '/admin/roles',
       badge: null,
@@ -137,8 +154,8 @@ function buildQuickActions(auditCount: number): QuickAction[] {
     },
     {
       id: 'terms',
-      label: 'Akademik dönemler',
-      description: 'Dönem tanımla, tarihleri düzenle',
+      label: tx('server.quickActions.terms.label', 'Akademik dönemler'),
+      description: tx('server.quickActions.terms.description', 'Dönem tanımla, tarihleri düzenle'),
       icon: 'calendar',
       link: '/admin/terms',
       badge: null,
@@ -146,8 +163,11 @@ function buildQuickActions(auditCount: number): QuickAction[] {
     },
     {
       id: 'notifications',
-      label: 'Bildirim merkezi',
-      description: 'Role, gruba veya herkese duyuru ilet',
+      label: tx('server.quickActions.notifications.label', 'Bildirim merkezi'),
+      description: tx(
+        'server.quickActions.notifications.description',
+        'Role, gruba veya herkese duyuru ilet',
+      ),
       icon: 'bell',
       link: '/admin/notifications',
       badge: null,
@@ -155,8 +175,11 @@ function buildQuickActions(auditCount: number): QuickAction[] {
     },
     {
       id: 'settings',
-      label: 'Sistem ayarları',
-      description: 'Platform, sınav ve güvenlik parametreleri',
+      label: tx('server.quickActions.settings.label', 'Sistem ayarları'),
+      description: tx(
+        'server.quickActions.settings.description',
+        'Platform, sınav ve güvenlik parametreleri',
+      ),
       icon: 'settings',
       link: '/admin/settings',
       badge: null,
@@ -164,8 +187,8 @@ function buildQuickActions(auditCount: number): QuickAction[] {
     },
     {
       id: 'audit-log',
-      label: 'Denetim kaydı',
-      description: 'Kim, ne zaman, ne yaptı',
+      label: tx('server.quickActions.auditLog.label', 'Denetim kaydı'),
+      description: tx('server.quickActions.auditLog.description', 'Kim, ne zaman, ne yaptı'),
       icon: 'scroll-text',
       link: '/audit-log',
       badge: auditCount > 0 ? auditCount : null,
@@ -180,7 +203,7 @@ function buildQuickActions(auditCount: number): QuickAction[] {
  */
 function buildUsersByRole(users: readonly { roles: readonly Role[] }[]): CategoryValue[] {
   return ROLES.map((role) => ({
-    label: ROLE_LABELS[role],
+    label: txEnum('roles', role, ROLE_LABELS[role]),
     value: users.filter((user) => user.roles.includes(role)).length,
   })).filter((entry) => entry.value > 0);
 }
@@ -192,7 +215,10 @@ function buildAuditByAction(events: readonly { action: AuditAction }[]): Categor
   }
 
   return [...counts.entries()]
-    .map(([action, value]) => ({ label: AUDIT_ACTION_LABELS[action] ?? action, value }))
+    .map(([action, value]) => ({
+      label: txEnum('enums.auditAction', action, AUDIT_ACTION_LABELS[action] ?? action),
+      value,
+    }))
     .sort((a, b) => b.value - a.value)
     .slice(0, 6);
 }
@@ -219,28 +245,33 @@ function buildSystemHealth(scope: DashboardScope, activeSessions: number): Syste
 
   return [
     {
-      label: 'Veri bütünlüğü',
-      value: orphanQuestions === 0 ? 'Sorunsuz' : `${orphanQuestions} kopuk kayıt`,
+      label: tx('server.health.dataIntegrity.label', 'Veri bütünlüğü'),
+      value:
+        orphanQuestions === 0
+          ? tx('server.health.dataIntegrity.ok', 'Sorunsuz')
+          : tx('server.health.dataIntegrity.orphans', `${orphanQuestions} kopuk kayıt`, {
+              orphanQuestions,
+            }),
       tone: orphanQuestions === 0 ? 'success' : 'danger',
-      hint: 'Kazanıma bağlanmamış sorular',
+      hint: tx('server.health.dataIntegrity.hint', 'Kazanıma bağlanmamış sorular'),
     },
     {
-      label: 'Aktif oturum',
+      label: tx('server.health.activeSessions.label', 'Aktif oturum'),
       value: String(activeSessions),
       tone: activeSessions > 0 ? 'info' : 'neutral',
-      hint: 'Devam eden sınav oturumları',
+      hint: tx('server.health.activeSessions.hint', 'Devam eden sınav oturumları'),
     },
     {
-      label: 'Yayın bekleyen ders',
+      label: tx('server.health.unpublishedCourses.label', 'Yayın bekleyen ders'),
       value: String(draftCourses),
       tone: draftCourses > 0 ? 'warning' : 'success',
-      hint: 'Taslak veya incelemede',
+      hint: tx('server.health.unpublishedCourses.hint', 'Taslak veya incelemede'),
     },
     {
-      label: 'İnceleme bekleyen madde',
+      label: tx('server.health.flaggedItems.label', 'İnceleme bekleyen madde'),
       value: String(flagged),
       tone: flagged > 0 ? 'warning' : 'success',
-      hint: 'Kalite eşiği dışında kalan sorular',
+      hint: tx('server.health.flaggedItems.hint', 'Kalite eşiği dışında kalan sorular'),
     },
   ];
 }
@@ -261,7 +292,9 @@ function buildStorageBreakdown(scope: DashboardScope): RankedEntry[] {
     .map((entry) => ({
       id: entry.name,
       label: COLLECTION_LABELS[entry.name] ?? entry.name,
-      sublabel: `${entry.count} kayıt`,
+      sublabel: tx('server.dashboard.admin.storageRecords', `${entry.count} kayıt`, {
+        count: entry.count,
+      }),
       value: entry.count,
       unit: '',
       ratio: percent(entry.count, max),
@@ -276,26 +309,26 @@ function buildStatistics(
 ): StatisticEntry[] {
   return [
     {
-      label: 'Kullanıcı başına denetim kaydı',
+      label: tx('server.dashboard.admin.stats.auditPerUser', 'Kullanıcı başına denetim kaydı'),
       value: (auditCount / Math.max(1, userCount)).toFixed(1),
-      hint: 'İşlem yoğunluğu göstergesi',
+      hint: tx('server.dashboard.admin.stats.auditPerUserHint', 'İşlem yoğunluğu göstergesi'),
     },
     {
-      label: 'Toplam kayıt',
+      label: tx('server.dashboard.admin.stats.totalRecords', 'Toplam kayıt'),
       value: String(
         COLLECTION_NAMES.reduce((sum, name) => sum + scope.db.collection(name).count(), 0),
       ),
-      hint: 'Tüm koleksiyonlar',
+      hint: tx('server.dashboard.admin.stats.totalRecordsHint', 'Tüm koleksiyonlar'),
     },
     {
-      label: 'Sınav denemesi',
+      label: tx('server.dashboard.admin.stats.attempts', 'Sınav denemesi'),
       value: String(scope.db.collection('attempts').count()),
-      hint: 'Tamamlanmış oturum sonuçları',
+      hint: tx('server.dashboard.admin.stats.attemptsHint', 'Tamamlanmış oturum sonuçları'),
     },
     {
-      label: 'Soru bankası',
+      label: tx('server.dashboard.admin.stats.questionBank', 'Soru bankası'),
       value: String(scope.db.collection('questions').count()),
-      hint: 'Tüm durumlar dâhil',
+      hint: tx('server.dashboard.admin.stats.questionBankHint', 'Tüm durumlar dâhil'),
     },
   ];
 }

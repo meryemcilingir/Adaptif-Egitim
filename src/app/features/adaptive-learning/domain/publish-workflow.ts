@@ -1,4 +1,5 @@
 import { PublishState } from '../models/common.model';
+import { tx, txEnum } from '../../../core/api/server-text';
 
 /**
  * Yayın durum makinesi (BR-21).
@@ -121,11 +122,18 @@ export function isDeletable(state: PublishState): boolean {
 export function transitionError(from: PublishState, to: PublishState): string {
   const allowed = allowedTransitions(from);
   if (allowed.length === 0) {
-    return `"${label(from)}" durumundaki bir kayıt için başka bir duruma geçiş tanımlı değil.`;
+    return tx(
+      'server.errors.publish.noTransition',
+      `"${label(from)}" durumundaki bir kayıt için başka bir duruma geçiş tanımlı değil.`,
+      { label: labelText(from) },
+    );
   }
-  return `"${label(from)}" durumundan "${label(to)}" durumuna geçilemez. İzin verilen geçişler: ${allowed
-    .map(label)
-    .join(', ')}.`;
+  const list = allowed.map(label).join(', ');
+  return tx(
+    'server.errors.publish.invalidTransition',
+    `"${label(from)}" durumundan "${label(to)}" durumuna geçilemez. İzin verilen geçişler: ${list}.`,
+    { label: labelText(from), label2: labelText(to), list },
+  );
 }
 
 const LABELS: Readonly<Record<PublishState, string>> = {
@@ -137,4 +145,9 @@ const LABELS: Readonly<Record<PublishState, string>> = {
 
 export function label(state: PublishState): string {
   return LABELS[state];
+}
+
+/** Mesaj parametresi olarak durum adı: kodlu (etkin dilde gösterilir). */
+function labelText(state: PublishState): string {
+  return txEnum('enums.publishState', state, LABELS[state]);
 }

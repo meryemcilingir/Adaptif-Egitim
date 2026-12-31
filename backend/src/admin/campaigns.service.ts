@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 
 import { ROLE_LABELS, type Role } from '../shared/core/auth/permission.model.js';
+import { txEnum, tx } from '../shared/core/api/server-text.js';
 import type { AuditAction, AuditChange } from '../shared/core/observability/audit.model.js';
 import { equals, inList, runQuery } from '../shared/core/api/mock/db/query-engine.js';
 import type { PageRequest } from '../shared/core/api/page-request.js';
@@ -43,9 +44,16 @@ export class CampaignsService {
   ) {}
 
   async list(page: PageRequest) {
-    const rows = (await this.prisma.notificationCampaign.findMany({ orderBy: { id: 'asc' } })).map(toCampaign);
+    const rows = (await this.prisma.notificationCampaign.findMany({ orderBy: { id: 'asc' } })).map(
+      toCampaign,
+    );
     return runQuery(rows, page, {
-      searchable: (campaign: NotificationCampaign) => [campaign.title, campaign.body, campaign.audienceLabel, campaign.createdByName],
+      searchable: (campaign: NotificationCampaign) => [
+        campaign.title,
+        campaign.body,
+        campaign.audienceLabel,
+        campaign.createdByName,
+      ],
       filters: {
         state: inList<NotificationCampaign>((campaign) => campaign.state),
         kind: inList<NotificationCampaign>((campaign) => campaign.kind),
@@ -63,7 +71,10 @@ export class CampaignsService {
 
   async create(caller: Caller, body: unknown, request: Request): Promise<NotificationCampaign> {
     const draft = await this.readDraft(body);
-    const author = await this.prisma.user.findUnique({ where: { id: caller.userId }, select: { fullName: true } });
+    const author = await this.prisma.user.findUnique({
+      where: { id: caller.userId },
+      select: { fullName: true },
+    });
 
     const row = await this.prisma.notificationCampaign.create({
       data: {
@@ -73,14 +84,17 @@ export class CampaignsService {
         kind: draft.kind,
         audience: draft.audience,
         audienceValue: draft.audienceValue,
-        audienceLabel: await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        // Veritabanına düz metin yazılır (tx değeri bir String nesnesidir).
+        audienceLabel: String(
+          await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        ),
         // Zamanlanmış kampanyalar da elle gönderilir; gerçek bir zamanlayıcı yoktur.
         state: draft.scheduledFor ? 'SCHEDULED' : 'DRAFT',
         recipientCount: null,
         scheduledFor: draft.scheduledFor ? new Date(draft.scheduledFor) : null,
         createdBy: caller.userId,
         createdByName: author?.fullName ?? 'Bilinmiyor',
-        deliveryNote: 'Henüz gönderilmedi.',
+        deliveryNote: NOT_SENT,
       },
     });
     const campaign = toCampaign(row);
@@ -88,15 +102,31 @@ export class CampaignsService {
     return campaign;
   }
 
-  async update(caller: Caller, id: string, body: unknown, request: Request): Promise<NotificationCampaign> {
+  async update(
+    caller: Caller,
+    id: string,
+    body: unknown,
+    request: Request,
+  ): Promise<NotificationCampaign> {
     const existing = await this.find(id);
     const draft = await this.readDraft(body);
 
     const expected = (body as { expectedVersion?: unknown } | null)?.expectedVersion;
     if (typeof expected === 'number' && expected !== existing.version) {
-      throw conflict('Bu bildirim siz düzenlerken başkası tarafından değiştirildi.');
+      throw conflict(
+        tx(
+          'server.errors.campaigns.conflict',
+          'Bu bildirim siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
     }
-    if (existing.state === 'SENT') throw businessRule('Gönderilmiş bildirim düzenlenemez. Yeni bir bildirim oluşturun.');
+    if (existing.state === 'SENT')
+      throw businessRule(
+        tx(
+          'server.errors.campaigns.sentNoEdit',
+          'Gönderilmiş bildirim düzenlenemez. Yeni bir bildirim oluşturun.',
+        ),
+      );
 
     const { count } = await this.prisma.notificationCampaign.updateMany({
       where: { id: existing.id, version: existing.version, NOT: { state: 'SENT' } },
@@ -106,14 +136,23 @@ export class CampaignsService {
         kind: draft.kind,
         audience: draft.audience,
         audienceValue: draft.audienceValue,
-        audienceLabel: await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        // Veritabanına düz metin yazılır (tx değeri bir String nesnesidir).
+        audienceLabel: String(
+          await this.audienceLabel({ audience: draft.audience, value: draft.audienceValue }),
+        ),
         state: draft.scheduledFor ? 'SCHEDULED' : 'DRAFT',
         scheduledFor: draft.scheduledFor ? new Date(draft.scheduledFor) : null,
         updatedAt: new Date(),
         version: existing.version + 1,
       },
     });
-    if (count === 0) throw conflict('Bu bildirim siz düzenlerken başkası tarafından değiştirildi.');
+    if (count === 0)
+      throw conflict(
+        tx(
+          'server.errors.campaigns.conflict',
+          'Bu bildirim siz düzenlerken başkası tarafından değiştirildi.',
+        ),
+      );
 
     const updated = toCampaign(await this.find(id));
     await this.writeAudit(caller, request, 'notification.updated', updated);
@@ -122,15 +161,29 @@ export class CampaignsService {
 
   async send(caller: Caller, id: string, request: Request): Promise<NotificationCampaign> {
     const campaign = await this.find(id);
-    if (campaign.state === 'SENT') throw businessRule('Bu bildirim zaten gönderilmiş.');
+    if (campaign.state === 'SENT')
+      throw businessRule(
+        tx('server.errors.campaigns.alreadySent', 'Bu bildirim zaten gönderilmiş.'),
+      );
 
     const settings = await this.system.settings();
-    const target: NotificationTarget = { audience: campaign.audience as NotificationAudience, value: campaign.audienceValue };
+    const target: NotificationTarget = {
+      audience: campaign.audience as NotificationAudience,
+      value: campaign.audienceValue,
+    };
     const recipients = resolveRecipients(target, await this.users());
 
-    const violations = validateCampaign({ title: campaign.title, body: campaign.body, target, recipientCount: recipients.length });
+    const violations = validateCampaign({
+      title: campaign.title,
+      body: campaign.body,
+      target,
+      recipientCount: recipients.length,
+    });
     if (violations.length > 0) {
-      throw validation('Bildirim gönderilemedi.', violations.map((violation) => ({ field: violation.field, message: violation.message })));
+      throw validation(
+        tx('server.errors.campaigns.sendFailed', 'Bildirim gönderilemedi.'),
+        violations.map((violation) => ({ field: violation.field, message: violation.message })),
+      );
     }
 
     const now = new Date();
@@ -144,9 +197,7 @@ export class CampaignsService {
           recipientCount: recipients.length,
           updatedAt: now,
           version: { increment: 1 },
-          deliveryNote: settings.emailEnabled
-            ? 'Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede simüle edilir, gerçek posta çıkmaz.'
-            : 'Uygulama içi bildirim oluşturuldu. E-posta gönderimi ayarlardan kapalı.',
+          deliveryNote: settings.emailEnabled ? SENT_SIMULATED : SENT_EMAIL_OFF,
         },
       });
       if (count === 0) return false;
@@ -165,11 +216,19 @@ export class CampaignsService {
       });
       return true;
     });
-    if (!sent) throw businessRule('Bu bildirim zaten gönderilmiş.');
+    if (!sent)
+      throw businessRule(
+        tx('server.errors.campaigns.alreadySent', 'Bu bildirim zaten gönderilmiş.'),
+      );
 
     const result = toCampaign(await this.find(id));
     await this.writeAudit(caller, request, 'notification.sent', result, [
-      { field: 'recipientCount', label: 'Alıcı sayısı', oldValue: null, newValue: String(recipients.length) },
+      {
+        field: 'recipientCount',
+        label: 'Alıcı sayısı',
+        oldValue: null,
+        newValue: String(recipients.length),
+      },
     ]);
     return result;
   }
@@ -177,10 +236,23 @@ export class CampaignsService {
   async remove(caller: Caller, id: string, request: Request): Promise<void> {
     const campaign = await this.find(id);
     if (campaign.state === 'SENT') {
-      throw businessRule('Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.');
+      throw businessRule(
+        tx(
+          'server.errors.campaigns.sentNoDelete',
+          'Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.',
+        ),
+      );
     }
-    const { count } = await this.prisma.notificationCampaign.deleteMany({ where: { id, NOT: { state: 'SENT' } } });
-    if (count === 0) throw businessRule('Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.');
+    const { count } = await this.prisma.notificationCampaign.deleteMany({
+      where: { id, NOT: { state: 'SENT' } },
+    });
+    if (count === 0)
+      throw businessRule(
+        tx(
+          'server.errors.campaigns.sentNoDelete',
+          'Gönderilmiş bildirim silinemez. Gönderim geçmişi denetim için korunur.',
+        ),
+      );
     await this.writeAudit(caller, request, 'notification.deleted', toCampaign(campaign));
   }
 
@@ -194,9 +266,9 @@ export class CampaignsService {
 
   /** Hedefleme için kullanıcılar — parola özeti hiçbir zaman alınmaz. */
   private async users() {
-    return (await this.prisma.user.findMany({ orderBy: { id: 'asc' }, omit: { passwordHash: true } })).map((user) =>
-      toPublicUser({ ...user, passwordHash: '' }),
-    );
+    return (
+      await this.prisma.user.findMany({ orderBy: { id: 'asc' }, omit: { passwordHash: true } })
+    ).map((user) => toPublicUser({ ...user, passwordHash: '' }));
   }
 
   private async readDraft(body: unknown): Promise<CampaignDraft> {
@@ -204,10 +276,16 @@ export class CampaignsService {
     const target = readTarget(body);
     const recipients = resolveRecipients(target, await this.users());
     const kind = String(raw['kind'] ?? '') as CampaignKind;
-    const scheduledFor = typeof raw['scheduledFor'] === 'string' && raw['scheduledFor'] ? raw['scheduledFor'] : null;
+    const scheduledFor =
+      typeof raw['scheduledFor'] === 'string' && raw['scheduledFor'] ? raw['scheduledFor'] : null;
 
     if (scheduledFor && Number.isNaN(Date.parse(scheduledFor))) {
-      throw validation('Bildirim bilgileri geçersiz.', [{ field: 'scheduledFor', message: 'Geçerli bir tarih girin.' }]);
+      throw validation(tx('server.errors.campaigns.invalid', 'Bildirim bilgileri geçersiz.'), [
+        {
+          field: 'scheduledFor',
+          message: tx('server.errors.campaigns.dateInvalid', 'Geçerli bir tarih girin.'),
+        },
+      ]);
     }
 
     const draft: CampaignDraft = {
@@ -227,7 +305,10 @@ export class CampaignsService {
       recipientCount: recipients.length === 0 ? 1 : recipients.length,
     });
     if (violations.length > 0) {
-      throw validation('Bildirim bilgileri geçersiz.', violations.map((violation) => ({ field: violation.field, message: violation.message })));
+      throw validation(
+        tx('server.errors.campaigns.invalid', 'Bildirim bilgileri geçersiz.'),
+        violations.map((violation) => ({ field: violation.field, message: violation.message })),
+      );
     }
     return draft;
   }
@@ -236,9 +317,11 @@ export class CampaignsService {
     const value = target.value ?? '';
     switch (target.audience) {
       case 'all':
-        return NOTIFICATION_AUDIENCE_LABELS.all;
+        return txEnum('enums.notificationAudience', 'all', NOTIFICATION_AUDIENCE_LABELS.all);
       case 'role':
-        return ROLE_LABELS[value as Role] ?? value;
+        return ROLE_LABELS[value as Role]
+          ? txEnum('roles', value, ROLE_LABELS[value as Role])
+          : value;
       case 'program':
         return (await this.prisma.program.findUnique({ where: { id: value } }))?.name ?? value;
       case 'course': {
@@ -248,7 +331,10 @@ export class CampaignsService {
       case 'cohort':
         return (await this.prisma.cohort.findUnique({ where: { id: value } }))?.name ?? value;
       case 'user':
-        return (await this.prisma.user.findUnique({ where: { id: value }, select: { fullName: true } }))?.fullName ?? value;
+        return (
+          (await this.prisma.user.findUnique({ where: { id: value }, select: { fullName: true } }))
+            ?.fullName ?? value
+        );
       default:
         return value;
     }
@@ -275,14 +361,52 @@ export class CampaignsService {
 function readTarget(body: unknown): NotificationTarget {
   const raw = (body ?? {}) as Record<string, unknown>;
   return {
-    audience: (typeof raw['audience'] === 'string' ? raw['audience'] : 'all') as NotificationAudience,
+    audience: (typeof raw['audience'] === 'string'
+      ? raw['audience']
+      : 'all') as NotificationAudience,
     value: typeof raw['audienceValue'] === 'string' ? raw['audienceValue'] : null,
   };
+}
+
+/**
+ * Kayıtlı `audienceLabel` oluşturulduğu andaki Türkçe metindir. "Tüm kullanıcılar"
+ * ve rol hedefleri koddan yeniden kurulur ki arayüz etkin dilde gösterebilsin;
+ * program, ders, grup ve kişi hedefleri zaten kaydın adıdır (veri).
+ */
+function audienceLabelOf(row: CampaignRow): string {
+  if (row.audience === 'all') return txEnum('enums.notificationAudience', 'all', row.audienceLabel);
+  if (row.audience === 'role' && row.audienceValue && ROLE_LABELS[row.audienceValue as Role]) {
+    return txEnum('roles', row.audienceValue, row.audienceLabel);
+  }
+  return row.audienceLabel;
+}
+
+/**
+ * Gönderim notu sistemin yazdığı sabit cümlelerden biridir ve kayıtta Türkçe durur.
+ * Bilinen cümleler okunurken koda çevrilir; diğerleri olduğu gibi gösterilir.
+ */
+const NOT_SENT = 'Henüz gönderilmedi.';
+const SENT_SIMULATED =
+  'Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede simüle edilir, gerçek posta çıkmaz.';
+const SENT_EMAIL_OFF = 'Uygulama içi bildirim oluşturuldu. E-posta gönderimi ayarlardan kapalı.';
+const SENT_NO_EMAIL = 'Uygulama içi bildirim oluşturuldu. E-posta gönderimi bu projede yapılmaz.';
+
+const DELIVERY_NOTES: Readonly<Record<string, () => string>> = {
+  [NOT_SENT]: () => tx('server.campaigns.note.notSent', NOT_SENT),
+  [SENT_SIMULATED]: () => tx('server.campaigns.note.sentSimulated', SENT_SIMULATED),
+  [SENT_EMAIL_OFF]: () => tx('server.campaigns.note.sentEmailOff', SENT_EMAIL_OFF),
+  [SENT_NO_EMAIL]: () => tx('server.campaigns.note.sentNoEmail', SENT_NO_EMAIL),
+};
+
+function deliveryNoteOf<T extends string | null>(note: T): T {
+  return ((note !== null && DELIVERY_NOTES[note]?.()) || note) as T;
 }
 
 function toCampaign(row: CampaignRow): NotificationCampaign {
   return {
     ...row,
+    audienceLabel: audienceLabelOf(row),
+    deliveryNote: deliveryNoteOf(row.deliveryNote),
     kind: row.kind as NotificationCampaign['kind'],
     audience: row.audience as NotificationCampaign['audience'],
     state: row.state as NotificationCampaign['state'],

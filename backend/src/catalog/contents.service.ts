@@ -20,7 +20,14 @@ import { CrudService, diffFields } from '../common/crud/crud.service.js';
 import { EntityStore, PUBLISHABLE_DATE_FIELDS } from '../common/crud/entity-store.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CatalogCounters } from './catalog-counters.js';
-import { FieldValidator, newId, readNumber, readStringArray, readText } from './field-validation.js';
+import {
+  FieldValidator,
+  newId,
+  readNumber,
+  readStringArray,
+  readText,
+} from './field-validation.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'content.restored',
@@ -58,11 +65,16 @@ export class ContentsService {
     this.crud = new CrudService<ContentItem>(
       {
         store: new EntityStore<ContentItem>(prisma.contentItem, PUBLISHABLE_DATE_FIELDS),
-        entityLabel: 'İçerik',
+        entityLabel: tx('server.entities.content', 'İçerik'),
         auditType: 'ContentItem',
 
         query: () => ({
-          searchable: (content) => [content.title, content.description, content.authorName, ...content.tags],
+          searchable: (content) => [
+            content.title,
+            content.description,
+            content.authorName,
+            ...content.tags,
+          ],
           filters: {
             courseId: equals<ContentItem>((content) => content.courseId),
             outcomeId: equals<ContentItem>((content) => content.outcomeId),
@@ -135,23 +147,43 @@ export class ContentsService {
 
         // Öğrenci ilerlemesi olan içerik silinmez; geçmiş veri kopmasın diye arşivlenir.
         assertDeletable: async (content) => {
-          const progressCount = await prisma.contentProgress.count({ where: { contentId: content.id } });
+          const progressCount = await prisma.contentProgress.count({
+            where: { contentId: content.id },
+          });
           if (progressCount > 0) {
-            throw businessRule(`Bu içerikte ${progressCount} öğrenci ilerlemesi var. Silmek yerine arşivleyin.`, {
-              progressCount,
-            });
+            throw businessRule(
+              tx(
+                'server.errors.contents.hasProgress',
+                `Bu içerikte ${progressCount} öğrenci ilerlemesi var. Silmek yerine arşivleyin.`,
+                { progressCount },
+              ),
+              {
+                progressCount,
+              },
+            );
           }
         },
 
         assertPublishable: async (content) => {
-          const outcome = await prisma.learningOutcome.findUnique({ where: { id: content.outcomeId } });
+          const outcome = await prisma.learningOutcome.findUnique({
+            where: { id: content.outcomeId },
+          });
 
           if (!outcome) {
-            throw businessRule('İçeriğin bağlı olduğu kazanım bulunamadı. Önce kazanımı seçin.');
+            throw businessRule(
+              tx(
+                'server.errors.contents.outcomeMissing',
+                'İçeriğin bağlı olduğu kazanım bulunamadı. Önce kazanımı seçin.',
+              ),
+            );
           }
           if (outcome.state !== 'PUBLISHED') {
             throw businessRule(
-              `"${outcome.code}" kazanımı henüz yayınlanmadı. Önce kazanımı yayına alın.`,
+              tx(
+                'server.errors.contents.outcomeUnpublished',
+                `"${outcome.code}" kazanımı henüz yayınlanmadı. Önce kazanımı yayına alın.`,
+                { code: outcome.code },
+              ),
               { outcomeId: outcome.id, outcomeState: outcome.state },
             );
           }
@@ -178,19 +210,39 @@ export class ContentsService {
     ]);
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('title', 'İçerik başlığı', CONTENT_LIMITS.title)
-      .text('description', 'Açıklama', CONTENT_LIMITS.description, { required: false })
-      .oneOf('type', 'İçerik türü', CONTENT_TYPES)
-      .reference('courseId', 'Ders', () => course !== null)
-      .reference('outcomeId', 'Kazanım', () => outcome !== null)
+      .text('title', tx('server.fields.contentTitle', 'İçerik başlığı'), CONTENT_LIMITS.title)
+      .text(
+        'description',
+        tx('server.fields.description', 'Açıklama'),
+        CONTENT_LIMITS.description,
+        { required: false },
+      )
+      .oneOf('type', tx('server.fields.contentType', 'İçerik türü'), CONTENT_TYPES)
+      .reference('courseId', tx('server.fields.course', 'Ders'), () => course !== null)
+      .reference('outcomeId', tx('server.fields.outcome', 'Kazanım'), () => outcome !== null)
       // Kazanım ile ders tutarlı olmalı; aksi hâlde öğrenme yolu kopar.
-      .custom('outcomeId', 'Seçilen kazanım, seçilen derse ait değil.', outcome?.courseId === courseId)
-      .oneOf('difficulty', 'Zorluk', DIFFICULTIES)
-      .oneOf('level', 'Bilişsel seviye', COGNITIVE_LEVELS)
-      .integer('estimatedDurationMinutes', 'Tahmini süre', CONTENT_LIMITS.estimatedDurationMinutes)
-      .tags('tags', 'Etiket', { max: CONTENT_LIMITS.tagCount.max, itemMax: CONTENT_LIMITS.tag.max })
-      .url('thumbnailUrl', 'Kapak görseli adresi', CONTENT_LIMITS.url)
-      .url('resourceUrl', 'Kaynak adresi', CONTENT_LIMITS.url, {
+      .custom(
+        'outcomeId',
+        tx('server.errors.contents.outcomeCourse', 'Seçilen kazanım, seçilen derse ait değil.'),
+        outcome?.courseId === courseId,
+      )
+      .oneOf('difficulty', tx('server.fields.difficulty', 'Zorluk'), DIFFICULTIES)
+      .oneOf('level', tx('server.fields.cognitiveLevel', 'Bilişsel seviye'), COGNITIVE_LEVELS)
+      .integer(
+        'estimatedDurationMinutes',
+        tx('server.fields.estimatedDuration', 'Tahmini süre'),
+        CONTENT_LIMITS.estimatedDurationMinutes,
+      )
+      .tags('tags', tx('server.fields.tag', 'Etiket'), {
+        max: CONTENT_LIMITS.tagCount.max,
+        itemMax: CONTENT_LIMITS.tag.max,
+      })
+      .url(
+        'thumbnailUrl',
+        tx('server.fields.coverImageUrl', 'Kapak görseli adresi'),
+        CONTENT_LIMITS.url,
+      )
+      .url('resourceUrl', tx('server.fields.resourceUrl', 'Kaynak adresi'), CONTENT_LIMITS.url, {
         required: readText(body, 'type') === 'external_link',
       })
       .assert();

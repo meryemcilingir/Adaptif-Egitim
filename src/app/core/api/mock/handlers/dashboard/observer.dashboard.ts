@@ -18,6 +18,7 @@ import {
   percent,
 } from './dashboard-context';
 import { MIN_COHORT_SIZE } from './program-manager.dashboard';
+import { tx } from '../../../server-text';
 
 /**
  * Gözlemci paneli: yalnızca yetkili cohort'lar için SALT OKUNUR özet.
@@ -44,43 +45,63 @@ export function buildObserverDashboard(scope: DashboardScope): ObserverDashboard
   return {
     role: 'OBSERVER',
     generatedAt: scope.nowIso,
-    headline: 'İzleme özeti',
-    subline: `${visibleCohorts.length} cohort görüntüleniyor · salt okunur`,
+    headline: tx('server.dashboard.observer.headline', 'İzleme özeti'),
+    subline: tx(
+      'server.dashboard.observer.subline',
+      `${visibleCohorts.length} cohort görüntüleniyor · salt okunur`,
+      { visibleCohortsCount: visibleCohorts.length },
+    ),
 
     kpis: [
       kpi({
         key: 'cohort-count',
-        label: 'İzlenen cohort',
+        label: tx('server.dashboard.observer.kpi.cohorts', 'İzlenen cohort'),
         value: visibleCohorts.length,
         icon: 'users',
-        caption: `${suppressed.length} grup gizlilik eşiği altında`,
+        caption: tx(
+          'server.dashboard.observer.kpi.cohortsCaption',
+          `${suppressed.length} grup gizlilik eşiği altında`,
+          { suppressedCount: suppressed.length },
+        ),
         series: visibleCohorts.map((cohort) => cohort.studentIds.length),
       }),
       kpi({
         key: 'observed-mastery',
-        label: 'Ortalama ustalık',
+        label: tx('server.dashboard.observer.kpi.mastery', 'Ortalama ustalık'),
         value: average(visibleMastery.map((score) => score.score)),
         unit: '%',
         icon: 'target',
-        caption: `${visibleMastery.length} kazanım ölçümü`,
+        caption: tx(
+          'server.dashboard.observer.kpi.masteryCaption',
+          `${visibleMastery.length} kazanım ölçümü`,
+          { visibleMasteryCount: visibleMastery.length },
+        ),
         series: visibleMastery.map((score) => score.score),
       }),
       kpi({
         key: 'observed-score',
-        label: 'Sınav başarı ortalaması',
+        label: tx('server.dashboard.observer.kpi.examScore', 'Sınav başarı ortalaması'),
         value: average(visibleAttempts.map((attempt) => attempt.scorePercent)),
         unit: '%',
         icon: 'trending-up',
-        caption: `${visibleAttempts.length} deneme`,
+        caption: tx(
+          'server.dashboard.observer.kpi.examScoreCaption',
+          `${visibleAttempts.length} deneme`,
+          { visibleAttemptsCount: visibleAttempts.length },
+        ),
         series: visibleAttempts.map((attempt) => attempt.scorePercent),
       }),
       kpi({
         key: 'completion',
-        label: 'İçerik tamamlama',
+        label: tx('server.dashboard.observer.kpi.content', 'İçerik tamamlama'),
         value: percent(completed, Math.max(1, scope.progress.length)),
         unit: '%',
         icon: 'circle-check-big',
-        caption: `${completed} içerik tamamlandı`,
+        caption: tx(
+          'server.dashboard.observer.kpi.contentCaption',
+          `${completed} içerik tamamlandı`,
+          { completed },
+        ),
         series: scope.progress.map((item) => item.completionPercent),
       }),
     ],
@@ -103,8 +124,11 @@ function buildQuickActions(): QuickAction[] {
   return [
     {
       id: 'cohort-analytics',
-      label: 'Cohort raporları',
-      description: 'Gruplar arası karşılaştırma',
+      label: tx('server.quickActions.cohortReports.label', 'Cohort raporları'),
+      description: tx(
+        'server.quickActions.cohortReports.description',
+        'Gruplar arası karşılaştırma',
+      ),
       icon: 'users',
       link: '/cohort-analytics',
       badge: null,
@@ -118,8 +142,8 @@ function buildQuickActions(): QuickAction[] {
      */
     {
       id: 'analytics',
-      label: 'Analitik',
-      description: 'Başarı ve ustalık özeti',
+      label: tx('server.quickActions.analytics.label', 'Analitik'),
+      description: tx('server.quickActions.analytics.description', 'Başarı ve ustalık özeti'),
       icon: 'chart-column',
       link: '/analytics',
       badge: null,
@@ -127,8 +151,11 @@ function buildQuickActions(): QuickAction[] {
     },
     {
       id: 'reports',
-      label: 'Kayıtlı raporlar',
-      description: 'Paylaşılan rapor görünümleri',
+      label: tx('server.quickActions.savedReports.label', 'Kayıtlı raporlar'),
+      description: tx(
+        'server.quickActions.savedReports.description',
+        'Paylaşılan rapor görünümleri',
+      ),
       icon: 'file-text',
       link: '/analytics/reports',
       badge: null,
@@ -195,24 +222,34 @@ function buildStatistics(
 
   return [
     {
-      label: 'Geçme oranı',
-      value: `%${percent(passed, attempts.length)}`,
-      hint: `${attempts.length} deneme üzerinden`,
+      label: tx('server.dashboard.observer.stats.passRate', 'Geçme oranı'),
+      value: tx('server.format.percent', `%${percent(passed, attempts.length)}`, {
+        value: percent(passed, attempts.length),
+      }),
+      hint: tx(
+        'server.dashboard.observer.stats.passRateHint',
+        `${attempts.length} deneme üzerinden`,
+        { attemptsCount: attempts.length },
+      ),
     },
     {
-      label: 'Gizlenen grup',
+      label: tx('server.dashboard.observer.stats.hidden', 'Gizlenen grup'),
       value: String(suppressedCount),
-      hint: `Öğrenci sayısı ${MIN_COHORT_SIZE} altında olanlar`,
+      hint: tx(
+        'server.dashboard.observer.stats.hiddenHint',
+        `Öğrenci sayısı ${MIN_COHORT_SIZE} altında olanlar`,
+        { minSize: MIN_COHORT_SIZE },
+      ),
     },
     {
-      label: 'İzlenen ders',
+      label: tx('server.dashboard.observer.stats.courses', 'İzlenen ders'),
       value: String(scope.courses.length),
-      hint: 'Yetkili olduğunuz kapsam',
+      hint: tx('server.dashboard.observer.stats.coursesHint', 'Yetkili olduğunuz kapsam'),
     },
     {
-      label: 'Erişim türü',
-      value: 'Salt okunur',
-      hint: 'Değişiklik yapma yetkiniz yok',
+      label: tx('server.dashboard.observer.stats.access', 'Erişim türü'),
+      value: tx('server.dashboard.observer.stats.accessValue', 'Salt okunur'),
+      hint: tx('server.dashboard.observer.stats.accessHint', 'Değişiklik yapma yetkiniz yok'),
     },
   ];
 }

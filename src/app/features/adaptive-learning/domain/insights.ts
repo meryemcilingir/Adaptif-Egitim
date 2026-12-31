@@ -1,4 +1,5 @@
 import { MetricDelta } from '../models/analytics.model';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Kural tabanlı içgörü üreteci (Sprint 8 §13).
@@ -54,9 +55,17 @@ export interface InsightInput {
   readonly completionRate: MetricDelta;
   readonly acceptanceRate: MetricDelta;
   readonly averageMastery: number;
-  readonly weakOutcomes: readonly { readonly id: string; readonly code: string; readonly mastery: number }[];
+  readonly weakOutcomes: readonly {
+    readonly id: string;
+    readonly code: string;
+    readonly mastery: number;
+  }[];
   readonly strongOutcomes: readonly { readonly code: string; readonly mastery: number }[];
-  readonly lowPassExams: readonly { readonly id: string; readonly title: string; readonly passRate: number }[];
+  readonly lowPassExams: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly passRate: number;
+  }[];
   readonly atRiskCount: number;
   readonly studentCount: number;
   readonly flaggedQuestionCount: number;
@@ -106,11 +115,23 @@ function outcomeInsights(input: InsightInput): Insight[] {
     insights.push({
       id: `weak-outcome-${worst.id}`,
       kind: weakest.length >= 3 ? 'critical' : 'warning',
-      title: `Öğrenciler ${worst.code} kazanımında zorlanıyor.`,
+      title: tx(
+        'server.insights.weakOutcome.title',
+        `Öğrenciler ${worst.code} kazanımında zorlanıyor.`,
+        { code: worst.code },
+      ),
       evidence:
         weakest.length === 1
-          ? `Ortalama ustalık %${Math.round(worst.mastery)} (eşik %${INSIGHT_THRESHOLDS.weakOutcome}).`
-          : `${weakest.length} kazanım eşiğin altında; en düşüğü ${worst.code} (%${Math.round(worst.mastery)}).`,
+          ? tx(
+              'server.insights.weakOutcome.single',
+              `Ortalama ustalık %${Math.round(worst.mastery)} (eşik %${INSIGHT_THRESHOLDS.weakOutcome}).`,
+              { value: Math.round(worst.mastery), threshold: INSIGHT_THRESHOLDS.weakOutcome },
+            )
+          : tx(
+              'server.insights.weakOutcome.many',
+              `${weakest.length} kazanım eşiğin altında; en düşüğü ${worst.code} (%${Math.round(worst.mastery)}).`,
+              { weakestCount: weakest.length, code: worst.code, value: Math.round(worst.mastery) },
+            ),
       link: '/analytics/outcomes',
     });
   }
@@ -123,8 +144,16 @@ function outcomeInsights(input: InsightInput): Insight[] {
     insights.push({
       id: 'strong-outcomes',
       kind: 'positive',
-      title: `${strongest.length} kazanımda hedefin üzerinde başarı var.`,
-      evidence: `En yüksek: ${strongest[0].code} (%${Math.round(strongest[0].mastery)}).`,
+      title: tx(
+        'server.insights.strongOutcomes.title',
+        `${strongest.length} kazanımda hedefin üzerinde başarı var.`,
+        { strongestCount: strongest.length },
+      ),
+      evidence: tx(
+        'server.insights.strongOutcomes.evidence',
+        `En yüksek: ${strongest[0].code} (%${Math.round(strongest[0].mastery)}).`,
+        { code: strongest[0].code, value: Math.round(strongest[0].mastery) },
+      ),
       link: '/analytics/outcomes',
     });
   }
@@ -144,8 +173,19 @@ function examInsights(input: InsightInput): Insight[] {
     {
       id: `low-pass-${worst.id}`,
       kind: worst.passRate < 40 ? 'critical' : 'warning',
-      title: `"${worst.title}" sınavında geçme oranı düşük.`,
-      evidence: `Geçme oranı %${Math.round(worst.passRate)}${failing.length > 1 ? `; benzer durumda ${failing.length - 1} sınav daha var` : ''}.`,
+      title: tx('server.insights.lowPass.title', `"${worst.title}" sınavında geçme oranı düşük.`, {
+        title: worst.title,
+      }),
+      evidence:
+        failing.length > 1
+          ? tx(
+              'server.insights.lowPass.evidenceMore',
+              `Geçme oranı %${Math.round(worst.passRate)}; benzer durumda ${failing.length - 1} sınav daha var.`,
+              { value: Math.round(worst.passRate), failing: failing.length - 1 },
+            )
+          : tx('server.insights.lowPass.evidence', `Geçme oranı %${Math.round(worst.passRate)}.`, {
+              value: Math.round(worst.passRate),
+            }),
       link: `/exams/${worst.id}`,
     },
   ];
@@ -167,9 +207,21 @@ function trendInsights(input: InsightInput): Insight[] {
       id: 'score-trend',
       kind: dropped ? 'warning' : 'positive',
       title: dropped
-        ? `Ortalama sınav puanı önceki döneme göre %${Math.abs(score.changePercent)} düştü.`
-        : `Ortalama sınav puanı önceki döneme göre %${score.changePercent} yükseldi.`,
-      evidence: `Şimdi %${Math.round(score.current)}, önceki dönem %${Math.round(score.previous)}.`,
+        ? tx(
+            'server.insights.score.down',
+            `Ortalama sınav puanı önceki döneme göre %${Math.abs(score.changePercent)} düştü.`,
+            { abs: Math.abs(score.changePercent) },
+          )
+        : tx(
+            'server.insights.score.up',
+            `Ortalama sınav puanı önceki döneme göre %${score.changePercent} yükseldi.`,
+            { changePercent: score.changePercent },
+          ),
+      evidence: tx(
+        'server.insights.score.evidence',
+        `Şimdi %${Math.round(score.current)}, önceki dönem %${Math.round(score.previous)}.`,
+        { value: Math.round(score.current), value2: Math.round(score.previous) },
+      ),
       link: '/analytics/trends',
     });
   }
@@ -182,8 +234,12 @@ function trendInsights(input: InsightInput): Insight[] {
     insights.push({
       id: 'completion-trend',
       kind: 'warning',
-      title: 'İçerik tamamlama hızı yavaşladı.',
-      evidence: `Tamamlama oranı %${Math.round(completion.previous)} → %${Math.round(completion.current)}.`,
+      title: tx('server.insights.completion.title', 'İçerik tamamlama hızı yavaşladı.'),
+      evidence: tx(
+        'server.insights.completion.evidence',
+        `Tamamlama oranı %${Math.round(completion.previous)} → %${Math.round(completion.current)}.`,
+        { value: Math.round(completion.previous), value2: Math.round(completion.current) },
+      ),
       link: '/analytics/velocity',
     });
   }
@@ -201,8 +257,16 @@ function riskInsights(input: InsightInput): Insight[] {
     {
       id: 'at-risk-share',
       kind: share >= 35 ? 'critical' : 'warning',
-      title: `Öğrencilerin %${share}'i risk altında görünüyor.`,
-      evidence: `${input.studentCount} öğrenciden ${input.atRiskCount}'i düşük ustalık veya düşük tamamlama gösteriyor.`,
+      title: tx(
+        'server.insights.atRisk.title',
+        `Öğrencilerin %${share}'i risk altında görünüyor.`,
+        { share },
+      ),
+      evidence: tx(
+        'server.insights.atRisk.evidence',
+        `${input.studentCount} öğrenciden ${input.atRiskCount}'i düşük ustalık veya düşük tamamlama gösteriyor.`,
+        { studentCount: input.studentCount, atRiskCount: input.atRiskCount },
+      ),
       link: '/analytics/performers',
     },
   ];
@@ -217,8 +281,16 @@ function questionInsights(input: InsightInput): Insight[] {
     insights.push({
       id: 'flagged-items',
       kind: share >= 25 ? 'warning' : 'neutral',
-      title: `${input.flaggedQuestionCount} soru madde analizinde işaretlendi.`,
-      evidence: `Analiz edilen soruların %${share}'i zorluk veya ayırt edicilik eşiğinin dışında.`,
+      title: tx(
+        'server.insights.flagged.title',
+        `${input.flaggedQuestionCount} soru madde analizinde işaretlendi.`,
+        { flaggedQuestionCount: input.flaggedQuestionCount },
+      ),
+      evidence: tx(
+        'server.insights.flagged.evidence',
+        `Analiz edilen soruların %${share}'i zorluk veya ayırt edicilik eşiğinin dışında.`,
+        { share },
+      ),
       link: '/item-analysis',
     });
   }
@@ -228,8 +300,14 @@ function questionInsights(input: InsightInput): Insight[] {
     insights.push({
       id: `slow-question-${slowest.code}`,
       kind: 'neutral',
-      title: `${slowest.code} sorusu beklenenden uzun sürüyor.`,
-      evidence: `Ortalama çözüm süresi, tahmin edilen sürenin ${slowest.ratio.toFixed(1)} katı.`,
+      title: tx('server.insights.slow.title', `${slowest.code} sorusu beklenenden uzun sürüyor.`, {
+        code: slowest.code,
+      }),
+      evidence: tx(
+        'server.insights.slow.evidence',
+        `Ortalama çözüm süresi, tahmin edilen sürenin ${slowest.ratio.toFixed(1)} katı.`,
+        { ratio: slowest.ratio.toFixed(1) },
+      ),
       link: '/item-analysis',
     });
   }
@@ -245,8 +323,12 @@ function recommendationInsights(input: InsightInput): Insight[] {
     insights.push({
       id: 'low-acceptance',
       kind: 'warning',
-      title: 'Öneri kabul oranı düşük.',
-      evidence: `Önerilerin yalnızca %${Math.round(acceptance.current)}'i açılıyor (eşik %${INSIGHT_THRESHOLDS.lowAcceptance}).`,
+      title: tx('server.insights.acceptance.low', 'Öneri kabul oranı düşük.'),
+      evidence: tx(
+        'server.insights.acceptance.lowEvidence',
+        `Önerilerin yalnızca %${Math.round(acceptance.current)}'i açılıyor (eşik %${INSIGHT_THRESHOLDS.lowAcceptance}).`,
+        { value: Math.round(acceptance.current), threshold: INSIGHT_THRESHOLDS.lowAcceptance },
+      ),
       link: '/analytics/recommendations',
     });
   } else if (
@@ -256,8 +338,12 @@ function recommendationInsights(input: InsightInput): Insight[] {
     insights.push({
       id: 'acceptance-up',
       kind: 'positive',
-      title: 'Öneri kabul oranı bu dönem arttı.',
-      evidence: `%${Math.round(acceptance.previous)} → %${Math.round(acceptance.current)}.`,
+      title: tx('server.insights.acceptance.up', 'Öneri kabul oranı bu dönem arttı.'),
+      evidence: tx(
+        'server.insights.acceptance.upEvidence',
+        `%${Math.round(acceptance.previous)} → %${Math.round(acceptance.current)}.`,
+        { value: Math.round(acceptance.previous), value2: Math.round(acceptance.current) },
+      ),
       link: '/analytics/recommendations',
     });
   }
@@ -277,12 +363,16 @@ export function emptyInsight(sampleSize: number): Insight {
     kind: 'neutral',
     title:
       sampleSize === 0
-        ? 'Bu filtrede yorum üretecek veri yok.'
-        : 'Eşiklerin dışına çıkan bir bulgu yok.',
+        ? tx('server.insights.empty.noData', 'Bu filtrede yorum üretecek veri yok.')
+        : tx('server.insights.empty.noFindings', 'Eşiklerin dışına çıkan bir bulgu yok.'),
     evidence:
       sampleSize === 0
-        ? 'Filtreleri genişletmeyi deneyin.'
-        : `${sampleSize} kayıt incelendi; tümü beklenen aralıkta.`,
+        ? tx('server.insights.empty.noDataHint', 'Filtreleri genişletmeyi deneyin.')
+        : tx(
+            'server.insights.empty.noFindingsHint',
+            `${sampleSize} kayıt incelendi; tümü beklenen aralıkta.`,
+            { sampleSize },
+          ),
     link: null,
   };
 }

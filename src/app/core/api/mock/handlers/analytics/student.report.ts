@@ -12,11 +12,8 @@ import {
 import { calculateStreak } from '../../../../../features/adaptive-learning/domain/engagement';
 import { mean, percentOf } from '../../../../../features/adaptive-learning/domain/statistics';
 import { ReportScope, buildMeta, dailySeries } from './report-context';
-import {
-  RECOMMENDATION_OUTCOME_LABELS,
-  outcomeOf,
-  progressIndex,
-} from './recommendation.report';
+import { RECOMMENDATION_OUTCOME_LABELS, outcomeOf, progressIndex } from './recommendation.report';
+import { tx } from '../../../server-text';
 
 /**
  * Öğrenci analitiği (§2).
@@ -162,9 +159,7 @@ export function buildStudentAnalytics(
     quizAveragePercent: quizAverage,
     examAveragePercent: examAverage,
     streakDays: calculateStreak(
-      progress
-        .map((item) => item.lastAccessedAt)
-        .filter((date): date is string => date !== null),
+      progress.map((item) => item.lastAccessedAt).filter((date): date is string => date !== null),
       scope.now,
     ).currentStreak,
     totalStudyMinutes: progress.reduce((sum, item) => sum + item.spentMinutes, 0),
@@ -205,10 +200,7 @@ function toWeekly(daily: readonly TimeSeriesPoint[]): TimeSeriesPoint[] {
   return weeks;
 }
 
-function recommendationHistory(
-  scope: ReportScope,
-  studentId: string,
-): RecommendationHistoryRow[] {
+function recommendationHistory(scope: ReportScope, studentId: string): RecommendationHistoryRow[] {
   const index = progressIndex(scope);
 
   return scope.db
@@ -250,10 +242,26 @@ function achievements(
   const rows: AchievementRow[] = [];
 
   const milestones: readonly { count: number; title: string; description: string }[] = [
-    { count: 1, title: 'İlk adım', description: 'İlk içeriği tamamladınız.' },
-    { count: 10, title: 'İstikrarlı', description: '10 içerik tamamlandı.' },
-    { count: 25, title: 'Kararlı', description: '25 içerik tamamlandı.' },
-    { count: 50, title: 'Usta', description: '50 içerik tamamlandı.' },
+    {
+      count: 1,
+      title: tx('server.achievements.firstStep.title', 'İlk adım'),
+      description: tx('server.achievements.firstStep.description', 'İlk içeriği tamamladınız.'),
+    },
+    {
+      count: 10,
+      title: tx('server.achievements.steady.title', 'İstikrarlı'),
+      description: tx('server.achievements.steady.description', '10 içerik tamamlandı.'),
+    },
+    {
+      count: 25,
+      title: tx('server.achievements.determined.title', 'Kararlı'),
+      description: tx('server.achievements.determined.description', '25 içerik tamamlandı.'),
+    },
+    {
+      count: 50,
+      title: tx('server.achievements.master.title', 'Usta'),
+      description: tx('server.achievements.master.description', '50 içerik tamamlandı.'),
+    },
   ];
 
   for (const milestone of milestones) {
@@ -277,8 +285,8 @@ function achievements(
   if (attemptCount > 0 && attempts[0]) {
     rows.push({
       id: 'first-exam',
-      title: 'İlk sınav',
-      description: 'İlk sınavınızı tamamladınız.',
+      title: tx('server.achievements.firstExam.title', 'İlk sınav'),
+      description: tx('server.achievements.firstExam.description', 'İlk sınavınızı tamamladınız.'),
       icon: 'file-check',
       earnedAt: attempts[0].submittedAt,
     });
@@ -288,8 +296,11 @@ function achievements(
   if (firstPass) {
     rows.push({
       id: 'first-pass',
-      title: 'Başarılı sonuç',
-      description: 'Bir sınavı geçme puanının üzerinde tamamladınız.',
+      title: tx('server.achievements.firstPass.title', 'Başarılı sonuç'),
+      description: tx(
+        'server.achievements.firstPass.description',
+        'Bir sınavı geçme puanının üzerinde tamamladınız.',
+      ),
       icon: 'circle-check-big',
       earnedAt: firstPass.submittedAt,
     });

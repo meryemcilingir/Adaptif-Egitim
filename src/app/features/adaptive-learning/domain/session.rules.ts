@@ -145,7 +145,9 @@ export function navigatorStateOf(input: {
 
 /** Cevabı dolu olan soru kimlikleri. */
 export function answeredIdsOf(drafts: readonly AnswerDraft[]): Set<string> {
-  return new Set(drafts.filter((draft) => isAnswered(draft.value)).map((draft) => draft.questionId));
+  return new Set(
+    drafts.filter((draft) => isAnswered(draft.value)).map((draft) => draft.questionId),
+  );
 }
 
 /* ── Teslim özeti ────────────────────────────────────────────────────────── */

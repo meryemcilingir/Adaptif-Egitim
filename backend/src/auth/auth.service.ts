@@ -11,9 +11,17 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SystemService } from '../system/system.service.js';
 import { UsersService } from '../users/users.service.js';
 import { Caller } from './caller.js';
-import { DataScope, Permission, Role, isRole, permissionsFromDefinitions, widestScope } from './permissions.js';
+import {
+  DataScope,
+  Permission,
+  Role,
+  isRole,
+  permissionsFromDefinitions,
+  widestScope,
+} from './permissions.js';
 import { TokenService } from './token.service.js';
 import { DemoMode, isDemoAccountEmail } from '../common/demo/demo-mode.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /** Frontend `AuthUser` (src/app/core/auth/session.model.ts). */
 export interface AuthUser {
@@ -66,19 +74,41 @@ export class AuthService {
     const hasPassword = typeof password === 'string' && password.length > 0;
 
     if (!hasEmail || !hasPassword) {
-      throw validation('E-posta ve parola zorunludur.', [
-        ...(hasEmail ? [] : [{ field: 'email', message: 'E-posta zorunludur.' }]),
-        ...(hasPassword ? [] : [{ field: 'password', message: 'Parola zorunludur.' }]),
-      ]);
+      throw validation(
+        tx('server.errors.auth.credentialsRequired', 'E-posta ve parola zorunludur.'),
+        [
+          ...(hasEmail
+            ? []
+            : [
+                {
+                  field: 'email',
+                  message: tx('server.errors.auth.emailRequired', 'E-posta zorunludur.'),
+                },
+              ]),
+          ...(hasPassword
+            ? []
+            : [
+                {
+                  field: 'password',
+                  message: tx('server.errors.auth.passwordRequired', 'Parola zorunludur.'),
+                },
+              ]),
+        ],
+      );
     }
 
     const account = await this.users.findByLogin(email.trim());
-    const passwordMatches = await bcrypt.compare(password, account?.passwordHash ?? TIMING_DUMMY_HASH);
+    const passwordMatches = await bcrypt.compare(
+      password,
+      account?.passwordHash ?? TIMING_DUMMY_HASH,
+    );
 
     // Kullanıcı adı mı parola mı yanlış — bu bilgi sızdırılmaz, tek mesaj döner.
     if (!account || !passwordMatches) {
       if (account) await this.recordLogin(account, false, request);
-      throw unauthorized('E-posta veya parola hatalı.');
+      throw unauthorized(
+        tx('server.errors.auth.invalidCredentials', 'E-posta veya parola hatalı.'),
+      );
     }
 
     /*
@@ -91,12 +121,17 @@ export class AuthService {
     // tek tıkla giriş düğmesini herkes için bozamasın.
     if (!this.demoAccount(account) && account.failedLoginCount >= settings.loginAttempts) {
       throw unauthorized(
-        'Hesabınız arka arkaya başarısız giriş nedeniyle kilitlendi. Yöneticinizle iletişime geçin.',
+        tx(
+          'server.errors.auth.locked',
+          'Hesabınız arka arkaya başarısız giriş nedeniyle kilitlendi. Yöneticinizle iletişime geçin.',
+        ),
       );
     }
 
     if (account.state === 'SUSPENDED' || account.state === 'ARCHIVED') {
-      throw unauthorized('Hesabınız etkin değil. Yöneticinizle iletişime geçin.');
+      throw unauthorized(
+        tx('server.errors.auth.inactive', 'Hesabınız etkin değil. Yöneticinizle iletişime geçin.'),
+      );
     }
 
     await this.recordLogin(account, true, request);
@@ -120,7 +155,7 @@ export class AuthService {
 
     const requested = (body as { role?: unknown } | null)?.role;
     if (!isRole(requested) || !(account.roles as Role[]).includes(requested)) {
-      throw validation('Bu role geçiş yetkiniz yok.');
+      throw validation(tx('server.errors.auth.roleSwitch', 'Bu role geçiş yetkiniz yok.'));
     }
 
     return { session: await this.buildSession(account, requested) };

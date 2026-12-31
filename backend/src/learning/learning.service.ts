@@ -33,8 +33,12 @@ import { newId } from '../catalog/field-validation.js';
 import { EntityStore, PUBLISHABLE_DATE_FIELDS } from '../common/crud/entity-store.js';
 import { HttpError, forbidden, notFound, validation } from '../common/errors/api-exception.js';
 import { requestDb } from '../common/request-db.js';
-import type { ContentProgress as ProgressRow, MasteryScore as MasteryRow } from '../generated/prisma/client.js';
+import type {
+  ContentProgress as ProgressRow,
+  MasteryScore as MasteryRow,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /**
  * Öğrenme yolu, öneriler, içerik detayı/ilerlemesi ve içerik toplu işlemleri
@@ -57,19 +61,36 @@ export class LearningService {
     private readonly contentsService: ContentsService,
   ) {
     this.courses = new EntityStore<Course>(prisma.course, PUBLISHABLE_DATE_FIELDS);
-    this.outcomes = new EntityStore<LearningOutcome>(prisma.learningOutcome, PUBLISHABLE_DATE_FIELDS);
+    this.outcomes = new EntityStore<LearningOutcome>(
+      prisma.learningOutcome,
+      PUBLISHABLE_DATE_FIELDS,
+    );
     this.contents = new EntityStore<ContentItem>(prisma.contentItem, PUBLISHABLE_DATE_FIELDS);
-    this.exams = new EntityStore<Exam>(prisma.exam, [...PUBLISHABLE_DATE_FIELDS, 'opensAt', 'closesAt']);
+    this.exams = new EntityStore<Exam>(prisma.exam, [
+      ...PUBLISHABLE_DATE_FIELDS,
+      'opensAt',
+      'closesAt',
+    ]);
   }
 
   /** Öğrencinin derslerindeki öğrenme yolları; `courseId` ile daraltılır. */
-  async path(caller: Caller, studentId: string | undefined, courseId: string | undefined): Promise<LearningPathOverview> {
+  async path(
+    caller: Caller,
+    studentId: string | undefined,
+    courseId: string | undefined,
+  ): Promise<LearningPathOverview> {
     const learning = await this.learningContext(await this.resolveStudent(caller, studentId));
-    const paths = buildStudentPaths(learning).filter((path) => !courseId || path.courseId === courseId);
+    const paths = buildStudentPaths(learning).filter(
+      (path) => !courseId || path.courseId === courseId,
+    );
     return { paths, generatedAt: learning.nowIso };
   }
 
-  async recommendations(caller: Caller, studentId: string | undefined, limit: string | undefined): Promise<Recommendation[]> {
+  async recommendations(
+    caller: Caller,
+    studentId: string | undefined,
+    limit: string | undefined,
+  ): Promise<Recommendation[]> {
     const learning = await this.learningContext(await this.resolveStudent(caller, studentId));
     const parsed = Number(limit ?? 8);
     return buildStudentRecommendations(learning, Number.isFinite(parsed) ? parsed : 8);
@@ -78,16 +99,36 @@ export class LearningService {
   /** İçerik detay ekranı: içerik + ders + kazanım + önkoşul + ilerleme + kardeş içerikler. */
   async contentDetail(caller: Caller, id: string): Promise<ContentDetail> {
     const content = await this.contents.findById(id);
-    if (!content) throw notFound('İçerik');
-    if (!isContentVisible(caller, content)) throw forbidden('Bu içerik kapsamınız dışında.');
+    if (!content) throw notFound(tx('server.entities.content', 'İçerik'));
+    if (!isContentVisible(caller, content))
+      throw forbidden(
+        tx('server.errors.learning.contentOutOfScope', 'Bu içerik kapsamınız dışında.'),
+      );
 
     const isStudent = caller.role === 'STUDENT';
     const [outcomes, course, siblings, progressRows, masteryRows] = await Promise.all([
       this.outcomes.all(),
-      this.prisma.course.findUnique({ where: { id: content.courseId }, select: { code: true, name: true } }),
-      this.contents.all({ outcomeId: content.outcomeId, state: 'PUBLISHED', NOT: { id: content.id } }),
-      isStudent ? this.prisma.contentProgress.findMany({ where: { studentId: caller.userId }, orderBy: { seq: 'asc' } }) : [],
-      isStudent ? this.prisma.masteryScore.findMany({ where: { studentId: caller.userId }, orderBy: { seq: 'asc' } }) : [],
+      this.prisma.course.findUnique({
+        where: { id: content.courseId },
+        select: { code: true, name: true },
+      }),
+      this.contents.all({
+        outcomeId: content.outcomeId,
+        state: 'PUBLISHED',
+        NOT: { id: content.id },
+      }),
+      isStudent
+        ? this.prisma.contentProgress.findMany({
+            where: { studentId: caller.userId },
+            orderBy: { seq: 'asc' },
+          })
+        : [],
+      isStudent
+        ? this.prisma.masteryScore.findMany({
+            where: { studentId: caller.userId },
+            orderBy: { seq: 'asc' },
+          })
+        : [],
     ]);
     const outcomeById = new Map(outcomes.map((outcome) => [outcome.id, outcome]));
     const outcome = outcomeById.get(content.outcomeId);
@@ -127,10 +168,14 @@ export class LearningService {
       locked: !unlock.unlocked,
       lockedByLabel: unlock.unlocked
         ? null
-        : unlock.missingOutcomeIds.map((missing) => outcomeById.get(missing)?.code ?? missing).join(', '),
+        : unlock.missingOutcomeIds
+            .map((missing) => outcomeById.get(missing)?.code ?? missing)
+            .join(', '),
       relatedContents,
       // "Sıradaki" yalnızca öğrenci için anlamlıdır.
-      nextContent: isStudent ? (relatedContents.find((item) => !item.locked && item.state !== 'completed') ?? null) : null,
+      nextContent: isStudent
+        ? (relatedContents.find((item) => !item.locked && item.state !== 'completed') ?? null)
+        : null,
     };
   }
 
@@ -142,21 +187,43 @@ export class LearningService {
    * Süre birikimi veritabanında atomik artırımla yapılır (iki sekme kaybetmez).
    */
   async saveProgress(caller: Caller, id: string, body: unknown): Promise<ContentProgress> {
-    if (caller.role !== 'STUDENT') throw forbidden('İlerleme yalnızca öğrenci hesabıyla kaydedilebilir.');
+    if (caller.role !== 'STUDENT')
+      throw forbidden(
+        tx(
+          'server.errors.learning.studentOnly',
+          'İlerleme yalnızca öğrenci hesabıyla kaydedilebilir.',
+        ),
+      );
 
     const content = await this.contents.findById(id);
-    if (!content) throw notFound('İçerik');
-    if (!isContentVisible(caller, content)) throw forbidden('Bu içerik kapsamınız dışında.');
-    if (content.state !== 'PUBLISHED') throw validation('Yayınlanmamış bir içerik için ilerleme kaydedilemez.');
+    if (!content) throw notFound(tx('server.entities.content', 'İçerik'));
+    if (!isContentVisible(caller, content))
+      throw forbidden(
+        tx('server.errors.learning.contentOutOfScope', 'Bu içerik kapsamınız dışında.'),
+      );
+    if (content.state !== 'PUBLISHED')
+      throw validation(
+        tx(
+          'server.errors.learning.unpublished',
+          'Yayınlanmamış bir içerik için ilerleme kaydedilemez.',
+        ),
+      );
 
     const raw = (body ?? {}) as Record<string, unknown>;
     const completionPercent = clamp(Number(raw['completionPercent'] ?? 0), 0, 100);
     const spentMinutes = Math.max(0, Math.round(Number(raw['spentMinutes'] ?? 0)));
     const rawScore = raw['scorePercent'];
-    const scorePercent = rawScore === null || rawScore === undefined ? null : clamp(Number(rawScore), 0, 100);
+    const scorePercent =
+      rawScore === null || rawScore === undefined ? null : clamp(Number(rawScore), 0, 100);
 
-    if (!Number.isFinite(completionPercent) || !Number.isFinite(spentMinutes) || Number.isNaN(scorePercent ?? 0)) {
-      throw validation('İlerleme değerleri sayısal olmalıdır.');
+    if (
+      !Number.isFinite(completionPercent) ||
+      !Number.isFinite(spentMinutes) ||
+      Number.isNaN(scorePercent ?? 0)
+    ) {
+      throw validation(
+        tx('server.errors.learning.numeric', 'İlerleme değerleri sayısal olmalıdır.'),
+      );
     }
 
     const now = new Date();
@@ -201,7 +268,9 @@ export class LearningService {
         if ((error as { code?: string }).code !== 'P2002') throw error;
       }
     }
-    throw validation('İlerleme kaydedilemedi; lütfen tekrar deneyin.');
+    throw validation(
+      tx('server.errors.learning.saveFailed', 'İlerleme kaydedilemedi; lütfen tekrar deneyin.'),
+    );
   }
 
   /**
@@ -213,11 +282,19 @@ export class LearningService {
    */
   async bulk(caller: Caller, body: unknown, request: Request): Promise<BulkActionResult> {
     const raw = body as { ids?: unknown; action?: unknown } | null;
-    const ids = Array.isArray(raw?.ids) ? raw.ids.filter((id): id is string => typeof id === 'string') : [];
+    const ids = Array.isArray(raw?.ids)
+      ? raw.ids.filter((id): id is string => typeof id === 'string')
+      : [];
     const action = raw?.action as ContentBulkAction;
 
-    if (ids.length === 0) throw validation('İşlem uygulanacak içerik seçilmedi.');
-    if (!CONTENT_BULK_ACTIONS.includes(action)) throw validation('Geçersiz toplu işlem türü.');
+    if (ids.length === 0)
+      throw validation(
+        tx('server.errors.learning.bulkNoSelection', 'İşlem uygulanacak içerik seçilmedi.'),
+      );
+    if (!CONTENT_BULK_ACTIONS.includes(action))
+      throw validation(
+        tx('server.errors.learning.bulkInvalidAction', 'Geçersiz toplu işlem türü.'),
+      );
 
     const succeeded: string[] = [];
     const failed: { id: string; title: string; reason: string }[] = [];
@@ -225,11 +302,19 @@ export class LearningService {
     for (const id of ids) {
       const content = await this.contents.findById(id);
       if (!content) {
-        failed.push({ id, title: id, reason: 'İçerik bulunamadı.' });
+        failed.push({
+          id,
+          title: id,
+          reason: tx('server.errors.learning.contentNotFound', 'İçerik bulunamadı.'),
+        });
         continue;
       }
       if (!isContentVisible(caller, content)) {
-        failed.push({ id, title: content.title, reason: 'Bu içerik kapsamınız dışında.' });
+        failed.push({
+          id,
+          title: content.title,
+          reason: tx('server.errors.learning.contentOutOfScope', 'Bu içerik kapsamınız dışında.'),
+        });
         continue;
       }
 
@@ -237,7 +322,8 @@ export class LearningService {
         if (action === 'delete') {
           await this.contentsService.crud.remove(caller, id, request);
         } else {
-          const target: PublishState = action === 'publish' ? 'PUBLISHED' : action === 'archive' ? 'ARCHIVED' : 'DRAFT';
+          const target: PublishState =
+            action === 'publish' ? 'PUBLISHED' : action === 'archive' ? 'ARCHIVED' : 'DRAFT';
           await this.contentsService.crud.transition(caller, id, { state: target }, request);
         }
         succeeded.push(id);
@@ -258,19 +344,33 @@ export class LearningService {
    */
   private async resolveStudent(caller: Caller, requested: string | undefined): Promise<string> {
     if (!requested || requested === caller.userId) return caller.userId;
-    if (caller.role === 'STUDENT') throw forbidden('Başka bir öğrencinin öğrenme yolunu görüntüleyemezsiniz.');
+    if (caller.role === 'STUDENT')
+      throw forbidden(
+        tx(
+          'server.errors.learning.otherStudentPath',
+          'Başka bir öğrencinin öğrenme yolunu görüntüleyemezsiniz.',
+        ),
+      );
 
-    const student = await this.prisma.user.findUnique({ where: { id: requested }, select: { id: true, cohortIds: true } });
-    if (!student) throw notFound('Öğrenci');
+    const student = await this.prisma.user.findUnique({
+      where: { id: requested },
+      select: { id: true, cohortIds: true },
+    });
+    if (!student) throw notFound(tx('server.entities.student', 'Öğrenci'));
     if (!isWithinScope(caller, { ownerId: student.id, cohortIds: student.cohortIds })) {
-      throw forbidden('Bu öğrenci kapsamınız dışında.');
+      throw forbidden(
+        tx('server.errors.learning.studentOutOfScope', 'Bu öğrenci kapsamınız dışında.'),
+      );
     }
     return student.id;
   }
 
   /** Öğrenciye özel girdiler — yalnızca o öğrencinin satırları okunur. */
   private async learningContext(studentId: string) {
-    const student = await this.prisma.user.findUnique({ where: { id: studentId }, select: { id: true, cohortIds: true } });
+    const student = await this.prisma.user.findUnique({
+      where: { id: studentId },
+      select: { id: true, cohortIds: true },
+    });
     const cohortIds = student?.cohortIds ?? [];
 
     const courses = await this.courses.all({ cohortIds: { hasSome: cohortIds } });
@@ -318,7 +418,10 @@ function toMastery({ seq: _seq, ...row }: MasteryRow): MasteryScore {
 }
 
 /** Kilit, kayıtlı ilerlemeyi EZER: açılmamış kazanımın içeriği "kilitli" görünür. */
-function relatedState(recorded: ContentProgressState | undefined, locked: boolean): ContentProgressState {
+function relatedState(
+  recorded: ContentProgressState | undefined,
+  locked: boolean,
+): ContentProgressState {
   if (locked) return 'locked';
   return recorded ?? 'not_started';
 }

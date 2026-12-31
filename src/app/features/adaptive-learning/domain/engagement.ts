@@ -1,4 +1,5 @@
 import { ContentProgress } from '../models/content-item.model';
+import { tx } from '../../../core/api/server-text';
 
 /**
  * Motivasyon göstergeleri: çalışma serisi, haftalık ilerleme ve başarımlar.
@@ -163,33 +164,40 @@ export function buildAchievements(input: AchievementInput): Achievement[] {
   return [
     define(
       'first-quiz',
-      'İlk değerlendirme',
-      'İlk kısa sınavını tamamla.',
+      tx('server.achievements.firstQuiz.title', 'İlk değerlendirme'),
+      tx('server.achievements.firstQuiz.description', 'İlk kısa sınavını tamamla.'),
       'list-checks',
       input.completedQuizCount,
       1,
     ),
-    define('streak-7', '7 gün seri', 'Yedi gün üst üste çalış.', 'flag', input.currentStreak, 7),
+    define(
+      'streak-7',
+      tx('server.achievements.streak7.title', '7 gün seri'),
+      tx('server.achievements.streak7.description', 'Yedi gün üst üste çalış.'),
+      'flag',
+      input.currentStreak,
+      7,
+    ),
     define(
       'content-10',
-      '10 içerik',
-      'On içerik tamamla.',
+      tx('server.achievements.content10.title', '10 içerik'),
+      tx('server.achievements.content10.description', 'On içerik tamamla.'),
       'circle-check-big',
       input.completedCount,
       10,
     ),
     define(
       'outcome-5',
-      '5 kazanım',
-      'Beş kazanımda ustalaş.',
+      tx('server.achievements.outcome5.title', '5 kazanım'),
+      tx('server.achievements.outcome5.description', 'Beş kazanımda ustalaş.'),
       'target',
       input.masteredOutcomeCount,
       5,
     ),
     define(
       'first-course',
-      'İlk ders',
-      'Bir dersin tüm içeriklerini tamamla.',
+      tx('server.achievements.firstCourse.title', 'İlk ders'),
+      tx('server.achievements.firstCourse.description', 'Bir dersin tüm içeriklerini tamamla.'),
       'graduation-cap',
       input.completedCourseCount,
       1,

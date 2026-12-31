@@ -67,9 +67,7 @@ export function summarizeBlueprint(
     coveredOutcomes: covered.size,
     totalOutcomes: courseOutcomeIds.length,
     coveragePercent:
-      courseOutcomeIds.length > 0
-        ? Math.round((covered.size / courseOutcomeIds.length) * 100)
-        : 0,
+      courseOutcomeIds.length > 0 ? Math.round((covered.size / courseOutcomeIds.length) * 100) : 0,
     difficultyShares,
     emptyOutcomeIds,
   };

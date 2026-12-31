@@ -6,7 +6,11 @@ import type { Request } from 'express';
 import { ADMIN_OVERVIEW_HANDLERS } from '../shared/core/api/mock/handlers/admin/admin-overview.handlers.js';
 import { SEARCH_HANDLERS } from '../shared/core/api/mock/handlers/admin/search.handlers.js';
 import { MockRouter, type MockContext } from '../shared/core/api/mock/mock-router.js';
-import type { AuditAction, AuditChange, AuditEvent } from '../shared/core/observability/audit.model.js';
+import type {
+  AuditAction,
+  AuditChange,
+  AuditEvent,
+} from '../shared/core/observability/audit.model.js';
 import { equals, inList, runQuery } from '../shared/core/api/mock/db/query-engine.js';
 import type { PageRequest } from '../shared/core/api/page-request.js';
 import type { NotificationFeed } from '../shared/features/adaptive-learning/models/notification.model.js';
@@ -17,8 +21,12 @@ import { isWithinScope } from '../auth/scope.js';
 import { parsePageRequest, rawQuery } from '../common/crud/page-query.js';
 import { notFound, validation } from '../common/errors/api-exception.js';
 import { requestDb } from '../common/request-db.js';
-import type { AuditEvent as AuditRow, Notification as NotificationRow } from '../generated/prisma/client.js';
+import type {
+  AuditEvent as AuditRow,
+  Notification as NotificationRow,
+} from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const FEED_LIMIT = 20;
 
@@ -64,8 +72,14 @@ export class AdminReadsService {
       programs: db.collection('programs').all(),
       courses: db.collection('courses').all(),
       cohorts: db.collection('cohorts').all(),
-      exams: db.collection('exams').filter((exam) => isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds })),
-      questions: db.collection('questions').filter((question) => isWithinScope(caller, { courseId: question.courseId })),
+      exams: db
+        .collection('exams')
+        .filter((exam) =>
+          isWithinScope(caller, { courseId: exam.courseId, cohortIds: exam.cohortIds }),
+        ),
+      questions: db
+        .collection('questions')
+        .filter((question) => isWithinScope(caller, { courseId: question.courseId })),
     });
     return this.run(this.searchRouter, caller, request, scoped);
   }
@@ -75,20 +89,30 @@ export class AdminReadsService {
   async feed(caller: Caller): Promise<NotificationFeed> {
     const where = { userId: caller.userId };
     const [items, unreadCount] = await Promise.all([
-      this.prisma.notification.findMany({ where, orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }], take: FEED_LIMIT }),
+      this.prisma.notification.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { seq: 'asc' }],
+        take: FEED_LIMIT,
+      }),
       this.prisma.notification.count({ where: { ...where, read: false } }),
     ]);
     return { items: items.map(toNotification), unreadCount };
   }
 
   async readAll(caller: Caller) {
-    await this.prisma.notification.updateMany({ where: { userId: caller.userId, read: false }, data: { read: true } });
+    await this.prisma.notification.updateMany({
+      where: { userId: caller.userId, read: false },
+      data: { read: true },
+    });
     return { unreadCount: 0 };
   }
 
   /** Başkasının bildirimi "bulunamadı" olarak döner — varlığı sızdırılmaz. */
   async read(caller: Caller, id: string) {
-    const { count } = await this.prisma.notification.updateMany({ where: { id, userId: caller.userId }, data: { read: true } });
+    const { count } = await this.prisma.notification.updateMany({
+      where: { id, userId: caller.userId },
+      data: { read: true },
+    });
     if (count === 0) throw notFound('Bildirim');
     return toNotification((await this.prisma.notification.findUnique({ where: { id } }))!);
   }
@@ -96,9 +120,17 @@ export class AdminReadsService {
   /* ── Denetim kaydı ───────────────────────────────────────────────────── */
 
   async auditEvents(page: PageRequest) {
-    const events = (await this.prisma.auditEvent.findMany({ orderBy: { seq: 'asc' } })).map(toAuditEvent);
+    const events = (await this.prisma.auditEvent.findMany({ orderBy: { seq: 'asc' } })).map(
+      toAuditEvent,
+    );
     return runQuery(events, page, {
-      searchable: (event: AuditEvent) => [event.targetLabel, event.actorName, event.reason, event.action, event.ipAddress],
+      searchable: (event: AuditEvent) => [
+        event.targetLabel,
+        event.actorName,
+        event.reason,
+        event.action,
+        event.ipAddress,
+      ],
       filters: {
         action: inList<AuditEvent>((event) => event.action),
         actorId: equals<AuditEvent>((event) => event.actorId),
@@ -126,7 +158,10 @@ export class AdminReadsService {
       const day = event.createdAt.slice(0, 10);
       days.set(day, [...(days.get(day) ?? []), event]);
     }
-    return { days: [...days.entries()].map(([date, items]) => ({ date, events: items })), total: events.length };
+    return {
+      days: [...days.entries()].map(([date, items]) => ({ date, events: items })),
+      total: events.length,
+    };
   }
 
   /**
@@ -138,10 +173,19 @@ export class AdminReadsService {
     const raw = (body ?? {}) as Record<string, unknown>;
     const action = String(raw['action'] ?? '');
     if (!CLIENT_AUDIT_ACTIONS.has(action)) {
-      throw validation('Bu olay istemciden kaydedilemez.', [{ field: 'action', message: 'İzin verilmeyen denetim eylemi.' }]);
+      throw validation(tx('server.errors.audit.clientEvent', 'Bu olay istemciden kaydedilemez.'), [
+        {
+          field: 'action',
+          message: tx('server.errors.audit.actionNotAllowed', 'İzin verilmeyen denetim eylemi.'),
+        },
+      ]);
     }
-    const text = (key: string, max: number) => (typeof raw[key] === 'string' ? (raw[key] as string).slice(0, max) : '');
-    const actor = await this.prisma.user.findUnique({ where: { id: caller.userId }, select: { fullName: true } });
+    const text = (key: string, max: number) =>
+      typeof raw[key] === 'string' ? (raw[key] as string).slice(0, max) : '';
+    const actor = await this.prisma.user.findUnique({
+      where: { id: caller.userId },
+      select: { fullName: true },
+    });
 
     const row = await this.prisma.auditEvent.create({
       data: {
@@ -165,13 +209,23 @@ export class AdminReadsService {
 
   /* ── Yardımcılar ─────────────────────────────────────────────────────── */
 
-  private async run(router: MockRouter, caller: Caller, request: Request, db: unknown): Promise<unknown> {
+  private async run(
+    router: MockRouter,
+    caller: Caller,
+    request: Request,
+    db: unknown,
+  ): Promise<unknown> {
     const matched = router.match('GET', request.path);
-    if (!matched) throw notFound('Uç nokta');
+    if (!matched) throw notFound(tx('server.entities.endpoint', 'Uç nokta'));
     const query = rawQuery(request);
     const context: MockContext = {
       db: db as never,
-      request: { method: 'GET', url: request.originalUrl, body: null, headers: { get: (name: string) => request.header(name) ?? null } },
+      request: {
+        method: 'GET',
+        url: request.originalUrl,
+        body: null,
+        headers: { get: (name: string) => request.header(name) ?? null },
+      },
       params: matched.params,
       query,
       page: parsePageRequest(query),
@@ -184,7 +238,11 @@ export class AdminReadsService {
 }
 
 function toNotification({ seq: _seq, ...row }: NotificationRow) {
-  return { ...row, kind: row.kind as NotificationFeed['items'][number]['kind'], createdAt: row.createdAt.toISOString() };
+  return {
+    ...row,
+    kind: row.kind as NotificationFeed['items'][number]['kind'],
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
 function toAuditEvent({ seq: _seq, ...row }: AuditRow): AuditEvent {

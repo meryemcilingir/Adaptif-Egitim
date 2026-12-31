@@ -1,6 +1,7 @@
 import { forbidden } from '../common/errors/api-exception.js';
 import { Caller } from './caller.js';
 import { DataScope, ROLE_DATA_SCOPE } from './permissions.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /**
  * Veri kapsamı (PROJECT_RULES.md §6) — mock'taki `isWithinScope` ile birebir.
@@ -46,6 +47,6 @@ export function isWithinScope(caller: Caller, target: ScopeTarget): boolean {
 
 export function assertWithinScope(caller: Caller, target: ScopeTarget): void {
   if (!isWithinScope(caller, target)) {
-    throw forbidden('Bu kaydı görüntüleme kapsamınız dışında.');
+    throw forbidden(tx('server.errors.scope.record', 'Bu kaydı görüntüleme kapsamınız dışında.'));
   }
 }

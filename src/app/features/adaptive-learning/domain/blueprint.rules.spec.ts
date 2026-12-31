@@ -31,10 +31,12 @@ describe('blueprint toplamları', () => {
 });
 
 describe('summarizeBlueprint', () => {
-  const summary = summarizeBlueprint(
-    { rows, targetTotalPoints: 60, targetDurationMinutes: 90 },
-    ['out1', 'out2', 'out3', 'out4'],
-  );
+  const summary = summarizeBlueprint({ rows, targetTotalPoints: 60, targetDurationMinutes: 90 }, [
+    'out1',
+    'out2',
+    'out3',
+    'out4',
+  ]);
 
   it('hedefleri aynen taşır', () => {
     expect(summary.targetTotalPoints).toBe(60);
@@ -127,9 +129,9 @@ describe('examRuntimeStatus', () => {
   });
 
   it('geçersiz tarihte hazır değildir', () => {
-    expect(
-      examRuntimeStatus({ state: 'PUBLISHED', opensAt: 'yok', closesAt: 'yok' }, OPENS),
-    ).toBe('not_ready');
+    expect(examRuntimeStatus({ state: 'PUBLISHED', opensAt: 'yok', closesAt: 'yok' }, OPENS)).toBe(
+      'not_ready',
+    );
   });
 });
 

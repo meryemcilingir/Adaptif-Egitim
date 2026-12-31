@@ -17,6 +17,7 @@ import { EntityStore, PUBLISHABLE_DATE_FIELDS } from '../common/crud/entity-stor
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CatalogCounters } from './catalog-counters.js';
 import { FieldValidator, newId, readNumber, readText, sameCode } from './field-validation.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 const TRANSITION_ACTIONS: Readonly<Record<PublishState, AuditAction>> = {
   DRAFT: 'course.restored',
@@ -41,11 +42,16 @@ export class CoursesService {
     this.crud = new CrudService<Course>(
       {
         store: new EntityStore<Course>(prisma.course, PUBLISHABLE_DATE_FIELDS),
-        entityLabel: 'Ders',
+        entityLabel: tx('server.entities.course', 'Ders'),
         auditType: 'Course',
 
         query: () => ({
-          searchable: (course) => [course.code, course.name, course.description, course.instructorName],
+          searchable: (course) => [
+            course.code,
+            course.name,
+            course.description,
+            course.instructorName,
+          ],
           filters: {
             state: inList<Course>((course) => course.state),
             programId: equals<Course>((course) => course.programId),
@@ -136,10 +142,16 @@ export class CoursesService {
           ]),
 
         assertDeletable: async (course) => {
-          const outcomeCount = await prisma.learningOutcome.count({ where: { courseId: course.id } });
+          const outcomeCount = await prisma.learningOutcome.count({
+            where: { courseId: course.id },
+          });
           if (outcomeCount > 0) {
             throw businessRule(
-              `Bu derse bağlı ${outcomeCount} kazanım var. Dersi silmeden önce kazanımları kaldırın.`,
+              tx(
+                'server.errors.courses.hasOutcomes',
+                `Bu derse bağlı ${outcomeCount} kazanım var. Dersi silmeden önce kazanımları kaldırın.`,
+                { outcomeCount },
+              ),
               { outcomeCount },
             );
           }
@@ -151,7 +163,11 @@ export class CoursesService {
           const contentCount = await prisma.contentItem.count({ where: { courseId: course.id } });
           if (contentCount > 0) {
             throw businessRule(
-              `Bu derse bağlı ${contentCount} içerik var. Dersi silmeden önce içerikleri kaldırın.`,
+              tx(
+                'server.errors.courses.hasContents',
+                `Bu derse bağlı ${contentCount} içerik var. Dersi silmeden önce içerikleri kaldırın.`,
+                { contentCount },
+              ),
               { contentCount },
             );
           }
@@ -163,7 +179,10 @@ export class CoursesService {
           });
           if (published === 0) {
             throw businessRule(
-              'Yayınlanmış kazanımı olmayan bir ders yayınlanamaz. Önce en az bir kazanımı yayına alın.',
+              tx(
+                'server.errors.courses.noPublishedOutcome',
+                'Yayınlanmış kazanımı olmayan bir ders yayınlanamaz. Önce en az bir kazanımı yayına alın.',
+              ),
             );
           }
         },
@@ -191,18 +210,28 @@ export class CoursesService {
     ]);
 
     new FieldValidator(body as Record<string, unknown> | null)
-      .text('code', 'Ders kodu', COURSE_LIMITS.code)
-      .unique('code', 'Ders kodu', (value) =>
+      .text('code', tx('server.fields.courseCode', 'Ders kodu'), COURSE_LIMITS.code)
+      .unique('code', tx('server.fields.courseCode', 'Ders kodu'), (value) =>
         courses.some((course) => course.id !== currentId && sameCode(course.code, value)),
       )
-      .text('name', 'Ders adı', COURSE_LIMITS.name)
-      .text('description', 'Açıklama', COURSE_LIMITS.description, { required: false })
-      .reference('programId', 'Program', () => program !== null)
-      .reference('termId', 'Dönem', () => term !== null)
-      .reference('instructorId', 'Eğitmen', () => instructor?.roles.includes('INSTRUCTOR') ?? false)
-      .oneOf('category', 'Kategori', COURSE_CATEGORIES)
-      .oneOf('level', 'Seviye', COURSE_LEVELS)
-      .integer('estimatedDurationHours', 'Tahmini süre', COURSE_LIMITS.estimatedDurationHours)
+      .text('name', tx('server.fields.courseName', 'Ders adı'), COURSE_LIMITS.name)
+      .text('description', tx('server.fields.description', 'Açıklama'), COURSE_LIMITS.description, {
+        required: false,
+      })
+      .reference('programId', tx('server.fields.program', 'Program'), () => program !== null)
+      .reference('termId', tx('server.fields.term', 'Dönem'), () => term !== null)
+      .reference(
+        'instructorId',
+        tx('server.fields.instructor', 'Eğitmen'),
+        () => instructor?.roles.includes('INSTRUCTOR') ?? false,
+      )
+      .oneOf('category', tx('server.fields.category', 'Kategori'), COURSE_CATEGORIES)
+      .oneOf('level', tx('server.fields.level', 'Seviye'), COURSE_LEVELS)
+      .integer(
+        'estimatedDurationHours',
+        tx('server.fields.estimatedDuration', 'Tahmini süre'),
+        COURSE_LIMITS.estimatedDurationHours,
+      )
       .assert();
 
     return instructor?.fullName ?? '';

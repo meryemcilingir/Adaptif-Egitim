@@ -8,6 +8,7 @@ import { AuthenticatedRequest, Caller, createCaller } from './caller.js';
 import { IS_PUBLIC, PermissionRequirement, REQUIRED_PERMISSIONS } from './decorators.js';
 import { Role, isRole, permissionsFromDefinitions } from './permissions.js';
 import { TokenService } from './token.service.js';
+import { tx } from '../shared/core/api/server-text.js';
 
 /** Bu durumlardaki hesap geçerli bir jetonla bile istek yapamaz. */
 const BLOCKED_STATES = new Set(['SUSPENDED', 'ARCHIVED']);
@@ -63,8 +64,8 @@ export class AuthGuard implements CanActivate {
     const roles = user.roles as Role[];
     const requested = request.header('X-Active-Role');
     const role =
-      [requested, payload.role].find((candidate): candidate is Role =>
-        isRole(candidate) && roles.includes(candidate),
+      [requested, payload.role].find(
+        (candidate): candidate is Role => isRole(candidate) && roles.includes(candidate),
       ) ?? roles[0];
     if (!role) return null;
 
@@ -88,8 +89,11 @@ function assertPermissions(caller: Caller, requirement: PermissionRequirement): 
       : requirement.permissions.some((permission) => caller.can(permission));
 
   if (!granted) {
-    throw forbidden('Bu işlem için gerekli izne sahip değilsiniz.', {
-      permission: requirement.permissions.join(', '),
-    });
+    throw forbidden(
+      tx('server.errors.permissionMissing', 'Bu işlem için gerekli izne sahip değilsiniz.'),
+      {
+        permission: requirement.permissions.join(', '),
+      },
+    );
   }
 }

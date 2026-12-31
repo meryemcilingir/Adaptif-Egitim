@@ -5,8 +5,13 @@ import {
   ComparisonResult,
   TimeSeriesPoint,
 } from '../../../../../features/adaptive-learning/models/analytics.model';
-import { mean, percentOf, round1 } from '../../../../../features/adaptive-learning/domain/statistics';
+import {
+  mean,
+  percentOf,
+  round1,
+} from '../../../../../features/adaptive-learning/domain/statistics';
 import { ReportScope, buildMeta, dailySeries } from './report-context';
+import { tx } from '../../../server-text';
 
 /**
  * Karşılaştırma raporu (§12).
@@ -52,9 +57,7 @@ function withDifferences(subjects: readonly CompareSubject[]): CompareSubject[] 
   const baseline = subjects[0];
   if (!baseline) return [];
 
-  const baseByKey = new Map(
-    baseline.metrics.map((metric) => [metric.key, metric] as const),
-  );
+  const baseByKey = new Map(baseline.metrics.map((metric) => [metric.key, metric] as const));
 
   return subjects.map((subject, index) => ({
     ...subject,
@@ -114,27 +117,39 @@ function collectStudent(scope: ReportScope, studentId: string): CompareSubject |
     metrics: [
       metric(
         'mastery',
-        'Ustalık',
+        tx('server.analytics.compare.mastery', 'Ustalık'),
         mastery.length === 0 ? 0 : mean(mastery.map((s) => s.score)),
         '%',
         mastery.length,
       ),
       metric(
         'exam',
-        'Sınav ortalaması',
+        tx('server.analytics.compare.examAverage', 'Sınav ortalaması'),
         attempts.length === 0 ? 0 : mean(attempts.map((a) => a.scorePercent)),
         '%',
         attempts.length,
       ),
-      metric('completion', 'Tamamlama', percentOf(completed, progress.length), '%', progress.length),
+      metric(
+        'completion',
+        tx('server.analytics.compare.completion', 'Tamamlama'),
+        percentOf(completed, progress.length),
+        '%',
+        progress.length,
+      ),
       metric(
         'minutes',
-        'Çalışma süresi',
+        tx('server.analytics.compare.studyTime', 'Çalışma süresi'),
         progress.reduce((s, i) => s + i.spentMinutes, 0),
         ' dk',
         progress.length,
       ),
-      metric('attempts', 'Sınav sayısı', attempts.length, '', 1),
+      metric(
+        'attempts',
+        tx('server.analytics.compare.examCount', 'Sınav sayısı'),
+        attempts.length,
+        '',
+        1,
+      ),
     ],
     trend: attemptTrend(scope, attempts),
   };
@@ -155,31 +170,45 @@ function collectCohort(scope: ReportScope, cohortId: string): CompareSubject | n
   return {
     id: cohortId,
     label: cohort.name,
-    sublabel: `${memberIds.size} öğrenci`,
+    sublabel: tx('server.analytics.compare.studentsSublabel', `${memberIds.size} öğrenci`, {
+      memberIdsCount: memberIds.size,
+    }),
     metrics: [
       metric(
         'mastery',
-        'Ortalama ustalık',
+        tx('server.analytics.compare.averageMastery', 'Ortalama ustalık'),
         mastery.length === 0 ? 0 : mean(mastery.map((s) => s.score)),
         '%',
         mastery.length,
       ),
       metric(
         'exam',
-        'Sınav ortalaması',
+        tx('server.analytics.compare.examAverage', 'Sınav ortalaması'),
         attempts.length === 0 ? 0 : mean(attempts.map((a) => a.scorePercent)),
         '%',
         attempts.length,
       ),
       metric(
         'pass',
-        'Geçme oranı',
+        tx('server.analytics.compare.passRate', 'Geçme oranı'),
         percentOf(attempts.filter((a) => a.passed).length, attempts.length),
         '%',
         attempts.length,
       ),
-      metric('completion', 'Tamamlama', percentOf(completed, progress.length), '%', progress.length),
-      metric('students', 'Öğrenci sayısı', memberIds.size, '', 1),
+      metric(
+        'completion',
+        tx('server.analytics.compare.completion', 'Tamamlama'),
+        percentOf(completed, progress.length),
+        '%',
+        progress.length,
+      ),
+      metric(
+        'students',
+        tx('server.analytics.compare.studentCount', 'Öğrenci sayısı'),
+        memberIds.size,
+        '',
+        1,
+      ),
     ],
     trend: attemptTrend(scope, attempts),
   };
@@ -215,21 +244,39 @@ function collectCourse(scope: ReportScope, courseId: string): CompareSubject | n
     metrics: [
       metric(
         'mastery',
-        'Ortalama ustalık',
+        tx('server.analytics.compare.averageMastery', 'Ortalama ustalık'),
         mastery.length === 0 ? 0 : mean(mastery.map((s) => s.score)),
         '%',
         mastery.length,
       ),
       metric(
         'exam',
-        'Sınav ortalaması',
+        tx('server.analytics.compare.examAverage', 'Sınav ortalaması'),
         attempts.length === 0 ? 0 : mean(attempts.map((a) => a.scorePercent)),
         '%',
         attempts.length,
       ),
-      metric('completion', 'Tamamlama', percentOf(completed, progress.length), '%', progress.length),
-      metric('questions', 'Soru sayısı', questions.length, '', 1),
-      metric('attempts', 'Deneme sayısı', attempts.length, '', 1),
+      metric(
+        'completion',
+        tx('server.analytics.compare.completion', 'Tamamlama'),
+        percentOf(completed, progress.length),
+        '%',
+        progress.length,
+      ),
+      metric(
+        'questions',
+        tx('server.analytics.compare.questionCount', 'Soru sayısı'),
+        questions.length,
+        '',
+        1,
+      ),
+      metric(
+        'attempts',
+        tx('server.analytics.compare.attemptCount', 'Deneme sayısı'),
+        attempts.length,
+        '',
+        1,
+      ),
     ],
     trend: attemptTrend(scope, attempts),
   };
@@ -249,23 +296,35 @@ function collectExam(scope: ReportScope, examId: string): CompareSubject | null 
     metrics: [
       metric(
         'average',
-        'Ortalama puan',
+        tx('server.analytics.compare.averageScore', 'Ortalama puan'),
         attempts.length === 0 ? 0 : mean(attempts.map((a) => a.scorePercent)),
         '%',
         attempts.length,
       ),
       metric(
         'pass',
-        'Geçme oranı',
+        tx('server.analytics.compare.passRate', 'Geçme oranı'),
         percentOf(attempts.filter((a) => a.passed).length, attempts.length),
         '%',
         attempts.length,
       ),
-      metric('attempts', 'Deneme sayısı', attempts.length, '', 1),
-      metric('questions', 'Soru sayısı', exam.questions.length, '', 1),
+      metric(
+        'attempts',
+        tx('server.analytics.compare.attemptCount', 'Deneme sayısı'),
+        attempts.length,
+        '',
+        1,
+      ),
+      metric(
+        'questions',
+        tx('server.analytics.compare.questionCount', 'Soru sayısı'),
+        exam.questions.length,
+        '',
+        1,
+      ),
       metric(
         'duration',
-        'Ortalama süre',
+        tx('server.analytics.compare.averageDuration', 'Ortalama süre'),
         attempts.length === 0 ? 0 : mean(attempts.map((a) => a.durationSeconds / 60)),
         ' dk',
         attempts.length,

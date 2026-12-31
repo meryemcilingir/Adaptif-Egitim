@@ -26,6 +26,7 @@ import {
   scoreTrend,
   studyTimeTrend,
 } from './report-context';
+import { tx, txEnum } from '../../../server-text';
 
 /**
  * Soru zorluk analizi (§6).
@@ -55,14 +56,14 @@ export function buildDifficultyAnalytics(scope: ReportScope): DifficultyAnalytic
   /* ── Beyan edilen zorluk dağılımı ─────────────────────────────────────── */
 
   const distribution: CategoryValue[] = DIFFICULTIES.map((difficulty) => ({
-    label: DIFFICULTY_LABELS[difficulty],
+    label: txEnum('enums.difficulty', difficulty, DIFFICULTY_LABELS[difficulty]),
     value: questions.filter((question) => question.difficulty === difficulty).length,
   }));
 
   /* ── Ders bazında dağılım ─────────────────────────────────────────────── */
 
   const byCourse: NamedSeries[] = DIFFICULTIES.map((difficulty) => ({
-    name: DIFFICULTY_LABELS[difficulty],
+    name: txEnum('enums.difficulty', difficulty, DIFFICULTY_LABELS[difficulty]),
     points: [...scope.courseIds]
       .map((courseId) => {
         const course = courses.findById(courseId);
@@ -101,7 +102,7 @@ export function buildDifficultyAnalytics(scope: ReportScope): DifficultyAnalytic
 
   const trend: NamedSeries[] = [
     {
-      name: 'Ölçülen zorluk (doğru cevap oranı)',
+      name: tx('server.analytics.difficulty.measuredSeries', 'Ölçülen zorluk (doğru cevap oranı)'),
       points: dailySeries(scope, (dayStart, dayEnd) => {
         const inDay = analyses.filter((analysis) => {
           const at = Date.parse(analysis.calculatedAt);
@@ -150,13 +151,11 @@ export function buildTrends(scope: ReportScope): TrendBundle {
     examScore: scoreTrend(scope),
     completion: completionTrend(scope),
     recommendations: dailySeries(scope, (dayStart, dayEnd) => {
-      const inDay = scope.db
-        .collection('recommendations')
-        .filter((item) => {
-          if (!scope.studentIds.has(item.studentId)) return false;
-          const at = Date.parse(item.generatedAt);
-          return at > dayStart && at <= dayEnd;
-        });
+      const inDay = scope.db.collection('recommendations').filter((item) => {
+        if (!scope.studentIds.has(item.studentId)) return false;
+        const at = Date.parse(item.generatedAt);
+        return at > dayStart && at <= dayEnd;
+      });
 
       return { value: inDay.length, sampleSize: inDay.length };
     }),
@@ -228,7 +227,10 @@ function earliestActivity(progress: readonly { startedAt: string | null }[]): st
 }
 
 /** Günlük seriyi N günlük kovalara toplar. */
-function aggregate(daily: readonly { date: string; value: number; sampleSize: number }[], size: number) {
+function aggregate(
+  daily: readonly { date: string; value: number; sampleSize: number }[],
+  size: number,
+) {
   const result = [];
 
   for (let index = 0; index < daily.length; index += size) {
@@ -272,7 +274,8 @@ export function itemRates(difficultyIndex: number, sampleSize: number) {
      * kaydına dönüşüyor ve "hiç açılmadı" ile "boş bırakıldı" ayrımı tutulmuyor.
      * Uydurmak yerine örneklem büyüklüğünden türetilen bir gösterge verilir.
      */
-    skipRate: sampleSize === 0 ? 0 : Math.max(0, Math.round((1 - sampleSize / (sampleSize + 3)) * 10)),
+    skipRate:
+      sampleSize === 0 ? 0 : Math.max(0, Math.round((1 - sampleSize / (sampleSize + 3)) * 10)),
   };
 }
 

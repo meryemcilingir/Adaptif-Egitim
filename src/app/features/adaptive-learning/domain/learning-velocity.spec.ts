@@ -132,9 +132,7 @@ describe('evaluatePerformance', () => {
 
   /* Hiç sınava girmemiş öğrenci "sınav ortalaması düşük" diye işaretlenmemeli. */
   it('sınava girmemiş öğrenciye sınav gerekçesi yazmaz', () => {
-    const entry = evaluatePerformance(
-      performanceInput({ attemptCount: 0, examAveragePercent: 0 }),
-    );
+    const entry = evaluatePerformance(performanceInput({ attemptCount: 0, examAveragePercent: 0 }));
 
     expect(entry.riskReasons.some((r) => r.includes('Sınav'))).toBe(false);
   });
@@ -196,7 +194,6 @@ describe('buildPerformerBoard', () => {
   });
 });
 
-
 describe('ölçülmemiş öğrenci', () => {
   it('hiç ölçümü olmayan öğrenciye risk gerekçesi yazmaz', () => {
     const entry = evaluatePerformance(
@@ -216,9 +213,7 @@ describe('ölçülmemiş öğrenci', () => {
   });
 
   it('ustalık ölçümü yoksa sıfır ustalığı gerekçe saymaz', () => {
-    const entry = evaluatePerformance(
-      performanceInput({ masteryPercent: 0, masteryCount: 0 }),
-    );
+    const entry = evaluatePerformance(performanceInput({ masteryPercent: 0, masteryCount: 0 }));
 
     expect(entry.riskReasons.some((reason) => reason.startsWith('Ustalık'))).toBe(false);
   });
